@@ -31,7 +31,7 @@ from obspy.signal.filter import bandpass
 from ..core.db import connect, get_logger
 from ..core.config import get_config_set_details
 from . import finish, load_pair_ccf
-from .theme import ink
+from .theme import ink, tok
 
 
 def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item=1,
@@ -66,11 +66,11 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item
         data = data.copy(data=_arr)
     vmax = np.nanmax(data.values) * 0.9
     plt.imshow(data.values.T, extent=xextent, aspect="auto",
-               interpolation='none', origin='lower', cmap='seismic',
+               interpolation='none', origin='lower', cmap=tok("div"),
                vmin=-vmax, vmax=vmax)
+    plt.grid(False)                     # no grid over an image
     plt.ylabel("Lag Time (s)")
     plt.axhline(0, lw=0.5, c=ink())
-    plt.grid()
 
     # concise labels: no repeated day when ticks fall within one day
     _loc = AutoDateLocator()
@@ -98,6 +98,6 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item
     fig.autofmt_xdate()
     plt.tight_layout()
     if show:
-        cursor = Cursor(ax, useblit=True, color='red', linewidth=1)  # noqa: F841
+        cursor = Cursor(ax, useblit=True, color=tok("alert"), linewidth=1)  # noqa: F841
     finish(plt.gcf(), outfile, "interferogram", result, show, logger,
            pair=pair, components=components, mov_stack=mov_stack)

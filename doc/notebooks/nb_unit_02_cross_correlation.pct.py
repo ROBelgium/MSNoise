@@ -42,6 +42,7 @@ import tempfile
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from msnoise.plots.theme import tok
 from scipy.signal import butter, sosfiltfilt
 
 from msnoise.demo import synth
@@ -129,7 +130,7 @@ for a_, n in zip(ax, labels):
     a_.plot(t, x / np.abs(x).max(), "C3", lw=.7, label=labels[n])
     a_.legend(fontsize=7, loc="upper right")
     for s in (-1, 1):
-        a_.axvline(s * 20 / 2.0, color="0.6", ls=":", lw=1)
+        a_.axvline(s * 20 / 2.0, color=tok("faint"), ls=":", lw=1)
 ax[-1].set_xlabel("lag (s)   (S1:S2, 20 km apart, 2 km/s: direct waves at ±10 s)")
 fig.tight_layout()
 

@@ -32,6 +32,7 @@ $s_{cur}(t) = s_{ref}(t\,(1+\text{dv/v}))$, here dv/v = +0.2 %.
 # %matplotlib inline
 import numpy as np
 import matplotlib.pyplot as plt
+from msnoise.plots.theme import tok
 
 from msnoise.core.compute import coda_lag_start
 from msnoise.s10_stretching import (apply_coda_mask, stretch_mat_creation,
@@ -87,13 +88,13 @@ ax[0].plot(taxis, apply_coda_mask(ref.copy(), mid, start, stop, fs), "k", lw=.8,
 ax[0].plot(taxis, masked, "C3", lw=.8, alpha=.8, label="current (masked)")
 ax[0].set_xlim(-stop - 5, stop + 5)
 ax[0].set_xlabel("lag (s)")
-ax[0].legend(fontsize=8)
+ax[0].legend()
 ax[1].plot((deltas - 1) * 100, corr)
-ax[1].axvline(dvv_true, color="k", lw=1, label="truth")
+ax[1].axvline(dvv_true, color=tok("ink"), lw=1, label="truth")
 ax[1].axvspan(dvv - err, dvv + err, color="C1", alpha=.3, label="± Error")
 ax[1].set_xlabel("trial dv/v (%)")
 ax[1].set_ylabel("correlation")
-ax[1].legend(fontsize=8)
+ax[1].legend()
 fig.tight_layout()
 
 # %% [markdown]

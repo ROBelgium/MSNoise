@@ -58,6 +58,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
+from msnoise.plots.theme import tok
 from matplotlib.ticker import NullFormatter, ScalarFormatter
 from IPython.display import Image, display
 
@@ -211,7 +212,6 @@ for ax, sta in zip(axes, STATIONS):
     ax.set_xlabel("frequency (Hz)")
     ax.set_xlim(0.02, 10)
     log_freq_axis(ax, (0.02, 0.1, 1, 10))
-    ax.grid(which="both", alpha=0.3)
 axes[0].set_ylabel("PSD, median (dB re 1 (m/s²)²/Hz)")
 axes[0].legend()
 fig.tight_layout()
@@ -442,7 +442,6 @@ for ax, sta in zip(axes, STATIONS):
     ax.set_xlim(FMIN, FMAX)
     ax.set_title(sta, loc="left")
     ax.set_xlabel("frequency (Hz)")
-    ax.grid(which="both", alpha=0.3)
 axes[0].set_ylabel("H/V")
 axes[0].legend()
 fig.tight_layout()
@@ -503,10 +502,10 @@ win = (taxis >= 1) & (taxis <= 8)
 fig, axes = plt.subplots(1, 3, figsize=(14, 4.5), width_ratios=(1.6, 1, 1))
 for comp, color in (("ZZ", "k"), ("ZR", "C0"), ("RR", "C3"), ("TT", "C2")):
     axes[0].plot(taxis, refs[comp] / amax, color=color, lw=0.8, label=comp)
-axes[0].axvspan(1, 8, color="0.9")
+axes[0].axvspan(1, 8, color=tok("fill"))
 axes[0].set_xlim(-15, 15)
 axes[0].set_xlabel("lag (s)")
-axes[0].legend(fontsize=8)
+axes[0].legend()
 for ax, (x, y) in zip(axes[1:], (("ZZ", "ZR"), ("RR", "RT"))):
     xs, ys = refs[x].values[win] / amax, refs[y].values[win] / amax
     ax.plot(xs, ys, lw=1)
@@ -514,8 +513,7 @@ for ax, (x, y) in zip(axes[1:], (("ZZ", "ZR"), ("RR", "RT"))):
     ax.set_xlabel(f"C_{x}")
     ax.set_ylabel(f"C_{y}")
     ax.set_aspect("equal", "datalim")
-    ax.grid(alpha=0.3)
-    ax.legend(fontsize=8)
+    ax.legend()
 axes[1].set_title("Z-R plane", loc="left")
 axes[2].set_title("R-T plane", loc="left")
 fig.tight_layout()

@@ -42,6 +42,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
+from msnoise.plots.theme import tok
 from scipy.cluster.hierarchy import dendrogram, fcluster, linkage
 
 from msnoise.project import MSNoiseProject
@@ -137,8 +138,8 @@ colors = plt.cm.tab10(np.arange(10))
 
 fig, ax = plt.subplots(figsize=(10, 3))
 dendrogram(Z, ax=ax, no_labels=True, truncate_mode="lastp", p=30,
-           color_threshold=0, above_threshold_color="0.4")
-ax.axhline((Z[-K, 2] + Z[-K + 1, 2]) / 2, color="tab:red", ls="--", lw=1)
+           color_threshold=0, above_threshold_color=tok("muted"))
+ax.axhline((Z[-K, 2] + Z[-K + 1, 2]) / 2, color=tok("alert"), ls="--", lw=1)
 ax.set_ylabel("Ward distance")
 ax.set_title(f"{pair}: {len(Y)} window CCFs, cut at {K} clusters")
 plt.show()
@@ -157,11 +158,11 @@ for c in counts.columns:
     ax.bar(counts.index, counts[c], bottom=bottom, color=colors[c - 1], width=0.8, label=f"cluster {c}")
     bottom += counts[c].values
 for i, (name, t) in enumerate(EVENTS.items()):
-    ax.axvline(pd.Timestamp(t), color="k", ls=":")
+    ax.axvline(pd.Timestamp(t), color=tok("ink"), ls=":")
     ax.text(pd.Timestamp(t), bottom.max() * (1.02 + 0.08 * i), name, ha="center", fontsize=8)
 ax.set_ylabel("30-min windows per day")
 ax.xaxis.set_major_formatter(mdates.DateFormatter("%m-%d"))
-ax.legend(loc="lower left", fontsize=8, ncol=K)
+ax.legend(loc="lower left", ncol=K)
 plt.show()
 
 # %%
@@ -199,7 +200,7 @@ fig, ax = plt.subplots(figsize=(10, 3))
 for col in ("all windows", f"cluster {c0} only"):
     ax.plot(r.index, r[col], marker="o", label=col)
 for t in EVENTS.values():
-    ax.axvline(pd.Timestamp(t), color="k", ls=":")
+    ax.axvline(pd.Timestamp(t), color=tok("ink"), ls=":")
 ax.set_ylabel("correlation with reference")
 ax.xaxis.set_major_formatter(mdates.DateFormatter("%m-%d"))
 ax.legend()

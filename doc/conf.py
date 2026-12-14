@@ -261,6 +261,10 @@ plot_html_show_source_link = False
 plot_html_show_formats = False
 plot_formats = [("png", 110)]
 plot_rcparams = {"figure.max_open_warning": 0}
+# every figure of the documentation in the MSNoise theme (plot directive and
+# notebooks): one look, recognisable as MSNoise
+plot_pre_code = ("import numpy as np\nfrom matplotlib import pyplot as plt\n"
+                 "from msnoise.plots import set_theme\nset_theme('msnoise')\n")
 
 nbsphinx_custom_formats = {
     ".pct.py": ["jupytext.reads", {"fmt": "py:percent"}],
@@ -282,6 +286,8 @@ nbsphinx_timeout = 600
 nbsphinx_execute_arguments = [
     "--InlineBackend.figure_formats={'png'}",
     "--InlineBackend.rc={'figure.dpi': 110}",
+    "--IPKernelApp.exec_lines=['from msnoise.plots import set_theme', "
+    "\"set_theme('msnoise')\"]",
 ]
 
 bibtex_bibfiles = ['refs.bib']

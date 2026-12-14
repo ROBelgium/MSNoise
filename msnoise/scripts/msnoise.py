@@ -350,7 +350,7 @@ def info_plugins(db):
               help='Look of the plots: msnoise (as the documentation diagrams), '
                    'msnoise_bright (the vivid colours of the documentation), their '
                    '_dark versions, light, dark (dark screens), paper (print: small '
-                   'fonts, 300 dpi). Default: Matplotlib\'s.')
+                   'fonts, 300 dpi), matplotlib (Matplotlib\'s own). Default: msnoise.')
 @click.pass_context
 def cli(ctx, threads, delay, no_progress, verbose, quiet, theme):
     """MSNoise: ambient seismic noise monitoring (dv/v) and PSD analysis.
@@ -367,9 +367,11 @@ def cli(ctx, threads, delay, no_progress, verbose, quiet, theme):
     ctx.obj['MSNOISE_progress'] = not no_progress
     ctx.obj['MSNOISE_threadsdelay'] = delay
     ctx.obj['MSNOISE_verbosity'] = "INFO"
-    if theme:
+    # plot commands: the MSNoise theme unless asked otherwise (other commands
+    # do not import Matplotlib)
+    if theme or any("plot" in a for a in sys.argv[1:]):
         from ..plots.theme import set_theme
-        set_theme(theme)
+        set_theme(theme or "msnoise")
     if quiet:
         ctx.obj['MSNOISE_verbosity'] = "WARNING"
     elif verbose:

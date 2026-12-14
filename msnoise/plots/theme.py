@@ -2,8 +2,9 @@
 
 ``set_theme(name)`` changes the Matplotlib settings (``rcParams``) of the
 session, like ``seaborn.set_theme``; ``use_theme(name)`` does it for a ``with``
-block only. The ``msnoise plot`` commands take the same names with
-``msnoise --theme NAME`` (or the environment variable ``MSNOISE_THEME``).
+block only. The plot commands take the same names with
+``msnoise --theme NAME`` (or the environment variable ``MSNOISE_THEME``) and
+use ``msnoise`` by default. Guide: :ref:`plot_themes`.
 
 * ``msnoise``: the look of the MSNoise diagrams: navy, orange and teal first,
   bold titles on the left (:func:`subtitle` adds the muted line under them),
@@ -38,7 +39,7 @@ _CYCLE_DARK = ["#7CC4E0", "#F4C04E", "#5ED3C8", "#F06AA8",
 # backgrounds. Every cycle was checked with a colour-vision-deficiency
 # validator: OKLCH lightness in the band of its background (0.43–0.78 on
 # white, 0.48–0.70 on dark), chroma ≥ 0.10, ≥ 3:1 contrast, adjacent pairs
-# ΔE ≥ 12 (msnoise), 14 (bright), 8.7 (msnoise dark), 13 (bright dark) for
+# ΔE ≥ 12 (msnoise), 14 (bright), 8.7 (msnoise_dark), 13 (bright dark) for
 # protan / deutan / tritan readers.
 NAVY, TEAL, ORANGE = "#2D5394", "#059488", "#CC6C25"
 _CYCLE_MSNOISE = [NAVY, ORANGE, TEAL, "#B5820C", "#A53C75", "#3E8EC1", "#418E47",
@@ -71,7 +72,7 @@ def _common(fg, muted, grid, bg, cycle):
 
 
 def _msnoise_rc(cycle, surface, cmap):
-    """rcParams of the msnoise themes: one *cycle* on one *surface*."""
+    """rcParams of the MSNoise themes: one *cycle* on one *surface*."""
     from cycler import cycler
     bg, ink, muted, grid, pale = surface
     return {
@@ -109,26 +110,89 @@ def _msnoise_rc(cycle, surface, cmap):
     }
 
 
+# ── colour maps, computed in OKLab (Ottosson 2020) ─────────────────────────
+# Perceptual rules (Kovesi 2015, Crameri et al. 2020): lightness changes
+# evenly along the map; a diverging map has two arms of the same lightness and
+# chroma at the same distance from its centre, a neutral (grey) centre, and
+# hues that stay apart for colour-blind readers (blue against orange or red,
+# never red against green).
+
+def _oklch_to_srgb(L, C, H):
+    """sRGB (0–1, rows) of OKLCH colours; chroma reduced until in gamut."""
+    import numpy as np
+    m1 = np.array([[4.0767416621, -3.3077115913, 0.2309699292],
+                   [-1.2684380046, 2.6097574011, -0.3413193965],
+                   [-0.0041960863, -0.7034186147, 1.7076147010]])
+    out = []
+    for l_, c_, h_ in zip(np.atleast_1d(L), np.atleast_1d(C), np.atleast_1d(H)):
+        for _ in range(80):
+            a, b = c_ * np.cos(np.radians(h_)), c_ * np.sin(np.radians(h_))
+            lms = np.array([l_ + 0.3963377774 * a + 0.2158037573 * b,
+                            l_ - 0.1055613458 * a - 0.0638541728 * b,
+                            l_ - 0.0894841775 * a - 1.2914855480 * b]) ** 3
+            lin = m1 @ lms
+            if lin.min() >= -1e-6 and lin.max() <= 1 + 1e-6:
+                break
+            c_ *= 0.97
+        lin = np.clip(lin, 0, 1)
+        out.append(np.where(lin <= 0.0031308, 12.92 * lin,
+                            1.055 * lin ** (1 / 2.4) - 0.055))
+    return np.clip(np.array(out), 0, 1)
+
+
+def _sequential(l0, l1, c, h0, h1, n=256):
+    """Lightness linear from *l0* to *l1*; chroma *c* tapering at the light end;
+    hue turning from *h0* to *h1*."""
+    import numpy as np
+    s = np.linspace(0, 1, n)
+    L = l0 + (l1 - l0) * s
+    light = np.where(l1 < l0, 1 - s, s)                    # 1 at the light end
+    C = c * (1 - 0.85 * light ** 3)
+    return _oklch_to_srgb(L, C, h0 + (h1 - h0) * s)
+
+
+def _diverging(h_neg, h_pos, l_end, l_mid, c, n=256):
+    """Two arms from a neutral centre (lightness *l_mid*, chroma 0) to ends of
+    lightness *l_end* and chroma *c*: symmetric, lightness linear in data."""
+    import numpy as np
+    s = np.linspace(-1, 1, n)
+    d = np.abs(s)
+    L = l_mid + (l_end - l_mid) * d
+    C = c * np.minimum(1.0, d * 1.6)                       # grey only near 0
+    H = np.where(s < 0, h_neg, h_pos)
+    return _oklch_to_srgb(L, C, H)
+
+
+_CMAPS = {
+    # light backgrounds: low = light
+    "msnoise": lambda: _sequential(0.97, 0.28, 0.13, 235, 265),
+    # end lightness and chroma: the most both hues reach in sRGB (equal ends)
+    "msnoise_div": lambda: _diverging(255, 55, 0.48, 0.96, 0.115),      # blue / orange
+    "msnoise_rdbu": lambda: _diverging(255, 25, 0.42, 0.96, 0.135),     # blue / red
+    # dark backgrounds: low = dark, the centre dark grey
+    "msnoise_dark": lambda: _sequential(0.24, 0.95, 0.13, 265, 235),
+    "msnoise_div_dark": lambda: _diverging(255, 55, 0.75, 0.30, 0.125),
+    "msnoise_rdbu_dark": lambda: _diverging(255, 25, 0.75, 0.30, 0.125),
+}
+
+
 def _register_cmaps():
-    """``msnoise`` (sequential: near white → navy → deep navy),
-    ``msnoise_div`` (diverging: navy, light grey, orange) and their versions
-    for dark backgrounds (``msnoise_dark``, ``msnoise_div_dark``), once per
-    session."""
+    """Register the MSNoise colour maps (and their ``_r``) once per session:
+    ``msnoise`` (sequential), ``msnoise_div`` (blue / orange), ``msnoise_rdbu``
+    (blue / red) and their ``_dark`` versions."""
     import matplotlib as mpl
-    from matplotlib.colors import LinearSegmentedColormap
-    maps = {
-        "msnoise": ["#F4F7FD", "#C9D8EE", "#7FA0CF", NAVY, "#13284A"],
-        "msnoise_div": ["#13284A", NAVY, "#9FB3D6", "#EFEFEF", "#E9B48A", ORANGE,
-                        "#7A3A0E"],
-        # dark backgrounds: low values dark, high values light; grey midpoint
-        "msnoise_dark": ["#18212C", "#213A5E", "#3D6BAE", "#7FA6E0", "#DCE7F7"],
-        "msnoise_div_dark": ["#B9CCF0", "#6892D9", "#2E4A75", "#383838", "#7A4420",
-                             "#E07E3B", "#F6C9A4"],
-    }
-    for name, colours in maps.items():
-        for n, c in ((name, colours), (name + "_r", colours[::-1])):
-            if n not in mpl.colormaps:
-                mpl.colormaps.register(LinearSegmentedColormap.from_list(n, c, N=256))
+    from matplotlib.colors import ListedColormap
+    for name, make in _CMAPS.items():
+        if name in mpl.colormaps:
+            continue
+        rgb = make()
+        mpl.colormaps.register(ListedColormap(rgb, name=name))
+        mpl.colormaps.register(ListedColormap(rgb[::-1], name=name + "_r"))
+
+
+def reversed_cmap(name):
+    """Name of the reversed colour map *name* (``"x"`` ↔ ``"x_r"``)."""
+    return name[:-2] if name.endswith("_r") else name + "_r"
 
 
 def subtitle(ax, text, title=None):
@@ -171,6 +235,54 @@ def _themes():
 THEMES = ("msnoise", "msnoise_bright", "msnoise_dark", "msnoise_bright_dark",
           "light", "dark", "paper", "matplotlib")
 
+# Style tokens: the roles the plot modules ask for (like CSS variables), per
+# theme. ``tok(name)`` returns the value for the current theme; the plots use
+# tokens (and "C0", "C1"… for series), never literal colours, so every MSNoise
+# figure follows the theme.
+#   ink    text, wiggles, the main line          muted  secondary lines, axes, zero lines
+#   faint  background traces, quantile bands     rule   grid, thin separators
+#   paper  background
+#   fill   shaded spans (reference period…)       alert  flagged / downweighted values, breaks
+#   day, night   shading of daytime / night-time hours
+#   seq, div, cyclic   colour maps: magnitude, ±-around-0, angles / hours
+_TOK_LIGHT = dict(ink="#1C2733", muted="#555E6D", faint="#B4BECA", rule="#E6EBF1",
+                  paper="#FFFFFF",
+                  fill="#E8F0FA", day="#FBF3D9", night="#E3ECF8", seq="msnoise",
+                  div="msnoise_div", cyclic="twilight")
+_TOK_DARK = dict(ink="#E5E9F0", muted="#9AA5B3", faint="#4C5868", rule="#26313F",
+                 paper="#131A22",
+                 fill="#1E2A3A", day="#2E2A1C", night="#1A2740", seq="msnoise_dark",
+                 div="msnoise_div_dark", cyclic="twilight_shifted")
+_TOKENS = {
+    "msnoise": {**_TOK_LIGHT, "alert": "#C2185B"},
+    "msnoise_bright": {**_TOK_LIGHT, "alert": "#E23639", "div": "msnoise_rdbu"},
+    "msnoise_dark": {**_TOK_DARK, "alert": "#F06292"},
+    "msnoise_bright_dark": {**_TOK_DARK, "alert": "#F74D4B", "div": "msnoise_rdbu_dark"},
+    "light": {**_TOK_LIGHT, "alert": "#B8326E", "seq": "viridis", "div": "RdBu_r"},
+    "dark": {**_TOK_DARK, "alert": "#F06AA8", "seq": "viridis", "div": "RdBu_r"},
+    "paper": {**_TOK_LIGHT, "ink": "#000000", "muted": "#333333", "alert": "#B8326E",
+              "seq": "viridis", "div": "RdBu_r"},
+    "matplotlib": dict(ink="black", muted="0.45", faint="0.75", rule="#E0E0E0", paper="white",
+                       fill="0.92", day="#FFFACD", night="#CCE5FF", alert="C3",
+                       seq="viridis", div="RdBu_r", cyclic="twilight"),
+}
+_current = ["matplotlib"]
+
+
+def tok(name):
+    """Value of style token *name* (``ink``, ``muted``, ``faint``, ``rule``, ``paper``,
+    ``fill``, ``alert``, ``day``, ``night``, ``seq``, ``div``, ``cyclic``)
+    for the current theme. ``ink`` and ``paper`` follow the live rcParams, so
+    a figure made in a ``with use_theme(...)`` block gets that theme."""
+    import matplotlib as mpl
+    if name == "ink":
+        return mpl.rcParams["text.color"]
+    if name == "paper":
+        return paper()
+    if name in ("seq", "div", "cyclic"):
+        _register_cmaps()
+    return _TOKENS[_current[0]][name]
+
 
 def theme_rc(name):
     """The ``rcParams`` of theme *name* as a dict (``{}`` for ``matplotlib``)."""
@@ -190,15 +302,23 @@ def set_theme(name="light"):
     mpl.rcParams["backend"] = backend     # rcdefaults would reset it
     _register_cmaps()
     mpl.rcParams.update(rc)
+    # saved figures keep their own background (a dark figure saved after its
+    # theme block stays dark)
+    mpl.rcParams["savefig.facecolor"] = "auto"
+    _current[0] = name
 
 
 @contextmanager
 def use_theme(name="light"):
     """``with use_theme("dark"):`` applies theme *name* inside the block only."""
     import matplotlib as mpl
+    previous = _current[0]
     with mpl.rc_context():
         set_theme(name)
-        yield
+        try:
+            yield
+        finally:
+            _current[0] = previous
 
 
 def ink():

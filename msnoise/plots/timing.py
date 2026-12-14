@@ -171,7 +171,6 @@ def main(mov_stackid=None, dttname="m", components="ZZ",
         ax.plot(t, median_ts, label="median", lw=1.5, linestyle="--")
 
         ax.set_ylabel("dv/v (%)")
-        ax.grid(True)
         ax.xaxis.set_major_formatter(DateFormatter("%Y-%m-%d"))
         stack_label = "%s_%s" % (mov_stack[0], mov_stack[1])
 

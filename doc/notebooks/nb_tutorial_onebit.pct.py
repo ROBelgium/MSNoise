@@ -43,6 +43,7 @@ of its harmonics, the order of filtering and one-bit, and the effect on dv/v.
 import os
 import numpy as np
 import matplotlib.pyplot as plt
+from msnoise.plots.theme import tok
 from scipy.signal import butter, sosfiltfilt, fftconvolve, hilbert
 from scipy.fft import rfft, irfft, next_fast_len
 
@@ -111,16 +112,16 @@ rho = xcorr(x, x, ml)
 c1 = onebit(x, x, ml)
 fig, ax = plt.subplots(1, 2, figsize=(12, 3.8), gridspec_kw=dict(width_ratios=[1.6, 1]))
 ax[0].plot(lags, rho, "k", lw=1, label="classical (ACF)")
-ax[0].plot(lags, c1, "tab:red", lw=2.5, alpha=0.5, label="one-bit, measured")
+ax[0].plot(lags, c1, tok("alert"), lw=2.5, alpha=0.5, label="one-bit, measured")
 ax[0].plot(lags, 2 / np.pi * np.arcsin(rho), "k:", lw=1.2, label=r"$\frac{2}{\pi}\arcsin\rho$ (theory)")
 ax[0].set(xlim=(0, 6), xlabel="lag (s)", title="autocorrelation of 0.3–1.5 Hz Gaussian noise")
-ax[0].legend(fontsize=8)
+ax[0].legend()
 r = np.linspace(-1, 1, 201)
-ax[1].plot(rho, c1, ".", ms=3, color="tab:red", label="measured, every lag")
+ax[1].plot(rho, c1, ".", ms=3, color=tok("alert"), label="measured, every lag")
 ax[1].plot(r, 2 / np.pi * np.arcsin(r), "k", lw=1, label=r"$\frac{2}{\pi}\arcsin\rho$")
 ax[1].plot(r, 2 / np.pi * r, "k:", lw=1, label=r"$\frac{2}{\pi}\rho$ (linear)")
 ax[1].set(xlabel=r"classical $\rho$", ylabel="one-bit", aspect="equal")
-ax[1].legend(fontsize=8)
+ax[1].legend()
 fig.tight_layout()
 savefig(fig, "ob1_arcsine.png")
 plt.show()
@@ -212,14 +213,14 @@ def law(N, s1):
 s_cc = curve_fit(law, Ns, r_cc, p0=[0.2])[0][0]
 s_ob = curve_fit(law, Ns, r_ob, p0=[0.2])[0][0]
 fig, ax = plt.subplots(figsize=(7, 3.8))
-ax.semilogx(Ns, r_cc, "o", ms=4, color="k", label=f"classical, one-window SNR {s_cc:.3f}")
-ax.semilogx(Ns, r_ob, "s", ms=4, color="tab:red", label=f"one-bit (in band), {s_ob:.3f}")
+ax.semilogx(Ns, r_cc, "o", ms=4, color=tok("ink"), label=f"classical, one-window SNR {s_cc:.3f}")
+ax.semilogx(Ns, r_ob, "s", ms=4, color=tok("alert"), label=f"one-bit (in band), {s_ob:.3f}")
 NN = np.logspace(0, np.log10(1500), 100)
 ax.semilogx(NN, law(NN, s_cc), "k", lw=0.8)
-ax.semilogx(NN, law(NN, s_ob), "tab:red", lw=0.8)
+ax.semilogx(NN, law(NN, s_ob), tok("alert"), lw=0.8)
 ax.set(xlabel="N windows (10 min)", ylabel="corr(stack, truth)",
        title=f"efficiency η = {s_ob / s_cc:.2f}: one-bit needs {(s_cc / s_ob) ** 2:.1f}× the windows")
-ax.legend(fontsize=8)
+ax.legend()
 fig.tight_layout()
 savefig(fig, "ob2_efficiency.png")
 plt.show()
@@ -275,13 +276,13 @@ for a_, name in zip(ax, SHOW):
     a_.plot(lags, s, "k", lw=0.7)
     a_.set_title(name + " (one day, 48 × 30 min)", loc="left", fontsize=9)
 a_ = ax[3]
-a_.plot(lags, pred_lin, color="tab:blue", lw=0.7, label=r"linear part $\frac{2}{\pi}\rho$")
-a_.plot(lags, pred_all - pred_lin, color="tab:red", lw=0.7, label=r"non-linear part $\frac{2}{\pi}(\arcsin\rho-\rho)$")
+a_.plot(lags, pred_lin, color="C0", lw=0.7, label=r"linear part $\frac{2}{\pi}\rho$")
+a_.plot(lags, pred_all - pred_lin, color=tok("alert"), lw=0.7, label=r"non-linear part $\frac{2}{\pi}(\arcsin\rho-\rho)$")
 a_.set_title("arcsine law applied to the broadband CCF, band-passed 0.5–2 Hz", loc="left", fontsize=9)
 a_.legend(fontsize=8, loc="upper right")
 for a_ in ax:
-    a_.axvline(-4, color="tab:orange", ls="--", lw=0.8)
-    a_.axvline(7, color="tab:green", ls="--", lw=0.8)
+    a_.axvline(-4, color="C1", ls="--", lw=0.8)
+    a_.axvline(7, color="C2", ls="--", lw=0.8)
 ax[-1].set(xlim=(-30, 40), xlabel="lag (s); orange: microseism (−4 s), green: 0.5–2 Hz Green's function (+7 s)")
 fig.tight_layout()
 savefig(fig, "ob3_harmonics.png")
@@ -315,15 +316,15 @@ for g_ in gammas:
     amax.append(np.mean(a__))
 aa = np.linspace(0, 1, 101)
 fig, ax = plt.subplots(figsize=(7, 3.8))
-ax.plot(amax, meas3, "o", color="tab:red", label="3rd harmonic, measured")
-ax.plot(aa, [abs(harmonic_coef(v, 3)) for v in aa], color="tab:red", lw=1, label=r"theory $c_3(a)$")
-ax.plot(amax, meas5, "s", color="tab:purple", label="5th harmonic, measured")
-ax.plot(aa, [abs(harmonic_coef(v, 5)) for v in aa], color="tab:purple", lw=1, label=r"theory $c_5(a)$")
+ax.plot(amax, meas3, "o", color=tok("alert"), label="3rd harmonic, measured")
+ax.plot(aa, [abs(harmonic_coef(v, 3)) for v in aa], color=tok("alert"), lw=1, label=r"theory $c_3(a)$")
+ax.plot(amax, meas5, "s", color="C7", label="5th harmonic, measured")
+ax.plot(aa, [abs(harmonic_coef(v, 5)) for v in aa], color="C7", lw=1, label=r"theory $c_5(a)$")
 ax.plot(aa, 2 / np.pi * aa ** 3 / 24, "k:", lw=1, label=r"leading term $\frac{2}{\pi}\frac{a^3}{24}$")
 ax.set(xlabel="a: peak of the microseism CCF in one window", ylabel="harmonic amplitude",
        title="harmonics grow as $a^3$, $a^5$: only strong coherent sources ring")
 # (the 5th-harmonic band also catches the edges of the 3rd and 7th: measured > theory at large a)
-ax.legend(fontsize=8)
+ax.legend()
 fig.tight_layout()
 savefig(fig, "ob4_harmonic_vs_a.png")
 plt.show()
@@ -351,8 +352,8 @@ for i, name in enumerate(names):
     corr = np.corrcoef(s, classical)[0, 1]
     arrival = np.abs(s[sel4]).max() / np.abs(s).max()        # spurious −4 s arrival, relative
     print(f"{name:30s} corr with classical {corr:.2f};  arrival at −4 s / max {arrival:.2f}")
-ax.axvline(-4, color="tab:orange", ls="--", lw=0.8)
-ax.axvline(7, color="tab:green", ls="--", lw=0.8)
+ax.axvline(-4, color="C1", ls="--", lw=0.8)
+ax.axvline(7, color="C2", ls="--", lw=0.8)
 ax.set(xlim=(-30, 40), yticks=[], xlabel="lag (s)", title="one day, 0.5–2 Hz, normalised")
 ax.legend(fontsize=8, loc="upper right")
 fig.tight_layout()
@@ -427,11 +428,11 @@ for col, case in enumerate((CASES[2], CASES[3])):
   for a_, name in zip(ax[:, col], SHOW):
     X = res[case[0]][name]
     for j in range(0, 30, 3):
-        a_.plot(lags, X[j] / np.abs(X[j]).max() + 1.5 * j / 3, lw=0.5, color="0.3" if j < 15 else "tab:red")
+        a_.plot(lags, X[j] / np.abs(X[j]).max() + 1.5 * j / 3, lw=0.5, color=tok("muted") if j < 15 else tok("alert"))
     a_.set_title(f"{name} — {case[0]}", loc="left", fontsize=8)
     a_.set_yticks([])
-    a_.axvline(case[3], color="tab:orange", ls="--", lw=0.8)
-    a_.axvline(7, color="tab:green", ls="--", lw=0.8)
+    a_.axvline(case[3], color="C1", ls="--", lw=0.8)
+    a_.axvline(7, color="C2", ls="--", lw=0.8)
 for a_ in ax[-1]:
     a_.set(xlim=(-40, 40), xlabel="lag (s)")
 fig.tight_layout()
@@ -502,11 +503,11 @@ meas = bp(OB.mean(0), BAND)
 inv = bp(np.sin(np.pi / 2 * OB).mean(0), BAND)
 
 fig, ax = plt.subplots(2, 2, figsize=(13, 7))
-ax[0, 0].hist(a_real, bins=40, color="0.4")
+ax[0, 0].hist(a_real, bins=40, color=tok("muted"))
 ax[0, 0].set(xlabel="a: microseism peak of ρ in one 30-min window", ylabel="windows",
              title=f"median a = {np.median(a_real):.2f}; 3rd harmonic $c_3$ ≈ {harmonic_coef(np.median(a_real), 3):.1e}")
 idx = np.random.default_rng(0).choice(RHO.size, 20000, replace=False)
-ax[0, 1].plot(RHO.ravel()[idx], OB.ravel()[idx], ".", ms=1, color="tab:red", alpha=0.5)
+ax[0, 1].plot(RHO.ravel()[idx], OB.ravel()[idx], ".", ms=1, color=tok("alert"), alpha=0.5)
 r = np.linspace(-1, 1, 201)
 ax[0, 1].plot(r, 2 / np.pi * np.arcsin(r), "k", lw=1)
 lim = np.abs(RHO).max() * 1.1
@@ -518,12 +519,12 @@ parts = {"one-bit broadband, measured": meas,
 for name, v in parts.items():
     ax[1, 0].plot(lags, v, lw=0.7, label=name)
 ax[1, 0].set(xlim=(-60, 60), xlabel="lag (s)", title="14-day stack, 0.5–2 Hz")
-ax[1, 0].legend(fontsize=8)
+ax[1, 0].legend()
 cin = CCB.mean(0)
 ax[1, 1].plot(lags, cin / np.abs(cin).max(), "k", lw=0.7, label="classical, in band")
-ax[1, 1].plot(lags, meas / np.abs(meas).max() + 2, "tab:red", lw=0.7, label="one-bit broadband")
+ax[1, 1].plot(lags, meas / np.abs(meas).max() + 2, tok("alert"), lw=0.7, label="one-bit broadband")
 ax[1, 1].set(xlim=(-60, 60), yticks=[], xlabel="lag (s)", title="normalised stacks")
-ax[1, 1].legend(fontsize=8)
+ax[1, 1].legend()
 fig.tight_layout()
 savefig(fig, "ob7_real.png")
 plt.show()
@@ -564,11 +565,11 @@ ax[1].semilogy(lags, env(lin_a), lw=0.8, label=r"linear part $\frac{2}{\pi}\rho$
 ax[1].semilogy(lags, env(non_a), lw=0.8, label="non-linear part (ringing of the microseism)")
 ax[1].semilogy(lags, env(meas_a), "k", lw=0.5, alpha=0.6, label="one-bit broadband, measured")
 inv_a = bp(np.sin(np.pi / 2 * OBA).mean(0), BAND)
-ax[1].semilogy(lags, env(inv_a), color="tab:green", lw=0.6, label="one-bit broadband + inverse")
-ax[1].axvline(5, color="0.5", ls="--", lw=0.8)
+ax[1].semilogy(lags, env(inv_a), color="C2", lw=0.6, label="one-bit broadband + inverse")
+ax[1].axvline(5, color=tok("muted"), ls="--", lw=0.8)
 ax[1].set(xlim=(0, 40), ylim=(1e-5, 0.2), xlabel="lag (s); dashed: cc.ac_minlag = 5 s",
           title="JRC2 one-bit broadband ACF, 0.5–2 Hz, 14 days (envelopes)")
-ax[1].legend(fontsize=8)
+ax[1].legend()
 fig.tight_layout()
 savefig(fig, "ob8_ac.png")
 plt.show()
@@ -655,7 +656,7 @@ print(T7.pivot_table(index=["one_bit_on", "analysis"], columns="window",
 fig, ax = plt.subplots(1, 3, figsize=(15, 4), sharey=True)
 for a_, wname in zip(ax, WINS):
     sub = T7[(T7.window == wname) & (T7.analysis == "0.5–2 Hz")]
-    a_.bar(range(len(sub)), sub.corr_with_classical, color="0.5")
+    a_.bar(range(len(sub)), sub.corr_with_classical, color=tok("muted"))
     a_.set_xticks(range(len(sub)), sub.one_bit_on, rotation=20, ha="right", fontsize=8)
     a_.set(title=f"{wname}, analysis 0.5–2 Hz", ylim=(-0.2, 1))
 ax[0].set_ylabel("corr with classical 0.5–2 Hz")

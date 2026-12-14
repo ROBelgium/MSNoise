@@ -42,6 +42,7 @@ import tempfile
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from msnoise.plots.theme import tok
 
 from msnoise.demo import metrics, synth
 from msnoise.project import MSNoiseProject
@@ -57,7 +58,7 @@ streams, truth = synth.ambient_records(stations, days, fs=20.0, maxlag=120.0,
 synth.write_sds(streams, os.path.join(work, "SDS"))
 
 fig, ax = plt.subplots(figsize=(10, 2.5))
-ax.step(days, truth_daily, where="post", color="k")
+ax.step(days, truth_daily, where="post", color=tok("ink"))
 ax.set_ylabel("true dv/v (%)")
 fig.tight_layout()
 
@@ -148,7 +149,7 @@ for j, ms in enumerate((("1D", "1D"), ("5D", "1D"))):
             a.plot(labels, meas - (np.nanmean(meas) if i else 0), ".-", lw=.8, label=m)
         a.set_title(f"{ref_name} reference, stacks {ms[0]}/{ms[1]}", loc="left")
         a.set_ylabel("dv/v (%)")
-ax[0, 0].legend(fontsize=8)
+ax[0, 0].legend()
 fig.autofmt_xdate()
 fig.tight_layout()
 

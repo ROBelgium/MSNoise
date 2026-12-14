@@ -34,6 +34,7 @@ from pandas.plotting import register_matplotlib_converters
 from ..core.db import connect, get_logger
 from ..core.stations import get_data_availability, get_stations
 from ..core.workflow import build_movstack_datelist
+from .theme import tok
 
 register_matplotlib_converters()
 
@@ -94,10 +95,13 @@ def main(chan, show=False, outfile=None, loglevel="INFO"):
 
     plt.figure(figsize=(12, 9))
     ax = plt.subplot(gs[0])
-    plt.imshow(matrix, interpolation="none", aspect='auto', cmap='bwr',
-               vmin=-1, vmax=1, extent=(date2num(start), date2num(end),
+    from matplotlib.colors import ListedColormap, to_hex
+    present = ListedColormap([tok("fill"), to_hex("C0")])      # 0: missing, 1: data
+    plt.imshow(matrix, interpolation="none", aspect='auto', cmap=present,
+               vmin=0, vmax=1, extent=(date2num(start), date2num(end),
                                         0, ngroups),
                origin='lower')
+    plt.grid(False)                     # no grid over an image
 
     plt.yticks(np.arange(ngroups)+0.5, sorted(data.groups.keys()))
     ax.xaxis.set_major_locator(
@@ -107,14 +111,12 @@ def main(chan, show=False, outfile=None, loglevel="INFO"):
         matplotlib.dates.DateFormatter('%Y-%m-%d')
     )
     plt.gcf().autofmt_xdate()
-    plt.grid()
 
     ax = plt.subplot(gs[1], sharex=ax)
     plt.plot(datelist, np.sum(matrix, axis=0))
     ax.set_ylim((-0.1, np.amax(np.sum(matrix, axis=0))+0.1))
     plt.ylabel('N stations')
     plt.gcf().autofmt_xdate()
-    plt.grid()
     plt.tight_layout()
     if outfile:
         if outfile.startswith("?"):

@@ -21,7 +21,7 @@ Options
 .. include:: /clickhelp/msnoise-cc-dtt-plot-mwcs-dtt-day.rst
 """
 
-from .theme import ink
+from .theme import ink, tok
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -100,15 +100,22 @@ def main(sta1, sta2, filterid=1, components="ZZ", day=None,
         logger.error(f"MWCS FILE DOES NOT EXIST: {fp}")
         return
 
-    import numpy as _np
-    _day_mask = _np.array(
-        [str(t)[:10] == day for t in mwcs_all.MWCS.coords["times"].values]
-    )
-    if not _day_mask.any():
-        logger.error(f"No MWCS data found for day {day}")
+    import pandas as pd
+    times = pd.DatetimeIndex(mwcs_all.MWCS.coords["times"].values)
+    # DAY: a date (the first window of that day) or a time (that window);
+    # moving stacks shorter than a day have several windows per day
+    if len(str(day)) > 10:
+        chosen = times[times == pd.Timestamp(day)]
+    else:
+        chosen = times[times.strftime("%Y-%m-%d") == str(day)]
+    if not len(chosen):
+        logger.error(f"No MWCS data found for {day}")
         return
-
-    _mwcs_day = mwcs_all.MWCS.isel(times=_day_mask)
+    if len(chosen) > 1:
+        logger.info(f"{len(chosen)} windows on {day}: plotting {chosen[0]} "
+                    f"(give DAY as YYYY-MM-DDTHH:MM for another)")
+    when = chosen[0]
+    _mwcs_day = mwcs_all.MWCS.sel(times=when)
     t   = _mwcs_day.coords["taxis"].values.astype(float)
     dt  = _mwcs_day.sel(keys="M").values.squeeze()
     err = _mwcs_day.sel(keys="EM").values.squeeze()
@@ -124,25 +131,23 @@ def main(sta1, sta2, filterid=1, components="ZZ", day=None,
     ax.scatter(t, dt, zorder=3, label="MWCS dt")
     ax.errorbar(t, dt, yerr=err, linestyle="None", alpha=0.5)
 
-    ax.axvspan(-maxlag2, -minlag, alpha=0.15, color="b", label="regression window")
-    ax.axvspan( minlag,  maxlag2, alpha=0.15, color="b")
+    ax.axvspan(-maxlag2, -minlag, color=tok("fill"), label="regression window")
+    ax.axvspan(minlag, maxlag2, color=tok("fill"))
 
     xline = np.linspace(-maxlag, maxlag, 200)
     if dtt_all is not None:
-        _dtt_mask = _np.array(
-            [str(t)[:10] == day for t in dtt_all.DTT.coords["times"].values]
-        )
-        if _dtt_mask.any():
-            _dtt_day = dtt_all.DTT.isel(times=_dtt_mask)
-            M   = float(_dtt_day.sel(keys="m").values[0])
-            M0  = float(_dtt_day.sel(keys="m0").values[0])
-            A   = float(_dtt_day.sel(keys="a").values[0])
-            EM  = float(_dtt_day.sel(keys="em").values[0])
-            EM0 = float(_dtt_day.sel(keys="em0").values[0])
+        dtt_times = pd.DatetimeIndex(dtt_all.DTT.coords["times"].values)
+        if (dtt_times == when).any():
+            _dtt_day = dtt_all.DTT.sel(times=when)
+            M   = float(_dtt_day.sel(keys="m"))
+            M0  = float(_dtt_day.sel(keys="m0"))
+            A   = float(_dtt_day.sel(keys="a"))
+            EM  = float(_dtt_day.sel(keys="em"))
+            EM0 = float(_dtt_day.sel(keys="em0"))
 
-            ax.plot(xline, M0 * xline,             "r",   label="M0=%.4f" % M0)
-            ax.plot(xline, (M0-EM0) * xline,       "r",   alpha=0.3)
-            ax.plot(xline, (M0+EM0) * xline,       "r",   alpha=0.3)
+            ax.plot(xline, M0 * xline,             "C1", label="M0=%.4f" % M0)
+            ax.plot(xline, (M0-EM0) * xline,       "C1", alpha=0.3)
+            ax.plot(xline, (M0+EM0) * xline,       "C1", alpha=0.3)
             ax.plot(xline, M * xline + A, color=ink(), label="M=%.4f" % M)
             ax.plot(xline, (M-EM) * xline + A, color=ink(), alpha=0.3)
             ax.plot(xline, (M+EM) * xline + A, color=ink(), alpha=0.3)
@@ -151,12 +156,11 @@ def main(sta1, sta2, filterid=1, components="ZZ", day=None,
     ax.set_xlabel("Time lag (s)")
     ax.set_ylabel("Delay time dt (s)")
     ax.legend()
-    ax.grid(True, ls="-", lw=0.2)
 
-    title = ("%s – %s  |  comp=%s  |  day=%s\n"
+    title = ("%s – %s  |  comp=%s  |  %s\n"
              "Preprocess %i – CC %i – Filter %i – Stack %i item %i"
              " – MWCS %i – DTT %i") % (
-        sta1, sta2, components, day,
+        sta1, sta2, components, when,
         preprocessid, ccid, filterid, stackid, stackid_item,
         mwcsid, mwcsdttid,
     )

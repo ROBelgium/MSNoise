@@ -24,7 +24,6 @@ Options
 
 import matplotlib.gridspec as gridspec
 import matplotlib.pyplot as plt
-from matplotlib import cm
 from matplotlib.dates import date2num, AutoDateFormatter, AutoDateLocator
 import numpy as np
 
@@ -32,7 +31,7 @@ from ..core.db import connect, get_logger
 from ..core.stations import check_stations_uniqueness, get_interstation_distance, get_station
 from ..results import MSNoiseResult
 from . import finish
-from .theme import ink
+from .theme import ink, tok
 
 def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1,
          stackid_item=1, refstackid=1, mwcsid=1, mwcsdttid=1,
@@ -99,7 +98,7 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1,
 
     def plot_lags(mn, mx):
         for v in (mn, -mn, mx, -mx):
-            plt.axhline(v, c="g", lw=0.8)
+            plt.axhline(v, c=tok("muted"), lw=0.8)
 
     logger.info(f"Loading MWCS for {sta1}-{sta2} comp={components} mov_stack={mov_stack} lineage={'/'.join(result.lineage_names)}")
 
@@ -122,14 +121,14 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1,
 
     ax1 = plt.subplot(gs[0])
     im = plt.imshow(_alldt.values.T, extent=xextent, aspect="auto",
-                    interpolation="none", origin="lower", cmap=cm.seismic)
+                    interpolation="none", origin="lower", cmap=tok("div"))
+    plt.grid(False)                     # no grid over an image
     cscale = np.nanpercentile(np.abs(_alldt.values), 99) or 1.0   # > 0, symmetric
     im.set_clim(-cscale, cscale)
     cb = plt.colorbar()
     cb.set_label("dt (s)")
     plt.ylabel("Lag Time (s)")
     plt.axhline(0, lw=0.5, c=ink())
-    plt.grid()
     title = ("%s : %s  |  %s\n"
              "Preprocess %i – CC %i – Filter %i – Stack %i – REF Stack %i - MWCS %i  |  "
              "mov_stack=%s_%s\n Reference lines from (future) MWCS-DTT %i") % (
@@ -143,24 +142,23 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1,
 
     plt.subplot(gs[1], sharey=ax1)
     plt.plot(_alldt.mean("times").values, _taxis, c=ink())
-    plt.grid()
     plot_lags(minlag, maxlag2)
     # dtt_maxdtt is |dt/t| (a fraction): the dt limit grows with the lag
     _lag = np.abs(np.asarray(_taxis, dtype=float))
-    plt.plot(-maxDt * _lag, _taxis, c="r", ls="--")
-    plt.plot(maxDt * _lag, _taxis, c="r", ls="--")
+    plt.plot(-maxDt * _lag, _taxis, c=tok("alert"), ls="--")
+    plt.plot(maxDt * _lag, _taxis, c=tok("alert"), ls="--")
     plt.xlabel("dt (s)")
     plt.ylabel("Lag Time (s)")
 
     ax2 = plt.subplot(gs[2], sharex=ax1, sharey=ax1)
     plt.imshow(_allcoh.values.T, extent=xextent, aspect="auto",
-               interpolation="none", origin="lower", cmap="hot",
+               interpolation="none", origin="lower", cmap=tok("seq"),
                vmin=minCoh, vmax=1)
+    plt.grid(False)
     cb = plt.colorbar()
     cb.set_label("mean coherence")
     plt.ylabel("Lag Time (s)")
     plt.axhline(0, lw=0.5, c=ink())
-    plt.grid()
     locator = AutoDateLocator()
     ax2.xaxis.set_major_locator(locator)
     ax2.xaxis.set_major_formatter(AutoDateFormatter(locator))
@@ -172,10 +170,9 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1,
     _m = _allcoh.mean("times").values
     _s = _allcoh.std("times").values
     plt.plot(_m, _taxis, c=ink())
-    plt.fill_betweenx(_taxis, _m - _s, _m + _s, color="silver")
-    plt.grid()
+    plt.fill_betweenx(_taxis, _m - _s, _m + _s, color=tok("faint"))
     plot_lags(minlag, maxlag2)
-    plt.axvline(minCoh, c="r", ls="--")
+    plt.axvline(minCoh, c=tok("alert"), ls="--")
     plt.xlabel("Coherence")
     plt.ylabel("Lag Time (s)")
 

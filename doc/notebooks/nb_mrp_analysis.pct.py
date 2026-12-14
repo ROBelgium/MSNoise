@@ -46,6 +46,7 @@ r"""
 import os
 
 import matplotlib.pyplot as plt
+from msnoise.plots.theme import tok
 import numpy as np
 
 from msnoise.papers import MRP
@@ -88,7 +89,7 @@ keys = sorted(refs)[:40]                     # at most 40 traces
 fig, ax = plt.subplots(figsize=(10, max(3, 0.35 * len(keys))))
 for i, k in enumerate(keys):
     da = refs[k]
-    ax.plot(da.taxis, da / np.abs(da).max() + i, lw=0.6, color="0.2")
+    ax.plot(da.taxis, da / np.abs(da).max() + i, lw=0.6, color=tok("muted"))
 ax.set_yticks(range(len(keys)), [f"{k[0]} {k[1]}" for k in keys], fontsize=7)
 ax.set(xlabel="lag (s)", xlim=(-60, 60), title="/".join(ref_result.lineage_names))
 fig.tight_layout()
@@ -109,7 +110,7 @@ key = sorted(ccfs)[0]
 da = ccfs[key]
 X = da.values / np.nanmax(np.abs(da.values), axis=1, keepdims=True)
 fig, ax = plt.subplots(figsize=(10, 4))
-ax.pcolormesh(da.taxis, da.times, X, cmap="RdBu_r", vmin=-1, vmax=1, shading="auto")
+ax.pcolormesh(da.taxis, da.times, X, cmap=tok("div"), vmin=-1, vmax=1, shading="auto")
 ax.set(xlim=(-60, 60), xlabel="lag (s)", title=f"{key[0]} {key[1]}, moving stack {key[2]}")
 fig.tight_layout()
 plt.show()
@@ -135,7 +136,7 @@ for ax, res in zip(axes[:, 0], dvv_results):
             continue
         k = 1.0 if ds.attrs.get("dvv_unit") == "percent" else 100.0
         ax.plot(ds.times, ds["median"] * k, lw=0.8, label=f"{ptype} {comp}")
-    ax.axhline(0, color="k", lw=0.5)
+    ax.axhline(0, color=tok("ink"), lw=0.5)
     ax.set_ylabel("dv/v (%)")
     ax.set_title(f"{res.lineage_names[2]}, moving stack {first_ms[0]}", loc="left", fontsize=9)
     ax.legend(fontsize=7, ncol=6)
@@ -181,7 +182,7 @@ ds = dvv[keys[-1]]
 k = 1.0 if ds.attrs.get("dvv_unit") == "percent" else 100.0
 if "q05" in ds and "q95" in ds:
     ax[0].fill_between(ds.times, ds["q05"] * k, ds["q95"] * k, color=colors[-1], alpha=0.15)
-ax[0].axhline(0, color="k", lw=0.5)
+ax[0].axhline(0, color=tok("ink"), lw=0.5)
 ax[0].set(ylabel="dv/v (%)", title="UnderVolc, network dv/v (MWCS)")
 ax[0].legend(title="moving stack", ncol=len(keys), fontsize=8)
 ax[1].set(ylabel="pairs")

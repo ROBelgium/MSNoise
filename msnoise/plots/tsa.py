@@ -33,7 +33,7 @@ import numpy as np
 import pandas as pd
 
 from ..core import tsa as T
-from .theme import ink, paper
+from .theme import ink, paper, tok
 
 __all__ = ["DayNightWindow", "timeseries", "clockplot", "hourmap", "gridmap", "dailyplot",
            "seasonal", "calendar", "decomposition", "breaks", "periodogram", "baseline",
@@ -50,8 +50,8 @@ class DayNightWindow:
 
     day_start: float = 7.0
     day_end: float = 19.0
-    day_color: str = "#fffacd"
-    night_color: str = "#cce5ff"
+    day_color: str = None              # None: the theme's "day" / "night" tokens
+    night_color: str = None
     day_alpha: float = 0.15
     night_alpha: float = 0.12
 
@@ -82,7 +82,7 @@ class DayNightWindow:
             return
         for h0, h1, day in self._spans():
             if h1 > h0:
-                fn(h0, h1, self.day_color if day else self.night_color,
+                fn(h0, h1, (self.day_color or tok("day")) if day else (self.night_color or tok("night")),
                    self.day_alpha if day else self.night_alpha)
 
     def shade_hour_axis(self, ax, axis="x") -> None:
@@ -103,7 +103,7 @@ class DayNightWindow:
             for h0, h1, isday in self._spans():
                 if not isday and h1 > h0:
                     ax.axvspan(day + pd.Timedelta(hours=h0), day + pd.Timedelta(hours=h1),
-                               color=self.night_color, alpha=self.night_alpha, zorder=-10, lw=0)
+                               color=self.night_color or tok("night"), alpha=self.night_alpha, zorder=-10, lw=0)
             day += pd.Timedelta("1D")
 
     def shade_polar(self, ax, rmin: float, rmax: float) -> None:
@@ -113,7 +113,7 @@ class DayNightWindow:
         for h0, h1, isday in self._spans():
             if not isday and h1 > h0:
                 th = np.linspace(2 * np.pi * h0 / 24, 2 * np.pi * h1 / 24, 60)
-                ax.fill_between(th, rmin, rmax, color=self.night_color,
+                ax.fill_between(th, rmin, rmax, color=self.night_color or tok("night"),
                                 alpha=self.night_alpha, zorder=-5, lw=0)
 
 
@@ -161,7 +161,7 @@ def _polar_hours(ax):
     ax.set_theta_zero_location("N")
     ax.set_theta_direction(-1)
     ax.set_xticks(np.linspace(0, 2 * np.pi, 24, endpoint=False))
-    ax.set_xticklabels([f"{h}" for h in range(24)], fontsize=8)
+    ax.set_xticklabels([f"{h}" for h in range(24)])
 
 
 def _annotate(ax, annotations):
@@ -194,9 +194,16 @@ def timeseries(s, time_zone="UTC", freq="auto", agg="mean", scale=1.0, unit="", 
     if log:
         ax.set_yscale("log")
     ax.set_ylabel(_label(s, unit))
-    ax.legend(fontsize=8, loc="upper left")
+    ax.legend(loc="upper left")
     fig.autofmt_xdate()
     return _finish(fig, title, show, outfile)
+
+
+def _series_color(j):
+    """Colour *j* of the theme's colour cycle (wraps around)."""
+    import matplotlib as mpl
+    colors = mpl.rcParams["axes.prop_cycle"].by_key()["color"]
+    return colors[j % len(colors)]
 
 
 def clockplot(s, time_zone="UTC", freq="auto", agg="mean", scale=1.0, unit="", split=None,
@@ -208,7 +215,7 @@ def clockplot(s, time_zone="UTC", freq="auto", agg="mean", scale=1.0, unit="", s
                                                     _split(v, split)))
     rmax = float(np.nanpercentile(v.dropna(), 95)) * 1.3 if v.notna().any() else 1
     fig = plt.figure(figsize=(6 * len(parts), 6.2))
-    cmap = plt.get_cmap("tab10")
+    cmap = _series_color
     for k, (lab, p) in enumerate(parts):
         ax = fig.add_subplot(1, len(parts), k + 1, projection="polar")
         tab = T.cycle_table(p, "halfhour", "weekday") if p.notna().any() else pd.DataFrame()
@@ -225,7 +232,7 @@ def clockplot(s, time_zone="UTC", freq="auto", agg="mean", scale=1.0, unit="", s
         _dnw(day_night).shade_polar(ax, 0, rmax)
         ax.set_title(lab, pad=18)
         if k == len(parts) - 1:
-            ax.legend(loc="upper left", bbox_to_anchor=(1.05, 1.0), fontsize=8)
+            ax.legend(loc="upper left", bbox_to_anchor=(1.05, 1.0))
     return _finish(fig, title or f"Median per weekday and hour ({time_zone}) — {_label(s, unit)}",
                    show, outfile)
 
@@ -251,15 +258,14 @@ def hourmap(s, time_zone="UTC", freq="auto", agg="mean", scale=1.0, unit="", log
     ax.set_rorigin(-len(m) / 4)
     ax.set_rmax(len(m))
     ax.grid(color=paper(), alpha=0.5)
-    ax.text(np.pi, -len(m) / 4, m.index[0].strftime("%Y-%m-%d"), ha="center", va="center",
-            fontsize=8)
+    ax.text(np.pi, -len(m) / 4, m.index[0].strftime("%Y-%m-%d"), ha="center", va="center")
     _dnw(day_night).shade_polar(ax, 0, len(m))
     for i, (t, lab) in enumerate((annotations or {}).items()):
         t = pd.Timestamp(t)
         ax.plot(2 * np.pi * (t.hour + t.minute / 60) / 24, (t.normalize() - m.index[0]).days + 0.5,
                 "o", color=f"C{i + 3}", mec=ink(), label=lab)
     if annotations:
-        ax.legend(loc="lower left", bbox_to_anchor=(0, -0.25), fontsize=8)
+        ax.legend(loc="lower left", bbox_to_anchor=(0, -0.25))
     fig.colorbar(pm, ax=ax, orientation="horizontal", shrink=0.8, pad=0.08,
                  label=_label(s, unit))
     return _finish(fig, title or f"Hour map ({time_zone}): radius = days from the centre",
@@ -268,7 +274,7 @@ def hourmap(s, time_zone="UTC", freq="auto", agg="mean", scale=1.0, unit="", log
 
 def gridmap(s, time_zone="UTC", freq="auto", agg="mean", scale=1.0, unit="", log=False,
             annotations=None, day_night=None, ax=None, title=None, show=False, outfile=None,
-            cmap="viridis", center=None):
+            cmap=None, center=None):
     """Grid map: x = date, y = time of day :footcite:p:`Lecocq2020`; any length.
     *center*: diverging colours around this value (e.g. 0 for a change in %)."""
     from matplotlib.colors import LogNorm, TwoSlopeNorm
@@ -283,11 +289,12 @@ def gridmap(s, time_zone="UTC", freq="auto", agg="mean", scale=1.0, unit="", log
     if center is not None:
         a = max(abs(lo - center), abs(hi - center))
         kw = {"norm": TwoSlopeNorm(center, center - a, center + a)}
-        cmap = "RdBu_r" if cmap == "viridis" else cmap
+        cmap = cmap or tok("div")
     elif log and (fin > 0).any():
         kw = {"norm": LogNorm(max(lo, fin[fin > 0].min()), hi)}
     else:
         kw = {"vmin": lo, "vmax": hi}
+    cmap = cmap or tok("seq")
     pm = ax.pcolormesh(x, y, vals, rasterized=True, cmap=cmap, **kw)
     ax.set_yticks(range(0, 25, 3))
     ax.set_ylabel(f"time of day ({time_zone})")
@@ -296,7 +303,7 @@ def gridmap(s, time_zone="UTC", freq="auto", agg="mean", scale=1.0, unit="", log
         t = pd.Timestamp(t)
         ax.plot(t, t.hour + t.minute / 60, "o", color=f"C{i + 3}", mec=paper(), label=lab)
     if annotations:
-        ax.legend(fontsize=8, loc="upper right")
+        ax.legend(loc="upper right")
     fig.autofmt_xdate()
     return _finish(fig, title, show, outfile)
 
@@ -307,7 +314,7 @@ def dailyplot(s, time_zone="UTC", freq="auto", agg="mean", scale=1.0, unit="", s
     dashed from *split*."""
     v = _prep(s, time_zone, freq, agg, scale)
     fig, ax = _new(ax, figsize=(11, 4.5))
-    cmap = plt.get_cmap("tab10")
+    cmap = _series_color
     pre, post = (v, None) if split is None else _split(v, split)
     for part, ls, leg in ((pre, "-", True), (post, "--", False)):
         if part is None or part.dropna().empty:
@@ -323,7 +330,7 @@ def dailyplot(s, time_zone="UTC", freq="auto", agg="mean", scale=1.0, unit="", s
     ax.set_ylabel(_label(s, unit))
     if log:
         ax.set_yscale("log")
-    ax.legend(fontsize=8, ncol=4)
+    ax.legend(ncol=4)
     return _finish(fig, title, show, outfile)
 
 
@@ -389,11 +396,11 @@ def seasonal(s, by="hour", kind="violin", split=None, time_zone="UTC", freq="aut
     ax.set_xlabel(_XLABEL.get(by, by) + (f" ({time_zone})" if by in ("hour", "hour_of_week") else ""))
     ax.set_ylabel(("log10 " if log else "") + _label(s, unit))
     if split is not None:
-        ax.legend(fontsize=8)
+        ax.legend()
     return _finish(fig, title, show, outfile)
 
 
-def calendar(s, agg="median", scale=1.0, unit="", log=False, time_zone="UTC", cmap="viridis",
+def calendar(s, agg="median", scale=1.0, unit="", log=False, time_zone="UTC", cmap=None,
              title=None, show=False, outfile=None):
     """Calendar of the daily *agg*: weeks × weekdays, one row per year (holidays,
     outages, campaigns stand out)."""
@@ -415,11 +422,10 @@ def calendar(s, agg="median", scale=1.0, unit="", log=False, time_zone="UTC", cm
             grid[t.day_of_week, wk] = val
         pm = ax.pcolormesh(np.arange(55), np.arange(8), grid, cmap=cmap, edgecolors=paper(),
                            linewidth=0.5, **kw)
-        ax.set_yticks(np.arange(7) + 0.5, [w[:3] for w in T.WEEKDAYS], fontsize=7)
+        ax.set_yticks(np.arange(7) + 0.5, [w[:3] for w in T.WEEKDAYS])
         ax.invert_yaxis()
         months = pd.date_range(f"{yr}-01-01", f"{yr}-12-31", freq="MS")
-        ax.set_xticks([int(m.strftime("%W")) + 0.5 for m in months], [m.strftime("%b") for m in months],
-                      fontsize=8)
+        ax.set_xticks([int(m.strftime("%W")) + 0.5 for m in months], [m.strftime("%b") for m in months])
         w0, w1 = int(dy.index[0].strftime("%W")), int(dy.index[-1].strftime("%W"))
         ax.set_xlim(max(w0 - 1, 0), min(w1 + 2, 54))
         ax.set_ylabel(str(yr))
@@ -440,8 +446,8 @@ def decomposition(s, trend="7D", seasonal="hour_of_week", log=False, method="med
     for ax, c, txt in zip(axes, ["observed", "trend", "seasonal", "resid"],
                           [lab, f"trend ({trend})", f"seasonal ({seasonal})", "residual"]):
         ax.plot(d.index, d[c], lw=0.6 if c != "trend" else 1.5, color=ink() if c == "trend" else "C0")
-        ax.set_ylabel(txt, fontsize=8)
-    axes[-1].axhline(0, color="0.5", lw=0.8)
+        ax.set_ylabel(txt)
+    axes[-1].axhline(0, color=tok("muted"), lw=0.8)
     fig.autofmt_xdate()
     return _finish(fig, title, show, outfile)
 
@@ -453,16 +459,16 @@ def breaks(s, segments=None, freq="1D", log=False, scale=1.0, unit="", ax=None, 
     seg = segments if segments is not None else T.change_points(v, freq=freq, log=log, **kw)
     d = v.resample(freq).median()
     fig, ax = _new(ax, figsize=(12, 3.8))
-    ax.plot(d.index, d.values, ".", color="0.4", ms=4, label=f"{freq} median")
+    ax.plot(d.index, d.values, ".", color=tok("muted"), ms=4, label=f"{freq} median")
     for i, r in seg.iterrows():
-        ax.plot([r["start"], r["end"]], [r["level"]] * 2, color="C3", lw=2.5,
+        ax.plot([r["start"], r["end"]], [r["level"]] * 2, color=tok("alert"), lw=2.5,
                 label="segment level" if i == 0 else None)
         if i:
-            ax.axvline(r["start"], color="C3", lw=0.8, ls=":")
+            ax.axvline(r["start"], color=tok("alert"), lw=0.8, ls=":")
     if log:
         ax.set_yscale("log")
     ax.set_ylabel(_label(s, unit))
-    ax.legend(fontsize=8)
+    ax.legend()
     fig.autofmt_xdate()
     return _finish(fig, title or f"{len(seg) - 1} break(s): "
                    + ", ".join(str(t.date()) for t in seg["start"].iloc[1:]), show, outfile)
@@ -480,8 +486,8 @@ def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, scal
     fig, (ax, ax2) = plt.subplots(2, 1, figsize=(11, 5.5), sharex=True, layout="constrained",
                                   height_ratios=[3, 1])
     down = f["weight"] < 0.5
-    ax.plot(f.index, f["observed"] * fac, ".", ms=3, color="0.55", label="values")
-    ax.plot(f.index[down], f["observed"][down] * fac, ".", ms=4, color="C3",
+    ax.plot(f.index, f["observed"] * fac, ".", ms=3, color=tok("muted"), label="values")
+    ax.plot(f.index[down], f["observed"][down] * fac, ".", ms=4, color=tok("alert"),
             label="weight < 0.5")
     ax.plot(f.index, f["fitted"] * fac, color="C0", lw=0.8, label="fit")
     base = f["trend"] + f["steps"] + f.get("recoveries", 0.0)
@@ -489,12 +495,10 @@ def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, scal
     ax.plot(f.index, base * fac, color=ink(), lw=2, label=lab_b)
     lab = getattr(s, "name", None) or "value"
     ax.set_ylabel(("log10 " if r["log"] else "") + (f"{lab} [{unit}]" if unit else str(lab)))
-    ax.legend(fontsize=8, ncol=4, loc="upper left")
-    ax.grid(alpha=0.3)
-    ax2.plot(f.index, f["resid"] * fac, ".", ms=2, color="0.4")
+    ax.legend(ncol=4, loc="upper left")
+    ax2.plot(f.index, f["resid"] * fac, ".", ms=2, color=tok("muted"))
     ax2.axhline(0, color=ink(), lw=0.6)
     ax2.set_ylabel("residual")
-    ax2.grid(alpha=0.3)
     b, (lo, hi) = r["slope_per_day"] * 365.25 * fac, (x * 365.25 * fac for x in r["ci95"])
     u = ("log10 units" if r["log"] else unit) or "units"
     t = (f"Huber trend {b:.3g} {u}/year (95 %: {lo:.3g} to {hi:.3g}), "
@@ -531,14 +535,14 @@ def baseline(s, ref, by="hour_of_week", time_zone="UTC", freq="auto", agg="mean"
     fig, axes = plt.subplots(2, 1, figsize=(14, 7), sharex=True,
                              gridspec_kw={"height_ratios": [1, 1.3]})
     d = ch.resample("1D").median()
-    axes[0].axhline(0, color="0.5", lw=0.8)
-    axes[0].axvspan(pd.Timestamp(ref[0]), pd.Timestamp(ref[1]), color="0.9", zorder=-5,
+    axes[0].axhline(0, color=tok("muted"), lw=0.8)
+    axes[0].axvspan(pd.Timestamp(ref[0]), pd.Timestamp(ref[1]), color=tok("fill"), zorder=-5,
                     label="reference")
     axes[0].plot(d.index + pd.Timedelta("12h"), d.values, "o-", ms=3, color=ink(),
                  label="daily median change")
     _annotate(axes[0], annotations)
     axes[0].set_ylabel("change [%]")
-    axes[0].legend(fontsize=8)
+    axes[0].legend()
     gridmap(ch, center=0.0, ax=axes[1], unit="%", day_night=DayNightWindow(0, 24))
     axes[1].set_ylabel(f"time of day ({time_zone})")
     return _finish(fig, title or f"Change from the same {by.replace('_', ' ')} in {ref[0]} – {ref[1]}",
@@ -554,15 +558,15 @@ def hysteresis(x, y, by="month", freq="auto", xlabel="x", ylabel="y", title=None
     df = T.align(x, y, f).dropna()
     fig, ax = plt.subplots(figsize=(6.5, 5.5))
     sc = ax.scatter(df["x"], df["y"], c=(df.index - df.index[0]) / pd.Timedelta("1D"), s=6,
-                    cmap="viridis", alpha=0.6)
+                    cmap=tok("seq"), alpha=0.6)
     ax.plot(np.append(cyc["x"], cyc["x"].iloc[0]), np.append(cyc["y"], cyc["y"].iloc[0]),
-            color="C3", lw=2, label=f"mean {by} cycle")
+            color=tok("ink"), lw=2, label=f"mean {by} cycle")
     ax.annotate("", xy=(cyc["x"].iloc[1], cyc["y"].iloc[1]),
                 xytext=(cyc["x"].iloc[0], cyc["y"].iloc[0]),
-                arrowprops=dict(arrowstyle="->", color="C3", lw=2))
+                arrowprops=dict(arrowstyle="->", color=tok("ink"), lw=2))
     fig.colorbar(sc, ax=ax, label="days")
     ax.set(xlabel=xlabel, ylabel=ylabel)
-    ax.legend(fontsize=8)
+    ax.legend()
     return _finish(fig, title or f"loop area {area:.3g}, y lags x by {lag} {by} step(s)",
                    show, outfile)
 
@@ -576,11 +580,11 @@ def lagcorr(x, y, max_lag="7D", freq="1h", ax=None, title=None, show=False, outf
     h = np.array([t / pd.Timedelta("1h") for t in lc.index])
     ax.plot(h, lc.values, color=ink())
     best = lc.abs().idxmax()
-    ax.axvline(best / pd.Timedelta("1h"), color="C3", ls="--",
+    ax.axvline(best / pd.Timedelta("1h"), color=tok("alert"), ls="--",
                label=f"best lag {best} (r = {lc[best]:.2f})")
-    ax.axhline(0, color="0.5", lw=0.8)
+    ax.axhline(0, color=tok("muted"), lw=0.8)
     ax.set(xlabel="lag of y behind x [h]", ylabel="r")
-    ax.legend(fontsize=8)
+    ax.legend()
     return _finish(fig, title, show, outfile)
 
 
@@ -620,24 +624,24 @@ def _cycle_mesh(ax, table, by, log_freq=True):
         _polar_hours(ax)
     elif by == "weekday":
         ax.set_xticks(2 * np.pi * (np.arange(7) + 0.5) / 7)
-        ax.set_xticklabels([d[:3] for d in WEEKDAYS], fontsize=8)
+        ax.set_xticklabels([d[:3] for d in WEEKDAYS])
     elif by == "month":
         ax.set_xticks(2 * np.pi * (np.arange(12) + 0.5) / 12)
         ax.set_xticklabels(["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"])
     elif by == "hour_of_week":
         ax.set_xticks(2 * np.pi * np.arange(7) * 24 / 168)
-        ax.set_xticklabels([d[:3] for d in WEEKDAYS], fontsize=8)
+        ax.set_xticklabels([d[:3] for d in WEEKDAYS])
     lo = re[0]
     ticks = [x for x in (0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100)
              if f[0] <= x <= f[-1]]
     ax.set_yticks([(np.log10(x) if log_freq else x) - lo for x in ticks])
-    ax.set_yticklabels([f"{x:g} Hz" for x in ticks], fontsize=7)
+    ax.set_yticklabels([f"{x:g} Hz" for x in ticks])
     ax.set_rlabel_position(0)
     return th, re - lo, table
 
 
 def cycle_spectrogram(df, by="hour", agg="median", time_zone="UTC", log_freq=True,
-                      cmap="viridis", unit="", vmin=None, vmax=None, ax=None, title=None,
+                      cmap=None, unit="", vmin=None, vmax=None, ax=None, title=None,
                       show=False, outfile=None):
     """Circular spectrogram (Bowman et al., SSA 2025): angle = position in the
     *by* cycle (time of day, weekday, hour of week, month, day of year), radius =
@@ -653,7 +657,8 @@ def cycle_spectrogram(df, by="hour", agg="median", time_zone="UTC", log_freq=Tru
         ax = fig.add_subplot(projection="polar")
     fig = ax.figure
     th, re, tab = _cycle_mesh(ax, tab, by, log_freq)
-    m = ax.pcolormesh(th, re, tab.values.T, cmap=cmap, vmin=vmin, vmax=vmax, shading="flat")
+    m = ax.pcolormesh(th, re, tab.values.T, cmap=cmap or tok("seq"), vmin=vmin, vmax=vmax,
+                      shading="flat")
     fig.colorbar(m, ax=ax, pad=0.1, shrink=0.7, label=f"{agg} {unit}".strip())
     return _finish(fig, title or f"{agg} per {by} and frequency ({time_zone})", show, outfile)
 

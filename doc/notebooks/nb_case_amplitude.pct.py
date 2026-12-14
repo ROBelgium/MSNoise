@@ -48,6 +48,7 @@ import tempfile
 
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
+from msnoise.plots.theme import tok
 import pandas as pd
 
 from msnoise.demo.data import RIDGECREST, fetch_ridgecrest
@@ -75,7 +76,7 @@ r = MSNoiseResult.from_ids(p.db, amplitude=1)
 
 def shade(ax):
     for t in EVENTS.values():
-        ax.axvline(pd.Timestamp(t), color="tab:red", lw=0.8, alpha=0.7)
+        ax.axvline(pd.Timestamp(t), color=tok("alert"), lw=0.8, alpha=0.7)
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%m-%d"))
 
 
@@ -95,7 +96,7 @@ for b in ssam.band.values:
     ax.semilogy(ssam.times, ssam.sel(band=b), lw=0.7, label=f"{b} Hz")
 shade(ax)
 ax.set(ylabel=f"RSAM, 10 min [{ssam.attrs.get('units', 'counts')}]", title=A)
-ax.legend(fontsize=8)
+ax.legend()
 fig.tight_layout()
 plt.show()
 
@@ -114,11 +115,11 @@ change of the spectral content between the two bands (source or path).
 dsar = r.get_dsar(A, "4.5-8", "8-16")
 daily = dsar.resample(times="1D").median()
 fig, ax = plt.subplots(figsize=(11, 3.2))
-ax.plot(dsar.times, dsar, lw=0.4, color="0.6", label="10 min")
-ax.plot(daily.times + pd.Timedelta("12h"), daily, "o-", color="k", label="daily median")
+ax.plot(dsar.times, dsar, lw=0.4, color=tok("faint"), label="10 min")
+ax.plot(daily.times + pd.Timedelta("12h"), daily, "o-", color=tok("ink"), label="daily median")
 shade(ax)
 ax.set(ylabel="DSAR (4.5–8 / 8–16 Hz)", title=A)
-ax.legend(fontsize=8)
+ax.legend()
 fig.tight_layout()
 plt.show()
 
@@ -136,8 +137,8 @@ ratio; a steady source keeps it constant.
 # %%
 sara = r.get_sara_ratio(A, B, "8-16", window="10min")
 fig, ax = plt.subplots(figsize=(11, 3.2))
-ax.semilogy(sara.times, sara, lw=0.6, color="k")
-ax.axhline(1, color="0.5", ls="--", lw=0.8)
+ax.semilogy(sara.times, sara, lw=0.6, color=tok("ink"))
+ax.axhline(1, color=tok("muted"), ls="--", lw=0.8)
 shade(ax)
 ax.set(ylabel="SARA JRC2 / TOW2, 8–16 Hz")
 fig.tight_layout()
@@ -160,7 +161,7 @@ from msnoise.plots.amplitude import main as plot_amplitude   # noqa: E402
 fig = plot_amplitude(A, plot_type="all", window="10min")
 for ax in fig.axes:
     for t in EVENTS.values():
-        ax.axvline(pd.Timestamp(t), color="tab:red", lw=0.8, alpha=0.7)
+        ax.axvline(pd.Timestamp(t), color=tok("alert"), lw=0.8, alpha=0.7)
 plt.show()
 frac = r.get_noise_class_counts(A)
 frac.columns = [c.split()[0] for c in frac.columns]     # NC1, NC2, …

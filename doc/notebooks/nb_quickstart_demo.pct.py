@@ -72,6 +72,7 @@ import warnings
 
 import pandas as pd
 import matplotlib.pyplot as plt
+from msnoise.plots.theme import tok
 
 from msnoise.project import MSNoiseProject
 from msnoise.demo.data import fetch_testdata
@@ -125,7 +126,7 @@ stack = ccf.mean("times")                 # average the 3 daily stacks
 
 fig, ax = plt.subplots(figsize=(10, 4))
 ax.plot(lag, stack.values, color="C0", lw=1.4)
-ax.axvline(0, color="k", lw=0.8, ls=":")
+ax.axvline(0, color=tok("ink"), lw=0.8, ls=":")
 ax.annotate("zero lag", (0, stack.max()), ha="left", va="bottom", fontsize=9)
 
 dist = result.get_distance(pair)           # km
@@ -170,8 +171,8 @@ for pr in pairs.coords["pair"].values:      # (p is the project)
     ax.plot(t, s["dvv"].values, "o-", ms=4, lw=0.9, alpha=0.8, label=str(pr))
 t = pd.to_datetime(net["times"].values)
 ax.errorbar(t, net["mean"].values, yerr=net["mean_err"].values, fmt="s-",
-            color="k", ms=6, lw=1.6, capsize=3, label="network mean (all pairs)")
-ax.axhline(0, color="k", lw=0.8, ls=":")
+            color=tok("ink"), ms=6, lw=1.6, capsize=3, label="network mean (all pairs)")
+ax.axhline(0, color=tok("ink"), lw=0.8, ls=":")
 ax.set_ylabel("dv/v (%)")
 ax.set_title("dv/v from MWCS dt/t — 0.1–1.0 Hz, 1-day moving stacks", loc="left")
 ax.legend(fontsize=8, ncol=2)

@@ -85,7 +85,7 @@ ax.plot(days, truth, "k", lw=2, label="truth")
 for m, v in est.items():
     ax.plot(days, v, ".-", lw=.8, label=m)
 ax.set_ylabel("dv/v (%)")
-ax.legend(fontsize=8)
+ax.legend()
 fig.tight_layout()
 metrics.compare(truth, demean=False, **est).round(3)
 
@@ -114,7 +114,7 @@ for k, v in spur.items():
 ax[0].set_title("not whitened", loc="left")
 ax[1].set_title("whitened (*_whiten=Y)", loc="left")
 ax[0].set_ylabel("spurious dv/v (%)")
-ax[0].legend(fontsize=8)
+ax[0].legend()
 fig.tight_layout()
 pd.DataFrame({k: {"max |dv/v| (%)": np.abs(v).max(), "RMS (%)": np.sqrt(np.mean(v**2))}
               for k, v in spur.items()}).T.round(3)

@@ -130,7 +130,7 @@ def main(filterid, components, ampli=1, show=True, outfile=None,
         from . import NothingToPlot
         raise NothingToPlot("No reference CCF to plot"
                             + (f" for virtual source {virtual_source!r}" if virtual_source else ""))
-    colors = ['r', 'g', 'b']
+    colors = ["C0", "C1", "C2"]
     for i, velocity in enumerate([3.0, 2.0, 1.0]):
         plt.plot([0, -1*np.max(dists)/velocity], [0, np.max(dists)],
                  c=colors[i], label='%.1f $km s^{-1}$' % velocity)
@@ -141,7 +141,6 @@ def main(filterid, components, ampli=1, show=True, outfile=None,
     else:
         plt.xlim(-maxlag, maxlag)
     plt.xlabel("Time Lag (s)" + (", positive: away from the source" if virtual_source else ""))
-    plt.grid(True)
     plt.legend(loc=4)
     finish(plt.gcf(), outfile, "distance", result, show, logger,
            components=components)
