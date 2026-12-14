@@ -102,7 +102,8 @@ The default graph is:
          refstack_1; stack_1 is paired with refstack_1. refstack_1 leads to
          mwcs_1, stretching_1 and wavelet_1, each followed by its dt/t and
          dv/v steps. The lineage of mwcs_dtt_dvv_1 is drawn thicker.
-   :caption: The default workflow. Dashed boxes are pass-through steps
+   :caption: The default workflow (opt-in steps, amplitude and
+             spectroscopy, are not shown). Dashed boxes are pass-through steps
              (parameters only, no jobs); the dashed arrow pairs the moving
              stacks with a reference. The thick path is one lineage: its
              MWCS results are in
