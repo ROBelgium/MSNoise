@@ -467,6 +467,38 @@ def breaks(s, segments=None, freq="1D", log=False, scale=1.0, unit="", ax=None, 
                    + ", ".join(str(t.date()) for t in seg["start"].iloc[1:]), show, outfile)
 
 
+def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, scale=1.0,
+                 unit="", result=None, title=None, show=False, outfile=None, **kw):
+    """The Huber fit of :func:`~msnoise.core.tsa.robust_trend`: values (grey;
+    in red those with a Huber weight < 0.5, i.e. beyond about 2.7 σ), the fit,
+    the trend with the steps (thick), and the residuals. *result*: a result to
+    draw instead of fitting again."""
+    r = result or T.robust_trend(s, freq, harmonics, steps, log=log, **kw)
+    f = r["fit"]
+    fac = 1.0 if r["log"] else scale
+    fig, (ax, ax2) = plt.subplots(2, 1, figsize=(11, 5.5), sharex=True, layout="constrained",
+                                  height_ratios=[3, 1])
+    down = f["weight"] < 0.5
+    ax.plot(f.index, f["observed"] * fac, ".", ms=3, color="0.55", label="values")
+    ax.plot(f.index[down], f["observed"][down] * fac, ".", ms=4, color="C3",
+            label="weight < 0.5")
+    ax.plot(f.index, f["fitted"] * fac, color="C0", lw=0.8, label="fit")
+    ax.plot(f.index, (f["trend"] + f["steps"]) * fac, color="k", lw=2, label="trend + steps")
+    lab = getattr(s, "name", None) or "value"
+    ax.set_ylabel(("log10 " if r["log"] else "") + (f"{lab} [{unit}]" if unit else str(lab)))
+    ax.legend(fontsize=8, ncol=4, loc="upper left")
+    ax.grid(alpha=0.3)
+    ax2.plot(f.index, f["resid"] * fac, ".", ms=2, color="0.4")
+    ax2.axhline(0, color="k", lw=0.6)
+    ax2.set_ylabel("residual")
+    ax2.grid(alpha=0.3)
+    b, (lo, hi) = r["slope_per_day"] * 365.25 * fac, (x * 365.25 * fac for x in r["ci95"])
+    u = ("log10 units" if r["log"] else unit) or "units"
+    t = (f"Huber trend {b:.3g} {u}/year (95 %: {lo:.3g} to {hi:.3g}), "
+         f"{down.mean():.0%} with weight < 0.5")
+    return _finish(fig, title or t, show, outfile)
+
+
 def periodogram(s, min_period="2h", max_period="30D", marks=True, ax=None, title=None,
                 show=False, outfile=None):
     """Lomb–Scargle periodogram, with the 7 d, 1 d, 12 h and tidal (M2, O1, K1) periods."""

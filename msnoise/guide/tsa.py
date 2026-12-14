@@ -197,6 +197,32 @@ corrected for the day-to-day correlation (a simplified lag-1 correction in the
 spirit of :footcite:t:`HamedRao1998`: wider interval, inflated variance). A
 step (the lockdown) is not a trend: test for breaks first.
 
+When the series has a seasonal cycle, known steps (a new sensor, a
+re-installation) and outliers (earthquakes, glitches), fit them together:
+:func:`~msnoise.core.tsa.robust_trend` (or ``trend(s, method="huber")``) fits
+trend + sinusoids of the given periods + steps by a Huber M-estimator
+:footcite:p:`Huber1964`: values far from the fit are downweighted, not removed
+(95 % efficiency on Gaussian noise). The interval of the slope comes from a
+sandwich covariance with a Newey–West long-run variance
+:footcite:p:`NeweyWest1987` and a data-driven number of lags
+:footcite:p:`Andrews1991`: robust to unequal variance and autocorrelation,
+still somewhat narrow for strongly persistent residuals. Sinusoids model a
+regular season only; a season that changes from year to year stays in the
+residuals.
+
+.. plot::
+
+    import numpy as np, pandas as pd
+    from msnoise.plots import tsa as tp
+    rng = np.random.default_rng(3)
+    t = pd.date_range("2018-01-01", "2020-12-31", freq="1D")
+    td = np.arange(len(t))
+    dvv = (-0.0001 * td + 0.05 * np.sin(2 * np.pi * (td - 100) / 365.25)
+           + np.where(t >= "2019-09-01", -0.04, 0) + rng.normal(0, 0.012, len(t)))
+    dvv[rng.random(len(t)) < 0.02] -= 0.3                    # glitches
+    s = pd.Series(dvv, index=t, name="dv/v")
+    tp.robust_trend(s, steps=["2019-09-01"], unit="%")
+
 Periodicities
 -------------
 

@@ -458,8 +458,11 @@ def compare_periods(s, a, b, freq="1D", n_boot=2000, block="auto", seed=0):
             "block": block}
 
 
-def trend(s, freq="1D"):
+def trend(s, freq="1D", method="theilsen", **kw):
     """Monotonic trend of the *freq* medians of *s*.
+
+    ``method="huber"``: :func:`robust_trend` (trend with seasonal terms and
+    known steps, *kw* passed on); default ``"theilsen"``:
 
     Theil–Sen slope per day (Sen 1968) and the Mann–Kendall test (Mann 1945),
     both corrected for the lag-1 autocorrelation r1 of the residuals: the
@@ -469,6 +472,10 @@ def trend(s, freq="1D"):
     first. Returns a dict (``slope_per_day``, ``ci95``, ``tau``, ``z``, ``p``,
     ``r1``, ``n``).
     """
+    if method == "huber":
+        return robust_trend(s, freq, **kw)
+    if method != "theilsen" or kw:
+        raise ValueError(f"trend: method theilsen (no options) or huber, not {method!r}")
     from scipy import stats
     s = as_series(s)
     d = s.resample(freq).median().dropna() if freq else s.dropna()
@@ -497,6 +504,137 @@ def trend(s, freq="1D"):
             "tau": float(S / n0), "z": float(z), "p": float(p), "r1": r1, "n": n,
             "start": d.index[0]}
 
+
+
+def _huber_irls(X, y, c=1.345, max_iter=200, tol=1e-10):
+    """Huber M-estimate of y = X β (Huber 1964): iteratively reweighted least
+    squares, scale re-estimated each iteration as the normalised MAD of the
+    residuals (as statsmodels RLM). Returns (β, scale, residuals, weights)."""
+    beta = np.linalg.lstsq(X, y, rcond=None)[0]
+    sig = 1.0
+    for _ in range(max_iter):
+        r = y - X @ beta
+        sig = np.median(np.abs(r - np.median(r))) / 0.6745
+        if not sig > 0:
+            sig = np.std(r) or 1.0
+        u = np.abs(r / sig)
+        w = np.where(u <= c, 1.0, c / np.maximum(u, 1e-300))
+        sw = np.sqrt(w)
+        new = np.linalg.lstsq(X * sw[:, None], y * sw, rcond=None)[0]
+        done = np.max(np.abs(new - beta)) <= tol * (1 + np.max(np.abs(beta)))
+        beta = new
+        if done:
+            break
+    r = y - X @ beta
+    u = np.abs(r / sig)
+    w = np.where(u <= c, 1.0, c / np.maximum(u, 1e-300))
+    return beta, float(sig), r, w
+
+
+def _hac_cov(X, r, sig, c, pos, lags):
+    """Sandwich covariance of the Huber estimate with a Newey–West (Bartlett)
+    long-run variance of the scores x ψ(r/σ) (Newey & West 1987), lags in grid
+    steps (*pos*: integer grid positions, gaps allowed)."""
+    u = r / sig
+    psi = np.clip(u, -c, c)
+    dpsi = (np.abs(u) <= c).astype(float)
+    n, p = X.shape
+    A = (X * dpsi[:, None]).T @ X                       # Σ ψ'(u) x xᵀ
+    G = np.zeros((pos[-1] + 1, p))
+    G[pos] = X * psi[:, None]                           # scores on the regular grid
+    S = G.T @ G
+    for ell in range(1, lags + 1):
+        g = G[ell:].T @ G[:-ell]
+        S += (1 - ell / (lags + 1)) * (g + g.T)
+    S *= n / max(n - p, 1)                              # small-sample degrees of freedom
+    Ai = np.linalg.pinv(A)
+    return sig ** 2 * Ai @ S @ Ai
+
+
+def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, c=1.345,
+                 lags="auto", agg="median"):
+    """Robust linear trend with seasonal terms and known steps (Huber 1964).
+
+    Fits, on the *freq* aggregates of *s* (*agg*), y(t) = a + b·t
+    + Σ_P [c_P cos(2πt/P) + d_P sin(2πt/P)] + Σ_s e_s·1(t ≥ s) by a Huber
+    M-estimator (*c* = 1.345: 95 % efficiency for Gaussian noise; outliers
+    such as earthquakes or glitches are downweighted, not removed). *harmonics*:
+    periods (pandas offsets) of the sinusoids, e.g. ``("365.25D", "182.625D")``
+    or ``("1D",)`` with hourly *freq*; *steps*: dates of known level changes
+    (instrument change, re-installation). *log*: fit log10 of the values.
+
+    Standard errors: sandwich covariance with a Newey–West long-run variance
+    of the scores (Newey & West 1987; Bartlett weights, *lags* in *freq* steps:
+    ``"auto"``, the AR(1) plug-in bandwidth of Andrews (1991) from the lag-1
+    autocorrelation of the residuals; ``"nw94"``, ⌊4 (n/100)^{2/9}⌋; or a
+    number), robust to heteroscedasticity and autocorrelation; intervals use
+    a t distribution with n − p degrees of freedom. They remain somewhat too
+    narrow for strongly persistent residuals (lag-1 autocorrelation ≳ 0.8).
+
+    :returns: dict ``slope_per_day`` (per year: ``× 365.25``), ``ci95``,
+        ``se``, ``p`` (slope = 0), ``n``, ``lags``, ``scale``, ``coef``
+        (DataFrame: ``estimate``, ``se``, ``ci_lo``, ``ci_hi``, ``p`` per term),
+        ``fit`` (DataFrame: ``observed``, ``trend`` (a + b·t), ``seasonal``,
+        ``steps``, ``fitted``, ``resid``, ``weight``: Huber weight, < 1 for
+        downweighted values).
+    """
+    from scipy import stats
+    s = as_series(s)
+    d = s.resample(freq).agg(agg).dropna() if freq else s.dropna()
+    if log:
+        d = np.log10(d[d > 0])
+    step = pd.Timedelta(freq) if freq else d.index.to_series().diff().median()
+    pos = np.rint(((d.index - d.index[0]) / step).values).astype(np.int64)
+    tday = ((d.index - d.index[0]) / pd.Timedelta("1D")).values
+    cols, names = [np.ones(len(d)), tday], ["intercept", "slope_per_day"]
+    for P in harmonics:
+        Pd = pd.Timedelta(P) / pd.Timedelta("1D")
+        cols += [np.cos(2 * np.pi * tday / Pd), np.sin(2 * np.pi * tday / Pd)]
+        names += [f"cos {P}", f"sin {P}"]
+    for st in steps:
+        cols.append((d.index >= pd.Timestamp(st)).astype(float))
+        names.append(f"step {pd.Timestamp(st).date()}")
+    X = np.column_stack(cols)
+    n, p = X.shape
+    if n < p + 5:
+        raise ValueError(f"robust_trend: {n} values for {p} terms")
+    if np.linalg.matrix_rank(X) < p:
+        raise ValueError("robust_trend: terms not identifiable (a step outside the data, "
+                         "or a harmonic longer than the record?)")
+    y = d.values.astype(float)
+    beta, sig, r, w = _huber_irls(X, y, c)
+    if lags == "auto":                  # Andrews (1991) AR(1) plug-in, Bartlett kernel
+        grid = np.full(pos[-1] + 1, np.nan)
+        grid[pos] = np.clip(r / sig, -c, c)            # the scores ψ, robust to spikes
+        g = pd.Series(grid)
+        rho = min(max(g.autocorr(1) if g.notna().sum() > 3 else 0.0, 0.0), 0.97)
+        rho = 0.0 if not np.isfinite(rho) else rho
+        a1 = 4 * rho ** 2 / ((1 - rho) ** 2 * (1 + rho) ** 2)
+        lags = int(np.floor(1.1447 * (a1 * n) ** (1 / 3)))
+    elif lags == "nw94":
+        lags = int(np.floor(4 * (n / 100.0) ** (2 / 9)))
+    cov = _hac_cov(X, r, sig, c, pos, int(lags))
+    se = np.sqrt(np.clip(np.diag(cov), 0, None))
+    df = n - p
+    q = stats.t.ppf(0.975, df)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        pv = 2 * stats.t.sf(np.abs(beta / se), df)
+    coef = pd.DataFrame({"estimate": beta, "se": se, "ci_lo": beta - q * se,
+                         "ci_hi": beta + q * se, "p": pv}, index=names)
+    seas = np.zeros(n)
+    stp = np.zeros(n)
+    for j, nm in enumerate(names):
+        if nm.startswith(("cos ", "sin ")):
+            seas += X[:, j] * beta[j]
+        elif nm.startswith("step "):
+            stp += X[:, j] * beta[j]
+    tr = beta[0] + beta[1] * tday
+    fit = pd.DataFrame({"observed": y, "trend": tr, "seasonal": seas, "steps": stp,
+                        "fitted": X @ beta, "resid": r, "weight": w}, index=d.index)
+    b = coef.loc["slope_per_day"]
+    return {"slope_per_day": float(b["estimate"]), "ci95": (float(b["ci_lo"]), float(b["ci_hi"])),
+            "se": float(b["se"]), "p": float(b["p"]), "n": n, "lags": int(lags),
+            "scale": sig, "coef": coef, "fit": fit, "log": bool(log)}
 
 # breaks
 

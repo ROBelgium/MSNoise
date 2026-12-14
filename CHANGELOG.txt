@@ -65,6 +65,8 @@ documentation, "Migrating from 1.x", for the command map and pitfalls).
   and axes (polarisation, orientation, H/V azimuth) with phasor means,
   Rayleigh, Watson-Williams, rotation rate, breaks, circular correlations,
   roses, circular clock/grid maps, time x frequency direction maps.
+  Robust trend (Huber M-estimator) with seasonal terms and known steps,
+  HAC (Newey-West, Andrews lags) intervals: tsa.robust_trend, trend(method="huber").
 * PSD outputs per set and per day: PPSD figures in psd_N/_output/png/ (was
   OUTPUT/PSD/PNG, shared by all sets); PSD RMS one file per channel-day
   (<seed>/<YYYY-MM-DD>.nc, was one RMS.nc per channel rewritten by every

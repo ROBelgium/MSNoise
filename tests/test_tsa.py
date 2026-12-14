@@ -354,3 +354,41 @@ def test_trend_refuses_huge_series():
     t = pd.date_range("2020-01-01", periods=30000, freq="1h")
     with pytest.raises(ValueError):
         tsa.trend(pd.Series(np.zeros(30000), index=t), freq="1h")
+
+
+def test_robust_trend_huber():
+    import matplotlib.pyplot as plt
+    from msnoise.plots import tsa as tp
+    rng = np.random.default_rng(21)
+    t = pd.date_range("2018-01-01", periods=3 * 365, freq="1D")
+    td = np.arange(len(t))
+    y = 0.002 * td + 2 * np.sin(2 * np.pi * td / 365.25) + rng.normal(size=len(t))
+    y += np.where(t >= "2019-06-01", 1.5, 0.0)
+    spikes = rng.random(len(t)) < 0.03
+    y[spikes] += 40
+    s = pd.Series(y, index=t).drop(t[rng.random(len(t)) < 0.1])
+    r = tsa.trend(s, method="huber", steps=["2019-06-01"])
+    assert r["ci95"][0] < 0.002 < r["ci95"][1]
+    assert r["coef"].loc["step 2019-06-01", "estimate"] == pytest.approx(1.5, abs=0.3)
+    assert r["fit"]["weight"][spikes[np.isin(t, s.index)]].max() < 0.2   # spikes downweighted
+    ols = np.polyfit(td[np.isin(t, s.index)], s.values, 1)[0]
+    assert abs(r["slope_per_day"] - 0.002) < abs(ols - 0.002) or abs(ols - 0.002) < 2e-4
+    with pytest.raises(ValueError):
+        tsa.robust_trend(s, steps=["2030-01-01"])               # step outside the data
+    with pytest.raises(ValueError):
+        tsa.trend(s, method="ols")
+    assert tp.robust_trend(s, steps=["2019-06-01"]) is not None
+    plt.close("all")
+
+
+def test_robust_trend_matches_statsmodels():
+    sm = pytest.importorskip("statsmodels.api")
+    rng = np.random.default_rng(22)
+    t = pd.date_range("2018-01-01", periods=400, freq="1D")
+    td = np.arange(400.0)
+    y = 0.01 * td + np.cos(2 * np.pi * td / 365.25) + rng.standard_t(3, 400)
+    r = tsa.robust_trend(pd.Series(y, index=t))
+    X = np.column_stack([np.ones(400), td, np.cos(2 * np.pi * td / 365.25),
+                         np.sin(2 * np.pi * td / 365.25)])
+    ref = sm.RLM(y, X, M=sm.robust.norms.HuberT(1.345)).fit().params
+    assert np.allclose(r["coef"]["estimate"].values, ref, rtol=0.05, atol=0.02)
