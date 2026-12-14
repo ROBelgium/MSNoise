@@ -54,9 +54,11 @@ and the dv/v aggregation.
 r"""
 <div class="alert alert-info">
 
+**Data in this notebook**
+
 **Shortcut for this documentation.** `fetch_testdata` downloads a small prepared archive (miniSEED + responses) from `ROBelgium/msnoise-testdata`, once.
 
-**With your own data.** Point MSNoise at your archive (`msnoise datasource set local --uri /path/to/SDS --structure SDS`) or at a data centre (`--uri fdsn://https://…`, FDSN or EIDA), then download the waveforms in bulk (`msnoise utils download`) or let the steps stream them: [Getting started](../getting_started.rst), [Bulk waveform download](../workflow_000/002c_fdsn_download.rst).
+**With your own data.** Point MSNoise at your archive (`msnoise datasource set local --uri /path/to/SDS --structure SDS`) or at a data centre (`--uri fdsn://https://…`, FDSN or EIDA), then download the waveforms in bulk (`msnoise utils download`) or let the steps stream them: [Getting started](../getting_started.html), [Bulk waveform download](../workflow_000/002c_fdsn_download.html).
 
 </div>
 """
@@ -195,11 +197,11 @@ r"""
 
 **Next steps:**
 
-- :doc:`nb_tutorial_preprocessing`, :doc:`nb_tutorial_stacking`,
-  :doc:`nb_tutorial_cc_pcc` — what each processing choice does;
+- [Preprocessing tutorial](nb_tutorial_preprocessing.html), [Stacking tutorial](nb_tutorial_stacking.html),
+  [CC and PCC tutorial](nb_tutorial_cc_pcc.html) — what each processing choice does;
 - the `nb_unit_*` benchmarks — one step at a time, on data with a known
   answer;
-- :doc:`nb_case_three_components` — real data with 3 components, H/V and
+- [Three components](nb_case_three_components.html) — real data with 3 components, H/V and
   rotated correlations;
-- :doc:`nb_results_plots` — all the plots, from Python (`MSNoiseResult`).
+- [Result plots](nb_results_plots.html) — all the plots, from Python (`MSNoiseResult`).
 """

@@ -16,7 +16,7 @@
 r"""
 # Time-series analysis: noise levels, RSAM, breaks and cycles
 
-The tools of :doc:`/tsa` (:mod:`msnoise.core.tsa`, :mod:`msnoise.plots.tsa`)
+The tools of [Time-series analysis](../tsa.html) (`msnoise.core.tsa`, `msnoise.plots.tsa`)
 on two series:
 
 1. a synthetic urban noise level whose truth is known (weekday traffic, a
@@ -25,7 +25,7 @@ on two series:
 2. the RSAM (1–5 Hz) of CI.JRC2 around the 2019 Ridgecrest earthquakes
    (``amplitude`` step, raw data): cycles before, aftershocks after.
 
-The functions take any :class:`pandas.Series` with a time index: PSD RMS,
+The functions take any `pandas.Series` with a time index: PSD RMS,
 RSAM, DSAR, SARA, dv/v.
 """
 
@@ -141,9 +141,11 @@ cross-correlation. M6.4 on July 4 17:33 UTC, M7.1 on July 6 03:19 UTC.
 r"""
 <div class="alert alert-info">
 
+**Data in this notebook**
+
 **Shortcut for this documentation.** `fetch_ridgecrest` takes these days from the documentation data (`msnoise.demo.data.fetch_doc_data`: a release of `ROBelgium/msnoise-testdata`, sha256-checked, copied from SCEDC), not from the data centre: the pages build quickly, always from the same records. Other days, stations or channels come from SCEDC (`source="fdsn"` always does).
 
-**With your own data.** Point MSNoise at your archive (`msnoise datasource set local --uri /path/to/SDS --structure SDS`) or at a data centre (`--uri fdsn://https://…`, FDSN or EIDA), then download the waveforms in bulk (`msnoise utils download`) or let the steps stream them: [Getting started](../getting_started.rst), [Bulk waveform download](../workflow_000/002c_fdsn_download.rst).
+**With your own data.** Point MSNoise at your archive (`msnoise datasource set local --uri /path/to/SDS --structure SDS`) or at a data centre (`--uri fdsn://https://…`, FDSN or EIDA), then download the waveforms in bulk (`msnoise utils download`) or let the steps stream them: [Getting started](../getting_started.html), [Bulk waveform download](../workflow_000/002c_fdsn_download.html).
 
 </div>
 """

@@ -82,6 +82,10 @@ def execute(src: str, dest: str, key: str, work_root: str) -> tuple[str, float, 
     work = os.path.join(work_root, name)
     os.makedirs(work, exist_ok=True)
     os.environ["MSNOISE_NB_WORK"] = work
+    # one BLAS/OpenMP thread per kernel: the notebooks already run side by side
+    for var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
+                "NUMEXPR_NUM_THREADS"):
+        os.environ[var] = "1"
     os.environ.setdefault("MPLBACKEND", "module://matplotlib_inline.backend_inline")
     nb = jupytext.read(src, fmt="py:percent")
     t0 = time.time()

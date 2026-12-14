@@ -27,16 +27,18 @@ event.
 - One project, two `refstack` config sets: `refstack_1` before the event
   (June 20 – July 3), `refstack_2` after it (July 21 – August 10). Every dv/v
   step then runs once per reference (one lineage each).
-- Recipe: :ref:`recipe_large_earthquake`.
+- Recipe: [dv/v across a large earthquake (recipe)](../how_tos.html#recipe-large-earthquake).
 """
 
 # %% [markdown]
 r"""
 <div class="alert alert-info">
 
+**Data in this notebook**
+
 **Shortcut for this documentation.** `fetch_ridgecrest` takes these days from the documentation data (`msnoise.demo.data.fetch_doc_data`: a release of `ROBelgium/msnoise-testdata`, sha256-checked, copied from SCEDC), not from the data centre: the pages build quickly, always from the same records. Other days, stations or channels come from SCEDC (`source="fdsn"` always does).
 
-**With your own data.** Point MSNoise at your archive (`msnoise datasource set local --uri /path/to/SDS --structure SDS`) or at a data centre (`--uri fdsn://https://…`, FDSN or EIDA), then download the waveforms in bulk (`msnoise utils download`) or let the steps stream them: [Getting started](../getting_started.rst), [Bulk waveform download](../workflow_000/002c_fdsn_download.rst).
+**With your own data.** Point MSNoise at your archive (`msnoise datasource set local --uri /path/to/SDS --structure SDS`) or at a data centre (`--uri fdsn://https://…`, FDSN or EIDA), then download the waveforms in bulk (`msnoise utils download`) or let the steps stream them: [Getting started](../getting_started.html), [Bulk waveform download](../workflow_000/002c_fdsn_download.html).
 
 </div>
 """

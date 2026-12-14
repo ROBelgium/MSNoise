@@ -322,5 +322,5 @@ r"""
 - `MOV_STACK = ("5D", "1D")`: smoother, labelled at the end of the window.
 - The other plot commands of a project are listed on
   [the plots page](../plotting.rst); the `MSNoiseResult`
-  methods on [its API page](../results.rst).
+  methods on [its API page](../results.html).
 """
