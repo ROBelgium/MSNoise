@@ -9,6 +9,16 @@ costs little next to the cross-correlation. This page says what each method
 assumes and where it does well. :ref:`physics` explains the measurement;
 :ref:`methods` gives the statistics.
 
+.. admonition:: Run it yourself: example notebooks
+   :class: seealso
+
+   - :doc:`/notebooks/nb_unit_05_mwcs`
+   - :doc:`/notebooks/nb_unit_06_stretching`
+   - :doc:`/notebooks/nb_unit_07_wct`
+   - :doc:`/notebooks/nb_unit_08_dvv_methods`
+
+   All the notebooks: :doc:`/notebooks/index`.
+
 The short answer
 ----------------
 

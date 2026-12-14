@@ -1,6 +1,13 @@
 {# Import the theme's layout. #}
 {% extends "!layout.html" %}
 
+{# Part of the docs (conf.py _page_part): sets the vivid.css colour before the
+   first paint. #}
+{% block extrahead %}
+{%- if msnoise_part %}<script>document.documentElement.setAttribute("data-part", "{{ msnoise_part }}");</script>{% endif %}
+  {{ super() }}
+{% endblock %}
+
 {# Add some extra stuff before and use existing with 'super()' call. #}
 {% block footer %}
 

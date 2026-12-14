@@ -9,6 +9,16 @@ What the processing assumes, and what a dv/v curve can and cannot mean. The
 equations of each step are on its page (:ref:`workflow_ccf`,
 :ref:`workflow_dvv`).
 
+.. admonition:: Run it yourself: example notebooks
+   :class: seealso
+
+   - :doc:`/notebooks/nb_tutorial_preprocessing`
+   - :doc:`/notebooks/nb_tutorial_stacking`
+   - :doc:`/notebooks/nb_tutorial_cc_pcc`
+   - :doc:`/notebooks/nb_unit_08_dvv_methods`
+
+   All the notebooks: :doc:`/notebooks/index`.
+
 Correlations of noise
 ---------------------
 

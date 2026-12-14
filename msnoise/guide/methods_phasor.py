@@ -11,6 +11,14 @@ The delays are phases, so they wrap; the phasor fit takes this into account.
 Step pages: :ref:`step_wct`, :ref:`step_wct_dtt`. Figures:
 :doc:`notebooks/nb_methods_statistics`.
 
+.. admonition:: Run it yourself: example notebooks
+   :class: seealso
+
+   - :doc:`/notebooks/nb_unit_07_wct`
+   - :doc:`/notebooks/nb_methods_statistics`
+
+   All the notebooks: :doc:`/notebooks/index`.
+
 Delays from the cross-wavelet transform
 ---------------------------------------
 

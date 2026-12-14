@@ -1,0 +1,13 @@
+{% extends "!breadcrumbs.html" %}
+{# The part of the docs (conf.py _page_part) as the first crumb: names the
+   colour of the page in words, also on phones where the sidebar is hidden. #}
+{% block breadcrumbs %}
+      <li><a href="{{ pathto(master_doc) }}" class="icon icon-home" aria-label="Home"></a></li>
+      {%- if msnoise_part_caption %}
+      <li class="breadcrumb-item part-crumb">{{ msnoise_part_caption|e }}</li>
+      {%- endif %}
+        {%- for doc in parents %}
+          <li class="breadcrumb-item"><a href="{{ doc.link|e }}">{{ doc.title }}</a></li>
+        {%- endfor %}
+      <li class="breadcrumb-item active">{{ title }}</li>
+{% endblock %}
