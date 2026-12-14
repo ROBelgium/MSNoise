@@ -121,14 +121,16 @@ def references():
 
 # ── 2. How the three methods measure dt/t ────────────────────────────────────
 def methods():
-    W, H = 960, 400
-    o = head(W, H, "How MWCS, stretching and wavelet coherence measure dv/v",
-             "Three panels. MWCS: delays measured in moving windows along the lag, "
+    W, H = 1270, 400
+    o = head(W, H, "How MWCS, stretching, wavelet coherence and spectroscopy measure dv/v",
+             "Four panels. MWCS: delays measured in moving windows along the lag, "
              "then a line through them whose slope is minus dv/v. Stretching: the "
              "reference is stretched by trial values and the one that correlates "
              "best with the current CCF gives dv/v. Wavelet coherence: delays per "
              "frequency and lag, then a line per frequency, giving dv/v per "
-             "frequency.")
+             "frequency. Spectroscopy: the fine fluctuations of the amplitude "
+             "spectrum shift in frequency; divided by the smooth source shape, the "
+             "reference fluctuations are stretched until they match: df/f = dv/v.")
     rng = np.random.default_rng(3)
     t = np.linspace(0, 1, 500)
     # a coda-like waveform
@@ -140,11 +142,12 @@ def methods():
     ref = sig * env
     cur = np.interp(t * (1 - eps) , t, sig) * env    # delayed: velocity drop
 
-    pw, x0s = 280, (30, 340, 650)
-    titles = ("MWCS", "Stretching", "Wavelet coherence")
+    pw, x0s = 280, (30, 340, 650, 960)
+    titles = ("MWCS", "Stretching", "Wavelet coherence", "Spectroscopy (df/f)")
     subs = ("a delay in each window, then a line",
             "the trial stretch that fits best",
-            "delays per frequency, a line for each")
+            "delays per frequency, a line for each",
+            "the spectral wiggles shift, not the source")
     for k, x0 in enumerate(x0s):
         o.append(text(x0, 34, titles[k], 15, TEXT, weight="bold"))
         o.append(text(x0, 54, subs[k], 12, MUTED))
@@ -185,15 +188,42 @@ def methods():
     o.append(path([x0 + e * pw for e in ends], ys, "#ffffff", 2, "4 3"))
     o.append(text(x0 - 6, ytop - amp, "high f", 11, MUTED, "end"))
     o.append(text(x0 - 6, ytop + amp + 6, "low f", 11, MUTED, "end"))
-    for x0 in x0s:
+    # spectroscopy: amplitude spectra; the source shape changes, the wiggles
+    # (echoes of the medium) move by df/f = dv/v (here a velocity drop: down)
+    x0 = x0s[3]
+    fq = np.linspace(0, 1, 600)
+    taus = np.array([6.0, 8.5, 11.0])                             # echo delays → wiggles
+    phases = np.array([0.4, 2.1, 4.0])
+
+    def wiggles(ff):
+        return sum(np.cos(2 * np.pi * tau * ff + ph) for tau, ph in zip(taus, phases)) / 2.0
+
+    src_ref = 0.35 + np.exp(-((fq - 0.35) / 0.28) ** 2)
+    src_cur = 0.35 + 0.75 * np.exp(-((fq - 0.6) / 0.33) ** 2)     # tremor, season…
+    fl_ref = wiggles(fq)
+    fl_cur = wiggles(fq / (1 - eps))                               # dv/v = −eps
+    spec_ref = src_ref * (1 + 0.3 * fl_ref)
+    spec_cur = src_cur * (1 + 0.3 * fl_cur)
+    top = max(spec_ref.max(), spec_cur.max())
+
+    def spec(s, color, width=1.3, dash=None):
+        return path(x0 + fq * pw, ytop + amp - s / top * 2 * amp, color, width, dash)
+    o.append(spec(spec_ref, NAVY))
+    o.append(spec(spec_cur, TEAL))
+    o.append(spec(src_ref, NAVY, 1.6, "5 3"))
+    o.append(spec(src_cur, TEAL, 1.6, "5 3"))
+    for k, x0 in enumerate(x0s):
         o.append(line(x0, ytop + amp + 14, x0 + pw, ytop + amp + 14, MUTED, 1, arrow=False))
-        o.append(text(x0 + pw, ytop + amp + 30, "lag", 12, MUTED, "end"))
+        o.append(text(x0 + pw, ytop + amp + 30, "frequency" if k == 3 else "lag", 12, MUTED,
+                      "end"))
     # legend of the waveforms
     o.append(line(30, 196, 52, 196, NAVY, 2)); o.append(text(58, 200, "reference", 12, MUTED))
     o.append(line(140, 196, 162, 196, TEAL, 2)); o.append(text(168, 200, "current", 12, MUTED))
     o.append(line(340, 196, 362, 196, ORANGE, 2, "4 3"))
     o.append(text(368, 200, "stretched reference", 12, MUTED))
     o.append(text(650, 200, "colour: delay δt (white: lag window)", 12, MUTED))
+    o.append(line(960, 196, 982, 196, MUTED, 1.6, "5 3"))
+    o.append(text(988, 200, "smooth part: the source", 12, MUTED))
 
     # arrows down
     for x0 in x0s:
@@ -235,8 +265,26 @@ def methods():
         o.append(f'<circle cx="{x0 + f * pw:.1f}" cy="{yv:.1f}" r="3.2" fill="{TEAL}"/>')
     o.append(text(x0 + 6, yb + 12, "dv/v", 12, MUTED))
     o.append(text(x0 + pw, yb + hb + 16, "frequency", 12, MUTED, "end"))
-    o.append(text(W / 2, 392, "All three measure δt/t = −dv/v in a lag window of the coda."
-                  , 12, MUTED, "middle"))
+    # spectroscopy: normalised fluctuations, reference stretched to match
+    x0 = x0s[3]
+    o.append(line(x0, yb + hb, x0 + pw, yb + hb))
+    o.append(line(x0, yb, x0, yb + hb))
+    band = (fq > 0.1) & (fq < 0.9)
+    fb = fq[band]
+    ym = yb + hb / 2 + 8
+    norm = np.abs(fl_ref[band]).max()
+
+    def fluct(v, color, width=1.3, dash=None):
+        return path(x0 + fb * pw, ym - v[band] / norm * (hb / 2 - 18), color, width, dash)
+    o.append(fluct(fl_ref, NAVY))
+    o.append(fluct(fl_cur, TEAL))
+    o.append(fluct(wiggles(fq / (1 - eps * 0.98)), ORANGE, 1.3, "4 3"))
+    o.append(text(x0 + 6, yb + 12, "fluctuations / source", 12, MUTED))
+    o.append(text(x0 + pw, yb + hb + 16, "frequency", 12, MUTED, "end"))
+    o.append(text(x0 + pw - 4, yb - 2, "best shift: df/f = dv/v", 12, NAVY, "end"))
+    o.append(text(W / 2, 392, "MWCS, stretching and wavelet coherence measure δt/t = −dv/v "
+                  "in a lag window of the coda; spectroscopy measures df/f = dv/v on the "
+                  "spectrum, with the source shape divided out.", 12, MUTED, "middle"))
     o.append("</svg>")
     return "\n".join(o)
 
