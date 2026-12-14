@@ -48,6 +48,26 @@ msnoise cc dtt compute-mwcs-dtt
       --help  Show this message and exit.
 
 
+msnoise cc dtt compute-spectro
+------------------------------
+.. code-block:: text
+
+    msnoise cc dtt compute-spectro --help
+
+    Usage: msnoise cc dtt compute-spectro [OPTIONS]
+    
+      Compute the spectroscopy jobs (spectro_N).
+    
+      df/f of each moving stack from the fluctuations of its amplitude spectrum
+      against the reference (spectro_qmin…spectro_qmax,
+      spectro_freqmin…spectro_freqmax). Next: 'msnoise cc dtt dvv compute-spectro-
+      dvv'. Documentation:
+      https://docs.msnoise.org/latest/workflow_dvv/013_compute_spectro.html
+    
+    Options:
+      --help  Show this message and exit.
+
+
 msnoise cc dtt compute-stretching
 ---------------------------------
 .. code-block:: text
@@ -114,6 +134,22 @@ msnoise cc dtt dvv compute-mwcs-dtt-dvv
     Usage: msnoise cc dtt dvv compute-mwcs-dtt-dvv [OPTIONS]
     
       Aggregate MWCS dv/v across station pairs (mwcs_dtt_dvv step). Documentation:
+      https://docs.msnoise.org/latest/workflow_dvv/009_compute_dvv.html
+    
+    Options:
+      --help  Show this message and exit.
+
+
+msnoise cc dtt dvv compute-spectro-dvv
+--------------------------------------
+.. code-block:: text
+
+    msnoise cc dtt dvv compute-spectro-dvv --help
+
+    Usage: msnoise cc dtt dvv compute-spectro-dvv [OPTIONS]
+    
+      Aggregate Spectroscopy (df/f) dv/v across station pairs (spectro_dvv step).
+      Documentation:
       https://docs.msnoise.org/latest/workflow_dvv/009_compute_dvv.html
     
     Options:

@@ -45,6 +45,12 @@ same stacks.
 
 .. toctree::
    :maxdepth: 1
+   :caption: Spectroscopy (df/f)
+
+   013_compute_spectro
+
+.. toctree::
+   :maxdepth: 1
    :caption: All methods
 
    009_compute_dvv

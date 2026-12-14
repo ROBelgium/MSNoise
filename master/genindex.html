@@ -193,6 +193,8 @@
 </li>
       <li><a href="papers.html#msnoise.papers.AmbiguousProject">AmbiguousProject</a>
 </li>
+      <li><a href="workflow_dvv/013_compute_spectro.html#msnoise.core.spectro.amp_spectrum">amp_spectrum() (in module msnoise.core.spectro)</a>
+</li>
       <li>
     amplitude.amp_components
 
@@ -228,6 +230,8 @@
         <li><a href="config_reference.html#confval-amplitude.amp_envelope_bands">configuration value</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     amplitude.amp_envelope_integrate
 
@@ -235,8 +239,6 @@
         <li><a href="config_reference.html#confval-amplitude.amp_envelope_integrate">configuration value</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     amplitude.amp_envelope_rate
 
@@ -922,6 +924,42 @@
 </li>
         <li><a href="config_reference.html#confval-refstack.wienerfilt">refstack.wienerfilt</a>
 </li>
+        <li><a href="config_reference.html#confval-spectro.spectro_freqmax">spectro.spectro_freqmax</a>
+</li>
+        <li><a href="config_reference.html#confval-spectro.spectro_freqmin">spectro.spectro_freqmin</a>
+</li>
+        <li><a href="config_reference.html#confval-spectro.spectro_max">spectro.spectro_max</a>
+</li>
+        <li><a href="config_reference.html#confval-spectro.spectro_maxlag">spectro.spectro_maxlag</a>
+</li>
+        <li><a href="config_reference.html#confval-spectro.spectro_nsteps">spectro.spectro_nsteps</a>
+</li>
+        <li><a href="config_reference.html#confval-spectro.spectro_qmax">spectro.spectro_qmax</a>
+</li>
+        <li><a href="config_reference.html#confval-spectro.spectro_qmin">spectro.spectro_qmin</a>
+</li>
+        <li><a href="config_reference.html#confval-spectro_dvv.dvv_output_percent">spectro_dvv.dvv_output_percent</a>
+</li>
+        <li><a href="config_reference.html#confval-spectro_dvv.dvv_percentiles">spectro_dvv.dvv_percentiles</a>
+</li>
+        <li><a href="config_reference.html#confval-spectro_dvv.dvv_quality_min">spectro_dvv.dvv_quality_min</a>
+</li>
+        <li><a href="config_reference.html#confval-spectro_dvv.dvv_reconstruct">spectro_dvv.dvv_reconstruct</a>
+</li>
+        <li><a href="config_reference.html#confval-spectro_dvv.dvv_reconstruct_anchor">spectro_dvv.dvv_reconstruct_anchor</a>
+</li>
+        <li><a href="config_reference.html#confval-spectro_dvv.dvv_reconstruct_smooth">spectro_dvv.dvv_reconstruct_smooth</a>
+</li>
+        <li><a href="config_reference.html#confval-spectro_dvv.dvv_split_components">spectro_dvv.dvv_split_components</a>
+</li>
+        <li><a href="config_reference.html#confval-spectro_dvv.dvv_split_pair_type">spectro_dvv.dvv_split_pair_type</a>
+</li>
+        <li><a href="config_reference.html#confval-spectro_dvv.dvv_trim_limit">spectro_dvv.dvv_trim_limit</a>
+</li>
+        <li><a href="config_reference.html#confval-spectro_dvv.dvv_trimmed_mean">spectro_dvv.dvv_trimmed_mean</a>
+</li>
+        <li><a href="config_reference.html#confval-spectro_dvv.dvv_weighted_mean">spectro_dvv.dvv_weighted_mean</a>
+</li>
         <li><a href="config_reference.html#confval-stack.mov_min_coverage">stack.mov_min_coverage</a>
 </li>
         <li><a href="config_reference.html#confval-stack.mov_stack">stack.mov_stack</a>
@@ -1264,6 +1302,8 @@
 </li>
       <li><a href="glossary.html#term-fixed-reference"><strong>fixed reference</strong></a>
 </li>
+      <li><a href="workflow_dvv/013_compute_spectro.html#msnoise.core.spectro.fluctuations">fluctuations() (in module msnoise.core.spectro)</a>
+</li>
       <li><a href="core.html#msnoise.core.progress.follow">follow() (in module msnoise.core.progress)</a>
 </li>
       <li><a href="core.html#msnoise.project.MSNoiseProject.from_archive">from_archive() (msnoise.project.MSNoiseProject class method)</a>, <a href="project.html#msnoise.project.MSNoiseProject.from_archive">[1]</a>
@@ -1382,20 +1422,22 @@
 </li>
       <li><a href="results.html#msnoise.results.MSNoiseResult.get_sara_ratio">get_sara_ratio() (msnoise.results.MSNoiseResult method)</a>
 </li>
+      <li><a href="results.html#msnoise.results.MSNoiseResult.get_spectro">get_spectro() (msnoise.results.MSNoiseResult method)</a>
+</li>
       <li><a href="results.html#msnoise.results.MSNoiseResult.get_ssam">get_ssam() (msnoise.results.MSNoiseResult method)</a>
 </li>
       <li><a href="core.html#msnoise.core.stations.get_station">get_station() (in module msnoise.core.stations)</a>
 </li>
       <li><a href="core.html#msnoise.core.stations.get_station_pairs">get_station_pairs() (in module msnoise.core.stations)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="core.html#msnoise.core.stations.get_stations">get_stations() (in module msnoise.core.stations)</a>
 
       <ul>
         <li><a href="core.html#msnoise.project.MSNoiseProject.get_stations">(msnoise.project.MSNoiseProject method)</a>, <a href="project.html#msnoise.project.MSNoiseProject.get_stations">[1]</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="core.html#msnoise.core.workflow.get_step_abbrevs">get_step_abbrevs() (in module msnoise.core.workflow)</a>
 </li>
       <li><a href="core.html#msnoise.core.workflow.get_step_successors">get_step_successors() (in module msnoise.core.workflow)</a>
@@ -1745,6 +1787,8 @@
 </li>
         <li><a href="core.html#module-msnoise.core.signal">msnoise.core.signal</a>
 </li>
+        <li><a href="workflow_dvv/013_compute_spectro.html#module-msnoise.core.spectro">msnoise.core.spectro</a>
+</li>
         <li><a href="core.html#module-msnoise.core.stations">msnoise.core.stations</a>
 </li>
         <li><a href="core.html#module-msnoise.core.tsa">msnoise.core.tsa</a>
@@ -1881,6 +1925,8 @@
 </li>
         <li><a href="workflow_dvv/011_compute_stretching.html#module-msnoise.s10_stretching">msnoise.s10_stretching</a>
 </li>
+        <li><a href="workflow_dvv/013_compute_spectro.html#module-msnoise.s11_spectro">msnoise.s11_spectro</a>
+</li>
         <li><a href="workflow_psd/009_compute_psd.html#module-msnoise.s20_psd_compute">msnoise.s20_psd_compute</a>
 </li>
         <li><a href="workflow_psd/010_compute_psd_rms.html#module-msnoise.s21_psd_compute_rms">msnoise.s21_psd_compute_rms</a>
@@ -2008,6 +2054,13 @@
 
       <ul>
         <li><a href="core.html#module-msnoise.core.signal">module</a>
+</li>
+      </ul></li>
+      <li>
+    msnoise.core.spectro
+
+      <ul>
+        <li><a href="workflow_dvv/013_compute_spectro.html#module-msnoise.core.spectro">module</a>
 </li>
       </ul></li>
       <li>
@@ -2164,6 +2217,8 @@
         <li><a href="core.html#module-msnoise.guide.api_workflow">module</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     msnoise.guide.checks
 
@@ -2171,8 +2226,6 @@
         <li><a href="checks.html#module-msnoise.guide.checks">module</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     msnoise.guide.demo
 
@@ -2486,6 +2539,13 @@
 
       <ul>
         <li><a href="workflow_dvv/011_compute_stretching.html#module-msnoise.s10_stretching">module</a>
+</li>
+      </ul></li>
+      <li>
+    msnoise.s11_spectro
+
+      <ul>
+        <li><a href="workflow_dvv/013_compute_spectro.html#module-msnoise.s11_spectro">module</a>
 </li>
       </ul></li>
       <li>
@@ -3072,6 +3132,10 @@
 <h2 id="Q">Q</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="workflow_dvv/013_compute_spectro.html#msnoise.core.spectro.qfilter">qfilter() (in module msnoise.core.spectro)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="core.html#msnoise.core.workflow.query_active_steps">query_active_steps() (in module msnoise.core.workflow)</a>
 </li>
   </ul></td>
@@ -3307,6 +3371,134 @@
 </li>
       <li><a href="core.html#msnoise.demo.synth.spectral_tilt">spectral_tilt() (in module msnoise.demo.synth)</a>
 </li>
+      <li>
+    spectro.spectro_freqmax
+
+      <ul>
+        <li><a href="config_reference.html#confval-spectro.spectro_freqmax">configuration value</a>
+</li>
+      </ul></li>
+      <li>
+    spectro.spectro_freqmin
+
+      <ul>
+        <li><a href="config_reference.html#confval-spectro.spectro_freqmin">configuration value</a>
+</li>
+      </ul></li>
+      <li>
+    spectro.spectro_max
+
+      <ul>
+        <li><a href="config_reference.html#confval-spectro.spectro_max">configuration value</a>
+</li>
+      </ul></li>
+      <li>
+    spectro.spectro_maxlag
+
+      <ul>
+        <li><a href="config_reference.html#confval-spectro.spectro_maxlag">configuration value</a>
+</li>
+      </ul></li>
+      <li>
+    spectro.spectro_nsteps
+
+      <ul>
+        <li><a href="config_reference.html#confval-spectro.spectro_nsteps">configuration value</a>
+</li>
+      </ul></li>
+      <li>
+    spectro.spectro_qmax
+
+      <ul>
+        <li><a href="config_reference.html#confval-spectro.spectro_qmax">configuration value</a>
+</li>
+      </ul></li>
+      <li>
+    spectro.spectro_qmin
+
+      <ul>
+        <li><a href="config_reference.html#confval-spectro.spectro_qmin">configuration value</a>
+</li>
+      </ul></li>
+      <li>
+    spectro_dvv.dvv_output_percent
+
+      <ul>
+        <li><a href="config_reference.html#confval-spectro_dvv.dvv_output_percent">configuration value</a>
+</li>
+      </ul></li>
+      <li>
+    spectro_dvv.dvv_percentiles
+
+      <ul>
+        <li><a href="config_reference.html#confval-spectro_dvv.dvv_percentiles">configuration value</a>
+</li>
+      </ul></li>
+      <li>
+    spectro_dvv.dvv_quality_min
+
+      <ul>
+        <li><a href="config_reference.html#confval-spectro_dvv.dvv_quality_min">configuration value</a>
+</li>
+      </ul></li>
+      <li>
+    spectro_dvv.dvv_reconstruct
+
+      <ul>
+        <li><a href="config_reference.html#confval-spectro_dvv.dvv_reconstruct">configuration value</a>
+</li>
+      </ul></li>
+      <li>
+    spectro_dvv.dvv_reconstruct_anchor
+
+      <ul>
+        <li><a href="config_reference.html#confval-spectro_dvv.dvv_reconstruct_anchor">configuration value</a>
+</li>
+      </ul></li>
+      <li>
+    spectro_dvv.dvv_reconstruct_smooth
+
+      <ul>
+        <li><a href="config_reference.html#confval-spectro_dvv.dvv_reconstruct_smooth">configuration value</a>
+</li>
+      </ul></li>
+      <li>
+    spectro_dvv.dvv_split_components
+
+      <ul>
+        <li><a href="config_reference.html#confval-spectro_dvv.dvv_split_components">configuration value</a>
+</li>
+      </ul></li>
+      <li>
+    spectro_dvv.dvv_split_pair_type
+
+      <ul>
+        <li><a href="config_reference.html#confval-spectro_dvv.dvv_split_pair_type">configuration value</a>
+</li>
+      </ul></li>
+      <li>
+    spectro_dvv.dvv_trim_limit
+
+      <ul>
+        <li><a href="config_reference.html#confval-spectro_dvv.dvv_trim_limit">configuration value</a>
+</li>
+      </ul></li>
+      <li>
+    spectro_dvv.dvv_trimmed_mean
+
+      <ul>
+        <li><a href="config_reference.html#confval-spectro_dvv.dvv_trimmed_mean">configuration value</a>
+</li>
+      </ul></li>
+      <li>
+    spectro_dvv.dvv_weighted_mean
+
+      <ul>
+        <li><a href="config_reference.html#confval-spectro_dvv.dvv_weighted_mean">configuration value</a>
+</li>
+      </ul></li>
+      <li><a href="workflow_dvv/013_compute_spectro.html#msnoise.core.spectro.spectro_measure">spectro_measure() (in module msnoise.core.spectro)</a>
+</li>
       <li><a href="glossary.html#term-SSAM"><strong>SSAM</strong></a>
 </li>
       <li><a href="core.html#msnoise.core.signal.stack">stack() (in module msnoise.core.signal)</a>
@@ -3332,6 +3524,8 @@
         <li><a href="config_reference.html#confval-stack.pws_power">configuration value</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     stack.pws_timegate
 
@@ -3394,8 +3588,6 @@
 </li>
       <li><a href="table_def.html#msnoise.msnoise_table_def.Station">Station (class in msnoise.msnoise_table_def)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="glossary.html#term-step"><strong>step</strong></a>
 </li>
       <li><a href="table_def.html#msnoise.msnoise_table_def.Job.step_name">step_name (msnoise.msnoise_table_def.Job property)</a>
@@ -4022,7 +4214,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 17:27.
+      <span class="lastupdated">Last updated on 2026-12-14 17:32.
       </span></p>
   </div>
 

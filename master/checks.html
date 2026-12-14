@@ -481,6 +481,28 @@ at run time.</p>
 <li><p><strong>info</strong> — Rolling reference: the first … window(s) of each series have no reference and get no dv/v.</p></li>
 </ul>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">spectro.band</span></code></dt><dd><ul class="simple">
+<li><p><strong>error</strong> — …: freqmin … Hz ≥ freqmax … Hz. <em>Fix:</em> Use freqmin &lt; freqmax.</p></li>
+<li><p><strong>warning</strong> — … …–… Hz extends outside … …–… Hz: there is (almost) no energy there. <em>Fix:</em> Use …–… Hz.…</p></li>
+<li><p><strong>error / warning</strong> — … …–… Hz does not overlap … …–… Hz. <em>Fix:</em> Set it inside …–… Hz.…</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">spectro.dof</span></code></dt><dd><ul class="simple">
+<li><p><strong>warning</strong> — About … independent spectral values in …–… Hz for q …–… s: df/f will be poorly constrained. <em>Fix:</em> Widen the band or the quefrency range.</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">spectro.max</span></code></dt><dd><ul class="simple">
+<li><p><strong>warning</strong> — spectro_max … (fraction): typical values are 0.005–0.05. <em>Fix:</em> Use e.g. 0.02.</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">spectro.q</span></code></dt><dd><ul class="simple">
+<li><p><strong>error</strong> — spectro_qmin … s ≥ spectro_qmax … s. <em>Fix:</em> Use e.g. 1 and 5.</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">spectro.qmax</span></code></dt><dd><ul class="simple">
+<li><p><strong>error</strong> — spectro_qmax … s is beyond the lags used (… s): the spectrum holds no fluctuation that slow. <em>Fix:</em> Lower spectro_qmax, or raise cc.maxlag / spectro_maxlag.</p></li>
+</ul>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">stack.mov_stack</span></code></dt><dd><ul class="simple">
 <li><p><strong>error</strong> — Moving stack … every … is shorter than a day, but cc.keep_all=N only keeps one daily CCF. <em>Fix:</em> Set cc.keep_all=Y, or use windows and steps ≥ 1D.</p></li>
 <li><p><strong>error</strong> — mov_stack entry … is not a (window, step) pair of durations. <em>Fix:</em> Use e.g. ((‘1D’,’1D’),(‘10D’,’1D’)).</p></li>
@@ -660,7 +682,7 @@ disk space (counts the jobs: not for live checks); a dict from
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 17:27.
+      <span class="lastupdated">Last updated on 2026-12-14 17:32.
       </span></p>
   </div>
 

@@ -40,7 +40,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Plot: dv/v (MWCS)" href="009b_plot_dvv.html" />
-    <link rel="prev" title="Plot: dv/v (wavelet coherence)" href="010c_plot_wct.html" /><script>document.documentElement.setAttribute("data-part", "workflows");</script>
+    <link rel="prev" title="Spectroscopy: df/f from the spectral fluctuations" href="013_compute_spectro.html" /><script>document.documentElement.setAttribute("data-part", "workflows");</script>
    
 
 </head>
@@ -86,6 +86,7 @@
 <li class="toctree-l2"><a class="reference internal" href="010_compute_wct.html">Wavelet coherence: delays per frequency</a></li>
 <li class="toctree-l2"><a class="reference internal" href="010b_compute_wct_dtt.html">Wavelet dt/t: dv/v per frequency</a></li>
 <li class="toctree-l2"><a class="reference internal" href="010c_plot_wct.html">Plot: dv/v (wavelet coherence)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="013_compute_spectro.html">Spectroscopy: df/f from the spectral fluctuations</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">dv/v aggregate: one curve from all pairs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="009b_plot_dvv.html">Plot: dv/v (MWCS)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="009c_plot_virtual_source.html">Plot: virtual source</a></li>
@@ -344,7 +345,7 @@ rolling reference the first 6 days have no measurement.</span><a class="headerli
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id6">
-<div class="graphviz"><object data="../_images/graphviz-d4aba4b53a2300248f07f232eddefcf5383b5611.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-9a862cbffde976a71365b250fbe4b1cc4378ce4f.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s07_compute_dvv.main: next job To do (one per moving stack set); Claim the job; List the station pairs and components; Group by pair type (dvv_split_pair_type) and component (dvv_split_components); each moving stack, pair type, component group; msnoise.core.io.aggregate_dvv_pairs; Write the statistics and the per-pair series; Mark Done (Failed if a file could not be written)</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -438,7 +439,7 @@ data there is anchored on its own series (warning). See
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="010c_plot_wct.html" class="btn btn-neutral float-left" title="Plot: dv/v (wavelet coherence)" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="013_compute_spectro.html" class="btn btn-neutral float-left" title="Spectroscopy: df/f from the spectral fluctuations" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="009b_plot_dvv.html" class="btn btn-neutral float-right" title="Plot: dv/v (MWCS)" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
@@ -446,7 +447,7 @@ data there is anchored on its own series (warning). See
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 17:27.
+      <span class="lastupdated">Last updated on 2026-12-14 17:32.
       </span></p>
   </div>
 
