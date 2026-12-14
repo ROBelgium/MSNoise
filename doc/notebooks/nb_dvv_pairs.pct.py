@@ -137,31 +137,32 @@ plt.show()
 r"""
 ## 4 · Removing the seasonal signal, pair by pair
 
-For each pair, a least-squares fit of a trend and an annual sine,
-$dv/v(t) = a + b\,t + c \sin(2\pi t / 1\,\mathrm{yr}) + d \cos(2\pi t / 1\,\mathrm{yr})$,
-then the residual. The amplitude $\sqrt{c^2+d^2}$ and the phase of each pair
-show whether the seasonal signal is the same everywhere.
+For each pair, `robust_trend` (:mod:`msnoise.core.tsa`) fits a trend and an
+annual sine,
+$dv/v(t) = a + b\,t + c \cos(2\pi t / 1\,\mathrm{yr}) + d \sin(2\pi t / 1\,\mathrm{yr})$,
+with a Huber estimator (outliers downweighted) and intervals robust to
+autocorrelation (30-day stacks are strongly autocorrelated: an ordinary
+least-squares interval would be far too narrow). The amplitude
+$\sqrt{c^2+d^2}$ and the phase of each pair show whether the seasonal signal
+is the same everywhere; the residual is what the model leaves.
 """
 
 # %%
-def seasonal_fit(series):
-    s = series.dropna()
-    t = (s.index - s.index[0]).days.values / 365.25
-    G = np.column_stack([np.ones_like(t), t, np.sin(2 * np.pi * t), np.cos(2 * np.pi * t)])
-    coef, *_ = np.linalg.lstsq(G, s.values, rcond=None)
-    tt = (series.index - s.index[0]).days.values / 365.25
-    model = np.column_stack([np.ones_like(tt), tt, np.sin(2 * np.pi * tt), np.cos(2 * np.pi * tt)]) @ coef
-    return pd.Series(model, index=series.index), coef
-
+from msnoise.core.tsa import robust_trend
 
 p30 = r3.get_dvv_pairs("CC", "ZZ", ("30D", "1D"))
-fits, resid, rows = {}, {}, []
+resid, rows = {}, []
 for p in p30["pair"].values:
     s = p30["dvv"].sel(pair=p).to_series()
-    model, (a, b, c, d) = seasonal_fit(s)
-    fits[str(p)], resid[str(p)] = model, s - model
-    peak = (np.degrees(np.arctan2(c, d)) % 360) / 360 * 365.25     # days after the first sample
+    fit = robust_trend(s, harmonics=("365.25D",))
+    resid[str(p)] = fit["fit"]["resid"]
+    co = fit["coef"]["estimate"]
+    c, d = co["cos 365.25D"], co["sin 365.25D"]
+    peak = (np.degrees(np.arctan2(d, c)) % 360) / 360 * 365.25     # days after the first sample
+    lo, hi = (x * 365.25 for x in fit["ci95"])
     rows.append({"pair": str(p), "distance (km)": round(r3.get_distance(str(p)), 1),
+                 "trend (%/yr)": round(fit["slope_per_day"] * 365.25, 3),
+                 "trend 95 %": f"{lo:.3f} to {hi:.3f}",
                  "annual amplitude (%)": round(float(np.hypot(c, d)), 3),
                  "peak (day of record year)": int(peak)})
 pd.DataFrame(rows).sort_values("distance (km)")
@@ -175,7 +176,7 @@ a1.plot(raw.median(axis=1), color="k", lw=1.5)
 a1.set(ylabel="dv/v (%)", title="0.3–0.7 Hz, 30-day stacks: pairs (grey) and median (black)")
 a2.plot(resid, color="0.75", lw=0.6)
 a2.plot(resid.median(axis=1), color="C3", lw=1.5)
-a2.set(ylabel="residual (%)", title="after removing a trend and an annual sine per pair")
+a2.set(ylabel="residual (%)", title="after removing a robust trend and an annual sine per pair")
 for ax in (a1, a2):
     ax.axvline(pd.Timestamp("2014-08-24"), color="k", ls="--", lw=0.8)
 plt.show()
