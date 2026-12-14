@@ -624,8 +624,8 @@ dtype: float64, &#39;inflation&#39;: 1.0}
 <span class="n">p</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"utils"</span><span class="p">,</span> <span class="s2">"create-jobs"</span><span class="p">,</span> <span class="s2">"amplitude"</span><span class="p">,</span> <span class="s2">"--date-range"</span><span class="p">,</span> <span class="n">START</span><span class="p">,</span> <span class="n">END</span><span class="p">)</span>
 <span class="n">p</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"stats"</span><span class="p">,</span> <span class="s2">"compute-amplitude"</span><span class="p">)</span>
 <span class="n">os</span><span class="o">.</span><span class="n">chdir</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">project_dir</span><span class="p">)</span>
-<span class="n">r</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">from_ids</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">db</span><span class="p">,</span> <span class="n">amplitude</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<span class="n">rsam</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_rsam</span><span class="p">(</span><span class="s2">"CI.JRC2..BHZ"</span><span class="p">,</span> <span class="s2">"1-5"</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="s2">"10min"</span><span class="p">)</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"RSAM 1-5 Hz (counts)"</span><span class="p">)</span>
+<span class="n">amp</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">from_ids</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">db</span><span class="p">,</span> <span class="n">amplitude</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">rsam</span> <span class="o">=</span> <span class="n">amp</span><span class="o">.</span><span class="n">get_rsam</span><span class="p">(</span><span class="s2">"CI.JRC2..BHZ"</span><span class="p">,</span> <span class="s2">"1-5"</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="s2">"10min"</span><span class="p">)</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"RSAM 1-5 Hz (counts)"</span><span class="p">)</span>
 <span class="n">EV</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"2019-07-04 17:33"</span><span class="p">:</span> <span class="s2">"M6.4"</span><span class="p">,</span> <span class="s2">"2019-07-06 03:19"</span><span class="p">:</span> <span class="s2">"M7.1"</span><span class="p">}</span>
 </pre></div>
 </div>
@@ -742,7 +742,7 @@ Freq: 7D
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 02:17.
+      <span class="lastupdated">Last updated on 2026-12-14 08:45.
       </span></p>
   </div>
 
