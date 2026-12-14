@@ -152,8 +152,9 @@ and :footcite:t:`Crameri2020`:
   lightness and chroma at the same distance from a neutral grey centre: a
   positive and a negative value of the same size stand out the same;
 * the two hues stay apart for colour-blind readers: blue against orange
-  (``msnoise_div``) or against red (``msnoise_rdbu``, the convention of many
-  papers), never red against green.
+  (``msnoise_div``), against red (``msnoise_rdbu``, the convention of many
+  papers) or sky against fuchsia (``msnoise_bright_div``), never red against
+  green.
 
 .. list-table::
    :header-rows: 1
@@ -167,7 +168,10 @@ and :footcite:t:`Crameri2020`:
    * - ``msnoise_div``, ``msnoise_div_dark``
      - values around 0, blue / orange (``msnoise`` themes)
    * - ``msnoise_rdbu``, ``msnoise_rdbu_dark``
-     - values around 0, blue / red (``msnoise_bright`` themes)
+     - values around 0, blue / red (not a theme default: ``cmap="msnoise_rdbu"``)
+   * - ``msnoise_bright_div``, ``msnoise_bright_div_dark``
+     - values around 0, sky / fuchsia, the colours of the documentation
+       (``msnoise_bright`` themes)
 
 All have a reversed version (``_r``). The lower panel shows the OKLab
 lightness along each map: straight lines on each arm, the two arms
@@ -190,10 +194,11 @@ symmetric.
         lms = np.cbrt(lin @ m.T)
         return lms @ np.array([0.2104542553, 0.7936177850, -0.0040720468])
 
-    names = ["msnoise", "msnoise_div", "msnoise_rdbu",
-             "msnoise_dark", "msnoise_div_dark", "msnoise_rdbu_dark"]
+    names = ["msnoise", "msnoise_div", "msnoise_rdbu", "msnoise_bright_div",
+             "msnoise_dark", "msnoise_div_dark", "msnoise_rdbu_dark",
+             "msnoise_bright_div_dark"]
     x = np.linspace(0, 1, 256)
-    fig, (top, bottom) = plt.subplots(2, 1, figsize=(9, 5), height_ratios=[1.3, 1],
+    fig, (top, bottom) = plt.subplots(2, 1, figsize=(9, 5.8), height_ratios=[1.6, 1],
                                       layout="constrained")
     for i, n in enumerate(names):
         top.imshow(x[None, :], cmap=n, aspect="auto", extent=(0, 1, i, i + 0.8))
@@ -203,7 +208,7 @@ symmetric.
     top.set_ylim(len(names), -0.2)
     top.axis("off")
     bottom.set(xlabel="position along the map", ylabel="OKLab lightness", ylim=(0, 1))
-    bottom.legend(ncols=3, fontsize=7, loc="lower center")
+    bottom.legend(ncols=4, fontsize=7, loc="lower center")
 
 Tokens: colours for your own figures
 ------------------------------------

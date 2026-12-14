@@ -76,4 +76,6 @@ def test_msnoise_theme(tmp_path):
         assert mpl.rcParams["axes.grid"] and mpl.rcParams["axes.axisbelow"]
         assert mpl.rcParams["image.cmap"] in mpl.colormaps
     assert mpl.rcParams["axes.facecolor"] == "#131A22"     # bright dark
+    from msnoise.plots.theme import tok
+    assert tok("div") == "msnoise_bright_div_dark" and tok("div") in mpl.colormaps
     set_theme("matplotlib")
