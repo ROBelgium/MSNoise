@@ -1,0 +1,559 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spectroscopy: df/f from the spectral fluctuations &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=8b895a45" />
+      <link rel="stylesheet" type="text/css" href="../_static/vivid.css?v=1248fb8c" />
+      <link rel="stylesheet" type="text/css" href="../_static/dark_mode_css/general.css?v=c0a7eb24" />
+      <link rel="stylesheet" type="text/css" href="../_static/dark_mode_css/dark.css?v=70edf1c7" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=30d551ce"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      <script src="../_static/theme-auto.js?v=1296d7e7"></script>
+      <script src="../_static/versions.js?v=4dba8bf9"></script>
+      <script src="../_static/a11y.js?v=39f38ce3"></script>
+      <script src="../_static/dark_mode_js/default_light.js?v=c2e647ce"></script>
+      <script src="../_static/dark_mode_js/theme_switcher.js?v=358d3910"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="dv/v aggregate: one curve from all pairs" href="009_compute_dvv.html" />
+    <link rel="prev" title="Plot: dv/v (wavelet coherence)" href="010c_plot_wct.html" /><script>document.documentElement.setAttribute("data-part", "workflows");</script>
+   
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            MSNoise
+              <img src="../_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Start</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">MSNoise 2 workflow concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="0000_intro.html">Workflow: dv/v</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="007_compute_mwcs.html">MWCS: delays between moving stacks and the reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="007b_plot_mwcs.html">Plot: MWCS delays and coherence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="008_compute_dtt.html">MWCS dt/t: dv/v from the MWCS delays</a></li>
+<li class="toctree-l2"><a class="reference internal" href="008b_plot_mwcs_dtt_timing.html">Plots of the MWCS dt/t</a></li>
+<li class="toctree-l2"><a class="reference internal" href="011_compute_stretching.html">Stretching: dv/v from the dilation of the coda</a></li>
+<li class="toctree-l2"><a class="reference internal" href="011b_plot_stretching.html">Plot: dv/v (stretching)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="010_compute_wct.html">Wavelet coherence: delays per frequency</a></li>
+<li class="toctree-l2"><a class="reference internal" href="010b_compute_wct_dtt.html">Wavelet dt/t: dv/v per frequency</a></li>
+<li class="toctree-l2"><a class="reference internal" href="010c_plot_wct.html">Plot: dv/v (wavelet coherence)</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Spectroscopy: df/f from the spectral fluctuations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="009_compute_dvv.html">dv/v aggregate: one curve from all pairs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="009b_plot_dvv.html">Plot: dv/v (MWCS)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="009c_plot_virtual_source.html">Plot: virtual source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="012_rolling_reference.html">Rolling references: from relative measurements to dv/v</a></li>
+<li class="toctree-l2"><a class="reference internal" href="012_rolling_reference.html#functions">Functions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Results &amp; examples</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example notebooks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plot_themes.html">Plot themes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tsa.html">Time-series analysis of results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the methods</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../choose_dvv_method.html">Which dv/v method?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../result_quality.html">Is my result good?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../methods.html">How dv/v is measured</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../comparison.html">Comparison with MSNoise 1.x</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration parameter reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../core.html">Core modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with plugins</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">About &amp; contribute</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">Databases and performance</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item part-crumb">Workflows</li>
+          <li class="breadcrumb-item"><a href="0000_intro.html">Workflow: dv/v</a></li>
+      <li class="breadcrumb-item active">Spectroscopy: df/f from the spectral fluctuations</li>
+
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/workflow_dvv/013_compute_spectro.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="spectroscopy-df-f-from-the-spectral-fluctuations">
+<span id="step-spectro"></span><span id="module-msnoise.s11_spectro"></span><h1>Spectroscopy: df/f from the spectral fluctuations<a class="headerlink" href="#spectroscopy-df-f-from-the-spectral-fluctuations" title="Link to this heading"></a></h1>
+<p>Finds, for each moving stack, the relative frequency shift df/f of the
+fluctuations of its amplitude spectrum against the reference: ambient noise
+spectroscopy (Sens-Schönfelder<a class="footnote-reference brackets" href="#footcite-sensschoenfelder2026" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>). A uniform velocity change
+moves the spectral fluctuations made by scattering by df/f = dv/v. No lag
+window: the whole CCF (or ±:confval:<cite>spectro.spectro_maxlag</cite>) gives the
+spectrum.</p>
+<section id="what-it-is">
+<h2>What it is<a class="headerlink" href="#what-it-is" title="Link to this heading"></a></h2>
+<p>A record of a scattering medium contains many echoes. In the frequency
+domain, echoes arriving with delays around <span class="math notranslate nohighlight">\(\tau\)</span> make the amplitude
+spectrum oscillate, with peaks every <span class="math notranslate nohighlight">\(1/\tau\)</span> Hz: the longer the coda,
+the finer the wiggles. These wiggles belong to the medium, not to the source:
+moving or changing the source changes which echoes are strong, but not where
+the wiggles sit. When the velocity increases by dv/v, all delays shrink by
+dv/v and every wiggle moves up in frequency by df/f = dv/v
+(Sens-Schönfelder<a class="footnote-reference brackets" href="#footcite-sensschoenfelder2026" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>, eqs 1, 10–11). It is the stretching
+method, done on the spectrum instead of the coda.</p>
+<p>The source spectrum is smooth (it varies over hertz, the medium over
+fractions of a hertz). A high-pass filter <strong>along the frequency axis</strong> keeps
+the fast wiggles and removes the source shape. The paper describes it as
+oscillations per hertz (1–5 Hz⁻¹ at Kilauea, 1–12 Hz⁻¹ at Atacama and
+Nepal); MSNoise calls this axis <em>quefrency</em>, in seconds (the term of
+cepstral analysis): a fluctuation with quefrency <span class="math notranslate nohighlight">\(q\)</span> comes from echoes
+at about <span class="math notranslate nohighlight">\(q\)</span> s.</p>
+</section>
+<section id="what-the-paper-claims">
+<h2>What the paper claims<a class="headerlink" href="#what-the-paper-claims" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Velocity changes can be read <strong>directly from the noise spectra</strong>,
+without computing correlation functions (single records, no
+interferometry; eqs 14–15 relate the stretched spectra of single records
+to the stretched interferometric spectra).</p></li>
+<li><p>The estimate is <strong>not biased by changes of the source spectrum</strong>, because
+the fluctuations are normalised by the geometric mean of the smooth parts
+of the current and reference spectra (eqs 12–13).</p></li>
+<li><p>The fluctuations are <strong>stable when the source moves</strong>: a new source
+position shifts the echoes in time (and decorrelates time-domain
+signals) but leaves the spacing of the spectral fluctuations, ~ 1/τ,
+unchanged. Monitoring may therefore depend less on the source
+distribution than time-domain correlations.</p></li>
+<li><p>Cheaper storage and computation (spectra only), suited to edge computing
+and fibre-optic data.</p></li>
+<li><p>Examples: Kilauea (WRM) &gt; 1 % compression in January 2025 between
+eruptions, a ~1 % drop after a M<sub>L</sub> 2.8, a sharp drop and
+recovery within hours after the 2013 M<sub>w</sub> 8.3 Okhotsk earthquake;
+Atacama (PATCX) 0.4 % coseismic drop for a M<sub>w</sub> 6.2 at 150 km;
+Nepal (NEP10) seasonal changes of several percent, as found before with
+correlations.</p></li>
+</ul>
+</section>
+<section id="limitations-stated-in-the-paper">
+<h2>Limitations stated in the paper<a class="headerlink" href="#limitations-stated-in-the-paper" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Separation of source and medium</strong> needs a source shorter than the Green’s
+function: “narrow-band resonant sources or unstructured, homogeneous
+propagation media impede the clear separation”. Tremor with spectral
+lines, or a weakly scattering medium, breaks it.</p></li>
+<li><p><strong>Outside volcanoes</strong> the method meets the same difficulties as
+interferometry: weak scattering and low frequencies need longer averaging,
+hence lower time resolution.</p></li>
+<li><p><strong>Spatially varying changes</strong> are harder; then the source-averaged
+cross-spectrum should be used.</p></li>
+<li><p>The fluctuating part is not exactly the amplitude spectrum of the Green’s
+function (it can be negative); the paper argues this does not matter for
+measuring changes.</p></li>
+<li><p>Open: spatial sensitivity (only discussed by analogy with coda waves),
+temporal resolution, dependence on source location, and an exact
+comparison with time-domain results. The conclusion calls them “initial
+thoughts”.</p></li>
+<li><p>The paper gives no error estimate and no bias figure.</p></li>
+</ul>
+</section>
+<section id="in-msnoise-differences-from-the-paper">
+<h2>In MSNoise: differences from the paper<a class="headerlink" href="#in-msnoise-differences-from-the-paper" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>MSNoise applies the method to the amplitude spectrum of the <strong>stacked
+correlations</strong> (autocorrelations and cross-component correlations of one
+station, or cross-correlations), not to the spectra of single noise
+records. For an autocorrelation this is the power spectrum of the record,
+averaged over the stack: the paper’s case. For cross-correlations it is
+the extension allowed by its eqs 14–15. It needs the CCF steps, but
+reuses the stacks and the dv/v aggregation.</p></li>
+<li><p>The method reads <strong>amplitude spectra</strong>: processing that reshapes them
+matters. Whitening (<code class="docutils literal notranslate"><span class="pre">cc.whitening</span></code> A or C: inter-station and
+cross-component CCFs) and PCC autocorrelations (the default
+<code class="docutils literal notranslate"><span class="pre">cc.cc_type_single_station_AC</span></code>) set every window’s spectrum to unit
+amplitude, so the stacked amplitude spectrum measures how coherent the
+phases are, not power. Fluctuations may survive, but this case is not
+covered by the paper and not validated here (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code>
+says so). Closest to the paper: autocorrelations with <code class="docutils literal notranslate"><span class="pre">CC</span></code>, no
+whitening, no temporal normalisation.</p></li>
+<li><p>The error estimate (below) is ours, adapted from the time-delay case.</p></li>
+</ul>
+</section>
+<section id="checked-here">
+<h2>Checked here<a class="headerlink" href="#checked-here" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Synthetic spectra</strong>: a strong change of the source spectrum biases plain
+stretching of the whole spectrum by 20–100 %; the normalised fluctuations
+keep the bias at 2–10 % (<code class="docutils literal notranslate"><span class="pre">tests/test_spectro.py</span></code>). The reported error is
+0.6–1.0 times the scatter, with independent multiplicative noise only.</p></li>
+<li><p><strong>Not checked yet</strong>: the error on real stacks (noise correlated along
+frequency, and consecutive moving stacks sharing data).</p></li>
+<li><p><strong>Poás (CRPO, 0.7–3 Hz, 10-day stacks, whitened cross-component
+CCFs)</strong>: df/f follows the timing of the coda dv/v (wavelet method), but
+with a slope of about 2–2.7 (df/f vs dv/v, quefrency bands from 2 to
+15 s). This factor is not explained: whitening, a non-uniform velocity
+change sampled differently by the two methods, or a bias of one of them
+are possible. Compare both before interpreting amplitudes.</p></li>
+</ul>
+<p>Opt-in (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">create-set</span> <span class="pre">spectro</span></code> and <code class="docutils literal notranslate"><span class="pre">spectro_dvv</span></code>), next to
+<a class="reference internal" href="011_compute_stretching.html#module-msnoise.s10_stretching" title="msnoise.s10_stretching"><code class="xref py py-mod docutils literal notranslate"><span class="pre">stretching</span></code></a>; same outputs, so the
+<a class="reference internal" href="009_compute_dvv.html#step-dvv"><span class="std std-ref">aggregate step</span></a>, <code class="docutils literal notranslate"><span class="pre">get_dvv</span></code> and the dv/v plots work as for
+stretching.</p>
+</section>
+<section id="run">
+<h2>Run<a class="headerlink" href="#run" title="Link to this heading"></a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>compute-spectro<span class="w">           </span><span class="c1"># msnoise -t 4 ...: 4 workers</span>
+msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>dvv<span class="w"> </span>compute-spectro-dvv
+</pre></div>
+</div>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="msnoise-params docutils align-default">
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 18.0%" />
+<col style="width: 58.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-spectro.spectro_freqmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">spectro_freqmin</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.0</span></code> Hz</p></td>
+<td><p>Lowest frequency (Hz) of the band where the spectra are compared; 0: filter.freqmin.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-spectro.spectro_freqmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">spectro_freqmax</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.0</span></code> Hz</p></td>
+<td><p>Highest frequency (Hz) of the band where the spectra are compared; 0: filter.freqmax.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-spectro.spectro_qmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">spectro_qmin</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1.0</span></code> s</p></td>
+<td><p>Lowest quefrency (s) of the spectral fluctuations: slower variations of the spectrum along frequency are the smooth part (the source). About the shortest scattering lag used.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-spectro.spectro_qmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">spectro_qmax</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">5.0</span></code> s</p></td>
+<td><p>Highest quefrency (s) of the spectral fluctuations: about the longest scattering lag used (≤ cc.maxlag). Sens-Schönfelder (2026): 1–5 s at Kilauea, 1–12 s at Atacama and Nepal.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-spectro.spectro_max"><code class="xref std std-confval docutils literal notranslate"><span class="pre">spectro_max</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.02</span></code></p></td>
+<td><p>Largest <code class="docutils literal notranslate"><span class="pre">|df/f|</span></code> searched (fraction, one side); a best value on the edge is NaN.</p></td>
+</tr>
+</tbody>
+</table>
+<table class="msnoise-params docutils align-default" id="id4">
+<caption><span class="caption-text">Advanced</span><a class="headerlink" href="#id4" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 18.0%" />
+<col style="width: 58.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-spectro.spectro_maxlag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">spectro_maxlag</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.0</span></code> s</p></td>
+<td><p>Lags of the CCFs used for the spectra (<code class="docutils literal notranslate"><span class="pre">|lag|</span> <span class="pre">≤</span></code> this, s); 0: all (cc.maxlag).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-spectro.spectro_nsteps"><code class="xref std std-confval docutils literal notranslate"><span class="pre">spectro_nsteps</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">401</span></code></p></td>
+<td><p>Number of df/f values tested in ±spectro_max (refined by a parabola around the best).</p></td>
+</tr>
+</tbody>
+</table>
+<p>Also used: <a class="reference internal" href="../config_reference.html#confval-stack.mov_stack"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.mov_stack</span></code></a>, <a class="reference internal" href="../config_reference.html#confval-refstack.ref_begin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.ref_begin</span></code></a>,
+<a class="reference internal" href="../config_reference.html#confval-refstack.ref_end"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.ref_end</span></code></a>, <a class="reference internal" href="../config_reference.html#confval-cc.maxlag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.maxlag</span></code></a>, <a class="reference internal" href="../config_reference.html#confval-filter.freqmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">filter.freqmin</span></code></a>,
+<a class="reference internal" href="../config_reference.html#confval-filter.freqmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">filter.freqmax</span></code></a>.</p>
+</section>
+<section id="outputs">
+<h2>Outputs<a class="headerlink" href="#outputs" title="Link to this heading"></a></h2>
+<p>One NetCDF per pair, component and moving stack:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&lt;</span><span class="n">output_folder</span><span class="o">&gt;/&lt;</span><span class="n">lineage</span><span class="o">&gt;/</span><span class="n">spectro_N</span><span class="o">/</span><span class="n">_output</span><span class="o">/&lt;</span><span class="n">mov_stack</span><span class="o">&gt;/&lt;</span><span class="n">comp</span><span class="o">&gt;/&lt;</span><span class="n">sta1</span><span class="o">&gt;</span><span class="n">_</span><span class="o">&lt;</span><span class="n">sta2</span><span class="o">&gt;.</span><span class="n">nc</span>
+</pre></div>
+</div>
+<p>Variable <code class="docutils literal notranslate"><span class="pre">STR</span></code> (as stretching) with dimensions <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">keys)</span></code>, keys
+<code class="docutils literal notranslate"><span class="pre">Delta</span></code> (1 + df/f), <code class="docutils literal notranslate"><span class="pre">Coeff</span></code> (correlation at the best df/f) and <code class="docutils literal notranslate"><span class="pre">Error</span></code>
+(df/f units).</p>
+<p>In Python, with <code class="docutils literal notranslate"><span class="pre">r</span></code> an <a class="reference internal" href="../results.html#msnoise-result"><span class="std std-ref">MSNoiseResult</span></a>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ds</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_spectro</span><span class="p">(</span><span class="n">pair</span><span class="o">=</span><span class="s2">"BE.UCC.00:BE.UCC.00"</span><span class="p">,</span> <span class="n">components</span><span class="o">=</span><span class="s2">"EN"</span><span class="p">,</span>
+                   <span class="n">mov_stack</span><span class="o">=</span><span class="p">(</span><span class="s2">"10D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">))</span>
+<span class="n">dvv</span> <span class="o">=</span> <span class="n">r_dvv</span><span class="o">.</span><span class="n">get_dvv</span><span class="p">(</span><span class="n">pair_type</span><span class="o">=</span><span class="s2">"SC"</span><span class="p">,</span> <span class="n">components</span><span class="o">=</span><span class="s2">"EN"</span><span class="p">,</span> <span class="n">mov_stack</span><span class="o">=</span><span class="p">(</span><span class="s2">"10D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">))</span>
+</pre></div>
+</div>
+</section>
+<section id="how-it-works">
+<h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
+<figure class="align-center" id="id5">
+<div class="graphviz"><object data="../_images/graphviz-a1e3ddb5bebc3bfca774c9c7a734fd1599ebf418.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">Flow chart of msnoise.s11_spectro.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Read the REF, its amplitude spectrum; each moving stack; Read the batch's stacks, their amplitude spectra; Stretch the reference fluctuations in frequency, correlate (spectro_measure); Write Delta, Coeff, Error; fixed REF missing?; Mark the batch Failed; Mark Done, create the dv/v aggregate jobs</p></object></div>
+<figcaption>
+<p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
+(<a class="reference internal" href="../writing_docs.html#flow-charts"><span class="std std-ref">Flow charts</span></a>).</span><a class="headerlink" href="#id5" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>The amplitude spectrum <span class="math notranslate nohighlight">\(A(f) = |\mathrm{FFT}(\mathrm{CCF})|\)</span> (Hann
+taper) is filtered along frequency in <em>quefrency</em> <span class="math notranslate nohighlight">\(q\)</span> (s): the smooth
+part <span class="math notranslate nohighlight">\(\bar A\)</span> (<span class="math notranslate nohighlight">\(q &lt;\)</span> <a class="reference internal" href="../config_reference.html#confval-spectro.spectro_qmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">spectro.spectro_qmin</span></code></a>) is the
+source spectrum, the fluctuations <span class="math notranslate nohighlight">\(\tilde A\)</span>
+(<a class="reference internal" href="../config_reference.html#confval-spectro.spectro_qmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">spectro.spectro_qmin</span></code></a> ≤ <span class="math notranslate nohighlight">\(q\)</span> ≤ <a class="reference internal" href="../config_reference.html#confval-spectro.spectro_qmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">spectro.spectro_qmax</span></code></a>)
+come from scattering at lags of about <span class="math notranslate nohighlight">\(q\)</span>. The fluctuations normalised
+by the smooth parts,</p>
+<div class="math notranslate nohighlight">
+\[F(f) = \frac{\tilde A(f)}{\sqrt{\bar A(f)\,\bar A_\text{ref}(f)}}, \qquad
+F_\text{ref}(f) = \frac{\tilde A_\text{ref}(f)}{\bar A_\text{ref}(f)},\]</div>
+<p>do not depend on the source spectrum. <span class="math notranslate nohighlight">\(F_\text{ref}(f/(1+\varepsilon))\)</span>
+is correlated with <span class="math notranslate nohighlight">\(F(f)\)</span> over <a class="reference internal" href="../config_reference.html#confval-spectro.spectro_freqmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">spectro.spectro_freqmin</span></code></a> –
+<a class="reference internal" href="../config_reference.html#confval-spectro.spectro_freqmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">spectro.spectro_freqmax</span></code></a> for <a class="reference internal" href="../config_reference.html#confval-spectro.spectro_nsteps"><code class="xref std std-confval docutils literal notranslate"><span class="pre">spectro.spectro_nsteps</span></code></a>
+values of <span class="math notranslate nohighlight">\(\varepsilon\)</span> in ± <a class="reference internal" href="../config_reference.html#confval-spectro.spectro_max"><code class="xref std std-confval docutils literal notranslate"><span class="pre">spectro.spectro_max</span></code></a>; the peak
+(refined by a parabola) is df/f, stored as <code class="docutils literal notranslate"><span class="pre">Delta</span></code> = 1 + df/f
+(<a class="reference internal" href="#msnoise.core.spectro.spectro_measure" title="msnoise.core.spectro.spectro_measure"><code class="xref py py-func docutils literal notranslate"><span class="pre">spectro_measure()</span></code></a>).</p>
+<p><strong>Error.</strong> From the correlation <span class="math notranslate nohighlight">\(X\)</span> at the peak and its curvature
+<span class="math notranslate nohighlight">\(c''\)</span> (as for a time delay):</p>
+<div class="math notranslate nohighlight">
+\[\sigma = \sqrt{\frac{1 - X^2}{N\,X\,|c''|}}, \qquad
+N = 2\,(q_\text{max} - q_\text{min})\,(f_2 - f_1),\]</div>
+<p><span class="math notranslate nohighlight">\(N\)</span> the independent values of the fluctuations in the band. On
+synthetic spectra with multiplicative noise the reported error is 0.6–1.0
+times the scatter.</p>
+<p><strong>Why not stretch the whole spectrum.</strong> A change of the source spectrum
+(tremor, microseism, season) changes the smooth part, and stretching the
+whole spectrum reads it as a frequency shift: on synthetic spectra a strong
+source change biased it by 20–100 %; the normalised fluctuations kept the
+bias to 2–10 % (<code class="docutils literal notranslate"><span class="pre">tests/test_spectro.py</span></code>).</p>
+<p><strong>Choice of</strong> <span class="math notranslate nohighlight">\(q\)</span>. Too low (&lt; 1 s for 0.7–3 Hz) and the fluctuations
+are the source shape; <span class="math notranslate nohighlight">\(q_\text{max}\)</span> above <a class="reference internal" href="../config_reference.html#confval-cc.maxlag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.maxlag</span></code></a> has no
+data (no echoes there). The paper used 1–5 s (Kilauea) and 1–12 s
+(Atacama, Nepal). Wider bands give more independent values (smaller error)
+but mix early and late coda, which do not sample the same depths.</p>
+<div class="docutils container" id="id3">
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="footcite-sensschoenfelder2026" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id1">1</a>,<a role="doc-backlink" href="#id2">2</a>)</span>
+<p>Christoph Sens-Schönfelder. Ambient noise spectroscopy for efficient monitoring of unbiased seismic velocity changes. <em>Geophysical Journal International</em>, 247(2):ggag333, 2026. <a class="reference external" href="https://doi.org/10.1093/gji/ggag333">doi:10.1093/gji/ggag333</a>.</p>
+</aside>
+</aside>
+</div>
+</section>
+</section>
+<p id="module-msnoise.core.spectro">Relative frequency changes df/f by ambient noise spectroscopy.</p>
+<p>Sens-Schönfelder (2026, GJI 247, ggag333): the amplitude spectrum of a
+correlation splits into a smooth part (source) and fluctuations (path,
+scattering at lag ≈ quefrency <em>q</em>). The fluctuations, normalised by the smooth
+parts, are stretched in frequency against the reference: a velocity change
+moves them by df/f = dv/v.</p>
+<p>Functions used by <a class="reference internal" href="#module-msnoise.s11_spectro" title="msnoise.s11_spectro"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s11_spectro</span></code></a>.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.spectro.amp_spectrum">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.spectro.</span></span><span class="sig-name descname"><span class="pre">amp_spectrum</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ccf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nfft</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maxlag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">taxis</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.spectro.amp_spectrum" title="Link to this definition"></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">|FFT|</span></code> of CCFs <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">lags)</span></code>, Hann taper.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>maxlag</strong> – keep <code class="docutils literal notranslate"><span class="pre">|lag|</span></code> ≤ <em>maxlag</em> (s; needs <em>taxis</em>); <code class="docutils literal notranslate"><span class="pre">None</span></code>: all.</p></li>
+<li><p><strong>nfft</strong> – FFT length; default 4 × the next power of 2 (fine frequency
+sampling for the stretching).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(freqs,</span> <span class="pre">amplitude)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.spectro.qfilter">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.spectro.</span></span><span class="sig-name descname"><span class="pre">qfilter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">df</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">q_lo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">q_hi</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">taper</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.2</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.spectro.qfilter" title="Link to this definition"></a></dt>
+<dd><p>Filter <em>a</em> <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">f)</span></code> along frequency: keep quefrencies q_lo ≤ q ≤ q_hi.</p>
+<p>Quefrency <em>q</em> (s) is the “frequency” of the spectrum along the frequency
+axis (step <em>df</em>, Hz): fluctuations repeating every 1/q Hz. Cosine edges of
+relative width <em>taper</em>. <code class="docutils literal notranslate"><span class="pre">q_lo=None</span></code>: low-pass, <code class="docutils literal notranslate"><span class="pre">q_hi=None</span></code>: high-pass.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.spectro.fluctuations">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.spectro.</span></span><span class="sig-name descname"><span class="pre">fluctuations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">df</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">q_band</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.spectro.fluctuations" title="Link to this definition"></a></dt>
+<dd><p>Normalised fluctuations of <em>a</em> <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">f)</span></code> and of the reference <code class="docutils literal notranslate"><span class="pre">(f,)</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ã</span> <span class="pre">/</span> <span class="pre">√(ā</span> <span class="pre">·</span> <span class="pre">ā_ref)</span></code> and <code class="docutils literal notranslate"><span class="pre">ã_ref</span> <span class="pre">/</span> <span class="pre">ā_ref</span></code>, with ā the smooth part
+(q &lt; q_band[0]) and ã the fluctuations (q in <em>q_band</em>); NaN where a
+smooth part is ≤ 0.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(fa,</span> <span class="pre">fr)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.spectro.spectro_measure">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.spectro.</span></span><span class="sig-name descname"><span class="pre">spectro_measure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">band</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">q_band</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">str_range</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.02</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nstr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">401</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.spectro.spectro_measure" title="Link to this definition"></a></dt>
+<dd><p>df/f of spectra <em>a</em> <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">f)</span></code> against <em>ref</em> <code class="docutils literal notranslate"><span class="pre">(f,)</span></code>.</p>
+<p>The normalised reference fluctuations are stretched in frequency,
+<code class="docutils literal notranslate"><span class="pre">F_ref(f</span> <span class="pre">/</span> <span class="pre">(1</span> <span class="pre">+</span> <span class="pre">ε))</span></code>, for <em>nstr</em> values of ε in ±*str_range*, and
+correlated with each row over <em>band</em> (Hz). The best ε (parabolic peak) is
+df/f: positive when the spectral fluctuations move up (faster medium).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><p><code class="docutils literal notranslate"><span class="pre">(delta,</span> <span class="pre">coeff,</span> <span class="pre">error)</span></code>: <code class="docutils literal notranslate"><span class="pre">delta</span> <span class="pre">=</span> <span class="pre">1</span> <span class="pre">+</span> <span class="pre">df/f</span></code>, the correlation
+<em>X</em> at the peak, and the standard error of df/f from the curvature
+<em>c’’</em> of the correlation at the peak (as for a time delay):</p>
+<div class="math notranslate nohighlight">
+\[\sigma = \sqrt{\frac{1 - X^2}{N\, X\, |c''|}},
+\qquad N = 2\,(q_{max} - q_{min})\,(f_2 - f_1)\]</div>
+<p><em>N</em>: independent values of the fluctuations in the band. NaN when the
+peak is on the edge of the search, or a smooth part ≤ 0 in <em>band</em>.</p>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="010c_plot_wct.html" class="btn btn-neutral float-left" title="Plot: dv/v (wavelet coherence)" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="009_compute_dvv.html" class="btn btn-neutral float-right" title="dv/v aggregate: one curve from all pairs" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-14 20:19.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>
