@@ -27,6 +27,17 @@ from the MSNoise Reproducible Papers registry: 4 stations (6 pairs, 3–9 km),
 dv/v level is 2.5 MB ([doi:10.5281/zenodo.25124027](https://doi.org/10.5281/zenodo.25124027)).
 """
 
+# %% [markdown]
+r"""
+<div class="alert alert-info">
+
+**Data in this notebook**
+
+**Shortcut for this documentation.** The result levels of the paper are read from a mirror (`msnoise.demo.data.fetch_doc_data("mrp")`, same sha256 as the originals); outside the documentation `MRP().get_paper(...)` downloads them from the Royal Observatory of Belgium, once. With your own project, read its results with `MSNoiseResult.from_ids(...)` instead ([Results](../results.html)).
+
+</div>
+"""
+
 # %%
 import os
 
@@ -249,7 +260,7 @@ r"""
 - The CCFs of one station sorted by distance (a virtual-source gather):
   `msnoise cc plot distance --virtual-source LRR`.
 
-API: :meth:`~msnoise.results.MSNoiseResult.get_dvv_pair`,
-:meth:`~msnoise.results.MSNoiseResult.get_dvv_pairs` (`pairs=`, `stations=`),
-:func:`msnoise.results.select_pairs`, :mod:`msnoise.plots.virtual_source`.
+API: `get_dvv_pair`,
+`get_dvv_pairs` (`pairs=`, `stations=`),
+`msnoise.results.select_pairs`, `msnoise.plots.virtual_source`.
 """

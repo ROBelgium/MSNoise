@@ -921,6 +921,27 @@ def apply_wct(ref_wct_data, trace_current):
     return WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi
 
 
+_REF_WCT_CACHE: dict = {}
+_REF_WCT_CACHE_SIZE = 4
+
+
+def _cached_ref_wct(trace_ref, fs, ns, nt, vpo, freqmin, freqmax, wavelet_type):
+    """:func:`prepare_ref_wct`, memoised for the last few references
+    (:func:`apply_wct` does not modify the prepared data)."""
+    import hashlib
+    ref = np.ascontiguousarray(trace_ref, dtype=float)
+    key = (hashlib.sha1(ref.tobytes()).hexdigest(), ref.shape, float(fs), float(ns),
+           float(nt), int(vpo), float(freqmin), float(freqmax), repr(wavelet_type))
+    data = _REF_WCT_CACHE.pop(key, None)
+    if data is None:
+        data = prepare_ref_wct(ref, fs, ns, nt, vpo, freqmin, freqmax,
+                               get_wavelet_type(wavelet_type))
+    _REF_WCT_CACHE[key] = data                      # most recent last
+    while len(_REF_WCT_CACHE) > _REF_WCT_CACHE_SIZE:
+        _REF_WCT_CACHE.pop(next(iter(_REF_WCT_CACHE)))
+    return data
+
+
 def xwt(trace_ref, trace_current, fs, ns=0.6, nt=0.25, vpo=8,
         freqmin=0.1, freqmax=8.0, wavelet_type=("Morlet", 6.), return_kappa=False,
         return_lagmap=False):
@@ -928,7 +949,11 @@ def xwt(trace_ref, trace_current, fs, ns=0.6, nt=0.25, vpo=8,
 
     :footcite:t:`Grinsted2004`; delays: :footcite:t:`Mao2020`.
     :func:`prepare_ref_wct` + :func:`apply_wct` (call
-    those in loops over a fixed reference).
+    those in loops over a fixed reference). The last few prepared references
+    are kept (keyed by the reference samples and the parameters): calling
+    :func:`xwt` in a loop over current traces with the same reference does not
+    prepare it again (the step itself calls :func:`prepare_ref_wct` once per
+    pair).
 
     :param ns: scale smoothing (octaves).
     :param nt: time smoothing (Gaussian sd ``sqrt(2·nt)`` × scale).
@@ -938,9 +963,7 @@ def xwt(trace_ref, trace_current, fs, ns=0.6, nt=0.25, vpo=8,
         then :func:`wct_lagmap`.
     :returns: ``(WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi)``.
     """
-    mother = get_wavelet_type(wavelet_type)
-    ref_data = prepare_ref_wct(trace_ref, fs, ns, nt, vpo,
-                               freqmin, freqmax, mother)
+    ref_data = _cached_ref_wct(trace_ref, fs, ns, nt, vpo, freqmin, freqmax, wavelet_type)
     out = apply_wct(ref_data, trace_current)
     if return_kappa:
         out = out + (wct_kappa(ref_data),)

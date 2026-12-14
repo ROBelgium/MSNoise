@@ -16,7 +16,7 @@
 r"""
 # Amplitude: RSAM, DSAR, SARA and noise classes at Ridgecrest 2019
 
-The `amplitude` step (:mod:`msnoise.s22_amplitude_compute`) on CI.JRC2 and
+The `amplitude` step (`msnoise.s22_amplitude_compute`) on CI.JRC2 and
 CI.TOW2 (BHZ, 40 Hz), June 25 – July 15, 2019, across the M6.4 of July 4 and
 the M7.1 of July 6:
 
@@ -26,7 +26,20 @@ the M7.1 of July 6:
 4. the noise classes of Groos & Ritter (2009) per window and per day.
 
 The amplitude step reads the raw data (40 Hz here): no preprocessing, no
-cross-correlation. Recipe: :ref:`recipe_volcano_amplitude`.
+cross-correlation. Recipe: [Follow a volcano (recipe)](../how_tos.html#recipe-volcano-amplitude).
+"""
+
+# %% [markdown]
+r"""
+<div class="alert alert-info">
+
+**Data in this notebook**
+
+**Shortcut for this documentation.** `fetch_ridgecrest` takes these days from the documentation data (`msnoise.demo.data.fetch_doc_data`: a release of `ROBelgium/msnoise-testdata`, sha256-checked, copied from SCEDC), not from the data centre: the pages build quickly, always from the same records. Other days, stations or channels come from SCEDC (`source="fdsn"` always does).
+
+**With your own data.** Point MSNoise at your archive (`msnoise datasource set local --uri /path/to/SDS --structure SDS`) or at a data centre (`--uri fdsn://https://…`, FDSN or EIDA), then download the waveforms in bulk (`msnoise utils download`) or let the steps stream them: [Getting started](../getting_started.html), [Bulk waveform download](../workflow_000/002c_fdsn_download.html).
+
+</div>
 """
 
 # %%
@@ -46,7 +59,7 @@ work = os.environ.get("MSNOISE_NB_WORK", os.path.join(tempfile.gettempdir(), "ms
 START, END = "2019-06-25", "2019-07-15"
 EVENTS = {"M6.4": "2019-07-04 17:33", "M7.1": "2019-07-06 03:19"}
 A, B = "CI.JRC2..BHZ", "CI.TOW2..BHZ"
-sds = fetch_ridgecrest(START, END)   # SCEDC, cached after the first run
+sds = fetch_ridgecrest(START, END)   # documentation data (SCEDC records), cached
 
 p = MSNoiseProject.create(os.path.join(work, "amplitude"), sds, stations=RIDGECREST,
                           overwrite=True, startdate=START, enddate=END)

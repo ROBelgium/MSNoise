@@ -46,6 +46,19 @@ and a selection of the windows where the wavefield is diffuse (here the
 eruption tremor of June 20–21 is not).
 """
 
+# %% [markdown]
+r"""
+<div class="alert alert-info">
+
+**Data in this notebook**
+
+**Shortcut for this documentation.** `fetch_testdata` downloads a small prepared archive (miniSEED + responses) from `ROBelgium/msnoise-testdata`, once.
+
+**With your own data.** Point MSNoise at your archive (`msnoise datasource set local --uri /path/to/SDS --structure SDS`) or at a data centre (`--uri fdsn://https://…`, FDSN or EIDA), then download the waveforms in bulk (`msnoise utils download`) or let the steps stream them: [Getting started](../getting_started.html), [Bulk waveform download](../workflow_000/002c_fdsn_download.html).
+
+</div>
+"""
+
 # %%
 # %matplotlib inline
 import glob

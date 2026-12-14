@@ -191,8 +191,26 @@ Building
 
     pip install -r doc/requirements.txt
     cd doc
-    sphinx-build -b html -D nbsphinx_execute=never . .build/html   # fast
-    sphinx-build -b html . .build/html                              # runs the notebooks
+    sphinx-build -b html -D nbsphinx_execute=never . .build/html   # fast, no notebook output
+    # as CI: execute the notebooks (changed ones only, 4 at a time), then render
+    python run_notebooks.py --store _outputs --jobs 4
+    MSNOISE_DOC_PREEXECUTED=1 sphinx-build -b html -j auto . .build/html
+
+The notebooks take almost all of the build. ``run_notebooks.py`` executes them
+outside Sphinx, in parallel (each in its own work folder), and keeps the
+executed notebooks in ``_outputs``: a notebook runs again only when its source
+changes (or with ``--force``). On CI the store is the ``doc-outputs`` branch:
+pushes re-execute the changed notebooks only, the nightly build re-executes
+all of them with the current code.
+
+The data of the notebooks come from a release of ``ROBelgium/msnoise-testdata``
+(:func:`msnoise.demo.data.fetch_doc_data`: Ridgecrest records, mirrors of MRP
+result levels), not from the data centres: the docs build fast and always
+from the same records. A new data set for a notebook: add it to
+``doc_data/build.py`` in ``msnoise-testdata``, run its "Doc data release"
+workflow with a new tag, then update ``DOC_DATA_VERSION``. Every data
+notebook shows a "Shortcut for this documentation" box: what the shortcut is
+and how to do the same with your own data.
 
 Pull requests publish a preview at ``https://docs.msnoise.org/pr-<number>/``;
 ``master`` is published at ``/master/``, releases at ``/<tag>/`` and

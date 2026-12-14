@@ -31,6 +31,17 @@ in 4 bands, at the `stack` (0.24 GB) and `dvv` (1 MB) levels; then the
 network dv/v of Lecocq et al. (2014).
 """
 
+# %% [markdown]
+r"""
+<div class="alert alert-info">
+
+**Data in this notebook**
+
+**Shortcut for this documentation.** The result levels of the paper are read from a mirror (`msnoise.demo.data.fetch_doc_data("mrp")`, same sha256 as the originals); outside the documentation `MRP().get_paper(...)` downloads them from the Royal Observatory of Belgium, once. With your own project, read its results with `MSNoiseResult.from_ids(...)` instead ([Results](../results.html)).
+
+</div>
+"""
+
 # %%
 import os
 
@@ -181,5 +192,5 @@ MSNoise 1.6.5 and 2.0 give the same UnderVolc curve (stretching: correlation
 [comparison](../comparison.rst)). More: the dv/v of each pair
 ([per-pair dv/v](nb_dvv_pairs.ipynb)) and the `MSNoiseResult` methods
 (`get_ccf_raw`, `get_dvv_pairs`, `get_mwcs`, `export_dvv`) in
-[the results page](../results.rst).
+[the results page](../results.html).
 """

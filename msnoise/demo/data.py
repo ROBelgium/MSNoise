@@ -4,11 +4,20 @@ import os
 
 __all__ = ["REGISTRY", "fetch_testdata", "reference_ccf", "build_reference_ccf",
            "synthetic_noise_levels", "synthetic_azimuths", "synthetic_hv_azimuths",
-           "REFERENCE_FILE", "RIDGECREST", "fetch_ridgecrest"]
+           "REFERENCE_FILE", "RIDGECREST", "fetch_ridgecrest", "fetch_doc_data",
+           "prefetch_doc_data", "DOC_DATA_VERSION"]
 
 VERSION = "1.1"
 BASE_URL = "https://github.com/ROBelgium/msnoise-testdata/raw/{version}/"
 REFERENCE_FILE = os.path.join(os.path.dirname(__file__), "reference_ccf.nc")
+
+#: release of ROBelgium/msnoise-testdata with the data of the documentation
+#: notebooks (Ridgecrest day files, mirrors of MRP result levels)
+DOC_DATA_VERSION = "doc-data-1"
+DOC_DATA_URL = ("https://github.com/ROBelgium/msnoise-testdata/releases/download/"
+                f"{DOC_DATA_VERSION}/")
+#: days and channel of the Ridgecrest records in the doc data
+RIDGECREST_DOC = ("2019-06-20", "2019-08-10", "BHZ")
 
 #: sha256 of every file of the test datasets
 REGISTRY = {
@@ -190,7 +199,7 @@ RIDGECREST = {"CI.JRC2": (-117.80885, 35.98249), "CI.TOW2": (-117.76488, 35.8085
 
 
 def fetch_ridgecrest(start, end, stations=None, channel="BHZ", sds=None,
-                     client="SCEDC"):
+                     client="SCEDC", source="auto"):
     """Download (once) day files of Ridgecrest records into an SDS archive.
 
     The archive is shared by all the notebooks: ``MSNOISE_RC_SDS`` if set,
@@ -202,15 +211,31 @@ def fetch_ridgecrest(start, end, stations=None, channel="BHZ", sds=None,
     :param stations: ``NET.STA`` codes (default: :data:`RIDGECREST`).
     :param channel: channel code, e.g. ``"BHZ"`` (``"BH?"`` for 3 components).
     :param sds: archive folder (default above).
+    :param source: ``"auto"``: days inside the documentation data
+        (:func:`fetch_doc_data`, BHZ, 2019-06-20 to 2019-08-10) come from it,
+        the others from *client*; ``"fdsn"``: always from *client* (as with
+        your own data); ``"doc"``: from the documentation data only.
     :returns: the SDS folder.
     """
-    import tempfile
+    import warnings
     import pandas as pd
     from obspy import UTCDateTime
-    if sds is None:
-        sds = os.environ.get("MSNOISE_RC_SDS") or os.path.join(
-            os.environ.get("MSNOISE_NB_WORK", tempfile.gettempdir()),
-            "msnoise_nb_ridgecrest", "SDS")
+    sds = _rc_sds(sds)
+    d0, d1, ch = RIDGECREST_DOC
+    inside = (channel == ch and set(stations or RIDGECREST) <= set(RIDGECREST)
+              and pd.Timestamp(start) >= pd.Timestamp(d0)
+              and pd.Timestamp(end) <= pd.Timestamp(d1))
+    if source in ("auto", "doc") and inside:
+        try:
+            fetch_doc_data("ridgecrest", sds)
+        except Exception as e:  # noqa: BLE001 - fall back to the data centre
+            if source == "doc":
+                raise
+            warnings.warn(f"documentation data not available ({e}): downloading from "
+                          f"{client}", stacklevel=2)
+    elif source == "doc":
+        raise ValueError("fetch_ridgecrest: these days/stations/channel are not in the "
+                         "documentation data")
     cl = None
     for code in (stations or RIDGECREST):
         net, sta = code.split(".")
@@ -239,6 +264,92 @@ def fetch_ridgecrest(start, end, stations=None, channel="BHZ", sds=None,
                 sub.write(path, format="MSEED")
             if ("?" in channel or "*" in channel) and not os.path.exists(done):
                 open(done, "w").close()   # marker: this day was fetched
+    return sds
+
+
+def _doc_cache():
+    import pooch
+    return os.path.join(str(pooch.os_cache("msnoise-docdata")), DOC_DATA_VERSION)
+
+
+def _doc_files():
+    """``{asset: sha256}`` of the doc-data release (its SHA256SUMS, cached)."""
+    import pooch
+    sums = pooch.retrieve(DOC_DATA_URL + "SHA256SUMS", known_hash=None,
+                          path=_doc_cache(), fname="SHA256SUMS", progressbar=False)
+    out = {}
+    with open(sums) as f:
+        for line in f:
+            if line.strip():
+                h, name = line.split()
+                out[name] = h
+    return out
+
+
+def _doc_asset(name, files):
+    import pooch
+    return pooch.retrieve(DOC_DATA_URL + name, known_hash=f"sha256:{files[name]}",
+                          path=_doc_cache(), fname=name, progressbar=False)
+
+
+def fetch_doc_data(name, dest=None):
+    """Download (once) a data set of the documentation notebooks.
+
+    This is a shortcut for the documentation: the data come from a release of
+    ``ROBelgium/msnoise-testdata`` (:data:`DOC_DATA_VERSION`, sha256-checked),
+    not from the data centres. With your own data, configure a data source
+    (an SDS archive, or FDSN / EIDA: :doc:`/workflow_000/0000_intro`) instead.
+
+    :param name: ``"ridgecrest"``: the SDS day files of :data:`RIDGECREST`
+        (BHZ, 2019-06-20 to 2019-08-10, from SCEDC), extracted into *dest*
+        (default: as :func:`fetch_ridgecrest`); ``"mrp"``: the MSNoise
+        Reproducible Papers result levels used by the notebooks, put in the
+        MRP cache (:class:`msnoise.papers.MRP` then does not download them).
+    :returns: the SDS folder (``"ridgecrest"``) or the MRP cache folder.
+    """
+    import tarfile
+    files = _doc_files()
+    if name == "ridgecrest":
+        sds = _rc_sds(dest)
+        for asset in sorted(f for f in files if f.startswith("ridgecrest_")):
+            with tarfile.open(_doc_asset(asset, files)) as tar:
+                todo = [m for m in tar.getmembers() if m.isfile()
+                        and not os.path.exists(os.path.join(sds, m.name))]
+                if todo:
+                    tar.extractall(sds, members=todo, filter="data")
+        return sds
+    if name == "mrp":
+        import shutil
+        import platformdirs
+        cache = dest or platformdirs.user_cache_dir("msnoise-mrp")
+        for asset in sorted(f for f in files if f.startswith("mrp__")):
+            _, paper, fname = asset.split("__")
+            target = os.path.join(cache, paper, fname)
+            if not os.path.exists(target):
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                shutil.copyfile(_doc_asset(asset, files), target)
+        return cache
+    raise ValueError(f"fetch_doc_data: unknown data set {name!r} (ridgecrest, mrp)")
+
+
+def prefetch_doc_data():
+    """All the doc data, before the notebooks run (failures: warnings; the
+    notebooks then download from the data centres)."""
+    import warnings
+    for name in ("ridgecrest", "mrp"):
+        try:
+            fetch_doc_data(name)
+        except Exception as e:  # noqa: BLE001 - optional shortcut
+            warnings.warn(f"doc data {name!r} not available ({e}); the notebooks will "
+                          "download from the data centres", stacklevel=2)
+
+
+def _rc_sds(sds=None):
+    import tempfile
+    if sds is None:
+        sds = os.environ.get("MSNOISE_RC_SDS") or os.path.join(
+            os.environ.get("MSNOISE_NB_WORK", tempfile.gettempdir()),
+            "msnoise_nb_ridgecrest", "SDS")
     return sds
 
 

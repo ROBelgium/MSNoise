@@ -16,8 +16,8 @@
 r"""
 # Time-series analysis of angles: polarisation and H/V directions
 
-Directions and axes over time with :mod:`msnoise.core.tsa_circular` and
-:mod:`msnoise.plots.tsa_circular` (guide: :doc:`/tsa`), on synthetic data
+Directions and axes over time with `msnoise.core.tsa_circular` and
+`msnoise.plots.tsa_circular` (guide: [Time-series analysis](../tsa.html)), on synthetic data
 whose truth is known:
 
 1. a polarisation azimuth (an axis, period 180°): the microseism axis swings

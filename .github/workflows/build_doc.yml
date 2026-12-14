@@ -21,6 +21,11 @@ on:
     types: [opened, synchronize, reopened, labeled]
   release:
     types: [published]
+  # nightly: every notebook executed again with the current code (the other
+  # builds re-execute only the notebooks whose source changed)
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
 
 concurrency:
   # adding another label must not cancel a running build of this PR
@@ -38,6 +43,8 @@ env:
 jobs:
   build_doc:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write            # push the executed notebooks (doc-outputs branch)
     if: |
       !contains(github.event.head_commit.message, '+NODOCS') &&
       (github.event_name != 'pull_request' ||
@@ -61,43 +68,69 @@ jobs:
           pip install -e .
           pip install -r doc/requirements.txt
 
-      # Ridgecrest records of the tutorials and case studies (SCEDC):
-      # one archive for all notebooks (msnoise.demo.data.fetch_ridgecrest),
-      # kept between builds; new days are added to it
-      - name: Cache Ridgecrest records
-        uses: actions/cache@v4
+      # data of the notebooks: a release of ROBelgium/msnoise-testdata
+      # (msnoise.demo.data.fetch_doc_data), kept between builds
+      - name: Cache doc data
+        uses: actions/cache@v6
         with:
-          path: ~/msnoise_rc_sds
-          key: ridgecrest-sds-${{ hashFiles('doc/notebooks/nb_*.pct.py') }}
-          restore-keys: ridgecrest-sds-
+          path: ~/.cache/msnoise-docdata
+          key: docdata-${{ hashFiles('msnoise/demo/data.py') }}
+          restore-keys: docdata-
 
-      # MSNoise Reproducible Papers archives (dvv and small stack levels)
-      - name: Cache MRP downloads
-        uses: actions/cache@v4
+      # executed notebooks of the previous builds (branch doc-outputs)
+      - name: Executed notebooks
+        uses: actions/checkout@v7
+        continue-on-error: true    # no doc-outputs branch on the very first run
         with:
-          path: ~/.cache/msnoise-mrp
-          key: mrp-${{ hashFiles('doc/notebooks/nb_mrp_*.pct.py') }}
-          restore-keys: mrp-
+          ref: doc-outputs
+          path: doc/_outputs
+
+      - name: Execute the changed notebooks
+        working-directory: doc
+        env:
+          MSNOISE_RC_SDS: ${{ runner.temp }}/msnoise_rc_sds
+        run: |
+          set -o pipefail
+          python run_notebooks.py --store _outputs --jobs 4 \
+            ${{ (github.event_name == 'schedule' || github.event_name == 'release') && '--force' || '' }} \
+            2>&1 | tee notebooks.log
 
       - name: Build HTML docs
         working-directory: doc
+        env:
+          MSNOISE_DOC_PREEXECUTED: "1"
         run: |
-          # same folder as the "Cache Ridgecrest records" path (~): with
-          # $GITHUB_WORKSPACE/../ the cache was never saved and every build
-          # downloaded all the records again from SCEDC
-          export MSNOISE_RC_SDS="$HOME/msnoise_rc_sds"
           # pipefail: a crashed build must fail the job (with "| tee" alone the
           # exit code of tee was used and a failed build was published empty)
           set -o pipefail
-          sphinx-build -b html --keep-going . .build/html 2>&1 | tee build.log
+          sphinx-build -b html -j auto --keep-going . .build/html 2>&1 | tee build.log
           test -f .build/html/index.html
+
+      - name: Save the executed notebooks
+        if: |
+          success() && (github.event_name == 'schedule' || github.event_name == 'release' ||
+          ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+           github.ref == 'refs/heads/master'))
+        working-directory: doc/_outputs
+        run: |
+          # one commit (orphan, force-pushed): the branch does not grow
+          rm -rf .git
+          git init -q -b doc-outputs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          printf '# Executed documentation notebooks\n\nWritten by .github/workflows/build_doc.yml (doc/run_notebooks.py) from %s.\n' "${{ github.sha }}" > README.md
+          git add -A
+          git commit -q -m "executed notebooks (${{ github.sha }})"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" doc-outputs
 
       - name: Upload doc build log on failure
         if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: sphinx-build-log
-          path: doc/build.log
+          path: |
+            doc/build.log
+            doc/notebooks.log
 
       - name: No file above GitHub's 100 MB limit (gh-pages)
         working-directory: doc
@@ -118,8 +151,9 @@ jobs:
     needs: build_doc
     runs-on: ubuntu-latest
     if: |
-      (github.event_name == 'push' && github.ref == 'refs/heads/master') ||
-      github.event_name == 'release' ||
+      ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+       github.ref == 'refs/heads/master') ||
+      github.event_name == 'schedule' || github.event_name == 'release' ||
       (github.event_name == 'pull_request' &&
        github.event.pull_request.head.repo.full_name == github.repository)
     permissions:
@@ -139,7 +173,7 @@ jobs:
         id: target
         run: |
           case "${{ github.event_name }}" in
-            push)         echo "dir=master" >> "$GITHUB_OUTPUT" ;;
+            push|schedule|workflow_dispatch) echo "dir=master" >> "$GITHUB_OUTPUT" ;;
             release)      tag="${{ github.event.release.tag_name }}"
                           echo "dir=$tag" >> "$GITHUB_OUTPUT"
                           if [[ "$tag" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
