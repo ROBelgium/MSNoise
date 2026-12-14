@@ -612,6 +612,8 @@
 </li>
       <li><a href="core.html#msnoise.core.tsa_circular.circ_resample">circ_resample() (in module msnoise.core.tsa_circular)</a>
 </li>
+      <li><a href="core.html#msnoise.core.tsa_circular.circ_rolling">circ_rolling() (in module msnoise.core.tsa_circular)</a>
+</li>
       <li><a href="core.html#msnoise.plots.tsa_circular.circ_rose_freq">circ_rose_freq() (in module msnoise.plots.tsa_circular)</a>
 </li>
       <li><a href="core.html#msnoise.core.tsa_circular.circ_stats">circ_stats() (in module msnoise.core.tsa_circular)</a>
@@ -1693,10 +1695,10 @@
 </li>
       <li><a href="core.html#msnoise.core.workflow.lineage_allowed">lineage_allowed() (in module msnoise.core.workflow)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="core.html#msnoise.params.MSNoiseParams.lineage_names">lineage_names (msnoise.params.MSNoiseParams property)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="core.html#msnoise.core.workflow.lineage_str_to_step_names">lineage_str_to_step_names() (in module msnoise.core.workflow)</a>
 </li>
       <li><a href="core.html#msnoise.core.workflow.lineage_str_to_steps">lineage_str_to_steps() (in module msnoise.core.workflow)</a>
@@ -1722,6 +1724,8 @@
       <li><a href="workflow_psd/010b_plot_psd_rms.html#msnoise.plots.psd_rms.load_rms">load_rms() (in module msnoise.plots.psd_rms)</a>
 </li>
       <li><a href="core.html#msnoise.core.tsa_circular.local_index">local_index() (in module msnoise.core.tsa_circular)</a>
+</li>
+      <li><a href="core.html#msnoise.core.peaks.local_maxima">local_maxima() (in module msnoise.core.peaks)</a>
 </li>
       <li><a href="workflow_psd/010b_plot_psd_rms.html#msnoise.plots.psd_rms.localize_tz_and_reindex">localize_tz_and_reindex() (in module msnoise.plots.psd_rms)</a>
 </li>
@@ -1776,6 +1780,8 @@
         <li><a href="core.html#module-msnoise.core.io">msnoise.core.io</a>
 </li>
         <li><a href="core.html#module-msnoise.core.log">msnoise.core.log</a>
+</li>
+        <li><a href="core.html#module-msnoise.core.peaks">msnoise.core.peaks</a>
 </li>
         <li><a href="core.html#module-msnoise.core.preprocessing">msnoise.core.preprocessing</a>
 </li>
@@ -2022,6 +2028,13 @@
 </li>
       </ul></li>
       <li>
+    msnoise.core.peaks
+
+      <ul>
+        <li><a href="core.html#module-msnoise.core.peaks">module</a>
+</li>
+      </ul></li>
+      <li>
     msnoise.core.preprocessing
 
       <ul>
@@ -2210,6 +2223,8 @@
         <li><a href="core.html#module-msnoise.guide.api_stations">module</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     msnoise.guide.api_workflow
 
@@ -2217,8 +2232,6 @@
         <li><a href="core.html#module-msnoise.guide.api_workflow">module</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     msnoise.guide.checks
 
@@ -3775,15 +3788,17 @@
 </li>
       <li><a href="results.html#msnoise.results.MSNoiseResult.to_dataframe">to_dataframe() (msnoise.results.MSNoiseResult static method)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="core.html#msnoise.core.tsa.to_local">to_local() (in module msnoise.core.tsa)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="core.html#msnoise.core.stations.to_sds">to_sds() (in module msnoise.core.stations)</a>
 </li>
       <li><a href="core.html#msnoise.params.MSNoiseParams.to_yaml">to_yaml() (msnoise.params.MSNoiseParams method)</a>
 </li>
       <li><a href="core.html#msnoise.params.MSNoiseParams.to_yaml_string">to_yaml_string() (msnoise.params.MSNoiseParams method)</a>
+</li>
+      <li><a href="core.html#msnoise.core.peaks.track_peak">track_peak() (in module msnoise.core.peaks)</a>
 </li>
       <li><a href="core.html#msnoise.core.tsa.trend">trend() (in module msnoise.core.tsa)</a>
 </li>
@@ -3793,6 +3808,8 @@
 <h2 id="U">U</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="core.html#msnoise.core.tsa_circular.unwrap">unwrap() (in module msnoise.core.tsa_circular)</a>
+</li>
       <li><a href="core.html#msnoise.core.progress.ProgressView.update">update() (msnoise.core.progress.ProgressView method)</a>
 </li>
       <li><a href="core.html#msnoise.core.config.update_config">update_config() (in module msnoise.core.config)</a>
@@ -4214,7 +4231,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 17:32.
+      <span class="lastupdated">Last updated on 2026-12-14 17:39.
       </span></p>
   </div>
 
