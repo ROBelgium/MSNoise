@@ -66,3 +66,20 @@ window.addEventListener("load", function () {
     new MutationObserver(markScrollersSoon).observe(rc, { childList: true, subtree: true });
 });
 window.addEventListener("resize", markScrollersSoon);
+
+// sphinx_rtd_dark_mode writes "Dark theme provided by <a>MrDogeBro</a>" into the
+// footer (jQuery ready, which can run after "load"); the author's site no
+// longer answers: keep the credit, drop the link.
+(function () {
+  function unlink() {
+    document.querySelectorAll('footer a[href*="mrdogebro.com"]').forEach(function (a) {
+      a.replaceWith(document.createTextNode(a.textContent));
+    });
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    var f = document.querySelector("footer");
+    if (!f) return;
+    unlink();
+    new MutationObserver(unlink).observe(f, { childList: true, subtree: true });
+  });
+})();
