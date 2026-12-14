@@ -140,11 +140,29 @@ r"""
 For each pair, `robust_trend` (:mod:`msnoise.core.tsa`) fits a trend and an
 annual sine,
 $dv/v(t) = a + b\,t + c \cos(2\pi t / 1\,\mathrm{yr}) + d \sin(2\pi t / 1\,\mathrm{yr})$,
-with a Huber estimator (outliers downweighted) and intervals robust to
-autocorrelation (30-day stacks are strongly autocorrelated: an ordinary
-least-squares interval would be far too narrow). The amplitude
-$\sqrt{c^2+d^2}$ and the phase of each pair show whether the seasonal signal
-is the same everywhere; the residual is what the model leaves.
+Under the hood:
+
+- **The fit** is linear in $a, b, c, d$. Least squares minimises
+  $\sum r_i^2$ (residuals $r_i$); a few bad days then pull the whole fit.
+  The Huber estimator minimises $\sum \rho(r_i/\sigma)$ with $\rho(u) =
+  u^2/2$ for $|u| \le 1.345$ and linear beyond: small residuals count as in
+  least squares, large ones only linearly. It is solved by iteratively
+  reweighted least squares (weight 1 inside, $1.345/|u|$ outside), with the
+  scale $\sigma$ from the median absolute residual.
+- **The interval of the trend.** Consecutive values of a 30-day moving
+  stack share 29 days of data: the residuals are strongly autocorrelated,
+  and the usual formula, which assumes independent residuals, gives an
+  interval several times too narrow. The variance is computed instead with a
+  sandwich estimator and a Newey–West long-run variance of the residual
+  terms: their autocovariances up to a lag chosen from the data (Andrews
+  1991), down-weighted linearly with the lag.
+- **Amplitude and phase**: $c \cos\omega t + d \sin\omega t =
+  A \cos(\omega t - \varphi)$ with $A = \sqrt{c^2+d^2}$ and $\varphi =
+  \arctan2(d, c)$: the peak comes $\varphi / 2\pi$ of a year after the first
+  sample of the fit (a 30-day stack, labelled at the end of its window,
+  peaks about 15 days after the dv/v itself).
+
+The residual is what the model leaves.
 """
 
 # %%
@@ -194,7 +212,8 @@ instrument, its site) rather than to the medium between the stations.
 # %%
 from msnoise.plots.virtual_source import plot_virtual_source, plot_virtual_sources
 
-plot_virtual_sources(r, "ZZ", ("30D", "1D"));
+plot_virtual_sources(r, "ZZ", ("30D", "1D"))
+
 
 # %% [markdown]
 r"""
@@ -223,7 +242,8 @@ against time.
 """
 
 # %%
-plot_virtual_source(r, "LRR", "ZZ", ("30D", "1D"), period=("2013-08-01", "2013-12-31"));
+plot_virtual_source(r, "LRR", "ZZ", ("30D", "1D"), period=("2013-08-01", "2013-12-31"))
+
 
 # %% [markdown]
 r"""
