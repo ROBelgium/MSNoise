@@ -96,6 +96,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plot_themes.html">Plot themes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tsa.html">Time-series analysis of results</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
@@ -185,6 +186,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.plots.theme</span><span class="w"> </span><span class="kn">import</span> <span class="n">tok</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.ticker</span><span class="w"> </span><span class="kn">import</span> <span class="n">NullFormatter</span><span class="p">,</span> <span class="n">ScalarFormatter</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.project</span><span class="w"> </span><span class="kn">import</span> <span class="n">MSNoiseProject</span>
@@ -370,7 +372,7 @@ PF.FOR.00: counts / response removed: median 1.0067; with the sensitivities: 1.0
 <span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="n">sta</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="n">STATIONS</span><span class="p">):</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">HV</span><span class="p">[</span><span class="n">sta</span><span class="p">][</span><span class="s2">"counts, sensitivity"</span><span class="p">]</span>
     <span class="n">q05</span><span class="p">,</span> <span class="n">q50</span><span class="p">,</span> <span class="n">q95</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">quantile</span><span class="p">([</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">])</span><span class="o">.</span><span class="n">values</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">fill_between</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">columns</span><span class="p">,</span> <span class="n">q05</span><span class="p">,</span> <span class="n">q95</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"0.85"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"5–95 %"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">fill_between</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">columns</span><span class="p">,</span> <span class="n">q05</span><span class="p">,</span> <span class="n">q95</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">tok</span><span class="p">(</span><span class="s2">"fill"</span><span class="p">),</span> <span class="n">label</span><span class="o">=</span><span class="s2">"5–95 %"</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">columns</span><span class="p">,</span> <span class="n">q50</span><span class="p">,</span> <span class="s2">"k"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"median, counts / sensitivity"</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">columns</span><span class="p">,</span> <span class="n">HV</span><span class="p">[</span><span class="n">sta</span><span class="p">][</span><span class="s2">"acceleration"</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">()</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="s2">"C3--"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
             <span class="n">label</span><span class="o">=</span><span class="s2">"median, response removed"</span><span class="p">)</span>
@@ -380,7 +382,7 @@ PF.FOR.00: counts / response removed: median 1.0067; with the sensitivities: 1.0
     <span class="n">log_freq_axis</span><span class="p">(</span><span class="n">ax</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"frequency (Hz)"</span><span class="p">)</span>
 <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"H/V"</span><span class="p">)</span>
-<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"upper left"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"upper left"</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -390,7 +392,7 @@ PF.FOR.00: counts / response removed: median 1.0067; with the sensitivities: 1.0
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-&lt;matplotlib.legend.Legend at 0x73426b1bd6a0&gt;
+&lt;matplotlib.legend.Legend at 0x7db1bd4e9a90&gt;
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -426,7 +428,7 @@ PF.FOR.00: counts / response removed: median 1.0067; with the sensitivities: 1.0
     <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">sta</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"left"</span><span class="p">)</span>
     <span class="n">peak</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)]</span>
     <span class="n">tr</span> <span class="o">=</span> <span class="n">track_peak</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">),</span> <span class="n">log</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">max_jump</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
-    <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">peak</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="s2">"."</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"0.6"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"maximum"</span><span class="p">)</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">peak</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="s2">"."</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">tok</span><span class="p">(</span><span class="s2">"faint"</span><span class="p">),</span> <span class="n">label</span><span class="o">=</span><span class="s2">"maximum"</span><span class="p">)</span>
     <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">tr</span><span class="p">[</span><span class="s2">"peak"</span><span class="p">],</span> <span class="n">tr</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="s2">"."</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"C0"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"track_peak"</span><span class="p">)</span>
     <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"frequency (Hz)"</span><span class="p">)</span>
     <span class="n">log_freq_axis</span><span class="p">(</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="n">k</span><span class="p">])</span>
@@ -443,7 +445,7 @@ PF.FOR.00: counts / response removed: median 1.0067; with the sensitivities: 1.0
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-&lt;matplotlib.colorbar.Colorbar at 0x734265e7d160&gt;
+&lt;matplotlib.colorbar.Colorbar at 0x7db1b81b5550&gt;
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -467,7 +469,7 @@ PF.FOR.00: counts / response removed: median 1.0067; with the sensitivities: 1.0
     <span class="n">db_rel</span> <span class="o">=</span> <span class="mi">10</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">Pc</span><span class="p">[</span><span class="s2">"Z"</span><span class="p">]</span> <span class="o">/</span> <span class="n">Pc</span><span class="p">[</span><span class="s2">"Z"</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">())</span>
     <span class="n">band</span> <span class="o">=</span> <span class="p">(</span><span class="n">db_rel</span><span class="o">.</span><span class="n">columns</span> <span class="o">&gt;=</span> <span class="mf">0.05</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">db_rel</span><span class="o">.</span><span class="n">columns</span> <span class="o">&lt;=</span> <span class="mi">8</span><span class="p">)</span>
     <span class="n">im</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">pcolormesh</span><span class="p">(</span><span class="n">db_rel</span><span class="o">.</span><span class="n">columns</span><span class="p">[</span><span class="n">band</span><span class="p">],</span> <span class="n">db_rel</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">db_rel</span><span class="o">.</span><span class="n">loc</span><span class="p">[:,</span> <span class="n">band</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
-                       <span class="n">vmin</span><span class="o">=-</span><span class="mi">15</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"RdBu_r"</span><span class="p">,</span> <span class="n">shading</span><span class="o">=</span><span class="s2">"nearest"</span><span class="p">,</span> <span class="n">rasterized</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+                       <span class="n">vmin</span><span class="o">=-</span><span class="mi">15</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="n">tok</span><span class="p">(</span><span class="s2">"div"</span><span class="p">),</span> <span class="n">shading</span><span class="o">=</span><span class="s2">"nearest"</span><span class="p">,</span> <span class="n">rasterized</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">log_freq_axis</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="p">(</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">sta</span><span class="si">}</span><span class="s2">.HHZ"</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"left"</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"frequency (Hz)"</span><span class="p">)</span>
@@ -482,7 +484,7 @@ PF.FOR.00: counts / response removed: median 1.0067; with the sensitivities: 1.0
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-&lt;matplotlib.colorbar.Colorbar at 0x734265cfb4d0&gt;
+&lt;matplotlib.colorbar.Colorbar at 0x7db1b3d278c0&gt;
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -516,7 +518,7 @@ PF.FOR.00: counts / response removed: median 1.0067; with the sensitivities: 1.0
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 18:55.
+      <span class="lastupdated">Last updated on 2026-12-14 20:22.
       </span></p>
   </div>
 

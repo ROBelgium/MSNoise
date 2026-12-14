@@ -105,6 +105,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example notebooks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plot_themes.html">Plot themes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tsa.html">Time-series analysis of results</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
@@ -321,7 +322,7 @@ msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </s
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-spectro.spectro_max"><code class="xref std std-confval docutils literal notranslate"><span class="pre">spectro_max</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0.02</span></code></p></td>
-<td><p>Largest <a href="#id6"><span class="problematic" id="id7">|df/f|</span></a> searched (fraction, one side); a best value on the edge is NaN.</p></td>
+<td><p>Largest <code class="docutils literal notranslate"><span class="pre">|df/f|</span></code> searched (fraction, one side); a best value on the edge is NaN.</p></td>
 </tr>
 </tbody>
 </table>
@@ -341,7 +342,7 @@ msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </s
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-spectro.spectro_maxlag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">spectro_maxlag</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0.0</span></code> s</p></td>
-<td><p>Lags of the CCFs used for the spectra (<a href="#id8"><span class="problematic" id="id9">|lag|</span></a> ≤ this, s); 0: all (cc.maxlag).</p></td>
+<td><p>Lags of the CCFs used for the spectra (<code class="docutils literal notranslate"><span class="pre">|lag|</span> <span class="pre">≤</span></code> this, s); 0: all (cc.maxlag).</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-spectro.spectro_nsteps"><code class="xref std std-confval docutils literal notranslate"><span class="pre">spectro_nsteps</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">401</span></code></p></td>
@@ -434,11 +435,11 @@ moves them by df/f = dv/v.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.spectro.amp_spectrum">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.spectro.</span></span><span class="sig-name descname"><span class="pre">amp_spectrum</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ccf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nfft</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maxlag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">taxis</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.spectro.amp_spectrum" title="Link to this definition"></a></dt>
-<dd><p><a href="#id10"><span class="problematic" id="id11">|FFT|</span></a> of CCFs <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">lags)</span></code>, Hann taper.</p>
+<dd><p><code class="docutils literal notranslate"><span class="pre">|FFT|</span></code> of CCFs <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">lags)</span></code>, Hann taper.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>maxlag</strong> – keep <a href="#id12"><span class="problematic" id="id13">|lag|</span></a> ≤ <em>maxlag</em> (s; needs <em>taxis</em>); <code class="docutils literal notranslate"><span class="pre">None</span></code>: all.</p></li>
+<li><p><strong>maxlag</strong> – keep <code class="docutils literal notranslate"><span class="pre">|lag|</span></code> ≤ <em>maxlag</em> (s; needs <em>taxis</em>); <code class="docutils literal notranslate"><span class="pre">None</span></code>: all.</p></li>
 <li><p><strong>nfft</strong> – FFT length; default 4 × the next power of 2 (fine frequency
 sampling for the stretching).</p></li>
 </ul>
@@ -508,7 +509,7 @@ peak is on the edge of the search, or a smooth part ≤ 0 in <em>band</em>.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 18:55.
+      <span class="lastupdated">Last updated on 2026-12-14 20:22.
       </span></p>
   </div>
 

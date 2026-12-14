@@ -35,6 +35,17 @@ Highlights
   network dv/v aggregation, PSD and PSD-RMS quality control, amplitude
   (band envelopes for RSAM/DSAR/SARA, noise classes of Groos & Ritter
   2009; opt-in).
+- **Spectroscopy (df/f)**, a fourth dv/v method (opt-in): the relative
+  frequency shift of the spectral fluctuations of the CCFs
+  (Sens-Schönfelder 2026).
+- **H/V and window QC from the results.** H/V curves from the
+  autocorrelations or the PSDs, peak tracking in time, and window power to
+  flag transients and loud or quiet periods.
+- **Time-series analysis** (:doc:`../tsa`): daily and weekly cycles,
+  seasons, breaks, robust trends with recoveries, relations between series;
+  the same for directions (circular statistics).
+- **Plots in one style**: ``msnoise`` plot themes (light, dark, bright) and
+  colour maps with uniform lightness (:ref:`plot_themes`).
 - **NetCDF/xarray results**, sub-daily CCFs and moving stacks
   (``(window, step)`` pairs), read with
   :class:`~msnoise.results.MSNoiseResult` (:doc:`../results`).
@@ -142,9 +153,53 @@ each was tested.
   trimmed mean and percentiles over pairs, per pair type and component,
   with errors of the mean; a rolling reference is inverted into a dv/v
   series (:ref:`rolling_reference`).
+- **Spectroscopy** (:mod:`~msnoise.s11_spectro`): new opt-in step
+  (``spectro`` and ``spectro_dvv`` config sets); df/f of each moving stack
+  against the reference from the fluctuations of their amplitude spectra,
+  stored as ``Delta`` (1 + df/f), ``Coeff`` and ``Error``; aggregated to
+  dv/v like the other methods. ``msnoise config check`` notes when whitening
+  or PCC change the spectral amplitudes.
 - **PSD** (:mod:`~msnoise.s20_psd_compute`,
   :mod:`~msnoise.s21_psd_compute_rms`): per-day PPSD and band RMS,
   independent of the CC pipeline.
+- **Amplitude** (:mod:`~msnoise.s22_amplitude_compute`): new opt-in step;
+  band envelopes (RSAM, DSAR, SARA) and noise classes.
+
+
+Results, analysis and plots
+---------------------------
+
+- **Readers** (:doc:`../results`): ``MSNoiseResult.get_*`` for every step,
+  including ``get_spectro``; ``get_psd`` reads lazily, so years of PSDs fit
+  in memory.
+- **H/V** (``get_hvsr``, :mod:`msnoise.core.hvsr`): diffuse-field H/V
+  √((P_E + P_N) / P_Z) from the ZZ, EE, NN autocorrelations (moving stacks,
+  or windows selected by time of day and cleaned of transients) or from the
+  PSD windows; mean or median, octave smoothing, grouped by day or any
+  period. Processed in blocks, in parallel (``n_jobs``).
+- **Peak tracking** (:func:`msnoise.core.peaks.track_peak`): follows one
+  peak (an H/V f0, a spectral line) through time with a Viterbi path, with
+  sub-sample positions.
+- **Window QC** (``get_window_power``, :mod:`msnoise.core.qc`): the power of
+  every window from the autocorrelations or the PSDs;
+  ``flag_windows`` flags transients and loud or quiet periods,
+  ``daily_summary`` lists the days to check.
+- **Time-series analysis** (:mod:`msnoise.core.tsa`,
+  :mod:`msnoise.core.tsa_circular`): cycles, decomposition, group tests,
+  period comparisons, change points, periodograms, lagged correlations and
+  Granger tests. ``robust_trend``: Huber fit with HAC errors, seasonal
+  harmonics, steps, slope changes, exponential or logarithmic recoveries
+  with a profile interval on their time constant (``tau_bounds``), drops.
+  Circular versions for directions (phasor statistics, rolling means,
+  unwrapping).
+- **Plots** (:doc:`../plotting`): ``msnoise ... plot`` commands for each
+  step; the time-series plots in :mod:`msnoise.plots.tsa` and
+  :mod:`msnoise.plots.tsa_circular`; ``--theme`` (or
+  ``MSNOISE_THEME``, ``set_theme``) picks one of the four ``msnoise``
+  themes or ``light``, ``dark``, ``paper``, ``matplotlib``
+  (:ref:`plot_themes`).
+- **Notebooks** (:doc:`../notebooks/index`): tutorials, benchmarks, case
+  studies and published results, executed when the documentation is built.
 
 
 Workflow, CLI and web interface

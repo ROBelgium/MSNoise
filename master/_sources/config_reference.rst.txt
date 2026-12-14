@@ -1319,7 +1319,7 @@ Configuration set category: ``spectro``
 
    s · float · default ``0.0``
 
-   Lags of the CCFs used for the spectra (|lag| ≤ this, s); 0: all (cc.maxlag).
+   Lags of the CCFs used for the spectra (``|lag| ≤`` this, s); 0: all (cc.maxlag).
 
 .. _param-spectro-spectro_max:
 
@@ -1327,7 +1327,7 @@ Configuration set category: ``spectro``
 
    float · default ``0.02`` · essential
 
-   Largest |df/f| searched (fraction, one side); a best value on the edge is NaN.
+   Largest ``|df/f|`` searched (fraction, one side); a best value on the edge is NaN.
 
 .. _param-spectro-spectro_nsteps:
 
