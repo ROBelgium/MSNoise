@@ -81,7 +81,7 @@ AMP_H = 2.0                                                  # horizontals Ã—2 â
 
 
 def _params():
-    return SimpleNamespace(cc=SimpleNamespace(cc_sampling_rate=FS),
+    return SimpleNamespace(cc=SimpleNamespace(cc_sampling_rate=FS, maxlag=MAXLAG),
                            filter=SimpleNamespace(freqmin=0.5, freqmax=8.0))
 
 
@@ -158,3 +158,29 @@ def test_get_hvsr_parallel_equals_serial(project):
     a = r.get_hvsr(STA, method="ac", estimator="median")
     b = r.get_hvsr(STA, method="ac", estimator="median", n_jobs=2)
     xr.testing.assert_allclose(a, b)
+
+
+def test_get_hvsr_stack_blocks_and_float32(tmp_path, monkeypatch):
+    """Stacks are transformed in blocks: same result for any block size;
+    H/V stored in float32."""
+    import msnoise.results as R
+    from msnoise.core.io import xr_save_ccf
+    root = str(tmp_path)
+    rng = np.random.default_rng(3)
+    m = int(MAXLAG * FS)
+    taxis = np.arange(-m, m + 1) / FS
+    times = pd.date_range("2016-01-04", periods=7, freq="2h")
+    lineage = ["preprocess_1", "cc_1", "filter_1"]
+    for comp, a in (("ZZ", 1.0), ("EE", AMP_H), ("NN", AMP_H)):
+        acs = np.array([_ac(a * rng.standard_normal(int(WIN * FS)), m) for _ in times])
+        da = xr.DataArray(acs, dims=("times", "taxis"), name="CCF",
+                          coords={"times": times, "taxis": taxis})
+        xr_save_ccf(root, lineage, "stack_1", STA, STA, comp, ("2h", "2h"), taxis, da.to_dataset())
+    r = _res(root, lineage + ["stack_1"])
+    full = r.get_hvsr(STA, method="ac", mov_stack=("2h", "2h"))
+    monkeypatch.setattr(R, "_HV_BLOCK", 3)                    # 7 stacks: blocks 3, 3, 1
+    blocks = r.get_hvsr(STA, method="ac", mov_stack=("2h", "2h"))
+    assert full.dtype == np.float32 and full.shape[0] == 7
+    np.testing.assert_allclose(blocks.values, full.values, rtol=1e-6)
+    mid = full.sel(frequency=slice(1, 7)).median()
+    assert float(mid) == pytest.approx(AMP_H * np.sqrt(2), rel=0.1)

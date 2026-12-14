@@ -177,6 +177,55 @@ exists in the given category::
     for r in MSNoiseResult.list(db, "mwcs_dtt"):
         ds = r.get_mwcs_dtt("BE.UCC.--:BE.MEM.--", "ZZ", ("1D", "1D"))
 
+Large datasets
+--------------
+
+Results are stored one file per day (CCF windows, PSD windows) or one file
+per pair and moving stack. The readers return :mod:`xarray` objects in memory;
+what fits depends on how much you read at once. Orders of magnitude for one
+station, 2 years (measured on 600-s PSD windows, 664 periods, and 2-hour AC
+stacks; scale linearly with years and stations):
+
+.. list-table::
+   :header-rows: 1
+   :widths: 46 18 36
+
+   * - read
+     - memory
+     - comment
+   * - ``get_hvsr(..., freq="1D")`` (windows reduced day by day)
+     - ~40 MB
+     - grows with the number of days only
+   * - ``get_hvsr(..., freq=None)`` (every window)
+     - ~0.6 GB
+     - 105 000 windows; float32
+   * - ``get_hvsr(method="ac")`` on 2-hour stacks
+     - ~0.4 GB
+     - FFT in blocks of 256 stacks
+   * - ``get_psd`` → ``pd.concat`` of all days, 3 channels
+     - ~2.4 GB
+     - avoid over years: reduce per day instead
+
+Rules of thumb:
+
+- **Reduce early, per day.** Aggregate windows to what you will plot or
+  test (daily curves, band means, percentiles) inside a loop over days, or
+  let the reader do it (``freq=``, ``window=`` arguments). The reduced
+  result is small: converting it to pandas (``.to_pandas()``,
+  ``.to_series()``) is fine and convenient for time-series work.
+- **Keep every window only for short periods** (a few weeks), e.g. to look
+  at a transient: ``get_hvsr(freq=None)`` then ``.sel(times=slice(a, b))``.
+- **xarray, not pandas, for 3-D or large 2-D data** (windows × frequency
+  over months): pandas copies on most operations, xarray keeps float32 and
+  labelled dimensions. Use ``.sel``, ``.resample(times="1D")``,
+  ``.quantile(..., dim="times")`` before converting.
+- **dask is optional.** The per-day files can be opened lazily with
+  ``xr.open_mfdataset(files, combine="nested", concat_dim="times",
+  chunks={"times": 1440})`` (install dask) and reduced with ``.compute()``;
+  MSNoise's own readers do the same reduction day by day without it.
+- ``n_jobs`` on the windowed ``get_hvsr`` routes reads days in parallel
+  processes (each returns its reduced day).
+
 Exporting dv/v with provenance
 --------------------------------
 
