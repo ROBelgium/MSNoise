@@ -150,7 +150,8 @@ def circ_stats(theta, period=360.0, weights=None) -> dict:
     z = np.sum(w * _units(th, period)) / w.sum()
     R = float(abs(z))
     n_eff = float(w.sum() ** 2 / (w ** 2).sum())
-    std = float(np.rad2deg(np.sqrt(max(-2 * np.log(min(R, 1.0)), 0.0))) / _k(period)) \
+    R = 1.0 if R > 1 - 1e-12 else R                    # rounding of identical angles
+    std = float(np.rad2deg(np.sqrt(max(-2 * np.log(R), 0.0))) / _k(period)) \
         if R > 0 else np.inf
     return {"mean": angle(z, period), "R": R, "std": std, "kappa": _a1inv(R), "n": n,
             "n_eff": n_eff, "p_rayleigh": rayleigh(n_eff, R)}
