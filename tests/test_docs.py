@@ -140,7 +140,7 @@ def test_notebook_links():
     nb = ROOT / "doc" / "notebooks"
     bad = []
     for p in sorted(nb.glob("nb_*.pct.py")):
-        for target in re.findall(r"\]\(([^)#\s]+?)\.html(?:#[^)]*)?\)", p.read_text()):
+        for target in re.findall(r"\]\(([^)#\s]+?)\.html(?:#[^)]*)?\)", p.read_text(encoding="utf-8")):
             if "://" in target:
                 continue
             base = (nb / target).resolve()
