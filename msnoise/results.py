@@ -539,6 +539,10 @@ class MSNoiseResult:
     def get_ccf(self, pair=None, components=None, mov_stack=None):
         """Load CCFs from the stack step. Requires 'stack' in lineage.
 
+        Times are the **end** of each moving-stack window (a 1-day stack of
+        day D is labelled D + 1 at 00:00), as the dv/v outputs; the
+        ``time_label`` attribute says so.
+
         :returns: :class:`xarray.DataArray` (single pair/comp/ms) or dict of
             DataArrays keyed by ``(pair, comp, mov_stack)``.
         """
@@ -551,7 +555,8 @@ class MSNoiseResult:
 
         if pair is not None and components is not None and mov_stack is not None:
             sta1, sta2 = pair.split(":")
-            return xr_get_ccf(root, lineage, sta1, sta2, components, mov_stack, taxis)
+            return _label_stack(xr_get_ccf(root, lineage, sta1, sta2, components, mov_stack,
+                                           taxis), mov_stack)
 
         base = os.path.join(root, *lineage, "_output")
         results = {}
@@ -579,8 +584,8 @@ class MSNoiseResult:
                     sta1, sta2 = fname.split("_", 1)
                     pair_key = f"{sta1}:{sta2}"
                     try:
-                        results[(pair_key, comp, ms_tuple)] = xr_get_ccf(
-                            root, lineage, sta1, sta2, comp, ms_tuple, taxis)
+                        results[(pair_key, comp, ms_tuple)] = _label_stack(xr_get_ccf(
+                            root, lineage, sta1, sta2, comp, ms_tuple, taxis), ms_tuple)
                     except Exception as e:  # noqa: BLE001 (logged)
                         self._skip_unreadable(fpath, e, lineage, pair_key)
         if pair is not None and components is not None and mov_stack is None:
@@ -975,6 +980,7 @@ class MSNoiseResult:
             ``(seed_id, day)``.
         """
         from .core.io import xr_load_psd
+        seed_id = _channel_id(seed_id)
         step_name = self._step_name_for("psd")
         lineage   = self._lineage_upstream_of("psd")
         root      = self.output_folder
@@ -1004,6 +1010,7 @@ class MSNoiseResult:
 
     def _load_amplitude(self, kind, seed_id, start, end, band):
         import xarray as xr
+        seed_id = _channel_id(seed_id)
         step_name = self._step_name_for("amplitude")
         lineage = self._lineage_upstream_of("amplitude")
         base = os.path.join(self.output_folder, *lineage, step_name, "_output", kind)
@@ -1366,6 +1373,7 @@ class MSNoiseResult:
             seed_id.
         """
         from .core.io import xr_load_rms
+        seed_id = _channel_id(seed_id)
         step_name = self._step_name_for("psd_rms")
         lineage   = self._lineage_upstream_of("psd_rms")
         root      = self.output_folder
@@ -1639,6 +1647,27 @@ def select_pairs(ds, pairs=None, stations=None):
         keep = [k and any(_station_matches(st, s1) or _station_matches(st, s2) for st in sts)
                 for k, (s1, s2) in zip(keep, ids)]
     return ds.isel(pair=[i for i, k in enumerate(keep) if k])
+
+
+def _label_stack(da, mov_stack):
+    """Attributes of a moving-stack CCF: its window and how times are labelled."""
+    if da is not None and hasattr(da, "attrs"):
+        da.attrs["mov_stack"] = "_".join(mov_stack) if isinstance(mov_stack, (tuple, list)) \
+            else str(mov_stack)
+        da.attrs["time_label"] = "window_end"
+    return da
+
+
+def _channel_id(seed_id):
+    """Seed id as the per-channel outputs (PSD, psd_rms, amplitude) store it:
+    an empty location. ``OV.CRPO.--.HHZ`` (the CC convention for an empty
+    location) → ``OV.CRPO..HHZ``; other ids unchanged."""
+    if seed_id is None:
+        return None
+    parts = str(seed_id).split(".")
+    if len(parts) == 4 and parts[2] == "--":
+        parts[2] = ""
+    return ".".join(parts)
 
 
 def _hv_map(worker, jobs, n_jobs):

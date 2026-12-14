@@ -45,3 +45,13 @@ def test_dsar_psd_rms_not_displacement(tmp_path):
     with pytest.warns(UserWarning, match="not displacement"):
         d = _result(tmp_path, unit="m/s").get_dsar("OV.CRPO..HHZ")
     assert d.attrs["displacement"] == 0 and d.attrs["unit"] == "m/s"
+
+
+@pytest.mark.filterwarnings("error::UserWarning")
+def test_seed_id_dashes_location(tmp_path):
+    """The CC convention for an empty location (--) works on per-channel outputs."""
+    res = _result(tmp_path)
+    a = res.get_dsar("OV.CRPO..HHZ")
+    b = res.get_dsar("OV.CRPO.--.HHZ")
+    np.testing.assert_allclose(a.values, b.values)
+    assert res.get_psd_rms("OV.CRPO.--.HHZ") is not None

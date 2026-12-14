@@ -900,6 +900,33 @@ def _drop_update(rtab, recs, names, beta, cov, q, first=False):
             rtab.loc[row, "drop_hi"] = max(rtab.loc[row, "drop_hi"], est + q * se)
 
 
+def _harmonics_table(coef, cov, names, harmonics, t0, q):
+    """Amplitude and phase of each sinusoid from its cos/sin terms.
+
+    c cos ωt + d sin ωt = A cos(ω(t − t_peak)), A = √(c² + d²), phase
+    φ = atan2(d, c), t_peak = φ/ω after *t0* (mod the period). Standard
+    errors by the delta method from the (HAC) covariance of (c, d).
+    """
+    rows = {}
+    for P in harmonics:
+        i, j = names.index(f"cos {P}"), names.index(f"sin {P}")
+        c, d = coef["estimate"].iloc[i], coef["estimate"].iloc[j]
+        A = float(np.hypot(c, d))
+        S = cov[np.ix_([i, j], [i, j])]
+        g_a = np.array([c, d]) / A                     # ∂A/∂(c, d)
+        g_p = np.array([-d, c]) / A ** 2               # ∂φ/∂(c, d), radians
+        se_a = float(np.sqrt(max(g_a @ S @ g_a, 0.0)))
+        se_p = float(np.sqrt(max(g_p @ S @ g_p, 0.0)))
+        Pd = pd.Timedelta(P) / pd.Timedelta("1D")
+        phi = float(np.arctan2(d, c))
+        peak = t0 + pd.Timedelta(days=(phi / (2 * np.pi) % 1.0) * Pd)
+        rows[P] = {"amplitude": A, "amp_lo": A - q * se_a, "amp_hi": A + q * se_a,
+                   "phase_deg": np.degrees(phi), "phase_se_deg": np.degrees(se_p),
+                   "peak_days_se": se_p / (2 * np.pi) * Pd, "first_peak": peak,
+                   "peak_day_of_year": peak.dayofyear if abs(Pd - 365.25) < 1 else np.nan}
+    return pd.DataFrame(rows).T
+
+
 def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, c=1.345,
                  lags="auto", prewhiten=True, agg="median", slope_changes=(), recoveries=(),
                  tau_bounds=None):
@@ -964,7 +991,12 @@ def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, c=1.
         date is also a step; ``identified``: τ interval closed; warnings at
         the grid edge, |corr| > 0.9, log τmax ≥ record),
         ``tau_sensitivity`` (DataFrame indexed by recovery and τ: ``step``,
-        ``amplitude``, ``drop``),
+        ``amplitude``, ``drop``), ``harmonics`` (DataFrame per period:
+        ``amplitude`` with ``amp_lo``/``amp_hi``, ``phase_deg`` and
+        ``phase_se_deg``, ``first_peak`` (date of the first maximum),
+        ``peak_days_se``, ``peak_day_of_year`` for the annual term; delta
+        method on the HAC covariance; the amplitude is biased up when it is
+        close to its standard error),
         ``fit`` (DataFrame: ``observed``, ``trend`` (a + b·t + slope changes),
         ``seasonal``, ``steps``, ``recoveries``, ``fitted``, ``resid``,
         ``weight``: Huber weight, < 1 for downweighted values).
@@ -1028,7 +1060,9 @@ def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, c=1.
     return {"slope_per_day": float(b["estimate"]), "ci95": (float(b["ci_lo"]), float(b["ci_hi"])),
             "se": float(b["se"]), "p": float(b["p"]), "n": n, "lags": int(lags),
             "rho": float(rho), "scale": sig, "coef": coef, "recoveries": rtab,
-            "tau_sensitivity": sens, "fit": fit, "log": bool(log)}
+            "tau_sensitivity": sens,
+            "harmonics": _harmonics_table(coef, cov, names, harmonics, d.index[0], q),
+            "fit": fit, "log": bool(log)}
 
 # breaks
 

@@ -124,3 +124,15 @@ def test_tau_bounds_and_unidentified():
     c = r["coef"]
     assert not r["recoveries"]["identified"].iloc[0]
     assert np.allclose(c["ci_lo_tau"], c["ci_lo"])               # conditional, no union
+
+
+def test_harmonics_amplitude_and_peak():
+    t = pd.date_range("2012-01-01", "2016-12-31", freq="1D")
+    td = np.arange(len(t), dtype=float)
+    peak_doy = 200                                           # mid-July
+    y = 0.1 * np.cos(2 * np.pi * (t.dayofyear.values - peak_doy) / 365.25) + _ar1(0.5, 0.02, 4)[:len(t)]
+    r = robust_trend(pd.Series(y, index=t), harmonics=("365.25D",))
+    h = r["harmonics"].loc["365.25D"]
+    assert h["amp_lo"] < 0.1 < h["amp_hi"]
+    assert abs(h["peak_day_of_year"] - peak_doy) <= 4
+    assert h["peak_days_se"] < 5
