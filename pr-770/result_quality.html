@@ -1,0 +1,317 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Is my result good? &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="_static/plot_directive.css" />
+      <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="_static/my-styles.css?v=35ed74ea" />
+
+  
+    <link rel="shortcut icon" href="_static/favicon.png"/>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=30d551ce"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script src="_static/versions.js?v=4dba8bf9"></script>
+      <script src="_static/a11y.js?v=6303b8b7"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="How dv/v is measured" href="methods.html" />
+    <link rel="prev" title="Which dv/v method?" href="choose_dvv_method.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            MSNoise
+              <img src="_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">Workflow concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migration_1x.html">Coming from MSNoise 1.x</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project initialisation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Results</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tsa.html">Time-series analysis of results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Methods and benchmarks</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="choose_dvv_method.html">Which dv/v method?</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Is my result good?</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#the-run-itself">1. The run itself</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#the-ccfs">2. The CCFs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#the-reference">3. The reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#the-dv-v-of-each-pair">4. The dv/v of each pair</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#the-network-dv-v">5. The network dv/v</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#checklist">Checklist</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="methods.html">How dv/v is measured</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="comparison.html">Comparison with MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/index.html">Example notebooks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Recipes and help</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="config_reference.html">Configuration parameter reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="core.html">Core modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="table_def.html">Table definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plugins.html">Extending MSNoise with plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_db_performances.html">Databases and performance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="releasenotes.html">Release notes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Is my result good?</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/result_quality.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="is-my-result-good">
+<span id="result-quality"></span><h1>Is my result good?<a class="headerlink" href="#is-my-result-good" title="Link to this heading"></a></h1>
+<p>A dv/v curve always comes out of the workflow. This page lists the checks
+that tell a measured change from an artefact, in the order of the
+processing: data, CCFs, reference, dv/v of each pair, network dv/v. Each
+check names the command or Python call that shows it.</p>
+<section id="the-run-itself">
+<h2>1. The run itself<a class="headerlink" href="#the-run-itself" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> before running, and again after a change: it
+flags parameters that work against each other (a band too narrow for the
+MWCS window, a dv/v step without a reference).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">info</span></code>: no job left In progress or Failed. A failed job leaves a
+gap that looks like missing data.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">plot</span> <span class="pre">data-availability</span></code>: a dv/v change that starts with a gap,
+a new station or a channel change is suspect.</p></li>
+</ul>
+</section>
+<section id="the-ccfs">
+<h2>2. The CCFs<a class="headerlink" href="#the-ccfs" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">plot</span> <span class="pre">distance</span></code>: the reference CCFs of all pairs against
+distance. The direct waves should line up on a move-out; a pair off the
+move-out has a timing, polarity or coordinate problem.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">plot</span> <span class="pre">interferogram</span> <span class="pre">STA1</span> <span class="pre">STA2</span></code>: the moving stacks of one pair
+against time. Stable waveforms in the lag window are what dv/v measures; a
+window dominated by a few bright days (earthquakes, a noisy period) is not
+measuring the medium.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">stats</span> <span class="pre">plot-psd</span></code>: a change in the noise level or its spectrum
+(seasonal sources, a pump, a new road) can move dv/v without any change in
+the medium.</p></li>
+</ul>
+</section>
+<section id="the-reference">
+<h2>3. The reference<a class="headerlink" href="#the-reference" title="Link to this heading"></a></h2>
+<p>Noise in the reference is the same for every moving stack: it does not
+scatter the dv/v curve, it shifts it by a constant offset per pair
+(<a class="reference internal" href="methods_errors.html#methods-errors-reference"><span class="std std-ref">Noise in the reference</span></a>). With a reference SNR (coda / noise in the
+lag window) of 5, the offset is about 0.02 % at 0.1–1 Hz; at 2 it is
+0.05–0.07 %.</p>
+<ul class="simple">
+<li><p>Changes between two dates are not affected; the absolute level of one
+pair’s curve is.</p></li>
+<li><p>A reference taken before a large change (an eruption, an earthquake) may
+no longer resemble the CCFs after it. Then MWCS and stretching return NaN
+rather than a wrong value, and the WCT values scatter: take a second
+reference after the event (<a class="reference internal" href="how_tos.html#recipe-large-earthquake"><span class="std std-ref">dv/v across a large earthquake</span></a>), or a rolling one
+(<a class="reference internal" href="workflow_dvv/012_rolling_reference.html"><span class="doc">Rolling references: from relative measurements to dv/v</span></a>).</p></li>
+</ul>
+</section>
+<section id="the-dv-v-of-each-pair">
+<h2>4. The dv/v of each pair<a class="headerlink" href="#the-dv-v-of-each-pair" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Share of days kept.</strong> Each method sets a day to NaN when the current CCF
+does not match the reference well enough (<a class="reference internal" href="methods_tests.html#methods-tests"><span class="std std-ref">Significance tests</span></a>). Few days
+kept on a pair means a low SNR in that band and lag window: try longer
+stacks, another band, or a window closer to the direct waves.</p></li>
+<li><p><strong>Error bars against scatter.</strong> In a quiet period the day-to-day scatter
+should be about the size of the error bars (0.8–1.6 on real data,
+<a class="reference internal" href="methods_errors.html#methods-errors"><span class="std std-ref">Error bars</span></a>). Scatter much larger than the errors means a
+change the model does not hold (lag-dependent dv/v, cycle skips).</p></li>
+<li><p><strong>Pairs agree with each other.</strong> Look at the pairs one by one:
+<a class="reference internal" href="results.html#msnoise.results.MSNoiseResult.get_dvv_pair" title="msnoise.results.MSNoiseResult.get_dvv_pair"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_dvv_pair()</span></code></a> gives one pair,
+<a class="reference internal" href="results.html#msnoise.results.MSNoiseResult.get_dvv_pairs" title="msnoise.results.MSNoiseResult.get_dvv_pairs"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_dvv_pairs()</span></code></a> all of them or a
+selection by station (<a class="reference internal" href="notebooks/nb_dvv_pairs.html"><span class="doc">Per-pair dv/v: select, group, compare</span></a>). A network change
+shows on most pairs; a change on the pairs of one station only points to
+that station (instrument, site, timing):
+<a class="reference internal" href="workflow_dvv/009c_plot_virtual_source.html#msnoise.plots.virtual_source.plot_virtual_sources" title="msnoise.plots.virtual_source.plot_virtual_sources"><code class="xref py py-func docutils literal notranslate"><span class="pre">plot_virtual_sources()</span></code></a> shows it on a
+map.</p></li>
+<li><p><strong>Clock errors.</strong> MWCS fits the delay against lag with an intercept: a
+delay that is the same at all lags (intercept <code class="docutils literal notranslate"><span class="pre">a</span></code> changes, slope does
+not) is a clock shift, not a velocity change
+(<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">plot</span> <span class="pre">mwcs-dtt-day</span></code>).</p></li>
+</ul>
+</section>
+<section id="the-network-dv-v">
+<h2>5. The network dv/v<a class="headerlink" href="#the-network-dv-v" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Methods agree.</strong> Run two or three methods on the same stacks
+(<a class="reference internal" href="choose_dvv_method.html#choose-dvv-method"><span class="std std-ref">Which dv/v method?</span></a>). A change seen by one method only is suspect.
+At 5–10-day stacks MWCS and stretching typically correlate at 0.9 or more.</p></li>
+<li><p><strong>Number of pairs.</strong> The aggregate files hold <code class="docutils literal notranslate"><span class="pre">n_pairs</span></code> per day: a jump
+in the curve where the number of pairs changes is the network changing,
+not the medium.</p></li>
+<li><p><strong>Mean, median, weighted mean.</strong> The aggregate step writes them all
+(<a class="reference internal" href="workflow_dvv/009_compute_dvv.html"><span class="doc">dv/v aggregate: one curve from all pairs</span></a>). If they disagree, a few pairs drive
+the mean: look at them.</p></li>
+<li><p><strong>Seasonal and environmental signals.</strong> Rain, groundwater, temperature and
+snow change dv/v by up to a few 0.1 %, often with a yearly period. Before
+reading a change as tectonic or volcanic, fit or remove a seasonal term
+(<a class="reference internal" href="notebooks/nb_dvv_pairs.html"><span class="doc">Per-pair dv/v: select, group, compare</span></a>) and compare with the weather.</p></li>
+<li><p><strong>Stack length.</strong> A moving stack of N days smooths the curve and delays a
+sudden change: with the window-end label, a step appears at the event date
+and reaches its full size N days later.</p></li>
+</ul>
+</section>
+<section id="checklist">
+<h2>Checklist<a class="headerlink" href="#checklist" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">config</span> <span class="pre">check</span></code> clean, no failed jobs, no data gap at the change.</p></li>
+<li><p>CCFs line up on the move-out; the lag window is stable over time.</p></li>
+<li><p>Reference SNR at least 5, or the offset per pair accepted.</p></li>
+<li><p>Most days kept; errors about the size of the quiet-period scatter.</p></li>
+<li><p>The change is on most pairs, with two methods, and with a steady number
+of pairs.</p></li>
+<li><p>Seasonal term removed or compared before interpreting.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="choose_dvv_method.html" class="btn btn-neutral float-left" title="Which dv/v method?" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="methods.html" class="btn btn-neutral float-right" title="How dv/v is measured" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-14 10:49.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>
