@@ -989,7 +989,7 @@ def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, c=1.
         ``corr_slope``: correlation of the amplitude and slope estimates;
         ``drop``, ``drop_lo``, ``drop_hi``: step + amplitude, when the
         date is also a step; ``identified``: τ interval closed; warnings at
-        the grid edge, |corr| > 0.9, log τmax ≥ record),
+        the grid edge, ``|corr| > 0.9``, log τmax ≥ record),
         ``tau_sensitivity`` (DataFrame indexed by recovery and τ: ``step``,
         ``amplitude``, ``drop``), ``harmonics`` (DataFrame per period:
         ``amplitude`` with ``amp_lo``/``amp_hi``, ``phase_deg`` and
