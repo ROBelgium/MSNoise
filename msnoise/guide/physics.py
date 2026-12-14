@@ -69,15 +69,23 @@ this relative delay:
 - **wavelet coherence** (:ref:`step_wct`): delays per frequency and lag, then
   a line per frequency.
 
+The same change seen in the frequency domain: the echoes that make the coda
+also make fine fluctuations of the amplitude spectrum, and they move by
+df/f = dv/v. **Spectroscopy** (:ref:`step_spectro`, opt-in,
+:footcite:t:`SensSchoenfelder2026`) measures that shift after dividing out
+the smooth source spectrum.
+
 .. figure:: /.static/diagrams/dvv_methods.svg
    :width: 100%
-   :alt: Three panels. MWCS: delays in moving windows, then a line whose slope
+   :alt: Four panels. MWCS: delays in moving windows, then a line whose slope
          is minus dv/v. Stretching: the trial stretch of the reference that
          correlates best with the current CCF. Wavelet coherence: delays per
-         frequency and lag, then a line per frequency.
+         frequency and lag, then a line per frequency. Spectroscopy: the
+         spectral fluctuations, divided by the source shape, shift by df/f.
 
-   How the three methods measure the relative delay. The current CCF
-   (teal) is the reference (navy) after a velocity drop, exaggerated here.
+   How the methods measure the change. The current CCF (teal) is the
+   reference (navy) after a velocity drop, exaggerated here; in the
+   spectroscopy panel the source spectrum changes too.
 
 They agree when the assumptions hold and differ in noise and bias
 (:footcite:t:`Yuan2021`, :doc:`/notebooks/nb_unit_08_dvv_methods`).
