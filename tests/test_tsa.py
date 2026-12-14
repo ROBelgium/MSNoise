@@ -316,12 +316,12 @@ def test_cli_plot_types():
 
 # regressions (second red-team review)
 
-def test_compare_periods_short_persistent_gives_no_interval():
+def test_compare_periods_short_persistent_normal_interval_only():
     t = pd.date_range("2020-01-01", periods=28, freq="1D")
     x = pd.Series(np.linspace(0, 1, 28) + 1, index=t)                  # smooth ramp
     with pytest.warns(UserWarning):
         c = tsa.compare_periods(x, (t[0], t[13]), (t[14], t[27]))
-    assert np.isnan(c["ci95"][0])
+    assert np.isfinite(c["ci95"][0]) and c["ci95"][0] < c["change"] < c["ci95"][1]
 
 
 def test_month_groups_of_persistent_noise():
@@ -331,7 +331,7 @@ def test_month_groups_of_persistent_noise():
              < 0.05 for _ in range(30))
     assert fp <= 6
     with pytest.warns(UserWarning):
-        tsa.group_test(pd.Series(_ar1(200, 0.5, rng), index=t[:200]), "month")
+        tsa.group_test(pd.Series(_ar1(500, 0.5, rng), index=t[:500]), "month")
 
 
 def test_align_regular_grid_and_no_overlap():

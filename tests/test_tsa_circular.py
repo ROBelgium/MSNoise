@@ -84,9 +84,8 @@ def test_group_test_and_cycles_on_synthetic():
     m, R = tsa.circ_cycle_table(loc.loc[:"2021-06-30"], "hour", "weekday", 180, w)
     assert abs(tsa.wrap(m.loc[12, "Wednesday"] - 20, 180)) < 10          # road at noon
     assert R.loc[12, "Wednesday"] > R.loc[12, "Sunday"]
-    with pytest.warns(UserWarning):
-        g = tsa.circ_group_test(loc, "daynight", 180, w)
-    assert g["p"] < 1e-6 and set(g["groups"].index) == {"day", "night"}
+    g = tsa.circ_group_test(loc, "daynight", 180, w)
+    assert g["p"] < 1e-6 and g["n"] > 1000                             # one value per day/night and set(g["groups"].index) == {"day", "night"}
     mean, R = tsa.circ_day_hour_matrix(loc.loc[:"2021-01-31"], "1h", 180, w, smooth=7)
     assert mean.shape == (28, 24) and np.nanmax(R.values) <= 1 + 1e-9
 

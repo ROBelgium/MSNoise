@@ -17,7 +17,7 @@ import warnings
 import numpy as np
 import pandas as pd
 
-from .tsa import (_CONTIGUOUS, _DAY_LEVEL, _RUNS, _run_inflation, _ar1_from_diff, _inflation, _r1, _segment,
+from .tsa import (_DAY_LEVEL, _CONTIGUOUS, _ar1_from_diff, _inflation, _r1, _r1_adj, _segment,
                   as_series, groups)
 
 __all__ = ["phasor", "angle", "wrap", "local_index", "circ_stats", "rayleigh", "debias_R",
@@ -112,9 +112,10 @@ def _a1inv(R):
 
 
 def debias_R(R, n_eff):
-    """R corrected for its upward bias with few samples: √max(0, (n R² − 1)/(n − 1))
-    (n R² − 1 is unbiased for (n − 1) R²_true; 0 for n ≤ 1). R of n random
-    directions is about 1/√n, not 0."""
+    """R with its small-sample bias removed from R²: √max(0, (n R² − 1)/(n − 1))
+    ((n R² − 1)/(n − 1) is unbiased for ρ², the square of the population R;
+    its clipped square root is not exactly unbiased for ρ; 0 for n ≤ 1). R of
+    n random directions is about 1/√n, not 0."""
     R, n = np.asarray(R, float), np.asarray(n_eff, float)
     with np.errstate(invalid="ignore", divide="ignore"):
         v = np.where(n > 1, (n * R ** 2 - 1) / (n - 1), 0.0)
@@ -134,7 +135,8 @@ def rayleigh(n, R):
 
 def circ_stats(theta, period=360.0, weights=None) -> dict:
     """Mean direction, mean resultant length R (0: uniform … 1: all equal),
-    circular standard deviation √(−2 ln R) (degrees of *period*), κ, and the
+    circular standard deviation √(−2 ln R)/k in degrees (unbounded as R → 0), κ,
+    and the
     Rayleigh p (with the effective number of weights; assumes independence).
     """
     th = np.asarray(theta, float)
@@ -283,13 +285,16 @@ def watson_williams(samples, period=360.0):
         raise ValueError("watson_williams: two groups and more samples than groups needed")
     Rj = sum(abs(x.sum()) for x in u)
     R = abs(np.concatenate(u).sum())
+    # N − ΣR_j as Σ_j Σ_i 2 sin²((θ_i − θ̄_j)/2) (no cancellation when R ≈ 1)
+    within = sum(float(np.sum(2 * np.sin(np.angle(x * np.conj(x.sum())) / 2) ** 2))
+                 for x in u)
     rw = Rj / N
     if rw < 0.45:
         warnings.warn(f"watson_williams: mean R = {rw:.2f} < 0.45: the test assumes "
                       "concentrated (von Mises) samples", stacklevel=3)
     kappa = _a1inv(rw)
     beta = 1 + 3 / (8 * kappa) if kappa > 0 else np.inf
-    F = beta * (N - kg) * (Rj - R) / ((kg - 1) * (N - Rj)) if N > Rj else np.inf
+    F = beta * (N - kg) * (Rj - R) / ((kg - 1) * within) if within > 0 else np.inf
     return float(F), float(stats.f.sf(F, kg - 1, N - kg)), float(kappa)
 
 
@@ -313,43 +318,41 @@ def _persistence(u, phi_max=0.95):
 def circ_group_test(s, by="month", period=360.0, weights=None, freq="auto"):
     """Are the mean directions of the *by* groups different? Watson–Williams
     on the *freq* phasor means (``"auto"``: daily for day-level groups, hourly
-    otherwise). Groups whose samples come in runs (month, week, doy;
-    daynight, weekend): F is divided by the AR(1) variance inflation of the
-    series (``inflation``); for month, week, doy a warning is issued below two
-    years, as :func:`msnoise.core.tsa.group_test`. Still somewhat liberal for
-    strongly persistent series.
+    otherwise), then on the mean direction of each run of consecutive bins
+    in the same group, as :func:`msnoise.core.tsa.group_test` (``n``: the
+    number of runs; warning below two years for month, week, doy).
 
-    :returns: dict ``F``, ``p``, ``kappa``, ``n``, ``n_groups``, ``inflation``,
-        ``groups`` (DataFrame: ``mean``, ``R``, ``n``, ``p_rayleigh`` per group).
+    :returns: dict ``F``, ``p``, ``kappa``, ``n``, ``n_groups``,
+        ``groups`` (DataFrame: ``mean``, ``R``, ``n``, ``p_rayleigh`` per group:
+        the Rayleigh p of each group assumes independent samples).
     """
     from scipy import stats
     if freq == "auto":
         freq = "1D" if by in _DAY_LEVEL else ("30min" if by == "halfhour" else "1h")
     u = _bin_units(s, freq, period, weights)
-    g = groups(u.index, by).values
-    parts = {k: v.values for k, v in u.groupby(g, observed=True) if len(v) >= 2}
+    lab = groups(u.index, by).values
+    if by in _CONTIGUOUS and len(u) and u.index[-1] - u.index[0] < pd.Timedelta("730D"):
+        warnings.warn(f"{by} groups from less than two years: a group effect cannot be "
+                      "told apart from the evolution of the series", stacklevel=2)
+    lab_s = pd.Series(lab).astype(str).values
+    rid = np.concatenate([[0], np.cumsum(lab_s[1:] != lab_s[:-1])])
+    zm = pd.Series(u.values).groupby(rid).mean()
+    first = pd.Series(np.arange(len(rid))).groupby(rid).first().values
+    um = pd.Series(zm.values / np.where(np.abs(zm.values) > 0, np.abs(zm.values), 1),
+                   index=u.index[first])               # unit vector of each run
+    g = lab[first]
+    parts = {k: v.values for k, v in um.groupby(g, observed=True) if len(v) >= 2}
     if len(parts) < 2:
-        raise ValueError("circ_group_test: fewer than two groups with two samples")
+        raise ValueError("circ_group_test: fewer than two groups with two runs")
     ang = {k: angle(v, period) for k, v in parts.items()}
     F, p, kappa = watson_williams(list(ang.values()), period)
-    f = 1.0
-    if by in _RUNS:
-        if by in _CONTIGUOUS and u.index[-1] - u.index[0] < pd.Timedelta("730D"):
-            warnings.warn(f"{by} groups from less than two years: a group effect cannot be "
-                          "told apart from the evolution of the series", stacklevel=2)
-        phi = _persistence(u)
-        f = _inflation(phi) if by in _CONTIGUOUS else _run_inflation(phi, g)
-        if f > 1:
-            kg, N = len(parts), sum(len(v) for v in parts.values())
-            F = F / f
-            p = float(stats.f.sf(F, kg - 1, max(N / f - kg, 1.0)))
     rows = {}
     for k, v in parts.items():
         z = v.mean()
         rows[k] = {"mean": angle(z, period), "R": float(abs(z)), "n": len(v),
                    "p_rayleigh": rayleigh(len(v), abs(z))}
     return {"F": F, "p": p, "kappa": kappa, "n": sum(len(v) for v in parts.values()),
-            "n_groups": len(parts), "inflation": float(f),
+            "n_groups": len(parts),
             "groups": pd.DataFrame(rows).T}
 
 
@@ -388,9 +391,9 @@ def circ_compare_periods(s, a, b, period=360.0, weights=None, freq="1D", n_boot=
     """Mean direction of period *b* against period *a* (each ``(start, end)``),
     on *freq* phasor means: ``change`` (signed, in [−period/2, period/2)) with a
     95 % interval, the wider of a circular block bootstrap (blocks of at most
-    n/3; NaN and a warning when too short) and the analytic standard error of
-    the mean directions (Fisher 1993) with n reduced for the lag-1
-    autocorrelation; somewhat narrow for very persistent series; the mean
+    n/3; skipped with a warning when the periods are too short) and the
+    analytic standard error of the mean directions (Fisher 1993) with n
+    reduced for the bias-corrected lag-1 autocorrelation; the mean
     resultant lengths, and a Watson–Williams p with the variance inflated for
     the lag-1 autocorrelation (approximate).
     """
@@ -407,26 +410,26 @@ def circ_compare_periods(s, a, b, period=360.0, weights=None, freq="1D", n_boot=
         block, r1 = _auto_block([ua, ub], n)
     else:
         r1 = max(_r1(ua.real), _r1(ua.imag), _r1(ub.real), _r1(ub.imag))
+    # analytic: standard error of each mean direction (Fisher 1993), n / f
+    se = np.sqrt(sum(_se_mean_dir(x, _inflation(max(_r1_adj(x.real), _r1_adj(x.imag))))
+                     ** 2 for x in (ua, ub)))
+    half = 1.96 * np.rad2deg(se) / _k(period)
+    lo, hi = change - half, change + half
     cap = n // 3
     if cap < 1 or block > cap:
         warnings.warn(f"circ_compare_periods: blocks of {block} values needed, at most {cap} "
-                      "fit: no interval", stacklevel=2)
-        lo = hi = np.nan
+                      "fit: analytic interval only", stacklevel=2)
     else:
         rng = np.random.default_rng(seed)
         ba = ua[_block_idx(len(ua), n_boot, block, rng)].mean(axis=1)
         bb = ub[_block_idx(len(ub), n_boot, block, rng)].mean(axis=1)
         dev = wrap(wrap(angle(bb, period) - angle(ba, period), period) - change, period)
-        lo, hi = change + np.percentile(dev, [2.5, 97.5])
-        # analytic: standard error of each mean direction (Fisher 1993), n / f
-        f = _inflation(min(max(r1, 0.0), 0.95))
-        se = np.sqrt(sum(_se_mean_dir(x, f) ** 2 for x in (ua, ub)))
-        half = 1.96 * np.rad2deg(se) / _k(period)
-        lo, hi = min(lo, change - half), max(hi, change + half)
+        blo, bhi = change + np.percentile(dev, [2.5, 97.5])
+        lo, hi = min(lo, blo), max(hi, bhi)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         F, _, _ = watson_williams([angle(ua, period), angle(ub, period)], period)
-    f = _inflation(r1)
+    f = _inflation(max(_r1_adj(ua.real), _r1_adj(ua.imag), _r1_adj(ub.real), _r1_adj(ub.imag)))
     N = len(ua) + len(ub)
     p = float(stats.f.sf(F / f, 1, max(N / f - 2, 1.0)))
     return {"mean_a": ma, "mean_b": mb, "change": change, "ci95": (float(lo), float(hi)),
@@ -471,9 +474,12 @@ def circ_trend(s, period=360.0, weights=None, freq="1D", max_rate=None, n_boot=5
                block="auto", seed=0):
     """Steady rotation: θ(t) = θ0 + rate·t (mod *period*), fitted on the *freq*
     phasor means by maximising the resultant length of the rotated phasors
-    (exact search, any number of turns; *max_rate*: largest absolute rate in degrees
-    per day searched, default the Nyquist rate of *freq*). 95 % interval from a
-    moving-block bootstrap (capped at n/3 values per block).
+    (least circular distance; a 16× oversampled FFT grid then a local
+    refinement, any number of turns; *max_rate*: largest absolute rate in
+    degrees per day searched, default the Nyquist rate of *freq*). 95 %
+    interval: the wider of a circular block bootstrap (capped at n/3 values per
+    block) and the linearised standard error of the rate with n reduced for
+    the lag-1 autocorrelation of the residual directions.
 
     :returns: dict ``rate_per_day``, ``ci95``, ``start`` (θ0 at the first bin),
         ``R`` (of the detrended phasors), ``R0`` (without the rotation), ``n``,
@@ -505,6 +511,17 @@ def circ_trend(s, period=360.0, weights=None, freq="1D", max_rate=None, n_boot=5
         rates = np.array([to_rate(_best_rate(k[i], uv[i], max_w)) for i in idx])
         dev = rates - rate
         lo, hi = rate + np.percentile(dev, [2.5, 97.5])
+        # linearised SE: the estimating equation Σ t sin δ = 0, δ the residual angles
+        res = uv * np.exp(-1j * om * k) * np.conj(zr / abs(zr)) if abs(zr) > 0 else uv
+        dl = np.angle(res)
+        tc = k - k.mean()
+        rr = max(_r1(res.real - res.real.mean()), _r1(dl), 0.0)
+        f = _inflation(min(rr, 0.95))
+        den = np.sum(np.cos(dl) * tc ** 2)
+        if den > 0:
+            se_w = np.sqrt(f * np.sum(tc ** 2 * np.sin(dl) ** 2)) / den
+            half = 1.96 * abs(to_rate(se_w))
+            lo, hi = min(lo, rate - half), max(hi, rate + half)
     else:
         warnings.warn("circ_trend: series too short for its autocorrelation: no interval",
                       stacklevel=2)

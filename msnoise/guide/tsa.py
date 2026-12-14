@@ -193,9 +193,10 @@ candidates, then look.
 
 :func:`~msnoise.core.tsa.trend` gives the Theil–Sen slope :footcite:p:`Sen1968`
 of the daily medians and the Mann–Kendall test :footcite:p:`Mann1945`, both
-corrected for the day-to-day correlation (a simplified lag-1 correction in the
-spirit of :footcite:t:`HamedRao1998`: wider interval, inflated variance). A
-step (the lockdown) is not a trend: test for breaks first.
+corrected for the day-to-day correlation with a lag-1 effective sample size
+(as :footcite:t:`YueWang2004`; :footcite:t:`HamedRao1998` use the whole
+autocorrelation function): wider interval, inflated variance. A step (the
+lockdown) is not a trend: test for breaks first.
 
 When the series has a seasonal cycle, known steps (a new sensor, a
 re-installation) and outliers (earthquakes, glitches), fit them together:
@@ -204,11 +205,11 @@ trend + sinusoids of the given periods + steps by a Huber M-estimator
 :footcite:p:`Huber1964`: values far from the fit are downweighted, not removed
 (95 % efficiency on Gaussian noise). The interval of the slope comes from a
 sandwich covariance with a Newey–West long-run variance
-:footcite:p:`NeweyWest1987` and a data-driven number of lags
-:footcite:p:`Andrews1991`: robust to unequal variance and autocorrelation,
-still somewhat narrow for strongly persistent residuals. Sinusoids model a
-regular season only; a season that changes from year to year stays in the
-residuals.
+:footcite:p:`NeweyWest1987` of the prewhitened scores
+:footcite:p:`AndrewsMonahan1992` and a data-driven number of lags
+:footcite:p:`Andrews1991`: robust to unequal variance and autocorrelation
+(calibration: see below). Sinusoids model a regular season only; a season
+that changes from year to year stays in the residuals.
 
 .. plot::
 
@@ -251,27 +252,82 @@ Statistics: is the difference real?
 
 - :func:`~msnoise.core.tsa.group_test`: one-way ANOVA and Kruskal–Wallis
   :footcite:p:`KruskalWallis1952` (ranks: robust to outliers and skew), with
-  the effect sizes η² (share of the variance between groups) and ε².
-  Months, weeks or days of the year are stretches of time: any slow change of
-  the series looks like a group effect. The tests then shrink F and H by the
-  persistence of the series and warn below two years of data; a seasonal
-  effect is only convincing when it repeats from year to year.
+  the effect sizes η² (share of the variance between groups) and ε²
+  :footcite:p:`Kelley1935,TomczakTomczak2014`. The tests use one value per
+  run of consecutive samples in the same group (per month and year, per
+  weekend, per day or night): values within a run share the persistence of
+  the series, run means much less. Months, weeks or days of the year need
+  several years (warning below two): a seasonal effect is only convincing
+  when it repeats from year to year. Days of the year (366 groups of a few
+  values) are liberal for slowly varying series: prefer weeks or months.
 - :func:`~msnoise.core.tsa.pairwise`: which groups differ, Mann–Whitney with
   the Holm correction :footcite:p:`Holm1979` for multiple tests.
 - :func:`~msnoise.core.tsa.compare_periods`: change of the median between two
-  periods with a 95 % interval from a block bootstrap (blocks of consecutive
-  days keep their correlation; still too narrow for very persistent series,
-  none when the periods are too short for it), Cliff's δ :footcite:p:`Cliff1993` (−1 to 1:
+  periods with a 95 % interval, the wider of a circular block bootstrap
+  :footcite:p:`Kunsch1989,PolitisRomano1992` (blocks of consecutive days keep
+  their correlation) and a normal approximation with an effective sample
+  size (lag-1 autocorrelation corrected for its small-sample bias
+  :footcite:p:`MarriottPope1954`); Cliff's δ :footcite:p:`Cliff1993` (−1 to 1:
   how often one period is above the other) and a Mann–Whitney p corrected for
   the day-to-day correlation.
 
 Consecutive values of a time series are not independent: tests on raw
 10-min values give p-values far too small. The tests aggregate first
 (``freq="auto"``: daily values for weekdays, months…; hourly values for
-hours) and correct for the lag-1 correlation where they can. Daily values are
-still correlated (weather, campaigns) and the corrections are approximate,
-optimistic for persistent series: read p-values and intervals as
-indications, and look at the effect sizes.
+hours) and correct for the lag-1 correlation where they can. The corrections
+are approximate: read p-values and intervals as indications, next to the
+effect sizes. The table below gives their calibration on simulated
+autoregressive noise (AR(1), lag-1 correlation φ of the daily or hourly
+values, no effect): the share of false detections at p < 0.05 (nominal 5 %)
+or the share of 95 % intervals containing the truth (nominal 95 %).
+
+.. list-table:: Calibration on AR(1) noise (φ = 0 / 0.5 / 0.8)
+   :header-rows: 1
+   :widths: 40 30 30
+
+   * - Method (setting)
+     - Result
+     - Simulation
+   * - ``group_test`` month, Kruskal–Wallis
+     - false 2.7 / 0.7 / 1.3 %
+     - 3 years daily, 150 runs
+   * - ``group_test`` week / doy
+     - false 2.7 / 1.3 / 2.7 % / 2.7 / 4.7 / 12 %
+     - 3 years daily, 150 runs
+   * - ``group_test`` weekend / weekday
+     - false 3.3 / 0 / 0 % / 1.3 / 2.0 / 0 %
+     - 3 years daily, 150 runs
+   * - ``group_test`` daynight (φ = 0 / 0.5 / 0.9 hourly)
+     - false 2.7 / 4.0 / 0 %
+     - 120 days hourly, 150 runs
+   * - ``compare_periods`` interval / Mann–Whitney
+     - covers 97 / 96 / 98 %; false 4.5 / 6.5 / 2.0 %
+     - 70 + 70 days, 200 runs
+   * - ``trend`` (Theil–Sen, Mann–Kendall)
+     - covers 94 / 94 / 89 %; false 5.8 / 5.8 / 9 %
+     - 200 days, 400 runs
+   * - ``robust_trend`` (Huber, with a season and a step)
+     - false 4.7 / 4.0 / 4.3 % (5.3 % at φ = 0.95; 1 % with 30 % gaps)
+     - 2 years daily, 300 runs
+   * - ``change_points`` (≥ 1 false break)
+     - 0.5 / 8.5 / 10.5 %
+     - 1 year daily
+   * - ``circ_group_test`` month / week / doy
+     - false 7.3 / 6.0 / 4.0 % / 4.7 / 3.3 / 6.0 % / 4.0 / 9.3 / 16 %
+     - 3 years daily, 150 runs
+   * - ``circ_compare_periods`` interval / Watson–Williams
+     - covers 95 / 93 / 95 %; false 4.5 / 6.5 / 2.5 %
+     - 70 + 70 days, 200 runs
+   * - ``circ_trend`` interval (φ = 0 / 0.8)
+     - covers 97 / 100 %
+     - 400 days, 60 runs
+   * - ``circ_change_points`` (≥ 1 false break)
+     - 0.5 / 7.5 / 12 %
+     - 1 year daily
+
+Interleaved groups (weekdays, weekends, day and night) are conservative for
+persistent series: slow changes cancel in their contrasts. Very persistent
+series (φ > 0.8) give extra breaks and, for Theil–Sen, too many trends.
 Relative changes (%) need positive values: for dB or dv/v use differences
 (``relative=False``).
 
@@ -285,7 +341,8 @@ dv/v against temperature, rain or groundwater; RSAM against DSAR; two stations:
   of the response.
 - :func:`~msnoise.core.tsa.lag_regression`: the linear fit at that lag (slope,
   r²) — e.g. dv/v per degree, after the thermal delay. Its p corrects for the
-  autocorrelation (effective n) and for the lag search (Bonferroni), but not
+  autocorrelation (effective n :footcite:p:`Bretherton1999`) and for the lag
+  search (Bonferroni), but not
   for shared cycles: two series with a daily cycle always correlate (remove
   the cycle first, see decomposition). Smooth series correlate by chance:
   check that the lag makes physical sense.
@@ -355,17 +412,15 @@ plots in :mod:`msnoise.plots.tsa_circular`) work on unit vectors
   :func:`~msnoise.core.tsa.circ_stats` adds the Rayleigh test (is there a
   preferred direction?) :footcite:p:`Zar2010`.
 - **Tests.** :func:`~msnoise.core.tsa.circ_group_test` (Watson–Williams
-  :footcite:p:`WatsonWilliams1956`, for concentrated samples: R ≳ 0.45; with
-  the persistence correction of groups whose samples come in runs: month,
-  week, doy, day/night, weekend),
+  :footcite:p:`WatsonWilliams1956`, for concentrated samples: R ≳ 0.45; on
+  one mean direction per run of consecutive samples in the same group),
   :func:`~msnoise.core.tsa.circ_compare_periods` (change of the mean
   direction, block-bootstrap interval).
 - **Rotation and breaks.** :func:`~msnoise.core.tsa.circ_trend` fits a steady
   rotation (degrees per day, through any number of turns);
   :func:`~msnoise.core.tsa.circ_change_points` finds changes of the mean
   direction (a re-installed sensor), across 0°. As for levels, persistent
-  series and slow swings give extra breaks, and the intervals are somewhat
-  too narrow for persistent series.
+  series and slow swings give extra breaks (calibration: see above).
 - **Relations.** :func:`~msnoise.core.tsa.circ_lin_corr` (direction against
   a value, e.g. wind speed :footcite:p:`Mardia1976`),
   :func:`~msnoise.core.tsa.circ_circ_corr` (two directions, e.g. polarisation

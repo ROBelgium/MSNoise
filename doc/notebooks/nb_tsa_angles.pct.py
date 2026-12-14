@@ -85,7 +85,8 @@ r"""
 ## The re-installation
 
 Nights only (the microseism), daily means: the change of the mean axis between
-February and March 2022 (true 25°, plus a little seasonal drift), with a
+February and March 2022 (the sensor turned 25°, but the seasonal swing of
+the microseism axis between the two months subtracts about 6°), with a
 block-bootstrap interval; the breaks of the night axis.
 """
 
@@ -110,7 +111,7 @@ The seasonal effect by month, corrected for persistence:
 
 # %%
 gm = tsa.circ_group_test(night, "month", 180, wn)
-print(f"month: p = {gm['p']:.1e}, inflation {gm['inflation']:.1f}")
+print(f"month: p = {gm['p']:.1e} ({gm['n']} runs, one per month and year)")
 gm["groups"].round(2)
 
 # %% [markdown]
