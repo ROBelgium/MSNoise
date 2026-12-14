@@ -34,6 +34,17 @@ the daily and weekly noise cycles, and the stability of H/V, need weeks to
 months of data.
 """
 
+# %% [markdown]
+r"""
+<div class="alert alert-info">
+
+**Shortcut for this documentation.** `fetch_testdata` downloads a small prepared archive (miniSEED + responses) from `ROBelgium/msnoise-testdata`, once.
+
+**With your own data.** Point MSNoise at your archive (`msnoise datasource set local --uri /path/to/SDS --structure SDS`) or at a data centre (`--uri fdsn://https://…`, FDSN or EIDA), then download the waveforms in bulk (`msnoise utils download`) or let the steps stream them: [Getting started](../getting_started.rst), [Bulk waveform download](../workflow_000/002c_fdsn_download.rst).
+
+</div>
+"""
+
 # %%
 # %matplotlib inline
 import glob

@@ -265,6 +265,14 @@ nbsphinx_custom_formats = {
 }
 nbsphinx_allow_errors = True
 nbsphinx_execute = 'always'
+# MSNOISE_DOC_PREEXECUTED=1: the notebooks were executed by run_notebooks.py
+# (doc/notebooks/nb_*.ipynb, outputs reused between builds); render them as
+# they are and ignore the .pct.py sources (same page names)
+if os.environ.get("MSNOISE_DOC_PREEXECUTED") == "1":
+    nbsphinx_execute = 'never'
+    exclude_patterns_notebooks = ['notebooks/nb_*.pct.py']
+else:
+    exclude_patterns_notebooks = ['notebooks/nb_*.ipynb']
 # a cell running longer than this fails (and the build goes on): no hung builds
 nbsphinx_timeout = 600
 # PNG, not SVG/PDF: an image plot (WCT, spectrograms) as SVG was 174 MB, above
@@ -347,7 +355,7 @@ release = 'master'
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.
 
-exclude_patterns = ['.build', 'clickhelp/msnoise-*.rst']
+exclude_patterns = ['.build', 'clickhelp/msnoise-*.rst', '_outputs'] + exclude_patterns_notebooks
 
 
 if tags.has('latexmode'):

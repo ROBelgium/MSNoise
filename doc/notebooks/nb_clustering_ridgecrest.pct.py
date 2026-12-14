@@ -23,7 +23,7 @@ window CCFs of one station pair across the 2019 Ridgecrest sequence
 (M6.4 on July 4, M7.1 on July 6).
 
 - **Data:** CI.JRC2 and CI.TOW2 (20 km apart), vertical, 2019-06-20 → 07-20,
-  downloaded from SCEDC.
+  SCEDC records (from the documentation data, see below).
 - **MSNoise:** preprocessing and cross-correlation only, with
   ``keep_all = Y`` (the CCF of every 30-minute window is kept), 0.5–2 Hz.
 - **Clustering:** each window CCF (lags ±30 s) normalised to unit length;
@@ -59,10 +59,21 @@ r"""
 ## 1 · Download the data (cached)
 """
 
+# %% [markdown]
+r"""
+<div class="alert alert-info">
+
+**Shortcut for this documentation.** `fetch_ridgecrest` takes these days from the documentation data (`msnoise.demo.data.fetch_doc_data`: a release of `ROBelgium/msnoise-testdata`, sha256-checked, copied from SCEDC), not from the data centre: the pages build quickly, always from the same records. Other days, stations or channels come from SCEDC (`source="fdsn"` always does).
+
+**With your own data.** Point MSNoise at your archive (`msnoise datasource set local --uri /path/to/SDS --structure SDS`) or at a data centre (`--uri fdsn://https://…`, FDSN or EIDA), then download the waveforms in bulk (`msnoise utils download`) or let the steps stream them: [Getting started](../getting_started.rst), [Bulk waveform download](../workflow_000/002c_fdsn_download.rst).
+
+</div>
+"""
+
 # %%
 from obspy import UTCDateTime
 
-sds = fetch_ridgecrest(START, END)   # SCEDC, cached after the first run
+sds = fetch_ridgecrest(START, END)   # documentation data (SCEDC records), cached
 print("archive:", sds)
 
 # %% [markdown]

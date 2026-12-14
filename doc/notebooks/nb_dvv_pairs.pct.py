@@ -27,6 +27,15 @@ from the MSNoise Reproducible Papers registry: 4 stations (6 pairs, 3–9 km),
 dv/v level is 2.5 MB ([doi:10.5281/zenodo.25124027](https://doi.org/10.5281/zenodo.25124027)).
 """
 
+# %% [markdown]
+r"""
+<div class="alert alert-info">
+
+**Shortcut for this documentation.** The result levels of the paper are read from a mirror (`msnoise.demo.data.fetch_doc_data("mrp")`, same sha256 as the originals); outside the documentation `MRP().get_paper(...)` downloads them from the Royal Observatory of Belgium, once. With your own project, read its results with `MSNoiseResult.from_ids(...)` instead ([Results](../results.rst)).
+
+</div>
+"""
+
 # %%
 import os
 

@@ -137,6 +137,17 @@ The 1–5 Hz RSAM of CI.JRC2 (BHZ, 40 Hz), 10-min means, local time
 cross-correlation. M6.4 on July 4 17:33 UTC, M7.1 on July 6 03:19 UTC.
 """
 
+# %% [markdown]
+r"""
+<div class="alert alert-info">
+
+**Shortcut for this documentation.** `fetch_ridgecrest` takes these days from the documentation data (`msnoise.demo.data.fetch_doc_data`: a release of `ROBelgium/msnoise-testdata`, sha256-checked, copied from SCEDC), not from the data centre: the pages build quickly, always from the same records. Other days, stations or channels come from SCEDC (`source="fdsn"` always does).
+
+**With your own data.** Point MSNoise at your archive (`msnoise datasource set local --uri /path/to/SDS --structure SDS`) or at a data centre (`--uri fdsn://https://…`, FDSN or EIDA), then download the waveforms in bulk (`msnoise utils download`) or let the steps stream them: [Getting started](../getting_started.rst), [Bulk waveform download](../workflow_000/002c_fdsn_download.rst).
+
+</div>
+"""
+
 # %%
 from msnoise.project import MSNoiseProject   # noqa: E402
 from msnoise.results import MSNoiseResult     # noqa: E402
@@ -144,7 +155,7 @@ from msnoise.results import MSNoiseResult     # noqa: E402
 work = os.environ.get("MSNOISE_NB_WORK", os.path.join(tempfile.gettempdir(), "msnoise_nb_ridgecrest"))
 START, END = "2019-06-20", "2019-08-10"
 TZ = "America/Los_Angeles"
-sds = fetch_ridgecrest(START, END)                     # SCEDC, cached after the first run
+sds = fetch_ridgecrest(START, END)                     # documentation data (SCEDC records), cached
 p = MSNoiseProject.create(os.path.join(work, "tsa"), sds,
                           stations={"CI.JRC2": RIDGECREST["CI.JRC2"]}, overwrite=True,
                           startdate=START, enddate=END)

@@ -18,3 +18,5 @@ doc/defaults.rst
 doc/auto_examples/
 doc/sg_execution_times.rst
 msnoise/_version.py
+doc/notebooks/nb_*.ipynb
+doc/_outputs/

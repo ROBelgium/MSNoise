@@ -30,6 +30,17 @@ event.
 - Recipe: :ref:`recipe_large_earthquake`.
 """
 
+# %% [markdown]
+r"""
+<div class="alert alert-info">
+
+**Shortcut for this documentation.** `fetch_ridgecrest` takes these days from the documentation data (`msnoise.demo.data.fetch_doc_data`: a release of `ROBelgium/msnoise-testdata`, sha256-checked, copied from SCEDC), not from the data centre: the pages build quickly, always from the same records. Other days, stations or channels come from SCEDC (`source="fdsn"` always does).
+
+**With your own data.** Point MSNoise at your archive (`msnoise datasource set local --uri /path/to/SDS --structure SDS`) or at a data centre (`--uri fdsn://https://…`, FDSN or EIDA), then download the waveforms in bulk (`msnoise utils download`) or let the steps stream them: [Getting started](../getting_started.rst), [Bulk waveform download](../workflow_000/002c_fdsn_download.rst).
+
+</div>
+"""
+
 # %%
 import os
 import tempfile
@@ -46,7 +57,7 @@ plt.rcParams.update({"figure.dpi": 100, "axes.grid": True, "grid.alpha": 0.3})
 work = os.environ.get("MSNOISE_NB_WORK", os.path.join(tempfile.gettempdir(), "msnoise_nb_ridgecrest"))
 START, END = "2019-06-20", "2019-08-10"
 EVENTS = {"M6.4": "2019-07-04 17:33", "M7.1": "2019-07-06 03:19"}
-sds = fetch_ridgecrest(START, END)   # SCEDC, cached after the first run
+sds = fetch_ridgecrest(START, END)   # documentation data (SCEDC records), cached
 
 p = MSNoiseProject.create(os.path.join(work, "large_earthquake"), sds, stations=RIDGECREST, overwrite=True,
                    startdate=START, enddate=END,
