@@ -71,7 +71,7 @@ jobs:
       # data of the notebooks: a release of ROBelgium/msnoise-testdata
       # (msnoise.demo.data.fetch_doc_data), kept between builds
       - name: Cache doc data
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/msnoise-docdata
           key: docdata-${{ hashFiles('msnoise/demo/data.py') }}
