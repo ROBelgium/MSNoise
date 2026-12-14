@@ -46,9 +46,12 @@ html[data-theme="dark"] {
 .wy-nav-content { border-top: 6px solid var(--acc); }
 .rst-content h1 { color: var(--ink) !important; font-weight: 800;
     border-bottom: 6px solid var(--acc) !important; padding-bottom: .25em; }
-.rst-content h2 { color: var(--ink) !important; border-top: 0 !important;
-    border-left: 8px solid var(--acc); padding-left: .55em; margin-top: 2em; }
-#configuration-parameter-reference h2 { border-left: 8px solid var(--acc) !important; border-top: 0 !important; }
+/* h2: a short bar in the part colour under the title */
+.rst-content h2, #configuration-parameter-reference h2 {
+    color: var(--ink) !important; border: 0 !important; padding: 0 !important;
+    margin-top: 2.2em; font-size: 1.35em; }
+.rst-content h2::after { content: ""; display: block; width: 2.6em; height: 4px;
+    margin-top: .35em; border-radius: 2px; background: var(--acc); }
 .rst-content h3 { color: var(--acc-ink) !important; }
 .rst-content h4 { color: var(--acc-ink) !important; text-transform: uppercase;
     letter-spacing: .05em; font-size: .95em; }
@@ -76,7 +79,9 @@ html[data-theme="dark"] {
 /* code blocks: dark, part-coloured edge, bright syntax */
 .rst-content div.highlight, .rst-content pre, .highlight pre {
     background: var(--code-bg) !important; color: #E5E9F0 !important; border: 0 !important; }
-.rst-content div[class^="highlight"] { border-left: 5px solid var(--acc) !important; border-radius: 4px; }
+.rst-content div[class^="highlight"] { border-left: 4px solid var(--acc) !important; border-radius: 4px; }
+/* one bar only: the inner box of "highlight-<lang>" wrappers gets none */
+.rst-content div[class^="highlight"] div[class^="highlight"] { border: 0 !important; box-shadow: none !important; border-radius: 0; }
 .highlight span { color: #E5E9F0; }
 .highlight .c, .highlight .c1, .highlight .cm, .highlight .ch, .highlight .cs,
 .highlight .cp { color: #94A3B8 !important; font-style: italic; }
@@ -99,6 +104,7 @@ html:not([data-theme="dark"]) .rst-content div.highlight,
 html:not([data-theme="dark"]) .rst-content pre,
 html:not([data-theme="dark"]) .highlight pre { background: #F5F7FA !important; color: #1B2430 !important; }
 html:not([data-theme="dark"]) .rst-content div[class^="highlight"] { box-shadow: inset 0 0 0 1px var(--rule); }
+html:not([data-theme="dark"]) .rst-content div[class^="highlight"] div[class^="highlight"] { box-shadow: none !important; }
 html:not([data-theme="dark"]) .highlight span,
 html:not([data-theme="dark"]) .highlight :is(.n, .o, .p, .nv, .na, .w) { color: #1B2430 !important; }
 html:not([data-theme="dark"]) .highlight :is(.c, .c1, .cm, .ch, .cs, .cp) { color: #5F6B7A !important; }
@@ -278,6 +284,9 @@ html.writer-html5 .rst-content dl.confval[class]:not(.option-list):not(.field-li
 /* ── notebooks (nbsphinx): prompts in the part colour, not orange ──────────── */
 .rst-content div.nbinput.container div.prompt pre { color: var(--acc-ink) !important; background: none !important; }
 .rst-content div.nboutput.container div.prompt pre { color: var(--muted) !important; background: none !important; }
+/* prompts ([2]:) are plain text: no code-block bar or background */
+.rst-content div.prompt div[class^="highlight"], .rst-content div.prompt pre {
+    border: 0 !important; box-shadow: none !important; background: none !important; }
 .rst-content div.nbinput.container div.input_area { border: 0 !important; background: none !important; }
 
 /* ── motion: none when the reader asks for less ─────────────────────────────── */
@@ -330,6 +339,7 @@ html.writer-html5 .rst-content dl.confval[class]:not(.option-list):not(.field-li
     .rst-content div.highlight, .rst-content pre, .highlight pre {
         background: #FFF !important; color: #141B24 !important; }
     .rst-content div[class^="highlight"] { border: 1px solid #B8C2CC !important; border-left: 4px solid var(--acc) !important; }
+    .rst-content div[class^="highlight"] div[class^="highlight"] { border: 0 !important; }
     .rst-content pre { white-space: pre-wrap !important; }
     .rst-content .highlight span { color: #141B24 !important; }
     .rst-content .highlight :is(.c, .c1, .cm, .ch, .cs, .cp) { color: #4B5563 !important; }
