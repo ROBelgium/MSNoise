@@ -34,7 +34,7 @@ alike.
      str  [label="Stretching", URL="workflow_dvv/011_compute_stretching.html"];
      wct  [label="Wavelet\ncoherence", URL="workflow_dvv/010_compute_wct.html"];
      spc  [label="Spectroscopy\ndf/f", URL="workflow_dvv/013_compute_spectro.html"];
-     hv   [label="H/V\n(autocorr. or PSD)", fillcolor="#24467f", fontcolor="white", URL="notebooks/nb_hvsr_psd.html"];
+     hv   [label="H/V", fillcolor="#24467f", fontcolor="white", URL="notebooks/nb_hvsr_psd.html"];
      dvv  [label="dv/v", fillcolor="#24467f", fontcolor="white", URL="workflow_dvv/009_compute_dvv.html"];
      subgraph cluster_stats {
        label="msnoise stats"; labeljust="l";
@@ -46,8 +46,8 @@ alike.
      archive -> pre -> cc -> stk;
      stk -> mwcs -> dvv; stk -> str -> dvv; stk -> wct -> dvv; stk -> spc -> dvv;
      archive -> psd; archive -> amp;
-     stk -> hv [minlen=1];
-     psd -> hv;
+     stk -> hv [label="autocorr.", constraint=false, fontname="Helvetica", fontsize=9, fontcolor="#4a7ab5"];
+     psd -> hv [label="PSD", fontname="Helvetica", fontsize=9, fontcolor="#4a7ab5"];
      {rank=same; pre; psd; amp}
      {rank=same; stk; hv}
    }
