@@ -94,6 +94,22 @@ html[data-theme="dark"] {
 .highlight .nt, .highlight .nd, .highlight .ne { color: #F472B6 !important; }      /* YAML/XML keys, decorators */
 .highlight .l, .highlight .ld, .highlight .se, .highlight .sx, .highlight .sr { color: #FBBF24 !important; }
 .highlight .err { color: #FCA5A5 !important; background: none !important; }
+/* light theme: light code blocks, the same hues deepened for white (all >= 4.5:1) */
+html:not([data-theme="dark"]) .rst-content div.highlight,
+html:not([data-theme="dark"]) .rst-content pre,
+html:not([data-theme="dark"]) .highlight pre { background: #F5F7FA !important; color: #1B2430 !important; }
+html:not([data-theme="dark"]) .rst-content div[class^="highlight"] { box-shadow: inset 0 0 0 1px var(--rule); }
+html:not([data-theme="dark"]) .highlight span,
+html:not([data-theme="dark"]) .highlight :is(.n, .o, .p, .nv, .na, .w) { color: #1B2430 !important; }
+html:not([data-theme="dark"]) .highlight :is(.c, .c1, .cm, .ch, .cs, .cp) { color: #5F6B7A !important; }
+html:not([data-theme="dark"]) .highlight :is(.k, .kn, .kc, .kd, .kr, .ow, .nt, .nd, .ne) { color: #C0006A !important; }
+html:not([data-theme="dark"]) .highlight :is(.s, .s1, .s2, .sd, .si, .sa, .l, .ld, .se, .sx, .sr) { color: #7A4E00 !important; }
+html:not([data-theme="dark"]) .highlight :is(.mi, .mf, .m, .il) { color: #0F7B3A !important; }
+html:not([data-theme="dark"]) .highlight :is(.nb, .bp, .nf, .fm) { color: #1D4ED8 !important; }
+html:not([data-theme="dark"]) .highlight :is(.nc, .nn) { color: #0B7F74 !important; }
+html:not([data-theme="dark"]) .highlight :is(.gp, .go) { color: #8B2BD9 !important; }
+html:not([data-theme="dark"]) .highlight .err { color: #B91C1C !important; }
+html:not([data-theme="dark"]) .highlight .hll { background: color-mix(in srgb, var(--acc) 14%, transparent) !important; }
 
 /* tables: header filled with the part colour, white rows, thin rules */
 .rst-content table.docutils thead th {
