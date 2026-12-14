@@ -12,6 +12,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
       <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
       <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
       <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=35ed74ea" />
 
@@ -72,6 +73,7 @@
 <p class="caption" role="heading"><span class="caption-text">Results</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tsa.html">Time-series analysis of results</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
@@ -234,12 +236,18 @@ Usage: msnoise stats plot-amplitude [OPTIONS] SEED_ID
 
 Options:
   --amplitude-id INTEGER          amplitude config set number  [default: 1]
-  -t, --type [envelope|classes|fractions|all]
+  -t, --type [envelope|classes|fractions|all|timeseries|clockplot|hourmap|gridmap|dailyplot|seasonal|calendar|decomposition|breaks|periodogram|overview]
                                   Panel(s): envelopes (RSAM per band), noise
-                                  classes, daily class fractions  [default:
+                                  classes, daily class fractions; or a time-
+                                  series plot of the RSAM of --band
+                                  (clockplot, gridmap, seasonal, …)  [default:
                                   all]
-  --band TEXT                     Stats band of the classes and fractions
-                                  (e.g. 1-50); default: the first
+  --band TEXT                     Stats band of the classes and fractions, or
+                                  envelope band of the time-series plots (e.g.
+                                  1-5); default: the first
+  -z, --timezone TEXT             Local time of the time-series plots (e.g.
+                                  Europe/Brussels)  [default: UTC]
+  --split-date TEXT               Before/after date of the time-series plots
   --start TEXT                    First day YYYY-MM-DD
   --end TEXT                      Last day YYYY-MM-DD
   --window TEXT                   Window of the envelopes (pandas offset:
@@ -300,8 +308,9 @@ Options:
   --psd-rms-id INTEGER            Config-set number for the psd_rms step
                                   (matches psd_rms_N in workflow)  [default:
                                   1]
-  -t, --type [timeseries|clockplot|hourmap|gridmap|dailyplot|all]
-                                  Plot type to produce  [default: timeseries]
+  -t, --type [timeseries|clockplot|hourmap|gridmap|dailyplot|seasonal|calendar|decomposition|breaks|periodogram|overview|all]
+                                  Plot type (how to read them: the time-series
+                                  guide)  [default: timeseries]
   -b, --band TEXT                 Frequency band label, e.g. "1.0-10.0"
                                   (default: first available)
   --scale FLOAT                   Amplitude scale factor applied before
@@ -315,7 +324,7 @@ Options:
   --day-end FLOAT                 End of daytime in decimal hours (local
                                   time), e.g. 19.0 = 19:00  [default: 19.0]
   --split-date TEXT               ISO date (YYYY-MM-DD) for before/after split
-                                  (clockplot, dailyplot)
+                                  (clockplot, dailyplot, seasonal, overview)
   -a, --annotate TEXT             Event annotations as DATE=LABEL,DATE=LABEL
   -R, --resample-freq TEXT        Pandas offset string for time-bin resampling
                                   (e.g. "1h", "2h"); auto = the PSD segment
@@ -372,7 +381,7 @@ Options:
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 00:51.
+      <span class="lastupdated">Last updated on 2026-12-14 02:17.
       </span></p>
   </div>
 

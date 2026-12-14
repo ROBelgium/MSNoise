@@ -83,12 +83,18 @@ msnoise stats plot-amplitude
     
     Options:
       --amplitude-id INTEGER          amplitude config set number  [default: 1]
-      -t, --type [envelope|classes|fractions|all]
+      -t, --type [envelope|classes|fractions|all|timeseries|clockplot|hourmap|gridmap|dailyplot|seasonal|calendar|decomposition|breaks|periodogram|overview]
                                       Panel(s): envelopes (RSAM per band), noise
-                                      classes, daily class fractions  [default:
+                                      classes, daily class fractions; or a time-
+                                      series plot of the RSAM of --band
+                                      (clockplot, gridmap, seasonal, …)  [default:
                                       all]
-      --band TEXT                     Stats band of the classes and fractions
-                                      (e.g. 1-50); default: the first
+      --band TEXT                     Stats band of the classes and fractions, or
+                                      envelope band of the time-series plots (e.g.
+                                      1-5); default: the first
+      -z, --timezone TEXT             Local time of the time-series plots (e.g.
+                                      Europe/Brussels)  [default: UTC]
+      --split-date TEXT               Before/after date of the time-series plots
       --start TEXT                    First day YYYY-MM-DD
       --end TEXT                      Last day YYYY-MM-DD
       --window TEXT                   Window of the envelopes (pandas offset:
@@ -151,8 +157,9 @@ msnoise stats plot-psd-rms
       --psd-rms-id INTEGER            Config-set number for the psd_rms step
                                       (matches psd_rms_N in workflow)  [default:
                                       1]
-      -t, --type [timeseries|clockplot|hourmap|gridmap|dailyplot|all]
-                                      Plot type to produce  [default: timeseries]
+      -t, --type [timeseries|clockplot|hourmap|gridmap|dailyplot|seasonal|calendar|decomposition|breaks|periodogram|overview|all]
+                                      Plot type (how to read them: the time-series
+                                      guide)  [default: timeseries]
       -b, --band TEXT                 Frequency band label, e.g. "1.0-10.0"
                                       (default: first available)
       --scale FLOAT                   Amplitude scale factor applied before
@@ -166,7 +173,7 @@ msnoise stats plot-psd-rms
       --day-end FLOAT                 End of daytime in decimal hours (local
                                       time), e.g. 19.0 = 19:00  [default: 19.0]
       --split-date TEXT               ISO date (YYYY-MM-DD) for before/after split
-                                      (clockplot, dailyplot)
+                                      (clockplot, dailyplot, seasonal, overview)
       -a, --annotate TEXT             Event annotations as DATE=LABEL,DATE=LABEL
       -R, --resample-freq TEXT        Pandas offset string for time-bin resampling
                                       (e.g. "1h", "2h"); auto = the PSD segment
