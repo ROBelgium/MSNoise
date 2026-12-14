@@ -17,50 +17,39 @@ for directions alike.
    :alt: The MSNoise workflows. msnoise cc: preprocessing, cross-correlation,
          stacks and reference, then MWCS, stretching or wavelet coherence
          to dv/v. msnoise stats: PSD to RMS noise levels, and amplitude
-         (RSAM, DSAR, SARA). The results go to time-series analysis; the PSDs
-         and the autocorrelations also give H/V spectral ratios. Click a
-         box to open its page.
+         (RSAM, DSAR, SARA). Click a box to open its page.
 
    digraph workflow {
-     rankdir=LR; newrank=true; bgcolor="transparent"; nodesep=0.22; ranksep=0.42;
-     fontname="Helvetica";
-     node [shape=box, style="rounded,filled", fillcolor="white", color="#7c8ba1", penwidth=1.3,
-           fontname="Helvetica", fontsize=11, fontcolor="#141B24", width=1.35, height=0.46, margin="0.08,0.04", target="_top"];
-     edge [color="#7c8ba1", arrowsize=0.55, penwidth=1.1];
+     rankdir=LR; newrank=true; bgcolor="transparent"; nodesep=0.18; ranksep=0.32;
+     node [shape=box, style="filled", fillcolor="white", color="#9aa3ad", penwidth=0.8,
+           fontname="Helvetica", fontsize=10.5, fontcolor="#1b2430", height=0.36, margin="0.10,0.04", target="_top"];
+     edge [color="#9aa3ad", arrowsize=0.5, penwidth=0.8];
 
-     archive [label="Seismic\narchive", fillcolor="#141B24", fontcolor="white", color="#141B24", URL="workflow_000/0000_intro.html"];
+     archive [label="Seismic archive", URL="workflow_000/0000_intro.html"];
 
      subgraph cluster_cc {
-       label=<<b>msnoise cc</b>   cross-correlations → dv/v>; labeljust="l"; fontsize=11; fontcolor="#7E22CE";
-       style="rounded,filled"; fillcolor="#F6EEFF"; color="#F6EEFF"; margin=12; URL="workflow_ccf/0000_intro.html";
-       node [color="#9E42F6"];
+       label="msnoise cc"; labeljust="l"; fontname="Helvetica-Bold"; fontsize=10; fontcolor="#7E22CE";
+       style="solid"; color="#d9c7f5"; penwidth=0.8; margin=10; URL="workflow_ccf/0000_intro.html";
        pre  [group=m, label="Preprocess", URL="workflow_ccf/004b_preprocess.html"];
        cc   [group=m, label="Cross-correlate", URL="workflow_ccf/005_compute_cc.html"];
-       stk  [group=m, label="Moving stacks\n+ reference", URL="workflow_ccf/006_stack.html"];
-       mwcs [label="MWCS → dt/t", URL="workflow_dvv/007_compute_mwcs.html"];
+       stk  [group=m, label="Stacks + reference", URL="workflow_ccf/006_stack.html"];
+       mwcs [label="MWCS", URL="workflow_dvv/007_compute_mwcs.html"];
        str  [group=m, label="Stretching", URL="workflow_dvv/011_compute_stretching.html"];
        wct  [label="Wavelet coherence", URL="workflow_dvv/010_compute_wct.html"];
-       dvv  [group=m, label="dv/v", fillcolor="#9E42F6", fontcolor="white", color="#9E42F6", URL="workflow_dvv/009_compute_dvv.html"];
+       dvv  [group=m, label="dv/v", penwidth=1.4, color="#1b2430", fontname="Helvetica-Bold", URL="workflow_dvv/009_compute_dvv.html"];
      }
      subgraph cluster_stats {
-       label=<<b>msnoise stats</b>   single-station statistics>; labeljust="l"; fontsize=11; fontcolor="#0277B6";
-       style="rounded,filled"; fillcolor="#EAF6FD"; color="#EAF6FD"; margin=12; URL="workflow_psd/0000_intro.html";
-       node [color="#0EA5E9"];
+       label="msnoise stats"; labeljust="l"; fontname="Helvetica-Bold"; fontsize=10; fontcolor="#0277B6";
+       style="solid"; color="#bfe3f6"; penwidth=0.8; margin=10; URL="workflow_psd/0000_intro.html";
        psd  [group=s, label="PSD", URL="workflow_psd/009_compute_psd.html"];
        rms  [group=s, label="RMS noise levels", URL="workflow_psd/010_compute_psd_rms.html"];
-       amp  [label="Amplitude\nRSAM · DSAR · SARA", URL="workflow_psd/020_compute_amplitude.html"];
+       amp  [label="Amplitude\nRSAM, DSAR, SARA", URL="workflow_psd/020_compute_amplitude.html"];
      }
-     tsa [label="Time-series\nanalysis", fillcolor="#DF0E80", fontcolor="white", color="#DF0E80", URL="tsa.html"];
-     hv  [label="H/V spectral ratio\n(PSD or autocorrelations)", fillcolor="#DF0E80", fontcolor="white", color="#DF0E80", URL="notebooks/nb_hvsr_psd.html"];
 
      archive -> pre -> cc -> stk;
      stk -> wct; stk -> str; stk -> mwcs; wct -> dvv; str -> dvv; mwcs -> dvv;
      archive -> psd -> rms; archive -> amp;
-     dvv -> tsa; rms -> tsa; amp -> tsa;
-     psd -> hv;
-     {rank=same; tsa; hv}
-     {rank=same; pre; psd}
-     {rank=same; cc; rms; amp}
+
    }
 
 Start here
