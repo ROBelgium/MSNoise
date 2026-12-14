@@ -1068,7 +1068,7 @@ class MSNoiseResult:
             da.name = "SSAM"
         return da
 
-    @_lineage_method("amplitude")
+    @_lineage_method(["amplitude", "psd_rms"])
     def get_dsar(self, seed_id, band_lo="4.5-8", band_hi="8-16", start=None, end=None,
                  window="10min", agg="mean"):
         """DSAR: low-band over high-band amplitude per window (Caudron et al. 2019).
@@ -1077,10 +1077,22 @@ class MSNoiseResult:
         then takes daily medians: ``.resample(times="1D").median()``. Caudron
         et al. use displacement: set ``amp_envelope_integrate = Y`` (and
         ``amp_remove_response = Y`` for metres); otherwise the ratio is on
-        velocity (or counts). :returns: :class:`xarray.DataArray`, or None.
+        velocity (or counts).
+
+        From ``psd_rms``: ratio of the band RMS of each PSD window (set
+        ``psd_rms_type = DISP``; the response is divided out of the PSD).
+        For Gaussian noise the RMS and the mean absolute amplitude differ by
+        the same factor in both bands, so the ratio is the same; transients
+        weigh more in the RMS. *window* = None keeps the PSD windows.
+
+        :returns: :class:`xarray.DataArray`, or None.
         """
-        lo = self._env_band(seed_id, band_lo, start, end, window, agg)
-        hi = self._env_band(seed_id, band_hi, start, end, window, agg)
+        if "psd_rms" in self._present_categories:
+            lo = self._rms_band(seed_id, band_lo, start, end, window, agg)
+            hi = self._rms_band(seed_id, band_hi, start, end, window, agg)
+        else:
+            lo = self._env_band(seed_id, band_lo, start, end, window, agg)
+            hi = self._env_band(seed_id, band_hi, start, end, window, agg)
         if lo is None or hi is None:
             return None
         drop = ("band", "fmin", "fmax")
@@ -1150,6 +1162,24 @@ class MSNoiseResult:
         tab = tab.div(tab.sum(axis=1), axis=0)
         tab.columns = [CLASS_NAMES[int(k)] for k in tab.columns]
         return tab
+
+    def _rms_band(self, seed_id, band, start, end, window, agg):
+        """PSD RMS of one band (label "4.5-8" or (fmin, fmax)), cut and aggregated."""
+        import numpy as np
+        ds = self.get_psd_rms(seed_id=seed_id)
+        if ds is None:
+            return None
+        f = (tuple(float(x) for x in band.split("-")) if isinstance(band, str)
+             else tuple(float(x) for x in band))
+        labels = [str(b) for b in ds["bands"].values]
+        match = [b for b in labels
+                 if np.allclose([float(x) for x in b.split("-")], f)]
+        if not match:
+            raise ValueError(f"band {band!r} not in psd_rms bands {labels}")
+        da = ds["RMS"].sel(bands=match[0]).sel(times=slice(start, end))
+        if window is not None:
+            da = getattr(da.resample(times=window), agg)()
+        return da.drop_vars("bands")
 
     @_lineage_method("psd_rms")
     def get_psd_rms(self, seed_id=None):

@@ -35,6 +35,9 @@ In Python, with ``r`` an :ref:`MSNoiseResult <msnoise_result>`:
 .. code-block:: python
 
     ds = r.get_psd_rms(seed_id="BE.UCC..HHZ")
+    # DSAR (Caudron et al. 2019), with psd_rms_type = DISP and the bands
+    # (4.5, 8) and (8, 16) in psd_rms_frequency_ranges:
+    dsar = r.get_dsar("BE.UCC..HHZ", "4.5-8", "8-16")
 
 Check
 -----
