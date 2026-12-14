@@ -1,13 +1,15 @@
 MSNoise
 =======
 
-**Monitor seismic velocity changes (dv/v) with ambient seismic noise.**
+**Ambient seismic noise, end to end: velocity changes (dv/v), noise characterisation and time-series analysis of the results.**
 MSNoise takes a seismic archive and returns dv/v time series: it computes
 cross-correlations, stacks them, builds references and measures the
 velocity changes with three methods (MWCS, stretching, wavelet coherence).
 From the same archive it also computes single-station noise statistics
 (``msnoise stats``): PSDs and noise levels, band envelopes (RSAM, DSAR, SARA)
-and noise classes.
+and noise classes. All these results are time series: :doc:`tsa` finds their
+daily and weekly cycles, seasons, breaks, trends and relations, for levels and
+for directions alike.
 
 .. graphviz::
    :align: center

@@ -79,5 +79,6 @@ groups, seasonal removal, virtual sources): ``nb_dvv_pairs``.
 
    nb_results_plots
    nb_tsa_noise_levels
+   nb_tsa_angles
    nb_dvv_pairs
    nb_mrp_analysis
