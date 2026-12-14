@@ -10,6 +10,8 @@ This page explains the four ideas behind an MSNoise project: config sets,
 workflow steps, lineages and jobs. The rest of the documentation uses them
 everywhere.
 
+.. include:: workflow_graphs.hrst
+
 .. contents::
     :local:
     :depth: 2
