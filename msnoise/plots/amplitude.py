@@ -106,12 +106,40 @@ def _panel_fractions(ax, r, seed_id, start, end, band):
     ax.legend(loc="upper left", bbox_to_anchor=(1.0, 1.0), fontsize=7)
 
 
+TSA_TYPES = ("timeseries", "clockplot", "hourmap", "gridmap", "dailyplot", "seasonal",
+             "calendar", "decomposition", "breaks", "periodogram", "overview")
+
+
 def main(seed_id, amplitude_id=1, plot_type="all", band=None, start=None, end=None,
-         window="10min", show=False, outfile=None, loglevel="INFO"):
-    """Plot envelopes, noise classes and class fractions of *seed_id* (NET.STA.LOC.CHAN)."""
+         window="10min", show=False, outfile=None, loglevel="INFO", time_zone="UTC",
+         split=None):
+    """Plot envelopes, noise classes and class fractions of *seed_id* (NET.STA.LOC.CHAN);
+    or, with a *plot_type* of :mod:`msnoise.plots.tsa`, that plot of the RSAM of
+    envelope *band* (*window* means, *time_zone*, *split*)."""
     logger = get_logger("msnoise.plot_amplitude", loglevel, with_pid=True)
+    if plot_type in TSA_TYPES:
+        from . import psd_rms as pr
+        db, r = _result(amplitude_id)
+        try:
+            env = r.get_envelope(seed_id, start, end)
+            if env is None:
+                logger.error(f"No envelope for {seed_id} in amplitude_{amplitude_id}.")
+                return None
+            b = band or str(env["band"].values[0])
+            rsam = r.get_rsam(seed_id, b, start, end, window=window).to_series()
+        finally:
+            db.close()
+        unit = env["ENV"].attrs.get("units", "")
+        data = {seed_id: rsam.to_frame(f"RSAM {b} Hz")}
+        kw = dict(scale=1.0, unit=unit, time_zone=time_zone, show=show, outfile=outfile)
+        if plot_type in ("timeseries", "clockplot", "hourmap", "gridmap", "dailyplot"):
+            fn = getattr(pr, f"plot_{plot_type}")
+            extra = {"split_date": split} if plot_type in ("clockplot", "dailyplot") else {}
+            return fn(data, **kw, **extra)
+        return pr._plot_generic(plot_type, data, split_date=split, **kw)
     if plot_type not in ("envelope", "classes", "fractions", "all"):
-        raise ValueError(f"type must be envelope, classes, fractions or all, not {plot_type!r}")
+        raise ValueError(f"type must be envelope, classes, fractions, all or one of {TSA_TYPES}, "
+                         f"not {plot_type!r}")
     db, r = _result(amplitude_id)
     try:
         if r.get_envelope(seed_id, start, end) is None and \

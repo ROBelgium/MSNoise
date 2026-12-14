@@ -253,7 +253,12 @@ extensions = [
     'sphinxcontrib.bibtex',
     'nbsphinx',
     "sphinx_gallery.load_style",  # thumbnail CSS for the nbgallery pages
+    "matplotlib.sphinxext.plot_directive",  # figures of the time-series guide, built from code
 ]
+plot_html_show_source_link = False
+plot_html_show_formats = False
+plot_formats = [("png", 110)]
+plot_rcparams = {"figure.max_open_warning": 0}
 
 nbsphinx_custom_formats = {
     ".pct.py": ["jupytext.reads", {"fmt": "py:percent"}],

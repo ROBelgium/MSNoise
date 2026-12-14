@@ -3,6 +3,7 @@ import os
 
 
 __all__ = ["REGISTRY", "fetch_testdata", "reference_ccf", "build_reference_ccf",
+           "synthetic_noise_levels",
            "REFERENCE_FILE", "RIDGECREST", "fetch_ridgecrest"]
 
 VERSION = "1.1"
@@ -239,3 +240,46 @@ def fetch_ridgecrest(start, end, stations=None, channel="BHZ", sds=None,
             if ("?" in channel or "*" in channel) and not os.path.exists(done):
                 open(done, "w").close()   # marker: this day was fetched
     return sds
+
+
+def synthetic_noise_levels(start="2020-01-06", end="2020-06-28", freq="30min",
+                           lockdown="2020-03-16", lockdown_factor=0.55,
+                           holiday="2020-04-13", gap=("2020-02-10", "2020-02-14"),
+                           trend_per_year=0.1, tide=0.03, seed=0):
+    """A synthetic noise level (ground displacement RMS, m) with known cycles.
+
+    Cultural noise of an urban station, in local time: a night floor, a daytime
+    level 3× higher on weekdays and 2× on weekends, a morning and an evening
+    peak; after *lockdown* the daytime excess is multiplied by
+    *lockdown_factor*; *holiday* (a Monday) is a Sunday; no data in *gap*; a
+    slow relative *trend_per_year*; a semi-diurnal (M2, 12.42 h) modulation of
+    relative amplitude *tide*; log-normal scatter. The truth is in ``.attrs``.
+
+    For the time-series guide and tests (:doc:`/tsa`), offline.
+    """
+    import numpy as np
+    import pandas as pd
+    rng = np.random.default_rng(seed)
+    idx = pd.date_range(start, end, freq=freq, inclusive="left")
+    h = idx.hour + idx.minute / 60.0
+    weekend = idx.day_of_week >= 5
+    if holiday:
+        weekend = weekend | (idx.normalize() == pd.Timestamp(holiday))
+    floor = 1.0e-9
+    day = np.clip(np.sin(np.pi * (h - 6) / 16), 0, None)                    # 06–22 h
+    peaks = np.exp(-0.5 * ((h - 8) / 1.0) ** 2) + np.exp(-0.5 * ((h - 17.5) / 1.2) ** 2)
+    excess = (2.0 * day + 0.6 * peaks) * np.where(weekend, 0.5, 1.0)
+    if lockdown:
+        excess = np.where(idx >= pd.Timestamp(lockdown), excess * lockdown_factor, excess)
+    years = (idx - idx[0]) / pd.Timedelta("365.25D")
+    t_h = (idx - idx[0]) / pd.Timedelta("1h")
+    level = floor * (1 + excess) * (1 + trend_per_year * years) \
+        * (1 + tide * np.sin(2 * np.pi * t_h / 12.4206))
+    level = level * rng.lognormal(0.0, 0.12, len(idx))
+    s = pd.Series(level, index=idx, name="RMS 1-20 Hz (m)")
+    if gap:
+        s.loc[gap[0]:gap[1]] = np.nan
+    s.attrs.update(lockdown=lockdown, lockdown_factor=lockdown_factor, holiday=holiday,
+                   gap=gap, trend_per_year=trend_per_year, tide_period_h=12.4206,
+                   time_zone="local (no conversion needed)")
+    return s
