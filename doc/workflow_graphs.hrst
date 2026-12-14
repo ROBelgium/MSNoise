@@ -1,0 +1,56 @@
+.. The 1.x chain and the 2.0 workflow graph, shown in the 2.0 release notes
+   and at the top of "MSNoise 2 workflow concepts" (included from both).
+
+.. graphviz::
+   :align: center
+   :caption: 1.x ran one chain of commands with one set of parameters.
+   :alt: Six boxes in one line: scan_archive, new_jobs, compute_cc, stack,
+         compute_mwcs, compute_dtt.
+
+   digraph v1 {
+     rankdir=LR; bgcolor="transparent"; nodesep=0.2; ranksep=0.3;
+     node [shape=box, style="rounded,filled", fillcolor="#f2f2f2", color="#9a9a9a",
+           fontname="Helvetica", fontsize=11];
+     edge [color="#9a9a9a", arrowsize=0.6];
+     scan_archive -> new_jobs -> compute_cc -> stack -> compute_mwcs -> compute_dtt;
+     compute_dtt [label="compute_dtt\n(dv/v)"];
+   }
+
+.. graphviz::
+   :align: center
+   :caption: 2.0: a workflow graph. Here two bands, two references (before and
+             after an event) and three dv/v methods give twelve lineages, each
+             computed and stored on its own; the single-station statistics
+             (PSD, amplitude) run next to it.
+   :alt: A graph from global, preprocess and cc to two filters, each with moving
+         stacks and two references, each reference feeding MWCS, stretching
+         and wavelet coherence, each ending in a dv/v step; PSD and amplitude
+         branches from global.
+
+   digraph v2 {
+     rankdir=LR; bgcolor="transparent"; nodesep=0.12; ranksep=0.32;
+     node [shape=box, style="rounded,filled", fillcolor="#e8f0fa", color="#4a7ab5",
+           fontname="Helvetica", fontsize=10, height=0.3];
+     edge [color="#4a7ab5", arrowsize=0.5];
+     pre [label="preprocess_1"]; cc [label="cc_1"];
+     psd [label="psd_1"]; rms [label="psd_rms_1"];
+     amp [label="amplitude_1\n(opt-in)", style="rounded,filled,dashed"];
+     g [label="global_1", fillcolor="#ffffff"];
+     g -> pre -> cc; g -> psd -> rms; g -> amp;
+     f1 [label="filter_1\n0.1–1 Hz"]; f2 [label="filter_2\n1–2 Hz"];
+     cc -> f1; cc -> f2;
+     node [fillcolor="#ffffff"];
+     s1 [label="stack_1"]; s2 [label="stack_1"];
+     f1 -> s1; f2 -> s2;
+     r11 [label="refstack_1\nbefore"]; r12 [label="refstack_2\nafter"];
+     r21 [label="refstack_1\nbefore"]; r22 [label="refstack_2\nafter"];
+     s1 -> r11; s1 -> r12; s2 -> r21; s2 -> r22;
+     node [fillcolor="#e8f0fa"];
+     {rank=same; m11; m12; m21; m22}
+     m11 [label="MWCS · stretching · WCT"]; m12 [label="MWCS · stretching · WCT"];
+     m21 [label="MWCS · stretching · WCT"]; m22 [label="MWCS · stretching · WCT"];
+     r11 -> m11; r12 -> m12; r21 -> m21; r22 -> m22;
+     node [fillcolor="#24467f", fontcolor="white"];
+     d11 [label="dv/v ×3"]; d12 [label="dv/v ×3"]; d21 [label="dv/v ×3"]; d22 [label="dv/v ×3"];
+     m11 -> d11; m12 -> d12; m21 -> d21; m22 -> d22;
+   }
