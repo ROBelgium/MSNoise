@@ -209,24 +209,30 @@ that matches best;</p></li>
 <li><p><strong>wavelet coherence</strong> (<a class="reference internal" href="workflow_dvv/010_compute_wct.html#step-wct"><span class="std std-ref">Wavelet coherence: delays per frequency</span></a>): delays per frequency and lag, then
 a line per frequency.</p></li>
 </ul>
-<figure class="align-default" id="id17">
-<a class="reference internal image-reference" href="_images/dvv_methods.svg"><img alt="Three panels. MWCS: delays in moving windows, then a line whose slope is minus dv/v. Stretching: the trial stretch of the reference that correlates best with the current CCF. Wavelet coherence: delays per frequency and lag, then a line per frequency." src="_images/dvv_methods.svg" style="width: 100%;" />
+<p>The same change seen in the frequency domain: the echoes that make the coda
+also make fine fluctuations of the amplitude spectrum, and they move by
+df/f = dv/v. <strong>Spectroscopy</strong> (<a class="reference internal" href="workflow_dvv/013_compute_spectro.html#step-spectro"><span class="std std-ref">Spectroscopy: df/f from the spectral fluctuations</span></a>, opt-in,
+Sens-Schönfelder<a class="footnote-reference brackets" href="#footcite-sensschoenfelder2026" id="id10" role="doc-noteref"><span class="fn-bracket">[</span>10<span class="fn-bracket">]</span></a>) measures that shift after dividing out
+the smooth source spectrum.</p>
+<figure class="align-default" id="id18">
+<a class="reference internal image-reference" href="_images/dvv_methods.svg"><img alt="Four panels. MWCS: delays in moving windows, then a line whose slope is minus dv/v. Stretching: the trial stretch of the reference that correlates best with the current CCF. Wavelet coherence: delays per frequency and lag, then a line per frequency. Spectroscopy: the spectral fluctuations, divided by the source shape, shift by df/f." src="_images/dvv_methods.svg" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-text">How the three methods measure the relative delay. The current CCF
-(teal) is the reference (navy) after a velocity drop, exaggerated here.</span><a class="headerlink" href="#id17" title="Link to this image"></a></p>
+<p><span class="caption-text">How the methods measure the change. The current CCF (teal) is the
+reference (navy) after a velocity drop, exaggerated here; in the
+spectroscopy panel the source spectrum changes too.</span><a class="headerlink" href="#id18" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p>They agree when the assumptions hold and differ in noise and bias
-(Yuan <em>et al.</em><a class="footnote-reference brackets" href="#footcite-yuan2021" id="id10" role="doc-noteref"><span class="fn-bracket">[</span>10<span class="fn-bracket">]</span></a>, <a class="reference internal" href="notebooks/nb_unit_08_dvv_methods.html"><span class="doc">Benchmark 08: three dv/v methods on the same input</span></a>).</p>
-<figure class="align-default" id="id18">
+(Yuan <em>et al.</em><a class="footnote-reference brackets" href="#footcite-yuan2021" id="id11" role="doc-noteref"><span class="fn-bracket">[</span>11<span class="fn-bracket">]</span></a>, <a class="reference internal" href="notebooks/nb_unit_08_dvv_methods.html"><span class="doc">Benchmark 08: three dv/v methods on the same input</span></a>).</p>
+<figure class="align-default" id="id19">
 <a class="reference internal image-reference" href="_images/unit_08_methods.png"><img alt="60 days of dv/v measured by MWCS, stretching and WCT around a black truth curve with a drop of 0.3 % and a recovery." src="_images/unit_08_methods.png" style="width: 100%;" />
 </a>
 <figcaption>
 <p><span class="caption-text">The three methods on the same noisy daily CCFs (SNR 3, real reference
 CCF), with a known drop of 0.3 % (Benchmark 08). Slope and RMS against the
 truth: MWCS 0.963 and 0.066 %, stretching 1.031 and 0.047 %, WCT 0.823 and
-0.094 %.</span><a class="headerlink" href="#id18" title="Link to this image"></a></p>
+0.094 %.</span><a class="headerlink" href="#id19" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p>A local change gives a delay that is not proportional to lag: it grows
@@ -234,7 +240,7 @@ with the time the waves spend in the changed zone. The measured dv/v is then
 an average weighted by the sensitivity of the coda to each place, which
 depends on lag, frequency and the scattering of the medium. Early coda is
 dominated by surface waves and samples shallow depths; later coda includes
-body waves and samples deeper (Obermann <em>et al.</em><a class="footnote-reference brackets" href="#footcite-obermann2013" id="id11" role="doc-noteref"><span class="fn-bracket">[</span>11<span class="fn-bracket">]</span></a>).</p>
+body waves and samples deeper (Obermann <em>et al.</em><a class="footnote-reference brackets" href="#footcite-obermann2013" id="id12" role="doc-noteref"><span class="fn-bracket">[</span>12<span class="fn-bracket">]</span></a>).</p>
 </section>
 <section id="frequency-and-depth">
 <h2>Frequency and depth<a class="headerlink" href="#frequency-and-depth" title="Link to this heading"></a></h2>
@@ -243,7 +249,7 @@ frequencies see deeper. A dv/v measured at 0.1–1 Hz (microseism) averages
 over kilometres; at 1–10 Hz over tens to hundreds of metres. The frequency
 band of the filter and of each method sets where the measurement looks; the
 wavelet method gives dv/v per frequency, hence a rough depth profile
-(Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id12" role="doc-noteref"><span class="fn-bracket">[</span>12<span class="fn-bracket">]</span></a>).</p>
+(Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id13" role="doc-noteref"><span class="fn-bracket">[</span>13<span class="fn-bracket">]</span></a>).</p>
 </section>
 <section id="what-changes-dv-v">
 <h2>What changes dv/v<a class="headerlink" href="#what-changes-dv-v" title="Link to this heading"></a></h2>
@@ -253,10 +259,10 @@ causes, from small to large:</p>
 <li><p>temperature (thermoelastic strain, seasonal, shallow) and
 air pressure, tides;</p></li>
 <li><p>rain, groundwater level, snow, freezing and thawing (seasonal; often the
-largest signal at high frequency, Sens-Schönfelder and Wegler<a class="footnote-reference brackets" href="#footcite-sensschoenfelder2006" id="id13" role="doc-noteref"><span class="fn-bracket">[</span>13<span class="fn-bracket">]</span></a>);</p></li>
+largest signal at high frequency, Sens-Schönfelder and Wegler<a class="footnote-reference brackets" href="#footcite-sensschoenfelder2006" id="id14" role="doc-noteref"><span class="fn-bracket">[</span>14<span class="fn-bracket">]</span></a>);</p></li>
 <li><p>earthquakes: a drop at the shaking (damage) followed by a slow recovery;</p></li>
 <li><p>volcanoes: changes before eruptions, from pressurisation
-(Brenguier <em>et al.</em><a class="footnote-reference brackets" href="#footcite-brenguier2008" id="id14" role="doc-noteref"><span class="fn-bracket">[</span>14<span class="fn-bracket">]</span></a>);</p></li>
+(Brenguier <em>et al.</em><a class="footnote-reference brackets" href="#footcite-brenguier2008" id="id15" role="doc-noteref"><span class="fn-bracket">[</span>15<span class="fn-bracket">]</span></a>);</p></li>
 <li><p>human activity: excavation, pumping, reservoirs.</p></li>
 </ul>
 <p>A dv/v curve is a relative measurement against the <a class="reference internal" href="glossary.html#term-reference"><span class="xref std std-term">reference</span></a>: its
@@ -270,7 +276,7 @@ between consecutive periods; the aggregate step reconstructs the curve
 <ul class="simple">
 <li><p><strong>Clock errors</strong> translate the whole CCF, direct waves included, the
 causal and acausal sides in opposite directions of <span class="math notranslate nohighlight">\(|t|\)</span>; a velocity
-change stretches both sides alike (Stehly <em>et al.</em><a class="footnote-reference brackets" href="#footcite-stehly2007" id="id15" role="doc-noteref"><span class="fn-bracket">[</span>15<span class="fn-bracket">]</span></a>). The
+change stretches both sides alike (Stehly <em>et al.</em><a class="footnote-reference brackets" href="#footcite-stehly2007" id="id16" role="doc-noteref"><span class="fn-bracket">[</span>16<span class="fn-bracket">]</span></a>). The
 intercept of the MWCS fit and the symmetry of the delays show it.</p></li>
 <li><p><strong>Changes of the noise sources</strong> change the CCF shape and its spectrum:
 decorrelation, and a bias of dv/v when the spectrum changes (seasonal
@@ -280,7 +286,7 @@ dv/v (<a class="reference internal" href="workflow_concepts.html#whitening-dvv">
 check the CCFs (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">plot</span> <span class="pre">interferogram</span></code>) at the dates of station
 maintenance.</p></li>
 </ul>
-<div class="docutils container" id="id16">
+<div class="docutils container" id="id17">
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="footcite-lobkisweaver2001" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
@@ -318,28 +324,32 @@ maintenance.</p></li>
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id9">9</a><span class="fn-bracket">]</span></span>
 <p>G. Poupinet, W. L. Ellsworth, and J. Frechet. Monitoring velocity variations in the crust using earthquake doublets: an application to the Calaveras fault, California. <em>Journal of Geophysical Research</em>, 89(B7):5719–5731, 1984. <a class="reference external" href="https://doi.org/10.1029/JB089iB07p05719">doi:10.1029/JB089iB07p05719</a>.</p>
 </aside>
-<aside class="footnote brackets" id="footcite-yuan2021" role="doc-footnote">
+<aside class="footnote brackets" id="footcite-sensschoenfelder2026" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id10">10</a><span class="fn-bracket">]</span></span>
+<p>Christoph Sens-Schönfelder. Ambient noise spectroscopy for efficient monitoring of unbiased seismic velocity changes. <em>Geophysical Journal International</em>, 247(2):ggag333, 2026. <a class="reference external" href="https://doi.org/10.1093/gji/ggag333">doi:10.1093/gji/ggag333</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-yuan2021" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id11">11</a><span class="fn-bracket">]</span></span>
 <p>Congcong Yuan, Jared Bryan, and Marine Denolle. Numerical comparison of time-, frequency- and wavelet-domain methods for coda wave interferometry. <em>Geophysical Journal International</em>, 226(2):828–846, 2021. <a class="reference external" href="https://doi.org/10.1093/gji/ggab140">doi:10.1093/gji/ggab140</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-obermann2013" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id11">11</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id12">12</a><span class="fn-bracket">]</span></span>
 <p>Anne Obermann, Thomas Planès, Eric Larose, Christoph Sens-Schönfelder, and Michel Campillo. Depth sensitivity of seismic coda waves to velocity perturbations in an elastic heterogeneous medium. <em>Geophysical Journal International</em>, 194(1):372–382, 2013. <a class="reference external" href="https://doi.org/10.1093/gji/ggt043">doi:10.1093/gji/ggt043</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-mao2020" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id12">12</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id13">13</a><span class="fn-bracket">]</span></span>
 <p>Shujuan Mao, Aurélien Mordret, Michel Campillo, Hongjian Fang, and Robert D. van der Hilst. On the measurement of seismic traveltime changes in the time–frequency domain with wavelet cross-spectrum analysis. <em>Geophysical Journal International</em>, 221(1):550–568, 2020. <a class="reference external" href="https://doi.org/10.1093/gji/ggz495">doi:10.1093/gji/ggz495</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-sensschoenfelder2006" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id13">13</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id14">14</a><span class="fn-bracket">]</span></span>
 <p>C. Sens-Schönfelder and U. Wegler. Passive image interferometry and seasonal variations of seismic velocities at Merapi volcano, Indonesia. <em>Geophysical Research Letters</em>, 33(21):L21302, 2006. <a class="reference external" href="https://doi.org/10.1029/2006GL027797">doi:10.1029/2006GL027797</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-brenguier2008" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id14">14</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id15">15</a><span class="fn-bracket">]</span></span>
 <p>F. Brenguier, M. Campillo, C. Hadziioannou, N. M. Shapiro, R. M. Nadeau, and E. Larose. Postseismic relaxation along the San Andreas fault at Parkfield from continuous seismological observations. <em>Science</em>, 321(5895):1478–1481, 2008. <a class="reference external" href="https://doi.org/10.1126/science.1160943">doi:10.1126/science.1160943</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-stehly2007" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id15">15</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id16">16</a><span class="fn-bracket">]</span></span>
 <p>L. Stehly, M. Campillo, and N. M. Shapiro. Traveltime measurements from noise correlation: stability and detection of instrumental time-shifts. <em>Geophysical Journal International</em>, 171(1):223–230, 2007. <a class="reference external" href="https://doi.org/10.1111/j.1365-246X.2007.03492.x">doi:10.1111/j.1365-246X.2007.03492.x</a>.</p>
 </aside>
 </aside>
@@ -359,7 +369,7 @@ maintenance.</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 18:47.
+      <span class="lastupdated">Last updated on 2026-12-14 18:55.
       </span></p>
   </div>
 
