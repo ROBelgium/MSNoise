@@ -276,6 +276,11 @@ DSAR and SARA computed from them (<a class="reference internal" href="workflow_p
 <td><p><code class="docutils literal notranslate"><span class="pre">amplitude</span></code></p></td>
 <td><p>Amplitude distributions and noise classes per window, class fractions</p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">get_hvsr</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cc</span></code> (+ filter, ± stack) or <code class="docutils literal notranslate"><span class="pre">psd</span></code></p></td>
+<td><p>H/V (diffuse field) from the autocorrelations or the PSDs: estimators,
+hours of the day, transient rejection (<a class="reference internal" href="core.html#module-msnoise.core.hvsr" title="msnoise.core.hvsr"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.hvsr</span></code></a>)</p></td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -718,6 +723,54 @@ in 0–1 of the windows with data), or None.</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.get_hvsr">
+<span class="sig-name descname"><span class="pre">get_hvsr</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">station</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">estimator</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'mean'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'1D'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_of_weekday</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_zone</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'UTC'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reject</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smooth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('1D',</span> <span class="pre">'1D')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">channel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nfft</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_jobs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.MSNoiseResult.get_hvsr" title="Link to this definition"></a></dt>
+<dd><p>H/V spectral ratio (diffuse field) of <em>station</em> against time.</p>
+<p>√((P_E + P_N) / P_Z) (<a class="reference internal" href="core.html#module-msnoise.core.hvsr" title="msnoise.core.hvsr"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.hvsr</span></code></a>), from:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">method=&quot;ac&quot;</span></code>, lineage with a <code class="docutils literal notranslate"><span class="pre">stack</span></code>: the moving stacks
+(<em>mov_stack</em>) of the ZZ, EE, NN autocorrelations, one H/V per stack;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">method=&quot;ac&quot;</span></code>, lineage ending at a filter after <code class="docutils literal notranslate"><span class="pre">cc</span></code>
+(<code class="docutils literal notranslate"><span class="pre">keep_all</span> <span class="pre">=</span> <span class="pre">Y</span></code>): the windowed autocorrelations, selected and
+grouped (below);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">method=&quot;psd&quot;</span></code>: the PSD windows of the <code class="docutils literal notranslate"><span class="pre">psd</span></code> step (linear power).</p></li>
+</ul>
+<p>The AC route needs the relative amplitudes of the components:
+CC (not PCC), no whitening, no temporal normalisation, linear stack
+(<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> says so).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>station</strong> – <code class="docutils literal notranslate"><span class="pre">NET.STA.LOC</span></code> (location <code class="docutils literal notranslate"><span class="pre">--</span></code> or empty).</p></li>
+<li><p><strong>estimator</strong> – over the windows of a group: <code class="docutils literal notranslate"><span class="pre">mean</span></code> (ratio of
+mean powers = linear stack), <code class="docutils literal notranslate"><span class="pre">geometric</span></code> or <code class="docutils literal notranslate"><span class="pre">median</span></code> (of the
+window ratios).</p></li>
+<li><p><strong>freq</strong> – group length (≤ 1 day, pandas offset; groups in UTC),
+<code class="docutils literal notranslate"><span class="pre">None</span></code>: every window.</p></li>
+<li><p><strong>time_of_weekday</strong> – <code class="docutils literal notranslate"><span class="pre">[(weekday,</span> <span class="pre">start_h,</span> <span class="pre">end_h),</span> <span class="pre">...]</span></code> as ObsPy’s
+PPSD (ISO weekday 1–7, −1 any; inclusive hours) in <em>time_zone</em>
+(IANA), e.g. nights <code class="docutils literal notranslate"><span class="pre">[(-1,</span> <span class="pre">0,</span> <span class="pre">4),</span> <span class="pre">(-1,</span> <span class="pre">22,</span> <span class="pre">24)]</span></code>.</p></li>
+<li><p><strong>reject</strong> – drop windows with a power &gt; <em>reject</em> × the day’s median
+on any component (transients), e.g. 3.</p></li>
+<li><p><strong>fmin</strong><strong>,</strong><strong>​fmax</strong> – frequency range (default: the filter band for
+<code class="docutils literal notranslate"><span class="pre">ac</span></code>, all PSD frequencies for <code class="docutils literal notranslate"><span class="pre">psd</span></code>).</p></li>
+<li><p><strong>smooth</strong> – <code class="docutils literal notranslate"><span class="pre">ac</span></code> only: width (octaves) of a PPSD-like smoothing
+of the powers before the ratio (e.g. <code class="docutils literal notranslate"><span class="pre">params.psd.</span>
+<span class="pre">psd_ppsd_period_smoothing_width_octaves</span></code> to compare with <code class="docutils literal notranslate"><span class="pre">psd</span></code>).</p></li>
+<li><p><strong>channel</strong> – band + instrument code (<code class="docutils literal notranslate"><span class="pre">HH</span></code>) for <code class="docutils literal notranslate"><span class="pre">psd</span></code> if the
+station has several.</p></li>
+<li><p><strong>n_jobs</strong> – days read in parallel (windowed routes).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.DataArray</span></code> <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">frequency)</span></code> named
+<code class="docutils literal notranslate"><span class="pre">HV</span></code>; coordinate <code class="docutils literal notranslate"><span class="pre">n_windows</span></code>; attrs describe the selection.
+<code class="docutils literal notranslate"><span class="pre">times</span></code>: group start for windows; the stack label for stacks.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.get_psd_rms">
 <span class="sig-name descname"><span class="pre">get_psd_rms</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seed_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.MSNoiseResult.get_psd_rms" title="Link to this definition"></a></dt>
 <dd><p>Load PSD RMS results. Requires ‘psd_rms’ in lineage.</p>
@@ -784,7 +837,7 @@ or one <code class="docutils literal notranslate"><span class="pre">.nc</span></
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 14:54.
+      <span class="lastupdated">Last updated on 2026-12-14 17:27.
       </span></p>
   </div>
 

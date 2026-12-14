@@ -118,6 +118,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#module-msnoise.guide.api_stations">Stations and data sources</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#module-msnoise.guide.api_fdsn">FDSN and EIDA data access</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#module-msnoise.guide.api_rotation">Rotation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#h-v-spectral-ratio">H/V spectral ratio</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#module-msnoise.guide.project_io">Project archive I/O</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#time-series-analysis">Time-series analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#plot-themes">Plot themes</a></li>
@@ -3619,6 +3620,139 @@ all nine, so the rotated tensor combines the same time spans.</p>
 </dd></dl>
 
 </section>
+<section id="h-v-spectral-ratio">
+<h2>H/V spectral ratio<a class="headerlink" href="#h-v-spectral-ratio" title="Link to this heading"></a></h2>
+<p>Reader: <a class="reference internal" href="results.html#msnoise.results.MSNoiseResult.get_hvsr" title="msnoise.results.MSNoiseResult.get_hvsr"><code class="xref py py-meth docutils literal notranslate"><span class="pre">msnoise.results.MSNoiseResult.get_hvsr()</span></code></a>.</p>
+<p id="module-msnoise.core.hvsr">H/V spectral ratio (diffuse field) from autocorrelations or PSDs.</p>
+<p>Under the diffuse-field assumption (Sánchez-Sesma et al. 2011) the H/V ratio
+of the noise power is</p>
+<div class="math notranslate nohighlight">
+\[H/V(f) = \sqrt{\frac{P_E(f) + P_N(f)}{P_Z(f)}}\]</div>
+<p>with <span class="math notranslate nohighlight">\(P_c\)</span> the power of component <em>c</em>: the spectrum of its
+autocorrelation (<a class="reference internal" href="#msnoise.core.hvsr.ac_power" title="msnoise.core.hvsr.ac_power"><code class="xref py py-func docutils literal notranslate"><span class="pre">ac_power()</span></code></a>) or its PSD in linear units.</p>
+<p>Functions used by <a class="reference internal" href="results.html#msnoise.results.MSNoiseResult.get_hvsr" title="msnoise.results.MSNoiseResult.get_hvsr"><code class="xref py py-meth docutils literal notranslate"><span class="pre">msnoise.results.MSNoiseResult.get_hvsr()</span></code></a>: power of
+autocorrelations, window selection by time of day and by transients,
+estimators over windows, and the 1/n-octave smoothing of ObsPy’s PPSD.</p>
+<dl class="py data">
+<dt class="sig sig-object py" id="msnoise.core.hvsr.ESTIMATORS">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.hvsr.</span></span><span class="sig-name descname"><span class="pre">ESTIMATORS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('mean',</span> <span class="pre">'geometric',</span> <span class="pre">'median')</span></span><a class="headerlink" href="#msnoise.core.hvsr.ESTIMATORS" title="Link to this definition"></a></dt>
+<dd><p>estimators of H/V over the windows of a group</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.hvsr.ac_power">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.hvsr.</span></span><span class="sig-name descname"><span class="pre">ac_power</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ac</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nfft</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.hvsr.ac_power" title="Link to this definition"></a></dt>
+<dd><p>Power spectrum of two-sided autocorrelations <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">lags)</span></code>.</p>
+<p>Lag 0 is in the middle (MSNoise CCF layout). It is moved to index 0, the
+negative lags wrapped to the end: the FFT of an even function is real,
+so the real part is the power (Blackman–Tukey). A Bartlett window over
+the lags keeps it positive. NaN samples count as 0.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>nfft</strong> – FFT length (≥ number of lags); default the next power of 2.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(freqs,</span> <span class="pre">power)</span></code>, power <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">nfft</span> <span class="pre">//</span> <span class="pre">2</span> <span class="pre">+</span> <span class="pre">1)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.hvsr.hv_ratio">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.hvsr.</span></span><span class="sig-name descname"><span class="pre">hv_ratio</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pz</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pe</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pn</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">estimator</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'mean'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">axis</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.hvsr.hv_ratio" title="Link to this definition"></a></dt>
+<dd><p>H/V from the powers of the windows of a group (along <em>axis</em>).</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">mean</span></code>: √(mean(E + N) / mean(Z)), the ratio of the mean powers, as a
+linear stack of autocorrelations gives (loud windows weigh more);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">geometric</span></code>: √(10^(mean log10(E + N) − mean log10(Z))), each window
+weighs the same;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">median</span></code>: median over the windows of √((E + N) / Z).</p></li>
+</ul>
+<p>Powers ≤ 0 (an AC power can be slightly negative where the spectrum is
+near zero) are NaN. <code class="docutils literal notranslate"><span class="pre">estimator=None</span></code>: H/V of each window.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.hvsr.octave_smooth">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.hvsr.</span></span><span class="sig-name descname"><span class="pre">octave_smooth</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freqs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">power</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">centers</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.125</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.hvsr.octave_smooth" title="Link to this definition"></a></dt>
+<dd><p>Mean of 10·log10(<em>power</em>) over [fc·2^(−w/2), fc·2^(w/2)] for each centre.</p>
+<p>As ObsPy’s PPSD (and MSNoise’s PSD): the average is in dB, i.e. a
+geometric mean of the power. Returned in linear power; NaN where the
+interval holds no frequency.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>power</strong> – <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">freqs)</span></code>; values ≤ 0 are clipped to the smallest float.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.hvsr.select_windows">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.hvsr.</span></span><span class="sig-name descname"><span class="pre">select_windows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_of_weekday</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_zone</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'UTC'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.hvsr.select_windows" title="Link to this definition"></a></dt>
+<dd><p>Windows whose time falls in one of the <em>time_of_weekday</em> intervals.</p>
+<p>As ObsPy’s PPSD: <code class="docutils literal notranslate"><span class="pre">[(weekday,</span> <span class="pre">start,</span> <span class="pre">end),</span> <span class="pre">...]</span></code>, ISO weekday 1 (Monday)
+… 7 (Sunday) or −1 for any day, <em>start</em> ≤ hour of day ≤ <em>end</em> (hours, as
+floats). <em>times</em> (naive UTC) are converted to <em>time_zone</em> (IANA name)
+first. <code class="docutils literal notranslate"><span class="pre">None</span></code>: all windows.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>boolean array.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.hvsr.reject_transients">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.hvsr.</span></span><span class="sig-name descname"><span class="pre">reject_transients</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">zero_lags</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.hvsr.reject_transients" title="Link to this definition"></a></dt>
+<dd><p>Windows whose power is above <em>k</em> × its median, on any component.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>zero_lags</strong> – <code class="docutils literal notranslate"><span class="pre">(windows,</span> <span class="pre">components)</span></code> window powers (AC zero lag,
+or the mean PSD power); NaN counts as rejected.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>boolean array, True = kept.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.hvsr.group_hv">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.hvsr.</span></span><span class="sig-name descname"><span class="pre">group_hv</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pz</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pe</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pn</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'1D'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">estimator</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'mean'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.hvsr.group_hv" title="Link to this definition"></a></dt>
+<dd><p>H/V per <em>freq</em> group of windows (window times, naive UTC).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(labels,</span> <span class="pre">hv</span> <span class="pre">(groups,</span> <span class="pre">f),</span> <span class="pre">n</span> <span class="pre">windows</span> <span class="pre">per</span> <span class="pre">group)</span></code>; <code class="docutils literal notranslate"><span class="pre">freq=None</span></code>:
+one group per window.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.hvsr.ac_day">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.hvsr.</span></span><span class="sig-name descname"><span class="pre">ac_day</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">args</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.hvsr.ac_day" title="Link to this definition"></a></dt>
+<dd><p>H/V of one day from the windowed ACs (<code class="docutils literal notranslate"><span class="pre">keep_all</span></code>): worker of get_hvsr.</p>
+<p><em>args</em>: <code class="docutils literal notranslate"><span class="pre">(root,</span> <span class="pre">cc_lineage,</span> <span class="pre">filter_step,</span> <span class="pre">station,</span> <span class="pre">comps,</span> <span class="pre">day,</span> <span class="pre">fs,</span> <span class="pre">nfft,</span>
+<span class="pre">freq,</span> <span class="pre">estimator,</span> <span class="pre">time_of_weekday,</span> <span class="pre">time_zone,</span> <span class="pre">reject,</span> <span class="pre">smooth)</span></code>;
+<em>comps</em>: (Z, H1, H2) component names, e.g. <code class="docutils literal notranslate"><span class="pre">(&quot;ZZ&quot;,</span> <span class="pre">&quot;EE&quot;,</span> <span class="pre">&quot;NN&quot;)</span></code>;
+<em>smooth</em>: <code class="docutils literal notranslate"><span class="pre">None</span></code> or <code class="docutils literal notranslate"><span class="pre">(centers,</span> <span class="pre">width)</span></code> (octave smoothing of the powers).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">None</span></code> or <code class="docutils literal notranslate"><span class="pre">(labels,</span> <span class="pre">hv,</span> <span class="pre">n,</span> <span class="pre">freqs)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.hvsr.psd_day">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.hvsr.</span></span><span class="sig-name descname"><span class="pre">psd_day</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">args</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.hvsr.psd_day" title="Link to this definition"></a></dt>
+<dd><p>H/V of one day from the PSD windows: worker of get_hvsr.</p>
+<p><em>args</em>: <code class="docutils literal notranslate"><span class="pre">(root,</span> <span class="pre">lineage,</span> <span class="pre">step_name,</span> <span class="pre">seeds,</span> <span class="pre">day,</span> <span class="pre">freq,</span> <span class="pre">estimator,</span>
+<span class="pre">time_of_weekday,</span> <span class="pre">time_zone,</span> <span class="pre">reject,</span> <span class="pre">band)</span></code>; <em>seeds</em>: (Z, H1, H2) seed
+ids; <em>band</em>: <code class="docutils literal notranslate"><span class="pre">(fmin,</span> <span class="pre">fmax)</span></code> of the window power used by <em>reject</em>.</p>
+</dd></dl>
+
+</section>
 <section id="module-msnoise.guide.project_io">
 <span id="project-archive-i-o"></span><h2>Project archive I/O<a class="headerlink" href="#module-msnoise.guide.project_io" title="Link to this heading"></a></h2>
 <p>Low-level I/O helpers for MSNoise project archives.</p>
@@ -5408,7 +5542,7 @@ first of several arguments (<code class="docutils literal notranslate"><span cla
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 14:54.
+      <span class="lastupdated">Last updated on 2026-12-14 17:27.
       </span></p>
   </div>
 
