@@ -316,12 +316,12 @@ def test_cli_plot_types():
 
 # regressions (second red-team review)
 
-def test_compare_periods_short_persistent_gives_no_interval():
+def test_compare_periods_short_persistent_normal_interval_only():
     t = pd.date_range("2020-01-01", periods=28, freq="1D")
     x = pd.Series(np.linspace(0, 1, 28) + 1, index=t)                  # smooth ramp
     with pytest.warns(UserWarning):
         c = tsa.compare_periods(x, (t[0], t[13]), (t[14], t[27]))
-    assert np.isnan(c["ci95"][0])
+    assert np.isfinite(c["ci95"][0]) and c["ci95"][0] < c["change"] < c["ci95"][1]
 
 
 def test_month_groups_of_persistent_noise():
@@ -331,7 +331,7 @@ def test_month_groups_of_persistent_noise():
              < 0.05 for _ in range(30))
     assert fp <= 6
     with pytest.warns(UserWarning):
-        tsa.group_test(pd.Series(_ar1(200, 0.5, rng), index=t[:200]), "month")
+        tsa.group_test(pd.Series(_ar1(500, 0.5, rng), index=t[:500]), "month")
 
 
 def test_align_regular_grid_and_no_overlap():
@@ -354,3 +354,56 @@ def test_trend_refuses_huge_series():
     t = pd.date_range("2020-01-01", periods=30000, freq="1h")
     with pytest.raises(ValueError):
         tsa.trend(pd.Series(np.zeros(30000), index=t), freq="1h")
+
+
+def test_robust_trend_huber():
+    import matplotlib.pyplot as plt
+    from msnoise.plots import tsa as tp
+    rng = np.random.default_rng(21)
+    t = pd.date_range("2018-01-01", periods=3 * 365, freq="1D")
+    td = np.arange(len(t))
+    y = 0.002 * td + 2 * np.sin(2 * np.pi * td / 365.25) + rng.normal(size=len(t))
+    y += np.where(t >= "2019-06-01", 1.5, 0.0)
+    spikes = rng.random(len(t)) < 0.03
+    y[spikes] += 40
+    s = pd.Series(y, index=t).drop(t[rng.random(len(t)) < 0.1])
+    r = tsa.trend(s, method="huber", steps=["2019-06-01"])
+    assert r["ci95"][0] < 0.002 < r["ci95"][1]
+    assert r["coef"].loc["step 2019-06-01", "estimate"] == pytest.approx(1.5, abs=0.3)
+    assert r["fit"]["weight"][spikes[np.isin(t, s.index)]].max() < 0.2   # spikes downweighted
+    ols = np.polyfit(td[np.isin(t, s.index)], s.values, 1)[0]
+    assert abs(r["slope_per_day"] - 0.002) < abs(ols - 0.002) or abs(ols - 0.002) < 2e-4
+    with pytest.raises(ValueError):
+        tsa.robust_trend(s, steps=["2030-01-01"])               # step outside the data
+    with pytest.raises(ValueError):
+        tsa.trend(s, method="ols")
+    assert tp.robust_trend(s, steps=["2019-06-01"]) is not None
+    plt.close("all")
+
+
+def test_robust_trend_matches_statsmodels():
+    sm = pytest.importorskip("statsmodels.api")
+    rng = np.random.default_rng(22)
+    t = pd.date_range("2018-01-01", periods=400, freq="1D")
+    td = np.arange(400.0)
+    y = 0.01 * td + np.cos(2 * np.pi * td / 365.25) + rng.standard_t(3, 400)
+    r = tsa.robust_trend(pd.Series(y, index=t))
+    X = np.column_stack([np.ones(400), td, np.cos(2 * np.pi * td / 365.25),
+                         np.sin(2 * np.pi * td / 365.25)])
+    ref = sm.RLM(y, X, M=sm.robust.norms.HuberT(1.345)).fit().params
+    assert np.allclose(r["coef"]["estimate"].values, ref, rtol=0.05, atol=0.02)
+
+
+def test_welch_anova_and_runs_split_at_gaps():
+    from scipy import stats
+    rng = np.random.default_rng(23)
+    vals = [rng.normal(0, 1, 12), rng.normal(0.5, 3, 20), rng.normal(0, 0.5, 10)]
+    assert np.isnan(tsa._welch_anova([rng.normal(size=9), rng.normal(size=30)])[0])
+    F, p = tsa._welch_anova(vals)
+    ref = stats.f_oneway(*vals, equal_var=False)
+    assert F == pytest.approx(ref.statistic) and p == pytest.approx(ref.pvalue)
+    t = pd.date_range("2019-01-01", "2020-01-31", freq="1D")
+    s = pd.Series(1.0, index=t)
+    s = s[(s.index < "2019-02-01") | (s.index >= "2020-01-01")]   # Feb–Dec 2019 missing
+    rm, lab = tsa._run_means(s, "month", warn=False)
+    assert len(rm) == 2 and list(lab) == [1, 1]                    # two Januaries

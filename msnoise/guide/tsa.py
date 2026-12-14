@@ -193,9 +193,36 @@ candidates, then look.
 
 :func:`~msnoise.core.tsa.trend` gives the Theil–Sen slope :footcite:p:`Sen1968`
 of the daily medians and the Mann–Kendall test :footcite:p:`Mann1945`, both
-corrected for the day-to-day correlation (a simplified lag-1 correction in the
-spirit of :footcite:t:`HamedRao1998`: wider interval, inflated variance). A
-step (the lockdown) is not a trend: test for breaks first.
+corrected for the day-to-day correlation with a lag-1 effective sample size
+(as :footcite:t:`YueWang2004`; :footcite:t:`HamedRao1998` use the whole
+autocorrelation function): wider interval, inflated variance. A step (the
+lockdown) is not a trend: test for breaks first.
+
+When the series has a seasonal cycle, known steps (a new sensor, a
+re-installation) and outliers (earthquakes, glitches), fit them together:
+:func:`~msnoise.core.tsa.robust_trend` (or ``trend(s, method="huber")``) fits
+trend + sinusoids of the given periods + steps by a Huber M-estimator
+:footcite:p:`Huber1964`: values far from the fit are downweighted, not removed
+(95 % efficiency on Gaussian noise). The interval of the slope comes from a
+sandwich covariance with a Newey–West long-run variance
+:footcite:p:`NeweyWest1987` of the prewhitened scores
+:footcite:p:`AndrewsMonahan1992` and a data-driven number of lags
+:footcite:p:`Andrews1991`: robust to unequal variance and autocorrelation
+(calibration: see below). Sinusoids model a regular season only; a season
+that changes from year to year stays in the residuals.
+
+.. plot::
+
+    import numpy as np, pandas as pd
+    from msnoise.plots import tsa as tp
+    rng = np.random.default_rng(3)
+    t = pd.date_range("2018-01-01", "2020-12-31", freq="1D")
+    td = np.arange(len(t))
+    dvv = (-0.0001 * td + 0.05 * np.sin(2 * np.pi * (td - 100) / 365.25)
+           + np.where(t >= "2019-09-01", -0.04, 0) + rng.normal(0, 0.012, len(t)))
+    dvv[rng.random(len(t)) < 0.02] -= 0.3                    # glitches
+    s = pd.Series(dvv, index=t, name="dv/v")
+    tp.robust_trend(s, steps=["2019-09-01"], unit="%")
 
 Periodicities
 -------------
@@ -225,27 +252,88 @@ Statistics: is the difference real?
 
 - :func:`~msnoise.core.tsa.group_test`: one-way ANOVA and Kruskal–Wallis
   :footcite:p:`KruskalWallis1952` (ranks: robust to outliers and skew), with
-  the effect sizes η² (share of the variance between groups) and ε².
-  Months, weeks or days of the year are stretches of time: any slow change of
-  the series looks like a group effect. The tests then shrink F and H by the
-  persistence of the series and warn below two years of data; a seasonal
-  effect is only convincing when it repeats from year to year.
+  the effect sizes η² (share of the variance between groups) and ε²
+  (:footcite:t:`TomczakTomczak2014`, after :footcite:t:`Kelley1935`). The
+  tests use one value per run of consecutive samples in the same group (per
+  month and year, per weekend, per day or night; a gap starts a new run):
+  values within a run share the persistence of the series, run means much
+  less. Runs of unequal length (weekends of 2 days, weekdays of 5) have
+  unequal variances: Welch's ANOVA :footcite:p:`Welch1951` (``p_welch``) is
+  then the safer test (given at least ten values per group). Month groups of a few years hold few values each:
+  Kruskal–Wallis is then conservative. Months, weeks or days of the year need
+  several years (warning below two): a seasonal effect is only convincing
+  when it repeats from year to year. Days of the year (366 groups of a few
+  values) are liberal for slowly varying series: prefer weeks or months.
 - :func:`~msnoise.core.tsa.pairwise`: which groups differ, Mann–Whitney with
   the Holm correction :footcite:p:`Holm1979` for multiple tests.
 - :func:`~msnoise.core.tsa.compare_periods`: change of the median between two
-  periods with a 95 % interval from a block bootstrap (blocks of consecutive
-  days keep their correlation; still too narrow for very persistent series,
-  none when the periods are too short for it), Cliff's δ :footcite:p:`Cliff1993` (−1 to 1:
+  periods with a 95 % interval, the wider of a circular block bootstrap
+  :footcite:p:`Kunsch1989,PolitisRomano1992` (blocks of consecutive days keep
+  their correlation) and a normal approximation with an effective sample
+  size (lag-1 autocorrelation corrected for its small-sample bias
+  :footcite:p:`Kendall1954`); Cliff's δ :footcite:p:`Cliff1993` (−1 to 1:
   how often one period is above the other) and a Mann–Whitney p corrected for
   the day-to-day correlation.
 
 Consecutive values of a time series are not independent: tests on raw
 10-min values give p-values far too small. The tests aggregate first
 (``freq="auto"``: daily values for weekdays, months…; hourly values for
-hours) and correct for the lag-1 correlation where they can. Daily values are
-still correlated (weather, campaigns) and the corrections are approximate,
-optimistic for persistent series: read p-values and intervals as
-indications, and look at the effect sizes.
+hours) and correct for the lag-1 correlation where they can. The corrections
+are approximate: read p-values and intervals as indications, next to the
+effect sizes. The table below gives their calibration on simulated
+autoregressive noise (AR(1), lag-1 correlation φ of the daily or hourly
+values, no effect): the share of false detections at p < 0.05 (nominal 5 %)
+or the share of 95 % intervals containing the truth (nominal 95 %).
+
+.. list-table:: Calibration on AR(1) noise (φ = 0 / 0.5 / 0.8 unless stated)
+   :header-rows: 1
+   :widths: 36 38 26
+
+   * - Method (setting)
+     - Result
+     - Simulation
+   * - ``group_test`` month / week / doy, Kruskal–Wallis
+     - false 1.4 / 1.6 / 3.0 %; 1.4 / 1.6 / 3.4 %; 1.6 / 5.4 / 14 %
+     - 3 years daily, 500 runs
+   * - ``group_test`` weekend, Kruskal–Wallis / Welch
+     - false 4.4 / 1.4 / 0 %; 4.0 / 0.8 / 0 %
+     - 3 years daily, 500 runs
+   * - ``group_test`` weekday, Kruskal–Wallis
+     - false 5.0 / 0.6 / 0 %
+     - 3 years daily, 500 runs
+   * - ``group_test`` daynight (φ = 0 / 0.5 / 0.9 hourly), KW / Welch
+     - false 5.8 / 4.0 / 0 %; 6.4 / 4.4 / 0 %
+     - 120 days hourly, 500 runs
+   * - ``compare_periods`` interval / Mann–Whitney
+     - covers 99 / 99.5 / 97.5 %; false 1.0 / 1.5 / 2.5 %
+     - 70 + 70 days, 200 runs
+   * - ``trend`` (Theil–Sen, Mann–Kendall)
+     - covers 95 / 97 / 94.7 %; false 5.0 / 2.7 / 4.7 %
+     - 200 days, 300 runs
+   * - ``robust_trend`` (Huber, annual sinusoid and a step)
+     - false 4.5 / 3.0 / 5.0 % (4.5 % at φ = 0.95; 1.5 / 1.0 % with 30 % gaps at φ = 0.5 / 0.8)
+     - 2 years daily, 200 runs
+   * - ``change_points`` (≥ 1 false break)
+     - 3.8 / 8.0 / 11.8 %
+     - 1 year daily, 400 runs
+   * - ``circ_group_test`` month / week / doy
+     - false 4.7 / 7.3 / 5.3 %; 4.7 / 6.7 / 6.0 %; 3.3 / 9.3 / 16.7 %
+     - 3 years daily, spread 30°, 150 runs
+   * - ``circ_compare_periods`` interval / Watson–Williams
+     - covers 99 / 98.5 / 94.5 %; false 1.0 / 1.5 / 3.5 %
+     - 70 + 70 days, spread 30°, 200 runs
+   * - ``circ_trend`` interval
+     - covers 100 / 97 / 96 %
+     - 400 days, spread 30°, no rotation, 100 runs
+   * - ``circ_change_points`` (≥ 1 false break)
+     - 2.2 / 9.0 / 14.8 %
+     - 1 year daily, spread 30°, 400 runs
+
+The Monte Carlo uncertainty of a rate near 5 % is about ± 1 % (500 runs) to
+± 2 % (100–200 runs). Days of the year are liberal for persistent series:
+prefer weeks or months. Breaks are candidates: persistent series give
+extra ones. Interleaved groups (weekdays, weekends, day and night) are
+conservative for persistent series: slow changes cancel in their contrasts.
 Relative changes (%) need positive values: for dB or dv/v use differences
 (``relative=False``).
 
@@ -259,7 +347,8 @@ dv/v against temperature, rain or groundwater; RSAM against DSAR; two stations:
   of the response.
 - :func:`~msnoise.core.tsa.lag_regression`: the linear fit at that lag (slope,
   r²) — e.g. dv/v per degree, after the thermal delay. Its p corrects for the
-  autocorrelation (effective n) and for the lag search (Bonferroni), but not
+  autocorrelation (effective n :footcite:p:`Bretherton1999`) and for the lag
+  search (Bonferroni), but not
   for shared cycles: two series with a daily cycle always correlate (remove
   the cycle first, see decomposition). Smooth series correlate by chance:
   check that the lag makes physical sense.
@@ -282,6 +371,118 @@ dv/v against temperature, rain or groundwater; RSAM against DSAR; two stations:
         + rng.normal(0, 0.01, len(t))
     tp.hysteresis(temp, dvv, by="week", xlabel="temperature [°C]", ylabel="dv/v [%]")
 
+Circular spectrograms
+---------------------
+
+A time × frequency table (PSD in dB, SSAM) summarised over a cycle: angle =
+time of day (or weekday, hour of week, month, day of year), radius =
+frequency, colour = the median :footcite:p:`Bowman2025`. Cultural noise is a
+daytime sector at high frequency; the microseism, at low frequency, has no
+daily cycle. :func:`~msnoise.core.tsa.cycle_spectrum` computes the table.
+
+.. plot::
+
+    import numpy as np, pandas as pd
+    from msnoise.demo.data import synthetic_noise_levels
+    from msnoise.plots import tsa as tp
+    s = synthetic_noise_levels()
+    f = np.geomspace(0.05, 40, 30)
+    x = np.clip(np.log10(f) / np.log10(4), 0, 1)       # cultural share: 0 below 1 Hz
+    psd = pd.DataFrame({fi: -150 + 10 * np.log10(1 + (0.2 / fi) ** 2)
+                        + 20 * xi * np.log10(s.values / s.median())
+                        for fi, xi in zip(f, x)}, index=s.index)
+    tp.cycle_spectrogram(psd, "hour", time_zone="Europe/Brussels", unit="dB")
+
+Angles: directions and axes
+---------------------------
+
+Azimuths, polarisation, sensor orientation, the direction of the H/V
+maximum: the average of 359° and 1° is 0°, not 180°, and a wrap from 359° to
+1° is not a step. The functions above are wrong on angles. Their circular
+counterparts (:mod:`msnoise.core.tsa_circular`, also in ``msnoise.core.tsa``;
+plots in :mod:`msnoise.plots.tsa_circular`) work on unit vectors
+:math:`e^{ik\theta}` (phasors) :footcite:p:`Fisher1993,MardiaJupp2000`:
+
+- ``period=360``: directions (back-azimuth, sensor orientation, source
+  direction). ``period=180``: axes, defined modulo 180° (linear particle
+  motion, polarisation, H/V maximum, anisotropy); they are doubled (k = 2),
+  averaged, then halved. Degrees; the plots draw compass azimuths (0° up,
+  clockwise; ``compass=False`` otherwise).
+- **Mean direction and R.** The mean resultant length R (0: no preferred
+  direction, 1: all equal) is the circular counterpart of the spread; the
+  circular standard deviation is :math:`\sqrt{-2\ln R}/k` (radians,
+  returned in degrees). R of a few random directions is not 0 (about
+  :math:`1/\sqrt{n}`): the plots fade colours by R corrected for the number
+  of samples (:func:`~msnoise.core.tsa.debias_R`). Optional
+  ``weights`` (rectilinearity, coherence, H/V ratio): weighted phasor means.
+  :func:`~msnoise.core.tsa.circ_stats` adds the Rayleigh test (is there a
+  preferred direction?) :footcite:p:`Zar2010`.
+- **Tests.** :func:`~msnoise.core.tsa.circ_group_test` (Watson–Williams
+  :footcite:p:`WatsonWilliams1956`, for concentrated samples: R ≳ 0.45; on
+  one mean direction per run of consecutive samples in the same group),
+  :func:`~msnoise.core.tsa.circ_compare_periods` (change of the mean
+  direction, block-bootstrap interval).
+- **Rotation and breaks.** :func:`~msnoise.core.tsa.circ_trend` fits a steady
+  rotation (degrees per day, through any number of turns);
+  :func:`~msnoise.core.tsa.circ_change_points` finds changes of the mean
+  direction (a re-installed sensor), across 0°. As for levels, persistent
+  series and slow swings give extra breaks (calibration: see above).
+- **Relations.** :func:`~msnoise.core.tsa.circ_lin_corr` (direction against
+  a value, e.g. wind speed :footcite:p:`Mardia1976`),
+  :func:`~msnoise.core.tsa.circ_circ_corr` (two directions, e.g. polarisation
+  and wind direction :footcite:p:`JammalamadakaSenGupta2001`),
+  :func:`~msnoise.core.tsa.circ_lagged_corr`.
+- **Time and frequency.** For a table of angles per frequency (H/V or
+  polarisation azimuth): :func:`~msnoise.plots.tsa_circular.circ_tf` (time ×
+  frequency), :func:`~msnoise.plots.tsa_circular.circ_rose_freq` (direction ×
+  frequency) and :func:`~msnoise.plots.tsa_circular.circ_cycle_spectrogram`
+  (time of day × frequency).
+
+Colours are a cyclic map (the wheel inset) faded to white where the
+directions of a cell disagree (low R). Convert to local time with
+:func:`~msnoise.core.tsa.local_index` (index only:
+:func:`~msnoise.core.tsa.to_local` averages linearly).
+
+The synthetic polarisation below (:func:`~msnoise.demo.data.synthetic_azimuths`):
+the microseism axis swings with the season, a road (20°) dominates on
+weekdays 07–19 h, and the sensor is re-installed 25° rotated on 2022-03-01.
+
+.. plot::
+
+    from msnoise.demo.data import synthetic_azimuths
+    from msnoise.plots import tsa_circular as tc
+    d = synthetic_azimuths()
+    tc.circ_overview(d["azimuth"], 180, d["rectilinearity"], "Europe/Brussels")
+
+.. plot::
+
+    from msnoise.demo.data import synthetic_azimuths
+    from msnoise.plots import tsa_circular as tc
+    d = synthetic_azimuths()
+    tc.circ_clockplot(d["azimuth"], 180, d["rectilinearity"], "Europe/Brussels")
+
+H/V maximum direction per frequency
+(:func:`~msnoise.demo.data.synthetic_hv_azimuths`): the microseism below
+1 Hz, the road above 2 Hz in the daytime.
+
+.. plot::
+
+    from msnoise.demo.data import synthetic_hv_azimuths
+    from msnoise.plots import tsa_circular as tc
+    az, w = synthetic_hv_azimuths()
+    tc.circ_cycle_spectrogram(az, 180, w, "hour", "Europe/Brussels")
+
+.. plot::
+
+    from msnoise.demo.data import synthetic_hv_azimuths
+    from msnoise.plots import tsa_circular as tc
+    az, w = synthetic_hv_azimuths()
+    tc.circ_rose_freq(az, 180, w)
+
+Seasonal and daily mixtures of sources lower R; a single "mean direction"
+of all data can point between the sources (the first rose above): split by
+time of day or frequency first.
+
 Cautions
 --------
 
@@ -291,6 +492,8 @@ Cautions
   log (``log=True``) when comparing levels that differ by factors.
 - **Few weeks.** A clock plot of three weeks has three values per curve
   point; violins of small groups are noisy.
+- **Angles** need the circular functions (above); tilt or dip angles that
+  do not wrap are ordinary values.
 - **Correlation is not causation**; and a common season correlates
   everything with everything. Remove the seasonal part first
   (:func:`~msnoise.core.tsa.decompose`), then relate the residuals.

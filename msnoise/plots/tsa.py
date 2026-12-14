@@ -467,6 +467,38 @@ def breaks(s, segments=None, freq="1D", log=False, scale=1.0, unit="", ax=None, 
                    + ", ".join(str(t.date()) for t in seg["start"].iloc[1:]), show, outfile)
 
 
+def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, scale=1.0,
+                 unit="", result=None, title=None, show=False, outfile=None, **kw):
+    """The Huber fit of :func:`~msnoise.core.tsa.robust_trend`: values (grey;
+    in red those with a Huber weight < 0.5, i.e. beyond about 2.7 σ), the fit,
+    the trend with the steps (thick), and the residuals. *result*: a result to
+    draw instead of fitting again."""
+    r = result or T.robust_trend(s, freq, harmonics, steps, log=log, **kw)
+    f = r["fit"]
+    fac = 1.0 if r["log"] else scale
+    fig, (ax, ax2) = plt.subplots(2, 1, figsize=(11, 5.5), sharex=True, layout="constrained",
+                                  height_ratios=[3, 1])
+    down = f["weight"] < 0.5
+    ax.plot(f.index, f["observed"] * fac, ".", ms=3, color="0.55", label="values")
+    ax.plot(f.index[down], f["observed"][down] * fac, ".", ms=4, color="C3",
+            label="weight < 0.5")
+    ax.plot(f.index, f["fitted"] * fac, color="C0", lw=0.8, label="fit")
+    ax.plot(f.index, (f["trend"] + f["steps"]) * fac, color="k", lw=2, label="trend + steps")
+    lab = getattr(s, "name", None) or "value"
+    ax.set_ylabel(("log10 " if r["log"] else "") + (f"{lab} [{unit}]" if unit else str(lab)))
+    ax.legend(fontsize=8, ncol=4, loc="upper left")
+    ax.grid(alpha=0.3)
+    ax2.plot(f.index, f["resid"] * fac, ".", ms=2, color="0.4")
+    ax2.axhline(0, color="k", lw=0.6)
+    ax2.set_ylabel("residual")
+    ax2.grid(alpha=0.3)
+    b, (lo, hi) = r["slope_per_day"] * 365.25 * fac, (x * 365.25 * fac for x in r["ci95"])
+    u = ("log10 units" if r["log"] else unit) or "units"
+    t = (f"Huber trend {b:.3g} {u}/year (95 %: {lo:.3g} to {hi:.3g}), "
+         f"{down.mean():.0%} with weight < 0.5")
+    return _finish(fig, title or t, show, outfile)
+
+
 def periodogram(s, min_period="2h", max_period="30D", marks=True, ax=None, title=None,
                 show=False, outfile=None):
     """Lomb–Scargle periodogram, with the 7 d, 1 d, 12 h and tidal (M2, O1, K1) periods."""
@@ -533,7 +565,7 @@ def hysteresis(x, y, by="month", freq="auto", xlabel="x", ylabel="y", title=None
 
 
 def lagcorr(x, y, max_lag="7D", freq="1h", ax=None, title=None, show=False, outfile=None):
-    """Correlation of *y*(t) with *x*(t − lag); the best lag marked."""
+    """Correlation of *y* (t) with *x* (t − lag); the best lag marked."""
     lc = T.lagged_correlation(x, y, max_lag, freq)
     if lc.isna().all():
         raise ValueError("lagcorr: x and y do not overlap")
@@ -547,6 +579,80 @@ def lagcorr(x, y, max_lag="7D", freq="1h", ax=None, title=None, show=False, outf
     ax.set(xlabel="lag of y behind x [h]", ylabel="r")
     ax.legend(fontsize=8)
     return _finish(fig, title, show, outfile)
+
+
+WEEKDAYS_IDX = {d: i for i, d in enumerate(T.WEEKDAYS)}
+WEEKDAYS = T.WEEKDAYS
+_CYCLES = {"hour": (24, 1.0, 0), "halfhour": (24, 0.5, 0), "hour_of_week": (168, 1.0, 0),
+           "weekday": (7, 1.0, 0), "month": (12, 1.0, 1), "doy": (366, 1.0, 1)}
+
+
+def _cycle_mesh(ax, table, by, log_freq=True):
+    """Polar mesh edges of a groups × frequencies *table*: angle = position in
+    the *by* cycle (clockwise from the top), radius = frequency."""
+    if by not in _CYCLES:
+        raise ValueError(f"cycle spectrogram: by must be one of {list(_CYCLES)}, not {by!r}")
+    n, width, first = _CYCLES[by]
+    if by == "weekday":
+        pos = np.array([WEEKDAYS_IDX[str(g)] for g in table.index], float)
+    else:
+        pos = np.asarray(table.index, float) - first
+    full = np.arange(0, n, width)
+    table = table.set_axis(pos).reindex(full)
+    th = 2 * np.pi * np.append(full, n) / n
+    f = np.asarray(table.columns, float)
+    order = np.argsort(f)
+    table = table.iloc[:, order]
+    f = f[order]
+    if len(f) == 1:
+        re = np.array([f[0] / 1.25, f[0] * 1.25]) if log_freq else np.array([0.75, 1.25]) * f[0]
+    else:
+        mid = (f[1:] * f[:-1]) ** 0.5 if log_freq else (f[1:] + f[:-1]) / 2
+        re = np.concatenate([[f[0] ** 2 / mid[0] if log_freq else 2 * f[0] - mid[0]], mid,
+                             [f[-1] ** 2 / mid[-1] if log_freq else 2 * f[-1] - mid[-1]]])
+    re = np.log10(re) if log_freq else re
+    ax.set_theta_zero_location("N")
+    ax.set_theta_direction(-1)
+    if by in ("hour", "halfhour"):
+        _polar_hours(ax)
+    elif by == "weekday":
+        ax.set_xticks(2 * np.pi * (np.arange(7) + 0.5) / 7)
+        ax.set_xticklabels([d[:3] for d in WEEKDAYS], fontsize=8)
+    elif by == "month":
+        ax.set_xticks(2 * np.pi * (np.arange(12) + 0.5) / 12)
+        ax.set_xticklabels(["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"])
+    elif by == "hour_of_week":
+        ax.set_xticks(2 * np.pi * np.arange(7) * 24 / 168)
+        ax.set_xticklabels([d[:3] for d in WEEKDAYS], fontsize=8)
+    lo = re[0]
+    ticks = [x for x in (0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100)
+             if f[0] <= x <= f[-1]]
+    ax.set_yticks([(np.log10(x) if log_freq else x) - lo for x in ticks])
+    ax.set_yticklabels([f"{x:g} Hz" for x in ticks], fontsize=7)
+    ax.set_rlabel_position(0)
+    return th, re - lo, table
+
+
+def cycle_spectrogram(df, by="hour", agg="median", time_zone="UTC", log_freq=True,
+                      cmap="viridis", unit="", vmin=None, vmax=None, ax=None, title=None,
+                      show=False, outfile=None):
+    """Circular spectrogram (Bowman et al., SSA 2025): angle = position in the
+    *by* cycle (time of day, weekday, hour of week, month, day of year), radius =
+    frequency (the columns of *df*, e.g. PSD in dB or SSAM), colour = *agg* of
+    the values. Daily cycles of cultural noise, wind, tides show as sectors."""
+    df = df.copy()
+    df.index = pd.DatetimeIndex(df.index)
+    if time_zone not in (None, "UTC"):
+        df.index = df.index.tz_localize("UTC").tz_convert(time_zone).tz_localize(None)
+    tab = T.cycle_spectrum(df, by, agg)
+    if ax is None:
+        fig = plt.figure(figsize=(6.8, 6))
+        ax = fig.add_subplot(projection="polar")
+    fig = ax.figure
+    th, re, tab = _cycle_mesh(ax, tab, by, log_freq)
+    m = ax.pcolormesh(th, re, tab.values.T, cmap=cmap, vmin=vmin, vmax=vmax, shading="flat")
+    fig.colorbar(m, ax=ax, pad=0.1, shrink=0.7, label=f"{agg} {unit}".strip())
+    return _finish(fig, title or f"{agg} per {by} and frequency ({time_zone})", show, outfile)
 
 
 def overview(s, time_zone="UTC", scale=1.0, unit="", log=False, split=None, title=None,

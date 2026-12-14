@@ -3,7 +3,7 @@ import os
 
 
 __all__ = ["REGISTRY", "fetch_testdata", "reference_ccf", "build_reference_ccf",
-           "synthetic_noise_levels",
+           "synthetic_noise_levels", "synthetic_azimuths", "synthetic_hv_azimuths",
            "REFERENCE_FILE", "RIDGECREST", "fetch_ridgecrest"]
 
 VERSION = "1.1"
@@ -283,3 +283,81 @@ def synthetic_noise_levels(start="2020-01-06", end="2020-06-28", freq="30min",
                    gap=gap, trend_per_year=trend_per_year, tide_period_h=12.4206,
                    time_zone="local (no conversion needed)")
     return s
+
+
+def synthetic_azimuths(start="2021-01-04", end="2022-12-26", freq="1h", microseism=(125.0, 35.0),
+                       road=20.0, reinstall="2022-03-01", rotation=25.0,
+                       gap=("2021-08-02", "2021-08-15"), seed=0):
+    """Synthetic polarisation azimuths (axes, period 180°) with known content.
+
+    Two sources: the microseism, whose axis swings with the season
+    (*microseism* = (winter axis, amplitude): winter storms from the
+    north-west, summer swell from elsewhere), and a road (*road* axis) that
+    dominates on weekdays 07–19 h local (Europe/Brussels). The sensor is
+    re-installed on *reinstall*, rotated by *rotation* degrees; data are
+    missing during *gap*. Rectilinearity (0–1) is higher when one source dominates.
+
+    :returns: DataFrame (naive UTC index) with ``azimuth`` (degrees, [0, 180))
+        and ``rectilinearity``.
+    """
+    import numpy as np
+    import pandas as pd
+
+    rng = np.random.default_rng(seed)
+    t = pd.date_range(start, end, freq=freq, inclusive="left")
+    loc = t.tz_localize("UTC").tz_convert("Europe/Brussels")
+    doy = loc.day_of_year.values
+    h = loc.hour.values + loc.minute.values / 60.0
+    work = (loc.day_of_week.values < 5) & (h >= 7) & (h < 19)
+    a0, amp = microseism
+    micro = a0 - amp * (1 - np.cos(2 * np.pi * (doy - 15) / 365.25)) / 2   # winter: a0
+    p_road = np.where(work, 0.7, 0.1)
+    from_road = rng.random(len(t)) < p_road
+    axis = np.where(from_road, road, micro)
+    kappa = np.where(from_road, 6.0, 3.0)
+    noise = rng.vonmises(0.0, kappa) * 90.0 / np.pi                       # axial scatter
+    az = axis + noise
+    if reinstall is not None:
+        az = az + np.where(t >= pd.Timestamp(reinstall), rotation, 0.0)
+    rect = np.clip(np.where(from_road, 0.75, 0.55) + 0.12 * rng.standard_normal(len(t)), 0.05, 1)
+    out = pd.DataFrame({"azimuth": az % 180.0, "rectilinearity": rect}, index=t)
+    if gap is not None:
+        out.loc[gap[0]:gap[1]] = np.nan
+    return out
+
+
+def synthetic_hv_azimuths(start="2021-01-04", end="2021-12-27", freq="1h",
+                          freqs=None, seed=1):
+    """Synthetic azimuth of the H/V maximum (axes, period 180°) per frequency.
+
+    Below 1 Hz the microseism axis (seasonal, as :func:`synthetic_azimuths`),
+    above 2 Hz the road axis (20°) on weekdays 07–19 h local and a random
+    axis otherwise, a mix in between. Weights: the H/V maximum/minimum ratio
+    (higher when one source dominates).
+
+    :returns: ``(azimuth, weights)`` DataFrames, columns = frequencies (Hz).
+    """
+    import numpy as np
+    import pandas as pd
+
+    rng = np.random.default_rng(seed)
+    freqs = np.geomspace(0.1, 20, 24) if freqs is None else np.asarray(freqs, float)
+    t = pd.date_range(start, end, freq=freq, inclusive="left")
+    loc = t.tz_localize("UTC").tz_convert("Europe/Brussels")
+    doy = loc.day_of_year.values
+    h = loc.hour.values
+    work = (loc.day_of_week.values < 5) & (h >= 7) & (h < 19)
+    micro = 125.0 - 35.0 * (1 - np.cos(2 * np.pi * (doy - 15) / 365.25)) / 2
+    az, w = {}, {}
+    for f in freqs:
+        x = np.clip(np.log10(f / 1.0) / np.log10(2.0), 0, 1)               # 0 below 1 Hz, 1 above 2 Hz
+        p_road = x * np.where(work, 0.9, 0.0)
+        p_micro = (1 - x) * 0.9
+        u = rng.random(len(t))
+        axis = np.where(u < p_road, 20.0, np.where(u < p_road + p_micro, micro,
+                                                   rng.uniform(0, 180, len(t))))
+        kappa = np.where(u < p_road + p_micro, 4.0, 0.5)
+        az[f] = (axis + rng.vonmises(0.0, kappa) * 90.0 / np.pi) % 180.0
+        w[f] = np.clip(1.0 + 1.5 * (u < p_road + p_micro) + 0.3 * rng.standard_normal(len(t)),
+                       1.0, None)
+    return pd.DataFrame(az, index=t), pd.DataFrame(w, index=t)
