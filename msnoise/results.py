@@ -6,6 +6,8 @@ import logging
 import glob
 import os
 
+import numpy as np
+
 # Step prefix registry, derived from the workflow order.
 
 def _get_step_prefixes():
@@ -1217,6 +1219,145 @@ class MSNoiseResult:
         da.attrs["rms_unit"] = ds.attrs.get("rms_unit")
         return da
 
+    @_lineage_method(["cc", "psd"])
+    def get_hvsr(self, station, method=None, estimator="mean", freq="1D",
+                 time_of_weekday=None, time_zone="UTC", reject=None, fmin=None,
+                 fmax=None, smooth=None, mov_stack=("1D", "1D"), channel=None,
+                 nfft=None, n_jobs=1):
+        """H/V spectral ratio (diffuse field) of *station* against time.
+
+        √((P_E + P_N) / P_Z) (:mod:`msnoise.core.hvsr`), from:
+
+        - ``method="ac"``, lineage with a ``stack``: the moving stacks
+          (*mov_stack*) of the ZZ, EE, NN autocorrelations, one H/V per stack;
+        - ``method="ac"``, lineage ending at a filter after ``cc``
+          (``keep_all = Y``): the windowed autocorrelations, selected and
+          grouped (below);
+        - ``method="psd"``: the PSD windows of the ``psd`` step (linear power).
+
+        The AC route needs the relative amplitudes of the components:
+        CC (not PCC), no whitening, no temporal normalisation, linear stack
+        (``msnoise config check`` says so).
+
+        :param station: ``NET.STA.LOC`` (location ``--`` or empty).
+        :param estimator: over the windows of a group: ``mean`` (ratio of
+            mean powers = linear stack), ``geometric`` or ``median`` (of the
+            window ratios).
+        :param freq: group length (≤ 1 day, pandas offset; groups in UTC),
+            ``None``: every window.
+        :param time_of_weekday: ``[(weekday, start_h, end_h), ...]`` as ObsPy's
+            PPSD (ISO weekday 1–7, −1 any; inclusive hours) in *time_zone*
+            (IANA), e.g. nights ``[(-1, 0, 4), (-1, 22, 24)]``.
+        :param reject: drop windows with a power > *reject* × the day's median
+            on any component (transients), e.g. 3.
+        :param fmin, fmax: frequency range (default: the filter band for
+            ``ac``, all PSD frequencies for ``psd``).
+        :param smooth: ``ac`` only: width (octaves) of a PPSD-like smoothing
+            of the powers before the ratio (e.g. ``params.psd.
+            psd_ppsd_period_smoothing_width_octaves`` to compare with ``psd``).
+        :param channel: band + instrument code (``HH``) for ``psd`` if the
+            station has several.
+        :param n_jobs: days read in parallel (windowed routes).
+        :returns: :class:`xarray.DataArray` ``(times, frequency)`` named
+            ``HV``; coordinate ``n_windows``; attrs describe the selection.
+            ``times``: group start for windows; the stack label for stacks.
+        """
+        import pandas as pd
+        from .core import hvsr as H
+        if method is None:
+            method = "psd" if "psd" in self._present_categories else "ac"
+        if method not in ("ac", "psd"):
+            raise ValueError(f"method must be 'ac' or 'psd', not {method!r}")
+        if estimator not in H.ESTIMATORS:
+            raise ValueError(f"estimator must be one of {H.ESTIMATORS}, not {estimator!r}")
+        if freq is not None and pd.Timedelta(freq) > pd.Timedelta("1D"):
+            raise ValueError("freq must be ≤ 1 day (group the daily values afterwards)")
+        attrs = dict(station=station, method=method, estimator=estimator,
+                     freq=str(freq), time_zone=str(time_zone),
+                     time_of_weekday=str(time_of_weekday), reject=str(reject))
+        sel = (freq, estimator, time_of_weekday, time_zone, reject)
+        if method == "psd":
+            return self._hvsr_psd(station, sel, fmin, fmax, channel, n_jobs, attrs)
+        if "cc" not in self._present_categories:
+            raise ValueError("method='ac' needs a cc step in the lineage")
+        fs = float(self.params.cc.cc_sampling_rate)
+        f_lo = fmin if fmin is not None else float(self.params.filter.freqmin)
+        f_hi = fmax if fmax is not None else float(self.params.filter.freqmax)
+        cen = None
+        if smooth:
+            n = int(np.ceil(np.log2(f_hi / f_lo) * 10 / smooth)) + 1
+            cen = np.geomspace(f_lo, f_hi, n)
+        if "stack" in self._present_categories:
+            if time_of_weekday is not None or reject is not None:
+                raise ValueError("hour selection and rejection need the windows: use a "
+                                 "lineage ending at the filter (keep_all = Y), not a stack")
+            return self._hvsr_ac_stack(station, mov_stack, fs, nfft, cen, smooth,
+                                       (f_lo, f_hi), attrs)
+        return self._hvsr_ac_windows(station, sel, fs, nfft, cen, smooth, (f_lo, f_hi),
+                                     n_jobs, attrs)
+
+    def _hvsr_psd(self, station, sel, fmin, fmax, channel, n_jobs, attrs):
+        from .core import hvsr as H
+        if "psd" not in self._present_categories:
+            raise ValueError("method='psd' needs a psd step in the lineage")
+        net, sta, loc = (station.split(".") + ["", ""])[:3]
+        step_name = self._step_name_for("psd")
+        lineage = self._lineage_upstream_of("psd")
+        base = os.path.join(self.output_folder, *lineage, step_name, "_output", "daily")
+        prefix = f"{net}.{sta}.{'' if loc == '--' else loc}."
+        seeds = _zhh([os.path.basename(p) for p in
+                      self._discover(os.path.join(base, prefix + "*"))], channel)
+        days = sorted(set.intersection(*[
+            {os.path.splitext(os.path.basename(p))[0]
+             for p in self._discover(os.path.join(base, s, "*.nc"))} for s in seeds]))
+        band = (fmin or 0.0, fmax or np.inf)
+        jobs = [(self.output_folder, lineage, step_name, seeds, d, *sel, band) for d in days]
+        attrs["seed_ids"] = ",".join(seeds)
+        return _hv_assemble(_hv_map(H.psd_day, jobs, n_jobs), band, attrs)
+
+    def _hvsr_ac_stack(self, station, mov_stack, fs, nfft, cen, smooth, band, attrs):
+        import pandas as pd
+        from .core import hvsr as H
+        pair = f"{station}:{station}"
+        comps = _ac_comps(self.get_ccf(pair=pair, mov_stack=mov_stack))
+        acs = [self.get_ccf(pair=pair, components=c, mov_stack=mov_stack) for c in comps]
+        times = sorted(set.intersection(*[set(a.times.values) for a in acs]))
+        p = []
+        for a in acs:
+            f, pa = H.ac_power(a.sel(times=times).values, fs, nfft)
+            p.append(pa if cen is None else H.octave_smooth(f, pa, cen, smooth))
+        attrs.update(mov_stack=str(mov_stack), estimator="single stack",
+                     time_label="stack label (window end)")
+        out = (pd.DatetimeIndex(times), H.hv_ratio(*p, estimator=None),
+               np.full(len(times), -1), f if cen is None else cen)
+        return _hv_assemble([out], band, attrs)
+
+    def _hvsr_ac_windows(self, station, sel, fs, nfft, cen, smooth, band, n_jobs, attrs):
+        from .core import hvsr as H
+        from .core.io import tile_blocks, tile_inventory
+        names = self.lineage_names
+        cc_idx = next(i for i, n in enumerate(names) if n.startswith("cc_"))
+        if cc_idx + 1 >= len(names):
+            raise ValueError("method='ac' needs a filter after cc (from_ids(..., filter=N))")
+        cc_lineage, filter_step = names[:cc_idx + 1], names[cc_idx + 1]
+        base = os.path.join(self.output_folder, *cc_lineage, filter_step, "_output")
+        B = tile_blocks(base)
+        days_by_comp = {}
+        if B is not None:
+            for comp, _pk, day in tile_inventory(base, "all", B, pair=f"{station}:{station}"):
+                days_by_comp.setdefault(comp, set()).add(day)
+        else:
+            for cdir in self._discover(os.path.join(base, "all", "*")):
+                files = self._discover(os.path.join(cdir, f"{station}_{station}", "*.nc"))
+                days_by_comp[os.path.basename(cdir)] = {
+                    os.path.splitext(os.path.basename(p))[0] for p in files}
+        comps = _ac_comps([c for c, v in days_by_comp.items() if v])
+        days = sorted(set.intersection(*[days_by_comp[c] for c in comps]))
+        sm = (cen, smooth) if cen is not None else None
+        jobs = [(self.output_folder, cc_lineage, filter_step, station, comps, d, fs, nfft,
+                 *sel, sm) for d in days]
+        return _hv_assemble(_hv_map(H.ac_day, jobs, n_jobs), band, attrs)
+
     @_lineage_method("psd_rms")
     def get_psd_rms(self, seed_id=None):
         """Load PSD RMS results. Requires 'psd_rms' in lineage.
@@ -1498,3 +1639,50 @@ def select_pairs(ds, pairs=None, stations=None):
         keep = [k and any(_station_matches(st, s1) or _station_matches(st, s2) for st in sts)
                 for k, (s1, s2) in zip(keep, ids)]
     return ds.isel(pair=[i for i, k in enumerate(keep) if k])
+
+
+def _hv_map(worker, jobs, n_jobs):
+    """*worker* over *jobs*, in *n_jobs* processes if > 1."""
+    if n_jobs and n_jobs > 1:
+        from concurrent.futures import ProcessPoolExecutor
+        with ProcessPoolExecutor(n_jobs) as ex:
+            return list(ex.map(worker, jobs, chunksize=4))
+    return [worker(j) for j in jobs]
+
+
+def _hv_assemble(out, band, attrs):
+    """DataArray ``HV (times, frequency)`` from the workers' outputs, in *band*."""
+    import xarray as xr
+    out = [o for o in out if o is not None]
+    if not out:
+        return None
+    f = out[0][3]
+    k = (f >= band[0]) & (f <= band[1])
+    return xr.DataArray(
+        np.concatenate([o[1][:, k] for o in out]), dims=("times", "frequency"), name="HV",
+        coords={"times": np.concatenate([np.asarray(o[0]) for o in out]),
+                "frequency": f[k], "n_windows": ("times", np.concatenate([o[2] for o in out]))},
+        attrs=attrs)
+
+
+def _ac_comps(keys):
+    """(Z, H1, H2) autocorrelation names among *keys* (comp, or (pair, comp, ...))."""
+    have = {k[1] if isinstance(k, tuple) else k for k in keys}
+    for trio in (("ZZ", "EE", "NN"), ("ZZ", "11", "22"), ("ZZ", "RR", "TT")):
+        if set(trio) <= have:
+            return trio
+    raise ValueError(f"H/V needs the ZZ, EE, NN (or 11, 22) autocorrelations; found {sorted(have)}")
+
+
+def _zhh(seed_ids, channel=None):
+    """(Z, H1, H2) seed ids of one station among *seed_ids* (``NET.STA.LOC.CHA``)."""
+    if channel:
+        seed_ids = [s for s in seed_ids if s.split(".")[-1].startswith(channel)]
+    bands = sorted({s.split(".")[-1][:-1] for s in seed_ids})
+    if len(bands) != 1:
+        raise ValueError(f"PSD seed ids {sorted(seed_ids)}: give channel= (one of {bands})")
+    by = {s.split(".")[-1][-1]: s for s in seed_ids}
+    for trio in (("Z", "E", "N"), ("Z", "1", "2")):
+        if set(trio) <= set(by):
+            return tuple(by[c] for c in trio)
+    raise ValueError(f"H/V needs Z and two horizontal PSDs; found {sorted(seed_ids)}")
