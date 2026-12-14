@@ -169,17 +169,20 @@ _CMAPS = {
     # end lightness and chroma: the most both hues reach in sRGB (equal ends)
     "msnoise_div": lambda: _diverging(255, 55, 0.48, 0.96, 0.115),      # blue / orange
     "msnoise_rdbu": lambda: _diverging(255, 25, 0.42, 0.96, 0.135),     # blue / red
+    "msnoise_bright_div": lambda: _diverging(237, 357, 0.60, 0.96, 0.135),  # sky / fuchsia
     # dark backgrounds: low = dark, the centre dark grey
     "msnoise_dark": lambda: _sequential(0.24, 0.95, 0.13, 265, 235),
     "msnoise_div_dark": lambda: _diverging(255, 55, 0.75, 0.30, 0.125),
     "msnoise_rdbu_dark": lambda: _diverging(255, 25, 0.75, 0.30, 0.125),
+    "msnoise_bright_div_dark": lambda: _diverging(237, 357, 0.75, 0.30, 0.125),
 }
 
 
 def _register_cmaps():
     """Register the MSNoise colour maps (and their ``_r``) once per session:
     ``msnoise`` (sequential), ``msnoise_div`` (blue / orange), ``msnoise_rdbu``
-    (blue / red) and their ``_dark`` versions."""
+    (blue / red), ``msnoise_bright_div`` (sky / fuchsia) and their ``_dark``
+    versions."""
     import matplotlib as mpl
     from matplotlib.colors import ListedColormap
     for name, make in _CMAPS.items():
@@ -255,9 +258,9 @@ _TOK_DARK = dict(ink="#E5E9F0", muted="#9AA5B3", faint="#4C5868", rule="#26313F"
                  div="msnoise_div_dark", cyclic="twilight_shifted")
 _TOKENS = {
     "msnoise": {**_TOK_LIGHT, "alert": "#C2185B"},
-    "msnoise_bright": {**_TOK_LIGHT, "alert": "#E23639", "div": "msnoise_rdbu"},
+    "msnoise_bright": {**_TOK_LIGHT, "alert": "#E23639", "div": "msnoise_bright_div"},
     "msnoise_dark": {**_TOK_DARK, "alert": "#F06292"},
-    "msnoise_bright_dark": {**_TOK_DARK, "alert": "#F74D4B", "div": "msnoise_rdbu_dark"},
+    "msnoise_bright_dark": {**_TOK_DARK, "alert": "#F74D4B", "div": "msnoise_bright_div_dark"},
     "light": {**_TOK_LIGHT, "alert": "#B8326E", "seq": "viridis", "div": "RdBu_r"},
     "dark": {**_TOK_DARK, "alert": "#F06AA8", "seq": "viridis", "div": "RdBu_r"},
     "paper": {**_TOK_LIGHT, "ink": "#000000", "muted": "#333333", "alert": "#B8326E",
