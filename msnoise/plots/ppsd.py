@@ -24,6 +24,7 @@ Options
 .. footbibliography::
 """
 
+from .theme import ink
 import matplotlib.pyplot as plt
 import numpy as np
 import xarray as xr
@@ -77,7 +78,7 @@ def main(seed_id, psd_id=1, period_lim=None, cmap="viridis",
     ax1 = fig.add_subplot(gs[0, 0])
     q05, q50, q95 = np.nanpercentile(psd, [5, 50, 95], axis=0)
     ax1.fill_between(periods, q05, q95, color="0.8", label="5–95 %")
-    ax1.semilogx(periods, q50, "k", lw=1.5, label="median")
+    ax1.semilogx(periods, q50, color=ink(), lw=1.5, label="median")
     unit = da.attrs.get("psd_unit", "acceleration")
     if unit == "mixed":
         logger.warning(f"{seed_id}: PSDs in counts and in acceleration "

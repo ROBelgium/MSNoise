@@ -39,6 +39,7 @@ from ..core.stations import (get_station,
                              get_interstation_distance)
 from ..core.workflow import build_movstack_datelist
 from . import finish, load_pair_ccf
+from .theme import ink
 
 register_matplotlib_converters()
 
@@ -101,18 +102,18 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item
             line = obspy_envelope(line)
         if normalize == "individual":
             line /= np.nanmax(np.abs(line))
-        plt.plot(t, line * ampli + i, c='k', lw=0.5)
+        plt.plot(t, line * ampli + i, c=ink(), lw=0.5)
         if seismic:
             y1 = np.ones(len(line)) * i
             y2 = line*ampli + i
-            plt.fill_between(t, y1, y2, where=y2 >= y1, facecolor='k',
+            plt.fill_between(t, y1, y2, where=y2 >= y1, facecolor=ink(),
                              interpolate=True)
 
     low = float(params.filter.freqmin)
     high = float(params.filter.freqmax)
 
     plt.xlabel("Lag Time (s)")
-    plt.axhline(0, lw=0.5, c='k')
+    plt.axhline(0, lw=0.5, c=ink())
     plt.grid()
     # inter-station distance (skip when coordinates are the 0/0 placeholder)
     dist_str = ""

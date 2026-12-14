@@ -32,6 +32,7 @@ from ..core.db import connect, get_logger
 from ..core.stations import check_stations_uniqueness, get_interstation_distance, get_station
 from ..results import MSNoiseResult
 from . import finish
+from .theme import ink
 
 def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1,
          stackid_item=1, refstackid=1, mwcsid=1, mwcsdttid=1,
@@ -127,7 +128,7 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1,
     cb = plt.colorbar()
     cb.set_label("dt (s)")
     plt.ylabel("Lag Time (s)")
-    plt.axhline(0, lw=0.5, c="k")
+    plt.axhline(0, lw=0.5, c=ink())
     plt.grid()
     title = ("%s : %s  |  %s\n"
              "Preprocess %i – CC %i – Filter %i – Stack %i – REF Stack %i - MWCS %i  |  "
@@ -141,7 +142,7 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1,
     plt.setp(ax1.get_xticklabels(), visible=False)
 
     plt.subplot(gs[1], sharey=ax1)
-    plt.plot(_alldt.mean("times").values, _taxis, c="k")
+    plt.plot(_alldt.mean("times").values, _taxis, c=ink())
     plt.grid()
     plot_lags(minlag, maxlag2)
     # dtt_maxdtt is |dt/t| (a fraction): the dt limit grows with the lag
@@ -158,7 +159,7 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1,
     cb = plt.colorbar()
     cb.set_label("mean coherence")
     plt.ylabel("Lag Time (s)")
-    plt.axhline(0, lw=0.5, c="k")
+    plt.axhline(0, lw=0.5, c=ink())
     plt.grid()
     locator = AutoDateLocator()
     ax2.xaxis.set_major_locator(locator)
@@ -170,7 +171,7 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1,
     plt.subplot(gs[3], sharey=ax1)
     _m = _allcoh.mean("times").values
     _s = _allcoh.std("times").values
-    plt.plot(_m, _taxis, c="k")
+    plt.plot(_m, _taxis, c=ink())
     plt.fill_betweenx(_taxis, _m - _s, _m + _s, color="silver")
     plt.grid()
     plot_lags(minlag, maxlag2)

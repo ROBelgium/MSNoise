@@ -172,6 +172,63 @@ axis range, e.g. ``msnoise cc plot ccftime BE.UCC.00 BE.MEM.00 xlim=[-50,50]``
 (``xlim``: ``ccftime``, ``spectime``, ``distance``; ``ylim``:
 ``interferogram``).
 
+Themes: light, dark, paper
+--------------------------
+
+``--theme`` sets the look of every plot of a command; it goes right after
+``msnoise``. ``MSNOISE_THEME`` in the environment does the same for every
+command.
+
+.. code-block:: sh
+
+    msnoise --theme dark cc dvv plot dvv -o ?.png
+    msnoise --theme paper cc dvv plot dvv -o figure_3.pdf
+    export MSNOISE_THEME=dark          # every plot of this shell
+
+* ``light``: white background, the MSNoise colours.
+* ``dark``: dark background, light text and lighter colours, for dark screens
+  and slides.
+* ``paper``: white, small fonts and thin lines for a journal column, saved at
+  300 dpi, text kept as text in PDF/SVG (editable in Illustrator or Inkscape).
+* ``matplotlib``: Matplotlib's defaults (what you get without ``--theme``).
+
+From Python, :func:`~msnoise.plots.theme.set_theme` sets a theme for the session and
+:func:`~msnoise.plots.theme.use_theme` for one ``with`` block:
+
+.. code-block:: python
+
+    from msnoise.plots import set_theme, use_theme
+    set_theme("dark")                  # all the next figures
+    with use_theme("paper"):           # only this one
+        ...
+
+The same figure in the three themes:
+
+.. plot::
+
+    import matplotlib.pyplot as plt
+    import numpy as np
+    from msnoise.plots import use_theme
+    from msnoise.plots.theme import ink
+    t = np.linspace(0, 60, 600)
+    figs = []
+    for name in ("light", "dark", "paper"):
+        with use_theme(name):
+            fig, ax = plt.subplots(figsize=(3.2, 2.2))
+            for k in range(4):
+                ax.plot(t, 0.08 * np.sin(t / (6 + 3 * k)) + 0.02 * k, label=f"{k + 1} d")
+            ax.axhline(0, c=ink(), lw=0.6)
+            ax.set_title(name)
+            ax.set_xlabel("days")
+            ax.set_ylabel("dv/v (%)")
+            ax.legend(ncols=2)
+            fig.tight_layout()
+
+The plots draw their black or white details (zero lines, wiggles, marker
+edges) with :func:`msnoise.plots.theme.ink` and
+:func:`msnoise.plots.theme.paper`, which follow the theme: use them in your
+own figures so they read in all three.
+
 From Python
 -----------
 

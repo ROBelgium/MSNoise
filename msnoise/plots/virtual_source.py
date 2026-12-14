@@ -26,6 +26,7 @@ station coordinates from the database or, for an archive, ``project.yaml``.
 import numpy as np
 
 from . import NothingToPlot
+from .theme import ink
 
 
 def _station(r, sid):
@@ -102,10 +103,10 @@ def plot_virtual_source(r, source, components="ZZ", mov_stack=("1D", "1D"),
         v = float(mean.sel(pair=p))
         color = "0.8" if np.isnan(v) else cm(norm(v))
         axm.plot([src.X, recv[p].X], [src.Y, recv[p].Y], color=color, lw=3, zorder=1)
-        axm.plot(recv[p].X, recv[p].Y, "v", color="k", ms=7, zorder=2)
+        axm.plot(recv[p].X, recv[p].Y, "v", color=ink(), ms=7, zorder=2)
         axm.annotate(_receiver(p, source).split(".")[1], (recv[p].X, recv[p].Y),
                      xytext=(4, 4), textcoords="offset points", fontsize=8)
-    axm.plot(src.X, src.Y, "*", color="gold", mec="k", ms=18, zorder=3)
+    axm.plot(src.X, src.Y, "*", color="gold", mec=ink(), ms=18, zorder=3)
     axm.set_title(f"{source}: mean dv/v {pd.Timestamp(period[0]):%Y-%m-%d} – "
                   f"{pd.Timestamp(period[1]):%Y-%m-%d}")
     axm.set_xlabel("longitude" if getattr(src, "coordinates", "DEG") == "DEG" else "X (m)")
@@ -120,7 +121,7 @@ def plot_virtual_source(r, source, components="ZZ", mov_stack=("1D", "1D"),
     for p in sorted(pairs, key=dist.get):
         axt.plot(times, dvv.sel(pair=p).values, color=cd(0.85 * dist[p] / dmax), lw=0.8,
                  label=f"{_receiver(p, source).split('.')[1]} ({dist[p]:.0f} km)")
-    axt.plot(times, dvv.median("pair").values, color="k", lw=1.8, label="median")
+    axt.plot(times, dvv.median("pair").values, color=ink(), lw=1.8, label="median")
     axt.axvspan(pd.Timestamp(period[0]), pd.Timestamp(period[1]), color="0.9", zorder=0)
     axt.set_ylabel(f"dv/v ({unit})" if unit else "dv/v")
     axt.set_title(f"{pair_type} {components} {mov_stack[0]}/{mov_stack[1]}, "
@@ -157,7 +158,7 @@ def plot_virtual_sources(r, components="ZZ", mov_stack=("1D", "1D"), pair_type="
         _, dvv = _pairs(r, st, components, mov_stack, pair_type, max_err)
         for p in dvv["pair"].values:
             ax.plot(times, dvv.sel(pair=p).values, color="0.75", lw=0.6)
-        ax.plot(times, dvv.median("pair").values, color="k", lw=1.4)
+        ax.plot(times, dvv.median("pair").values, color=ink(), lw=1.4)
         ax.set_title(f"{st} ({dvv.sizes['pair']} pairs)", fontsize=9)
         ax.grid(alpha=0.3)
     for ax in list(axes.flat)[n:]:

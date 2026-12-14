@@ -33,6 +33,7 @@ import numpy as np
 import pandas as pd
 
 from ..core import tsa as T
+from .theme import ink, paper
 
 __all__ = ["DayNightWindow", "timeseries", "clockplot", "hourmap", "gridmap", "dailyplot",
            "seasonal", "calendar", "decomposition", "breaks", "periodogram", "baseline",
@@ -134,7 +135,7 @@ def _finish(fig, title, show, outfile):
     if title:
         fig.suptitle(title)
     if outfile:
-        fig.savefig(outfile, bbox_inches="tight", facecolor="w")
+        fig.savefig(outfile, bbox_inches="tight", facecolor=paper())
     if show:
         plt.show()
     return fig
@@ -249,14 +250,14 @@ def hourmap(s, time_zone="UTC", freq="auto", agg="mean", scale=1.0, unit="", log
     _polar_hours(ax)
     ax.set_rorigin(-len(m) / 4)
     ax.set_rmax(len(m))
-    ax.grid(color="w", alpha=0.5)
+    ax.grid(color=paper(), alpha=0.5)
     ax.text(np.pi, -len(m) / 4, m.index[0].strftime("%Y-%m-%d"), ha="center", va="center",
             fontsize=8)
     _dnw(day_night).shade_polar(ax, 0, len(m))
     for i, (t, lab) in enumerate((annotations or {}).items()):
         t = pd.Timestamp(t)
         ax.plot(2 * np.pi * (t.hour + t.minute / 60) / 24, (t.normalize() - m.index[0]).days + 0.5,
-                "o", color=f"C{i + 3}", mec="k", label=lab)
+                "o", color=f"C{i + 3}", mec=ink(), label=lab)
     if annotations:
         ax.legend(loc="lower left", bbox_to_anchor=(0, -0.25), fontsize=8)
     fig.colorbar(pm, ax=ax, orientation="horizontal", shrink=0.8, pad=0.08,
@@ -293,7 +294,7 @@ def gridmap(s, time_zone="UTC", freq="auto", agg="mean", scale=1.0, unit="", log
     fig.colorbar(pm, ax=ax, pad=0.01, label=_label(s, unit))
     for i, (t, lab) in enumerate((annotations or {}).items()):
         t = pd.Timestamp(t)
-        ax.plot(t, t.hour + t.minute / 60, "o", color=f"C{i + 3}", mec="w", label=lab)
+        ax.plot(t, t.hour + t.minute / 60, "o", color=f"C{i + 3}", mec=paper(), label=lab)
     if annotations:
         ax.legend(fontsize=8, loc="upper right")
     fig.autofmt_xdate()
@@ -369,7 +370,7 @@ def seasonal(s, by="hour", kind="violin", split=None, time_zone="UTC", freq="aut
                 b.set_alpha(0.45)
             q = np.array([np.percentile(data[i], [25, 50, 75]) for i in ok])
             ax.vlines(x[ok], q[:, 0], q[:, 2], color=col, lw=3)
-            ax.scatter(x[ok], q[:, 1], color="w", edgecolor=col, zorder=3, s=14, label=lab)
+            ax.scatter(x[ok], q[:, 1], color=paper(), edgecolor=col, zorder=3, s=14, label=lab)
         elif kind == "box":
             bp = ax.boxplot([data[i] for i in ok], positions=x[ok], widths=w * 0.8,
                             patch_artist=True, showfliers=False)
@@ -412,7 +413,7 @@ def calendar(s, agg="median", scale=1.0, unit="", log=False, time_zone="UTC", cm
         for t, val in dy.items():
             wk = int(t.strftime("%W"))
             grid[t.day_of_week, wk] = val
-        pm = ax.pcolormesh(np.arange(55), np.arange(8), grid, cmap=cmap, edgecolors="w",
+        pm = ax.pcolormesh(np.arange(55), np.arange(8), grid, cmap=cmap, edgecolors=paper(),
                            linewidth=0.5, **kw)
         ax.set_yticks(np.arange(7) + 0.5, [w[:3] for w in T.WEEKDAYS], fontsize=7)
         ax.invert_yaxis()
@@ -438,7 +439,7 @@ def decomposition(s, trend="7D", seasonal="hour_of_week", log=False, method="med
     lab = ("log10 " if log else "") + _label(s, unit)
     for ax, c, txt in zip(axes, ["observed", "trend", "seasonal", "resid"],
                           [lab, f"trend ({trend})", f"seasonal ({seasonal})", "residual"]):
-        ax.plot(d.index, d[c], lw=0.6 if c != "trend" else 1.5, color="k" if c == "trend" else "C0")
+        ax.plot(d.index, d[c], lw=0.6 if c != "trend" else 1.5, color=ink() if c == "trend" else "C0")
         ax.set_ylabel(txt, fontsize=8)
     axes[-1].axhline(0, color="0.5", lw=0.8)
     fig.autofmt_xdate()
@@ -483,13 +484,13 @@ def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, scal
     ax.plot(f.index[down], f["observed"][down] * fac, ".", ms=4, color="C3",
             label="weight < 0.5")
     ax.plot(f.index, f["fitted"] * fac, color="C0", lw=0.8, label="fit")
-    ax.plot(f.index, (f["trend"] + f["steps"]) * fac, color="k", lw=2, label="trend + steps")
+    ax.plot(f.index, (f["trend"] + f["steps"]) * fac, color=ink(), lw=2, label="trend + steps")
     lab = getattr(s, "name", None) or "value"
     ax.set_ylabel(("log10 " if r["log"] else "") + (f"{lab} [{unit}]" if unit else str(lab)))
     ax.legend(fontsize=8, ncol=4, loc="upper left")
     ax.grid(alpha=0.3)
     ax2.plot(f.index, f["resid"] * fac, ".", ms=2, color="0.4")
-    ax2.axhline(0, color="k", lw=0.6)
+    ax2.axhline(0, color=ink(), lw=0.6)
     ax2.set_ylabel("residual")
     ax2.grid(alpha=0.3)
     b, (lo, hi) = r["slope_per_day"] * 365.25 * fac, (x * 365.25 * fac for x in r["ci95"])
@@ -504,7 +505,7 @@ def periodogram(s, min_period="2h", max_period="30D", marks=True, ax=None, title
     """Lomb–Scargle periodogram, with the 7 d, 1 d, 12 h and tidal (M2, O1, K1) periods."""
     p = T.periodogram(s, min_period, max_period)
     fig, ax = _new(ax, figsize=(10, 3.8))
-    ax.semilogx(p.index, p.values, color="k", lw=0.8)
+    ax.semilogx(p.index, p.values, color=ink(), lw=0.8)
     if marks:
         lo, hi = p.index.min(), p.index.max()
         for k, per in T.KNOWN_PERIODS.items():
@@ -531,7 +532,7 @@ def baseline(s, ref, by="hour_of_week", time_zone="UTC", freq="auto", agg="mean"
     axes[0].axhline(0, color="0.5", lw=0.8)
     axes[0].axvspan(pd.Timestamp(ref[0]), pd.Timestamp(ref[1]), color="0.9", zorder=-5,
                     label="reference")
-    axes[0].plot(d.index + pd.Timedelta("12h"), d.values, "o-", ms=3, color="k",
+    axes[0].plot(d.index + pd.Timedelta("12h"), d.values, "o-", ms=3, color=ink(),
                  label="daily median change")
     _annotate(axes[0], annotations)
     axes[0].set_ylabel("change [%]")
@@ -571,7 +572,7 @@ def lagcorr(x, y, max_lag="7D", freq="1h", ax=None, title=None, show=False, outf
         raise ValueError("lagcorr: x and y do not overlap")
     fig, ax = _new(ax, figsize=(9, 3.6))
     h = np.array([t / pd.Timedelta("1h") for t in lc.index])
-    ax.plot(h, lc.values, color="k")
+    ax.plot(h, lc.values, color=ink())
     best = lc.abs().idxmax()
     ax.axvline(best / pd.Timedelta("1h"), color="C3", ls="--",
                label=f"best lag {best} (r = {lc[best]:.2f})")

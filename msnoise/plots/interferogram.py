@@ -31,6 +31,7 @@ from obspy.signal.filter import bandpass
 from ..core.db import connect, get_logger
 from ..core.config import get_config_set_details
 from . import finish, load_pair_ccf
+from .theme import ink
 
 
 def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item=1,
@@ -68,7 +69,7 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item
                interpolation='none', origin='lower', cmap='seismic',
                vmin=-vmax, vmax=vmax)
     plt.ylabel("Lag Time (s)")
-    plt.axhline(0, lw=0.5, c='k')
+    plt.axhline(0, lw=0.5, c=ink())
     plt.grid()
 
     # concise labels: no repeated day when ticks fall within one day

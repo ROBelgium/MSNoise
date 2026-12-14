@@ -1,4 +1,5 @@
 """Plot functions behind the ``msnoise ... plot`` commands (one module each)."""
+from .theme import THEMES, set_theme, use_theme  # noqa: F401  (plot looks)
 
 
 class NothingToPlot(ValueError):

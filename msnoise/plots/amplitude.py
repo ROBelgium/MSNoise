@@ -30,6 +30,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from ..core.db import connect, get_logger
+from .theme import ink
 
 #: colours of the noise classes (-1 no data is not drawn)
 CLASS_COLORS = {0: "#bbbbbb", 1: "#1a9850", 2: "#91cf60", 3: "#fee08b", 4: "#d73027",
@@ -188,7 +189,7 @@ def main_sara(seed_a, seed_b, band, amplitude_id=1, start=None, end=None,
         return None
     fig, ax = plt.subplots(figsize=(10, 3.6), layout="constrained")
     v = sara.values
-    ax.plot(sara["times"].values, v, lw=0.8, color="k")
+    ax.plot(sara["times"].values, v, lw=0.8, color=ink())
     lo, hi = np.nanmin(v), np.nanmax(v)
     if lo > 0 and hi / lo > 10:          # log scale only for a wide range
         ax.set_yscale("log")
