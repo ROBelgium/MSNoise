@@ -183,22 +183,22 @@ lockdown from 16 March 2020 that lowers the daytime noise, a Monday holiday on
 <a class="reference internal" href="notebooks/nb_tsa_noise_levels.html"><span class="doc">Time-series analysis: noise levels, RSAM, breaks and cycles</span></a>.</p>
 <nav class="contents local" id="contents">
 <ul class="simple">
-<li><p><a class="reference internal" href="#getting-a-series" id="id38">Getting a series</a></p></li>
-<li><p><a class="reference internal" href="#daily-and-weekly-cycles" id="id39">Daily and weekly cycles</a></p></li>
-<li><p><a class="reference internal" href="#seasonal-distributions" id="id40">Seasonal distributions</a></p></li>
-<li><p><a class="reference internal" href="#change-from-a-baseline" id="id41">Change from a baseline</a></p></li>
-<li><p><a class="reference internal" href="#decomposition" id="id42">Decomposition</a></p></li>
-<li><p><a class="reference internal" href="#breaks-and-trends" id="id43">Breaks and trends</a></p></li>
-<li><p><a class="reference internal" href="#periodicities" id="id44">Periodicities</a></p></li>
-<li><p><a class="reference internal" href="#statistics-is-the-difference-real" id="id45">Statistics: is the difference real?</a></p></li>
-<li><p><a class="reference internal" href="#two-series-lags-causality-hysteresis" id="id46">Two series: lags, causality, hysteresis</a></p></li>
-<li><p><a class="reference internal" href="#circular-spectrograms" id="id47">Circular spectrograms</a></p></li>
-<li><p><a class="reference internal" href="#angles-directions-and-axes" id="id48">Angles: directions and axes</a></p></li>
-<li><p><a class="reference internal" href="#cautions" id="id49">Cautions</a></p></li>
+<li><p><a class="reference internal" href="#getting-a-series" id="id39">Getting a series</a></p></li>
+<li><p><a class="reference internal" href="#daily-and-weekly-cycles" id="id40">Daily and weekly cycles</a></p></li>
+<li><p><a class="reference internal" href="#seasonal-distributions" id="id41">Seasonal distributions</a></p></li>
+<li><p><a class="reference internal" href="#change-from-a-baseline" id="id42">Change from a baseline</a></p></li>
+<li><p><a class="reference internal" href="#decomposition" id="id43">Decomposition</a></p></li>
+<li><p><a class="reference internal" href="#breaks-and-trends" id="id44">Breaks and trends</a></p></li>
+<li><p><a class="reference internal" href="#periodicities" id="id45">Periodicities</a></p></li>
+<li><p><a class="reference internal" href="#statistics-is-the-difference-real" id="id46">Statistics: is the difference real?</a></p></li>
+<li><p><a class="reference internal" href="#two-series-lags-causality-hysteresis" id="id47">Two series: lags, causality, hysteresis</a></p></li>
+<li><p><a class="reference internal" href="#circular-spectrograms" id="id48">Circular spectrograms</a></p></li>
+<li><p><a class="reference internal" href="#angles-directions-and-axes" id="id49">Angles: directions and axes</a></p></li>
+<li><p><a class="reference internal" href="#cautions" id="id50">Cautions</a></p></li>
 </ul>
 </nav>
 <section id="getting-a-series">
-<h2><a class="toc-backref" href="#id38" role="doc-backlink">Getting a series</a><a class="headerlink" href="#getting-a-series" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id39" role="doc-backlink">Getting a series</a><a class="headerlink" href="#getting-a-series" title="Link to this heading"></a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.core.db</span><span class="w"> </span><span class="kn">import</span> <span class="n">connect</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.results</span><span class="w"> </span><span class="kn">import</span> <span class="n">MSNoiseResult</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">tsa</span>
@@ -230,7 +230,7 @@ On daylight-saving days the repeated autumn hour is averaged into the same
 bins and the spring hour is empty.</p>
 </section>
 <section id="daily-and-weekly-cycles">
-<h2><a class="toc-backref" href="#id39" role="doc-backlink">Daily and weekly cycles</a><a class="headerlink" href="#daily-and-weekly-cycles" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id40" role="doc-backlink">Daily and weekly cycles</a><a class="headerlink" href="#daily-and-weekly-cycles" title="Link to this heading"></a></h2>
 <p><strong>Clock plot</strong> — the median of each half hour, one curve per weekday, around
 a 24-hour clock: weekdays and weekends separate, rush hours stand out; with
 <code class="docutils literal notranslate"><span class="pre">split=</span></code> the two panels compare before and after a date (here the
@@ -257,7 +257,7 @@ printed there), angle = time of day. Best for a few months to a year.</p>
 </figure>
 </section>
 <section id="seasonal-distributions">
-<h2><a class="toc-backref" href="#id40" role="doc-backlink">Seasonal distributions</a><a class="headerlink" href="#seasonal-distributions" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id41" role="doc-backlink">Seasonal distributions</a><a class="headerlink" href="#seasonal-distributions" title="Link to this heading"></a></h2>
 <p>The cycle plots show medians; <strong>violins</strong> show the whole distribution per
 group (<code class="docutils literal notranslate"><span class="pre">by=&quot;hour&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;weekday&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;month&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;hour_of_week&quot;</span></code>,
 <code class="docutils literal notranslate"><span class="pre">&quot;daynight&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;weekend&quot;</span></code>): the white dot is the median, the bar the
@@ -273,7 +273,7 @@ Monday in April), outages and campaigns show up.</p>
 </figure>
 </section>
 <section id="change-from-a-baseline">
-<h2><a class="toc-backref" href="#id41" role="doc-backlink">Change from a baseline</a><a class="headerlink" href="#change-from-a-baseline" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id42" role="doc-backlink">Change from a baseline</a><a class="headerlink" href="#change-from-a-baseline" title="Link to this heading"></a></h2>
 <p>The question of Lecocq and others<a class="footnote-reference brackets" href="#footcite-lecocq2020" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>: how much lower is the noise than
 usual, <em>for that hour of that weekday</em>? <a class="reference internal" href="core.html#msnoise.core.tsa.baseline_change" title="msnoise.core.tsa.baseline_change"><code class="xref py py-func docutils literal notranslate"><span class="pre">baseline_change()</span></code></a>
 divides each value by the median of the same hour of the week in a
@@ -284,7 +284,7 @@ cancel and only the change remains (in %).</p>
 </figure>
 </section>
 <section id="decomposition">
-<h2><a class="toc-backref" href="#id42" role="doc-backlink">Decomposition</a><a class="headerlink" href="#decomposition" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id43" role="doc-backlink">Decomposition</a><a class="headerlink" href="#decomposition" title="Link to this heading"></a></h2>
 <p><a class="reference internal" href="core.html#msnoise.core.tsa.decompose" title="msnoise.core.tsa.decompose"><code class="xref py py-func docutils literal notranslate"><span class="pre">decompose()</span></code></a> splits the series into a trend (rolling
 median, here 7 days), a seasonal part (median per hour of the week: daily and
 weekly cycles together) and a residual. <code class="docutils literal notranslate"><span class="pre">log=True</span></code> for amplitudes (the
@@ -297,7 +297,7 @@ outages, weather.</p>
 </figure>
 </section>
 <section id="breaks-and-trends">
-<h2><a class="toc-backref" href="#id43" role="doc-backlink">Breaks and trends</a><a class="headerlink" href="#breaks-and-trends" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id44" role="doc-backlink">Breaks and trends</a><a class="headerlink" href="#breaks-and-trends" title="Link to this heading"></a></h2>
 <p><a class="reference internal" href="core.html#msnoise.core.tsa.change_points" title="msnoise.core.tsa.change_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">change_points()</span></code></a> finds changes of the mean level of
 the daily medians: the PELT objective <a class="footnote-reference brackets" href="#footcite-killick2012" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>, solved
 exactly, with a penalty set from the day-to-day scatter (ruptures <a class="footnote-reference brackets" href="#footcite-truong2020" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a> if you prefer and have
@@ -332,21 +332,33 @@ that changes from year to year stays in the residuals.</p>
 <figure class="align-default">
 <img alt="_images/tsa-10.png" class="plot-directive" src="_images/tsa-10.png" />
 </figure>
+<p>After an earthquake or an eruption, dv/v drops and heals. <code class="docutils literal notranslate"><span class="pre">recoveries</span></code>
+adds the healing: <code class="docutils literal notranslate"><span class="pre">(date,</span> <span class="pre">&quot;exp&quot;)</span></code>, e^{−Δt/τ}, or <code class="docutils literal notranslate"><span class="pre">(date,</span> <span class="pre">&quot;log&quot;)</span></code>, the
+superposition of relaxations between τmin and τmax
+<a class="footnote-reference brackets" href="#footcite-snieder2017" id="id15" role="doc-noteref"><span class="fn-bracket">[</span>14<span class="fn-bracket">]</span></a>; with the date also in <code class="docutils literal notranslate"><span class="pre">steps</span></code> the drop splits
+into a permanent step and a transient part. τ is searched (or given) and
+gets its own interval (<code class="docutils literal notranslate"><span class="pre">result[&quot;recoveries&quot;]</span></code>). A τ of the order of the
+record, or at the end of its grid, is not identified: it trades off with the
+slope (<code class="docutils literal notranslate"><span class="pre">corr_slope</span></code>, warnings). <code class="docutils literal notranslate"><span class="pre">slope_changes</span></code> adds hinges where the
+slope changes (e.g. a pre-event drift).</p>
+<figure class="align-default">
+<img alt="_images/tsa-11.png" class="plot-directive" src="_images/tsa-11.png" />
+</figure>
 </section>
 <section id="periodicities">
-<h2><a class="toc-backref" href="#id44" role="doc-backlink">Periodicities</a><a class="headerlink" href="#periodicities" title="Link to this heading"></a></h2>
-<p>The Lomb–Scargle periodogram <a class="footnote-reference brackets" href="#footcite-lomb1976" id="id15" role="doc-noteref"><span class="fn-bracket">[</span>14<span class="fn-bracket">]</span></a><a class="footnote-reference brackets" href="#footcite-scargle1982" id="id16" role="doc-noteref"><span class="fn-bracket">[</span>15<span class="fn-bracket">]</span></a><a class="footnote-reference brackets" href="#footcite-vanderplas2018" id="id17" role="doc-noteref"><span class="fn-bracket">[</span>16<span class="fn-bracket">]</span></a>
+<h2><a class="toc-backref" href="#id45" role="doc-backlink">Periodicities</a><a class="headerlink" href="#periodicities" title="Link to this heading"></a></h2>
+<p>The Lomb–Scargle periodogram <a class="footnote-reference brackets" href="#footcite-lomb1976" id="id16" role="doc-noteref"><span class="fn-bracket">[</span>15<span class="fn-bracket">]</span></a><a class="footnote-reference brackets" href="#footcite-scargle1982" id="id17" role="doc-noteref"><span class="fn-bracket">[</span>16<span class="fn-bracket">]</span></a><a class="footnote-reference brackets" href="#footcite-vanderplas2018" id="id18" role="doc-noteref"><span class="fn-bracket">[</span>17<span class="fn-bracket">]</span></a>
 works with gaps. Peaks at 7 days, 24 h and 12 h are human activity (and
 wind, temperature); tides sit next to them (M2 12.42 h, K1 23.93 h, O1
 25.82 h). Telling two periods apart needs a record longer than
 1 / abs(1/P1 − 1/P2): M2 from 12 h or O1 from 24 h, about two weeks; K1 from 24 h,
 about a year.</p>
 <figure class="align-default">
-<img alt="_images/tsa-11.png" class="plot-directive" src="_images/tsa-11.png" />
+<img alt="_images/tsa-12.png" class="plot-directive" src="_images/tsa-12.png" />
 </figure>
 </section>
 <section id="statistics-is-the-difference-real">
-<h2><a class="toc-backref" href="#id45" role="doc-backlink">Statistics: is the difference real?</a><a class="headerlink" href="#statistics-is-the-difference-real" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id46" role="doc-backlink">Statistics: is the difference real?</a><a class="headerlink" href="#statistics-is-the-difference-real" title="Link to this heading"></a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">tsa</span><span class="o">.</span><span class="n">group_test</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="s2">"weekday"</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"1D"</span><span class="p">)</span>    <span class="c1"># ANOVA F and Kruskal–Wallis H, effect sizes</span>
 <span class="n">tsa</span><span class="o">.</span><span class="n">pairwise</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="s2">"weekday"</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"1D"</span><span class="p">)</span>      <span class="c1"># Mann–Whitney per pair, Holm-corrected</span>
 <span class="n">tsa</span><span class="o">.</span><span class="n">compare_periods</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="p">(</span><span class="s2">"2020-01-06"</span><span class="p">,</span> <span class="s2">"2020-03-15"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"2020-03-16"</span><span class="p">,</span> <span class="s2">"2020-06-27"</span><span class="p">))</span>
@@ -355,27 +367,27 @@ about a year.</p>
 </div>
 <ul class="simple">
 <li><p><a class="reference internal" href="core.html#msnoise.core.tsa.group_test" title="msnoise.core.tsa.group_test"><code class="xref py py-func docutils literal notranslate"><span class="pre">group_test()</span></code></a>: one-way ANOVA and Kruskal–Wallis
-<a class="footnote-reference brackets" href="#footcite-kruskalwallis1952" id="id18" role="doc-noteref"><span class="fn-bracket">[</span>17<span class="fn-bracket">]</span></a> (ranks: robust to outliers and skew), with
+<a class="footnote-reference brackets" href="#footcite-kruskalwallis1952" id="id19" role="doc-noteref"><span class="fn-bracket">[</span>18<span class="fn-bracket">]</span></a> (ranks: robust to outliers and skew), with
 the effect sizes η² (share of the variance between groups) and ε²
-(Tomczak and Tomczak<a class="footnote-reference brackets" href="#footcite-tomczaktomczak2014" id="id19" role="doc-noteref"><span class="fn-bracket">[</span>18<span class="fn-bracket">]</span></a>, after Kelley<a class="footnote-reference brackets" href="#footcite-kelley1935" id="id20" role="doc-noteref"><span class="fn-bracket">[</span>19<span class="fn-bracket">]</span></a>). The
+(Tomczak and Tomczak<a class="footnote-reference brackets" href="#footcite-tomczaktomczak2014" id="id20" role="doc-noteref"><span class="fn-bracket">[</span>19<span class="fn-bracket">]</span></a>, after Kelley<a class="footnote-reference brackets" href="#footcite-kelley1935" id="id21" role="doc-noteref"><span class="fn-bracket">[</span>20<span class="fn-bracket">]</span></a>). The
 tests use one value per run of consecutive samples in the same group (per
 month and year, per weekend, per day or night; a gap starts a new run):
 values within a run share the persistence of the series, run means much
 less. Runs of unequal length (weekends of 2 days, weekdays of 5) have
-unequal variances: Welch’s ANOVA <a class="footnote-reference brackets" href="#footcite-welch1951" id="id21" role="doc-noteref"><span class="fn-bracket">[</span>20<span class="fn-bracket">]</span></a> (<code class="docutils literal notranslate"><span class="pre">p_welch</span></code>) is
+unequal variances: Welch’s ANOVA <a class="footnote-reference brackets" href="#footcite-welch1951" id="id22" role="doc-noteref"><span class="fn-bracket">[</span>21<span class="fn-bracket">]</span></a> (<code class="docutils literal notranslate"><span class="pre">p_welch</span></code>) is
 then the safer test (given at least ten values per group). Month groups of a few years hold few values each:
 Kruskal–Wallis is then conservative. Months, weeks or days of the year need
 several years (warning below two): a seasonal effect is only convincing
 when it repeats from year to year. Days of the year (366 groups of a few
 values) are liberal for slowly varying series: prefer weeks or months.</p></li>
 <li><p><a class="reference internal" href="core.html#msnoise.core.tsa.pairwise" title="msnoise.core.tsa.pairwise"><code class="xref py py-func docutils literal notranslate"><span class="pre">pairwise()</span></code></a>: which groups differ, Mann–Whitney with
-the Holm correction <a class="footnote-reference brackets" href="#footcite-holm1979" id="id22" role="doc-noteref"><span class="fn-bracket">[</span>21<span class="fn-bracket">]</span></a> for multiple tests.</p></li>
+the Holm correction <a class="footnote-reference brackets" href="#footcite-holm1979" id="id23" role="doc-noteref"><span class="fn-bracket">[</span>22<span class="fn-bracket">]</span></a> for multiple tests.</p></li>
 <li><p><a class="reference internal" href="core.html#msnoise.core.tsa.compare_periods" title="msnoise.core.tsa.compare_periods"><code class="xref py py-func docutils literal notranslate"><span class="pre">compare_periods()</span></code></a>: change of the median between two
 periods with a 95 % interval, the wider of a circular block bootstrap
-<a class="footnote-reference brackets" href="#footcite-kunsch1989" id="id23" role="doc-noteref"><span class="fn-bracket">[</span>22<span class="fn-bracket">]</span></a><a class="footnote-reference brackets" href="#footcite-politisromano1992" id="id24" role="doc-noteref"><span class="fn-bracket">[</span>23<span class="fn-bracket">]</span></a> (blocks of consecutive days keep
+<a class="footnote-reference brackets" href="#footcite-kunsch1989" id="id24" role="doc-noteref"><span class="fn-bracket">[</span>23<span class="fn-bracket">]</span></a><a class="footnote-reference brackets" href="#footcite-politisromano1992" id="id25" role="doc-noteref"><span class="fn-bracket">[</span>24<span class="fn-bracket">]</span></a> (blocks of consecutive days keep
 their correlation) and a normal approximation with an effective sample
 size (lag-1 autocorrelation corrected for its small-sample bias
-<a class="footnote-reference brackets" href="#footcite-kendall1954" id="id25" role="doc-noteref"><span class="fn-bracket">[</span>24<span class="fn-bracket">]</span></a>); Cliff’s δ <a class="footnote-reference brackets" href="#footcite-cliff1993" id="id26" role="doc-noteref"><span class="fn-bracket">[</span>25<span class="fn-bracket">]</span></a> (−1 to 1:
+<a class="footnote-reference brackets" href="#footcite-kendall1954" id="id26" role="doc-noteref"><span class="fn-bracket">[</span>25<span class="fn-bracket">]</span></a>); Cliff’s δ <a class="footnote-reference brackets" href="#footcite-cliff1993" id="id27" role="doc-noteref"><span class="fn-bracket">[</span>26<span class="fn-bracket">]</span></a> (−1 to 1:
 how often one period is above the other) and a Mann–Whitney p corrected for
 the day-to-day correlation.</p></li>
 </ul>
@@ -388,8 +400,8 @@ effect sizes. The table below gives their calibration on simulated
 autoregressive noise (AR(1), lag-1 correlation φ of the daily or hourly
 values, no effect): the share of false detections at p &lt; 0.05 (nominal 5 %)
 or the share of 95 % intervals containing the truth (nominal 95 %).</p>
-<table class="docutils align-default" id="id37">
-<caption><span class="caption-text">Calibration on AR(1) noise (φ = 0 / 0.5 / 0.8 unless stated)</span><a class="headerlink" href="#id37" title="Link to this table"></a></caption>
+<table class="docutils align-default" id="id38">
+<caption><span class="caption-text">Calibration on AR(1) noise (φ = 0 / 0.5 / 0.8 unless stated)</span><a class="headerlink" href="#id38" title="Link to this table"></a></caption>
 <colgroup>
 <col style="width: 36.0%" />
 <col style="width: 38.0%" />
@@ -430,23 +442,28 @@ or the share of 95 % intervals containing the truth (nominal 95 %).</p>
 <td><p>false 4.5 / 3.0 / 5.0 % (4.5 % at φ = 0.95; 1.5 / 1.0 % with 30 % gaps at φ = 0.5 / 0.8)</p></td>
 <td><p>2 years daily, 200 runs</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">change_points</span></code> (≥ 1 false break)</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">robust_trend</span></code> with an exp recovery (τ = 150 d searched; step, slope)</p></td>
+<td><p>coverage of the 95 % intervals at φ = 0.5 / 0.8: τ 93 / 95 %; step and slope
+96 / 98 % with <code class="docutils literal notranslate"><span class="pre">ci_*_tau</span></code> (≈ 80 % with <code class="docutils literal notranslate"><span class="pre">ci_lo/ci_hi</span></code>, conditional on τ)</p></td>
+<td><p>5 years daily, 300 runs</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">change_points</span></code> (≥ 1 false break)</p></td>
 <td><p>3.8 / 8.0 / 11.8 %</p></td>
 <td><p>1 year daily, 400 runs</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">circ_group_test</span></code> month / week / doy</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">circ_group_test</span></code> month / week / doy</p></td>
 <td><p>false 4.7 / 7.3 / 5.3 %; 4.7 / 6.7 / 6.0 %; 3.3 / 9.3 / 16.7 %</p></td>
 <td><p>3 years daily, spread 30°, 150 runs</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">circ_compare_periods</span></code> interval / Watson–Williams</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">circ_compare_periods</span></code> interval / Watson–Williams</p></td>
 <td><p>covers 99 / 98.5 / 94.5 %; false 1.0 / 1.5 / 3.5 %</p></td>
 <td><p>70 + 70 days, spread 30°, 200 runs</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">circ_trend</span></code> interval</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">circ_trend</span></code> interval</p></td>
 <td><p>covers 100 / 97 / 96 %</p></td>
 <td><p>400 days, spread 30°, no rotation, 100 runs</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">circ_change_points</span></code> (≥ 1 false break)</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">circ_change_points</span></code> (≥ 1 false break)</p></td>
 <td><p>2.2 / 9.0 / 14.8 %</p></td>
 <td><p>1 year daily, spread 30°, 400 runs</p></td>
 </tr>
@@ -461,7 +478,7 @@ Relative changes (%) need positive values: for dB or dv/v use differences
 (<code class="docutils literal notranslate"><span class="pre">relative=False</span></code>).</p>
 </section>
 <section id="two-series-lags-causality-hysteresis">
-<h2><a class="toc-backref" href="#id46" role="doc-backlink">Two series: lags, causality, hysteresis</a><a class="headerlink" href="#two-series-lags-causality-hysteresis" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id47" role="doc-backlink">Two series: lags, causality, hysteresis</a><a class="headerlink" href="#two-series-lags-causality-hysteresis" title="Link to this heading"></a></h2>
 <p>dv/v against temperature, rain or groundwater; RSAM against DSAR; two stations:</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="core.html#msnoise.core.tsa.lagged_correlation" title="msnoise.core.tsa.lagged_correlation"><code class="xref py py-func docutils literal notranslate"><span class="pre">lagged_correlation()</span></code></a> and <a class="reference internal" href="core.html#msnoise.plots.tsa.lagcorr" title="msnoise.plots.tsa.lagcorr"><code class="xref py py-func docutils literal notranslate"><span class="pre">lagcorr()</span></code></a>:
@@ -469,41 +486,41 @@ correlation of <em>y</em> with <em>x</em> shifted by each lag; the best lag is t
 of the response.</p></li>
 <li><p><a class="reference internal" href="core.html#msnoise.core.tsa.lag_regression" title="msnoise.core.tsa.lag_regression"><code class="xref py py-func docutils literal notranslate"><span class="pre">lag_regression()</span></code></a>: the linear fit at that lag (slope,
 r²) — e.g. dv/v per degree, after the thermal delay. Its p corrects for the
-autocorrelation (effective n <a class="footnote-reference brackets" href="#footcite-bretherton1999" id="id27" role="doc-noteref"><span class="fn-bracket">[</span>26<span class="fn-bracket">]</span></a>) and for the lag
+autocorrelation (effective n <a class="footnote-reference brackets" href="#footcite-bretherton1999" id="id28" role="doc-noteref"><span class="fn-bracket">[</span>27<span class="fn-bracket">]</span></a>) and for the lag
 search (Bonferroni), but not
 for shared cycles: two series with a daily cycle always correlate (remove
 the cycle first, see decomposition). Smooth series correlate by chance:
 check that the lag makes physical sense.</p></li>
 <li><p><a class="reference internal" href="core.html#msnoise.core.tsa.granger" title="msnoise.core.tsa.granger"><code class="xref py py-func docutils literal notranslate"><span class="pre">granger()</span></code></a>: does the past of <em>x</em> improve the
-prediction of <em>y</em> beyond its own past <a class="footnote-reference brackets" href="#footcite-granger1969" id="id28" role="doc-noteref"><span class="fn-bracket">[</span>27<span class="fn-bracket">]</span></a>? On
+prediction of <em>y</em> beyond its own past <a class="footnote-reference brackets" href="#footcite-granger1969" id="id29" role="doc-noteref"><span class="fn-bracket">[</span>28<span class="fn-bracket">]</span></a>? On
 differenced series (stationarity). Predictive, not physical causality: a
 shared season gives the same answer.</p></li>
 <li><p><a class="reference internal" href="core.html#msnoise.plots.tsa.hysteresis" title="msnoise.plots.tsa.hysteresis"><code class="xref py py-func docutils literal notranslate"><span class="pre">hysteresis()</span></code></a>: <em>y</em> against <em>x</em>; a lag makes a loop.
 The mean annual (or daily) cycle is drawn with its area and lag.</p></li>
 </ul>
 <figure class="align-default">
-<img alt="_images/tsa-12.png" class="plot-directive" src="_images/tsa-12.png" />
-</figure>
-</section>
-<section id="circular-spectrograms">
-<h2><a class="toc-backref" href="#id47" role="doc-backlink">Circular spectrograms</a><a class="headerlink" href="#circular-spectrograms" title="Link to this heading"></a></h2>
-<p>A time × frequency table (PSD in dB, SSAM) summarised over a cycle: angle =
-time of day (or weekday, hour of week, month, day of year), radius =
-frequency, colour = the median <a class="footnote-reference brackets" href="#footcite-bowman2025" id="id29" role="doc-noteref"><span class="fn-bracket">[</span>28<span class="fn-bracket">]</span></a>. Cultural noise is a
-daytime sector at high frequency; the microseism, at low frequency, has no
-daily cycle. <a class="reference internal" href="core.html#msnoise.core.tsa.cycle_spectrum" title="msnoise.core.tsa.cycle_spectrum"><code class="xref py py-func docutils literal notranslate"><span class="pre">cycle_spectrum()</span></code></a> computes the table.</p>
-<figure class="align-default">
 <img alt="_images/tsa-13.png" class="plot-directive" src="_images/tsa-13.png" />
 </figure>
 </section>
+<section id="circular-spectrograms">
+<h2><a class="toc-backref" href="#id48" role="doc-backlink">Circular spectrograms</a><a class="headerlink" href="#circular-spectrograms" title="Link to this heading"></a></h2>
+<p>A time × frequency table (PSD in dB, SSAM) summarised over a cycle: angle =
+time of day (or weekday, hour of week, month, day of year), radius =
+frequency, colour = the median <a class="footnote-reference brackets" href="#footcite-bowman2025" id="id30" role="doc-noteref"><span class="fn-bracket">[</span>29<span class="fn-bracket">]</span></a>. Cultural noise is a
+daytime sector at high frequency; the microseism, at low frequency, has no
+daily cycle. <a class="reference internal" href="core.html#msnoise.core.tsa.cycle_spectrum" title="msnoise.core.tsa.cycle_spectrum"><code class="xref py py-func docutils literal notranslate"><span class="pre">cycle_spectrum()</span></code></a> computes the table.</p>
+<figure class="align-default">
+<img alt="_images/tsa-14.png" class="plot-directive" src="_images/tsa-14.png" />
+</figure>
+</section>
 <section id="angles-directions-and-axes">
-<h2><a class="toc-backref" href="#id48" role="doc-backlink">Angles: directions and axes</a><a class="headerlink" href="#angles-directions-and-axes" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id49" role="doc-backlink">Angles: directions and axes</a><a class="headerlink" href="#angles-directions-and-axes" title="Link to this heading"></a></h2>
 <p>Azimuths, polarisation, sensor orientation, the direction of the H/V
 maximum: the average of 359° and 1° is 0°, not 180°, and a wrap from 359° to
 1° is not a step. The functions above are wrong on angles. Their circular
 counterparts (<a class="reference internal" href="core.html#module-msnoise.core.tsa_circular" title="msnoise.core.tsa_circular"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.tsa_circular</span></code></a>, also in <code class="docutils literal notranslate"><span class="pre">msnoise.core.tsa</span></code>;
 plots in <a class="reference internal" href="core.html#module-msnoise.plots.tsa_circular" title="msnoise.plots.tsa_circular"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.plots.tsa_circular</span></code></a>) work on unit vectors
-<span class="math notranslate nohighlight">\(e^{ik\theta}\)</span> (phasors) <a class="footnote-reference brackets" href="#footcite-fisher1993" id="id30" role="doc-noteref"><span class="fn-bracket">[</span>29<span class="fn-bracket">]</span></a><a class="footnote-reference brackets" href="#footcite-mardiajupp2000" id="id31" role="doc-noteref"><span class="fn-bracket">[</span>30<span class="fn-bracket">]</span></a>:</p>
+<span class="math notranslate nohighlight">\(e^{ik\theta}\)</span> (phasors) <a class="footnote-reference brackets" href="#footcite-fisher1993" id="id31" role="doc-noteref"><span class="fn-bracket">[</span>30<span class="fn-bracket">]</span></a><a class="footnote-reference brackets" href="#footcite-mardiajupp2000" id="id32" role="doc-noteref"><span class="fn-bracket">[</span>31<span class="fn-bracket">]</span></a>:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">period=360</span></code>: directions (back-azimuth, sensor orientation, source
 direction). <code class="docutils literal notranslate"><span class="pre">period=180</span></code>: axes, defined modulo 180° (linear particle
@@ -518,9 +535,9 @@ returned in degrees). R of a few random directions is not 0 (about
 of samples (<code class="xref py py-func docutils literal notranslate"><span class="pre">debias_R()</span></code>). Optional
 <code class="docutils literal notranslate"><span class="pre">weights</span></code> (rectilinearity, coherence, H/V ratio): weighted phasor means.
 <code class="xref py py-func docutils literal notranslate"><span class="pre">circ_stats()</span></code> adds the Rayleigh test (is there a
-preferred direction?) <a class="footnote-reference brackets" href="#footcite-zar2010" id="id32" role="doc-noteref"><span class="fn-bracket">[</span>31<span class="fn-bracket">]</span></a>.</p></li>
+preferred direction?) <a class="footnote-reference brackets" href="#footcite-zar2010" id="id33" role="doc-noteref"><span class="fn-bracket">[</span>32<span class="fn-bracket">]</span></a>.</p></li>
 <li><p><strong>Tests.</strong> <code class="xref py py-func docutils literal notranslate"><span class="pre">circ_group_test()</span></code> (Watson–Williams
-<a class="footnote-reference brackets" href="#footcite-watsonwilliams1956" id="id33" role="doc-noteref"><span class="fn-bracket">[</span>32<span class="fn-bracket">]</span></a>, for concentrated samples: R ≳ 0.45; on
+<a class="footnote-reference brackets" href="#footcite-watsonwilliams1956" id="id34" role="doc-noteref"><span class="fn-bracket">[</span>33<span class="fn-bracket">]</span></a>, for concentrated samples: R ≳ 0.45; on
 one mean direction per run of consecutive samples in the same group),
 <code class="xref py py-func docutils literal notranslate"><span class="pre">circ_compare_periods()</span></code> (change of the mean
 direction, block-bootstrap interval).</p></li>
@@ -530,9 +547,9 @@ rotation (degrees per day, through any number of turns);
 direction (a re-installed sensor), across 0°. As for levels, persistent
 series and slow swings give extra breaks (calibration: see above).</p></li>
 <li><p><strong>Relations.</strong> <code class="xref py py-func docutils literal notranslate"><span class="pre">circ_lin_corr()</span></code> (direction against
-a value, e.g. wind speed <a class="footnote-reference brackets" href="#footcite-mardia1976" id="id34" role="doc-noteref"><span class="fn-bracket">[</span>33<span class="fn-bracket">]</span></a>),
+a value, e.g. wind speed <a class="footnote-reference brackets" href="#footcite-mardia1976" id="id35" role="doc-noteref"><span class="fn-bracket">[</span>34<span class="fn-bracket">]</span></a>),
 <code class="xref py py-func docutils literal notranslate"><span class="pre">circ_circ_corr()</span></code> (two directions, e.g. polarisation
-and wind direction <a class="footnote-reference brackets" href="#footcite-jammalamadakasengupta2001" id="id35" role="doc-noteref"><span class="fn-bracket">[</span>34<span class="fn-bracket">]</span></a>),
+and wind direction <a class="footnote-reference brackets" href="#footcite-jammalamadakasengupta2001" id="id36" role="doc-noteref"><span class="fn-bracket">[</span>35<span class="fn-bracket">]</span></a>),
 <code class="xref py py-func docutils literal notranslate"><span class="pre">circ_lagged_corr()</span></code>.</p></li>
 <li><p><strong>Time and frequency.</strong> For a table of angles per frequency (H/V or
 polarisation azimuth): <a class="reference internal" href="core.html#msnoise.plots.tsa_circular.circ_tf" title="msnoise.plots.tsa_circular.circ_tf"><code class="xref py py-func docutils literal notranslate"><span class="pre">circ_tf()</span></code></a> (time ×
@@ -548,26 +565,26 @@ directions of a cell disagree (low R). Convert to local time with
 the microseism axis swings with the season, a road (20°) dominates on
 weekdays 07–19 h, and the sensor is re-installed 25° rotated on 2022-03-01.</p>
 <figure class="align-default">
-<img alt="_images/tsa-14.png" class="plot-directive" src="_images/tsa-14.png" />
+<img alt="_images/tsa-15.png" class="plot-directive" src="_images/tsa-15.png" />
 </figure>
 <figure class="align-default">
-<img alt="_images/tsa-15.png" class="plot-directive" src="_images/tsa-15.png" />
+<img alt="_images/tsa-16.png" class="plot-directive" src="_images/tsa-16.png" />
 </figure>
 <p>H/V maximum direction per frequency
 (<a class="reference internal" href="core.html#msnoise.demo.data.synthetic_hv_azimuths" title="msnoise.demo.data.synthetic_hv_azimuths"><code class="xref py py-func docutils literal notranslate"><span class="pre">synthetic_hv_azimuths()</span></code></a>): the microseism below
 1 Hz, the road above 2 Hz in the daytime.</p>
 <figure class="align-default">
-<img alt="_images/tsa-16.png" class="plot-directive" src="_images/tsa-16.png" />
+<img alt="_images/tsa-17.png" class="plot-directive" src="_images/tsa-17.png" />
 </figure>
 <figure class="align-default">
-<img alt="_images/tsa-17.png" class="plot-directive" src="_images/tsa-17.png" />
+<img alt="_images/tsa-18.png" class="plot-directive" src="_images/tsa-18.png" />
 </figure>
 <p>Seasonal and daily mixtures of sources lower R; a single “mean direction”
 of all data can point between the sources (the first rose above): split by
 time of day or frequency first.</p>
 </section>
 <section id="cautions">
-<h2><a class="toc-backref" href="#id49" role="doc-backlink">Cautions</a><a class="headerlink" href="#cautions" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id50" role="doc-backlink">Cautions</a><a class="headerlink" href="#cautions" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p><strong>Local time.</strong> Group by hour in the time zone of the people, not UTC.</p></li>
 <li><p><strong>Gaps and units.</strong> Medians per group ignore gaps; check the number of
@@ -581,7 +598,7 @@ do not wrap are ordinary values.</p></li>
 everything with everything. Remove the seasonal part first
 (<a class="reference internal" href="core.html#msnoise.core.tsa.decompose" title="msnoise.core.tsa.decompose"><code class="xref py py-func docutils literal notranslate"><span class="pre">decompose()</span></code></a>), then relate the residuals.</p></li>
 </ul>
-<div class="docutils container" id="id36">
+<div class="docutils container" id="id37">
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="footcite-lecocq2020" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></span>
@@ -636,88 +653,92 @@ everything with everything. Remove the seasonal part first
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id14">13</a><span class="fn-bracket">]</span></span>
 <p>D. W. K. Andrews. Heteroskedasticity and autocorrelation consistent covariance matrix estimation. <em>Econometrica</em>, 59(3):817–858, 1991. <a class="reference external" href="https://doi.org/10.2307/2938229">doi:10.2307/2938229</a>.</p>
 </aside>
-<aside class="footnote brackets" id="footcite-lomb1976" role="doc-footnote">
+<aside class="footnote brackets" id="footcite-snieder2017" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id15">14</a><span class="fn-bracket">]</span></span>
+<p>Roel Snieder, Christoph Sens-Schönfelder, and Renjie Wu. The time dependence of rock healing as a universal relaxation process, a tutorial. <em>Geophysical Journal International</em>, 208(1):1–9, 2017. <a class="reference external" href="https://doi.org/10.1093/gji/ggw377">doi:10.1093/gji/ggw377</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-lomb1976" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id16">15</a><span class="fn-bracket">]</span></span>
 <p>N. R. Lomb. Least-squares frequency analysis of unequally spaced data. <em>Astrophysics and Space Science</em>, 39:447–462, 1976. <a class="reference external" href="https://doi.org/10.1007/BF00648343">doi:10.1007/BF00648343</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-scargle1982" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id16">15</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id17">16</a><span class="fn-bracket">]</span></span>
 <p>J. D. Scargle. Studies in astronomical time series analysis. II. statistical aspects of spectral analysis of unevenly spaced data. <em>The Astrophysical Journal</em>, 263:835–853, 1982. <a class="reference external" href="https://doi.org/10.1086/160554">doi:10.1086/160554</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-vanderplas2018" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id17">16</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id18">17</a><span class="fn-bracket">]</span></span>
 <p>J. T. VanderPlas. Understanding the Lomb–Scargle periodogram. <em>The Astrophysical Journal Supplement Series</em>, 236:16, 2018. <a class="reference external" href="https://doi.org/10.3847/1538-4365/aab766">doi:10.3847/1538-4365/aab766</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-kruskalwallis1952" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id18">17</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id19">18</a><span class="fn-bracket">]</span></span>
 <p>W. H. Kruskal and W. A. Wallis. Use of ranks in one-criterion variance analysis. <em>Journal of the American Statistical Association</em>, 47(260):583–621, 1952. <a class="reference external" href="https://doi.org/10.1080/01621459.1952.10483441">doi:10.1080/01621459.1952.10483441</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-tomczaktomczak2014" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id19">18</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id20">19</a><span class="fn-bracket">]</span></span>
 <p>M. Tomczak and E. Tomczak. The need to report effect size estimates revisited. An overview of some recommended measures of effect size. <em>Trends in Sport Sciences</em>, 21(1):19–25, 2014.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-kelley1935" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id20">19</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id21">20</a><span class="fn-bracket">]</span></span>
 <p>T. L. Kelley. An unbiased correlation ratio measure. <em>Proceedings of the National Academy of Sciences</em>, 21(9):554–559, 1935. <a class="reference external" href="https://doi.org/10.1073/pnas.21.9.554">doi:10.1073/pnas.21.9.554</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-welch1951" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id21">20</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id22">21</a><span class="fn-bracket">]</span></span>
 <p>B. L. Welch. On the comparison of several mean values: an alternative approach. <em>Biometrika</em>, 38(3/4):330–336, 1951. <a class="reference external" href="https://doi.org/10.2307/2332579">doi:10.2307/2332579</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-holm1979" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id22">21</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id23">22</a><span class="fn-bracket">]</span></span>
 <p>S. Holm. A simple sequentially rejective multiple test procedure. <em>Scandinavian Journal of Statistics</em>, 6(2):65–70, 1979.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-kunsch1989" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id23">22</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id24">23</a><span class="fn-bracket">]</span></span>
 <p>H. R. Künsch. The jackknife and the bootstrap for general stationary observations. <em>The Annals of Statistics</em>, 17(3):1217–1241, 1989. <a class="reference external" href="https://doi.org/10.1214/aos/1176347265">doi:10.1214/aos/1176347265</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-politisromano1992" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id24">23</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id25">24</a><span class="fn-bracket">]</span></span>
 <p>D. N. Politis and J. P. Romano. A circular block-resampling procedure for stationary data. In R. LePage and L. Billard, editors, <em>Exploring the Limits of Bootstrap</em>, pages 263–270. Wiley, 1992.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-kendall1954" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id25">24</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id26">25</a><span class="fn-bracket">]</span></span>
 <p>M. G. Kendall. Note on bias in the estimation of autocorrelation. <em>Biometrika</em>, 41(3/4):403–404, 1954. <a class="reference external" href="https://doi.org/10.2307/2332720">doi:10.2307/2332720</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-cliff1993" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id26">25</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id27">26</a><span class="fn-bracket">]</span></span>
 <p>N. Cliff. Dominance statistics: ordinal analyses to answer ordinal questions. <em>Psychological Bulletin</em>, 114(3):494–509, 1993. <a class="reference external" href="https://doi.org/10.1037/0033-2909.114.3.494">doi:10.1037/0033-2909.114.3.494</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-bretherton1999" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id27">26</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id28">27</a><span class="fn-bracket">]</span></span>
 <p>C. S. Bretherton, M. Widmann, V. P. Dymnikov, J. M. Wallace, and I. Bladé. The effective number of spatial degrees of freedom of a time-varying field. <em>Journal of Climate</em>, 12(7):1990–2009, 1999. <a class="reference external" href="https://doi.org/10.1175/1520-0442(1999)012&lt;1990:TENOSD&gt;2.0.CO;2">doi:10.1175/1520-0442(1999)012&lt;1990:TENOSD&gt;2.0.CO;2</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-granger1969" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id28">27</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id29">28</a><span class="fn-bracket">]</span></span>
 <p>C. W. J. Granger. Investigating causal relations by econometric models and cross-spectral methods. <em>Econometrica</em>, 37(3):424–438, 1969. <a class="reference external" href="https://doi.org/10.2307/1912791">doi:10.2307/1912791</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-bowman2025" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id29">28</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id30">29</a><span class="fn-bracket">]</span></span>
 <p>D. Bowman, A. Malach, and PE1 Experiment Team. Visualizing cyclical variations in seismoacoustic activity using circular spectrograms. Seismological Society of America Annual Meeting, poster, 2025. URL: <a class="reference external" href="https://seismosoc.secure-platform.com/a/solicitations/40/sessiongallery/1330/application/12512">https://seismosoc.secure-platform.com/a/solicitations/40/sessiongallery/1330/application/12512</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-fisher1993" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id30">29</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id31">30</a><span class="fn-bracket">]</span></span>
 <p>N. I. Fisher. <em>Statistical Analysis of Circular Data</em>. Cambridge University Press, 1993. <a class="reference external" href="https://doi.org/10.1017/CBO9780511564345">doi:10.1017/CBO9780511564345</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-mardiajupp2000" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id31">30</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id32">31</a><span class="fn-bracket">]</span></span>
 <p>K. V. Mardia and P. E. Jupp. <em>Directional Statistics</em>. Wiley, 2000. <a class="reference external" href="https://doi.org/10.1002/9780470316979">doi:10.1002/9780470316979</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-zar2010" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id32">31</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id33">32</a><span class="fn-bracket">]</span></span>
 <p>J. H. Zar. <em>Biostatistical Analysis</em>. Pearson Prentice Hall, 5 edition, 2010.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-watsonwilliams1956" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id33">32</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id34">33</a><span class="fn-bracket">]</span></span>
 <p>G. S. Watson and E. J. Williams. On the construction of significance tests on the circle and the sphere. <em>Biometrika</em>, 43(3/4):344–352, 1956. <a class="reference external" href="https://doi.org/10.2307/2332913">doi:10.2307/2332913</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-mardia1976" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id34">33</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id35">34</a><span class="fn-bracket">]</span></span>
 <p>K. V. Mardia. Linear-circular correlation coefficients and rhythmometry. <em>Biometrika</em>, 63(2):403–405, 1976. <a class="reference external" href="https://doi.org/10.1093/biomet/63.2.403">doi:10.1093/biomet/63.2.403</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-jammalamadakasengupta2001" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id35">34</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id36">35</a><span class="fn-bracket">]</span></span>
 <p>S. R. Jammalamadaka and A. SenGupta. <em>Topics in Circular Statistics</em>. World Scientific, 2001. <a class="reference external" href="https://doi.org/10.1142/4031">doi:10.1142/4031</a>.</p>
 </aside>
 </aside>
@@ -737,7 +758,7 @@ everything with everything. Remove the seasonal part first
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 17:39.
+      <span class="lastupdated">Last updated on 2026-12-14 17:58.
       </span></p>
   </div>
 

@@ -4260,15 +4260,33 @@ dict (<code class="docutils literal notranslate"><span class="pre">slope_per_day
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa.robust_trend">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa.</span></span><span class="sig-name descname"><span class="pre">robust_trend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'1D'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">harmonics</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('365.25D',)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">steps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.345</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prewhiten</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">agg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'median'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.tsa.robust_trend" title="Link to this definition"></a></dt>
-<dd><p>Robust linear trend with seasonal terms and known steps (Huber 1964).</p>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa.</span></span><span class="sig-name descname"><span class="pre">robust_trend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'1D'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">harmonics</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('365.25D',)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">steps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.345</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prewhiten</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">agg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'median'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">slope_changes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">recoveries</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.tsa.robust_trend" title="Link to this definition"></a></dt>
+<dd><p>Robust linear trend with seasonal terms, known steps, slope changes and
+post-event recoveries (Huber 1964).</p>
 <p>Fits, on the <em>freq</em> aggregates of <em>s</em> (<em>agg</em>), y(t) = a + b·t
-+ Σ_P [c_P cos(2πt/P) + d_P sin(2πt/P)] + Σ_s e_s·1(t ≥ s) by a Huber
++ Σ_P [c_P cos(2πt/P) + d_P sin(2πt/P)] + Σ_s e_s·1(t ≥ s)
++ Σ_h b_h·(t − h)·1(t ≥ h) + Σ_r g_r·R(t − r) by a Huber
 M-estimator (<em>c</em> = 1.345: 95 % efficiency for Gaussian noise; outliers
 such as earthquakes or glitches are downweighted, not removed). <em>harmonics</em>:
 periods (pandas offsets) of the sinusoids, e.g. <code class="docutils literal notranslate"><span class="pre">(&quot;365.25D&quot;,</span> <span class="pre">&quot;182.625D&quot;)</span></code>
 or <code class="docutils literal notranslate"><span class="pre">(&quot;1D&quot;,)</span></code> with hourly <em>freq</em>; <em>steps</em>: dates of known level changes
-(instrument change, re-installation). <em>log</em>: fit log10 of the values.</p>
+(instrument change, re-installation); <em>slope_changes</em>: dates where the
+slope changes by b_h (hinges; the slope after is b + b_h). <em>log</em>: fit
+log10 of the values.</p>
+<p><em>recoveries</em>: post-event healing, items <code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">(time,</span> <span class="pre">kind)</span></code> or
+<code class="docutils literal notranslate"><span class="pre">(time,</span> <span class="pre">kind,</span> <span class="pre">tau)</span></code>; R = 1 at the event, decaying to 0:
+<code class="docutils literal notranslate"><span class="pre">&quot;exp&quot;</span></code>, e^{−Δt/τ}; <code class="docutils literal notranslate"><span class="pre">&quot;log&quot;</span></code>, [E1(Δt/τmax) − E1(Δt/τmin)] /
+ln(τmax/τmin) (Snieder et al. 2017), <em>tau</em> = (τmin, τmax). A recovery
+is the transient part of a drop: add the date to <em>steps</em> for a permanent
+part (drop = step + recovery amplitude). τ (days) fixed, or searched
+(None; log: (τmin, None), τmin default one <em>freq</em> step) on a log grid from
+one <em>freq</em> step to 3 × the record, by coordinate descent on the Huber loss.
+Interval of a searched τ: robust likelihood ratio 2 ΔL · mean ψ′ / mean ψ²
+(Schrader &amp; Hettmansperger 1980), divided by the HAC/iid variance ratio
+of the recovery amplitude (autocorrelation), below χ²₁(95 %) = 3.84; NaN
+bound: open at the grid end. <code class="docutils literal notranslate"><span class="pre">ci_lo</span></code>/<code class="docutils literal notranslate"><span class="pre">ci_hi</span></code> of the other terms are
+conditional on τ (coverage ≈ 80 % for the step and slope in simulations);
+<code class="docutils literal notranslate"><span class="pre">ci_lo_tau</span></code>/<code class="docutils literal notranslate"><span class="pre">ci_hi_tau</span></code>: their union over the τ interval (use these).</p>
 <p>Standard errors: sandwich covariance of the M-estimator with a long-run
 variance of the scores ψ(r/σ)·x: Bartlett kernel (Newey &amp; West 1987) after
 AR(1) prewhitening of the scores (<em>prewhiten</em>, Andrews &amp; Monahan 1992);
@@ -4281,13 +4299,17 @@ simulations: see the guide).</p>
 A harmonic needs a record longer than its period (error otherwise).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>dict <code class="docutils literal notranslate"><span class="pre">slope_per_day</span></code> (per year: <code class="docutils literal notranslate"><span class="pre">×</span> <span class="pre">365.25</span></code>), <code class="docutils literal notranslate"><span class="pre">ci95</span></code>,
-<code class="docutils literal notranslate"><span class="pre">se</span></code>, <code class="docutils literal notranslate"><span class="pre">p</span></code> (slope = 0), <code class="docutils literal notranslate"><span class="pre">n</span></code>, <code class="docutils literal notranslate"><span class="pre">lags</span></code>, <code class="docutils literal notranslate"><span class="pre">rho</span></code> (prewhitening
-coefficient), <code class="docutils literal notranslate"><span class="pre">scale</span></code>, <code class="docutils literal notranslate"><span class="pre">coef</span></code>
-(DataFrame: <code class="docutils literal notranslate"><span class="pre">estimate</span></code>, <code class="docutils literal notranslate"><span class="pre">se</span></code>, <code class="docutils literal notranslate"><span class="pre">ci_lo</span></code>, <code class="docutils literal notranslate"><span class="pre">ci_hi</span></code>, <code class="docutils literal notranslate"><span class="pre">p</span></code> per term),
-<code class="docutils literal notranslate"><span class="pre">fit</span></code> (DataFrame: <code class="docutils literal notranslate"><span class="pre">observed</span></code>, <code class="docutils literal notranslate"><span class="pre">trend</span></code> (a + b·t), <code class="docutils literal notranslate"><span class="pre">seasonal</span></code>,
-<code class="docutils literal notranslate"><span class="pre">steps</span></code>, <code class="docutils literal notranslate"><span class="pre">fitted</span></code>, <code class="docutils literal notranslate"><span class="pre">resid</span></code>, <code class="docutils literal notranslate"><span class="pre">weight</span></code>: Huber weight, &lt; 1 for
-downweighted values).</p>
+<dd class="field-odd"><p>dict <code class="docutils literal notranslate"><span class="pre">slope_per_day</span></code> (per year: <code class="docutils literal notranslate"><span class="pre">×</span> <span class="pre">365.25</span></code>; before any slope
+change), <code class="docutils literal notranslate"><span class="pre">ci95</span></code>, <code class="docutils literal notranslate"><span class="pre">se</span></code>, <code class="docutils literal notranslate"><span class="pre">p</span></code> (slope = 0), <code class="docutils literal notranslate"><span class="pre">n</span></code>, <code class="docutils literal notranslate"><span class="pre">lags</span></code>, <code class="docutils literal notranslate"><span class="pre">rho</span></code>
+(prewhitening coefficient), <code class="docutils literal notranslate"><span class="pre">scale</span></code>, <code class="docutils literal notranslate"><span class="pre">coef</span></code>
+(DataFrame: <code class="docutils literal notranslate"><span class="pre">estimate</span></code>, <code class="docutils literal notranslate"><span class="pre">se</span></code>, <code class="docutils literal notranslate"><span class="pre">ci_lo</span></code>, <code class="docutils literal notranslate"><span class="pre">ci_hi</span></code>, <code class="docutils literal notranslate"><span class="pre">p</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ci_lo_tau</span></code>, <code class="docutils literal notranslate"><span class="pre">ci_hi_tau</span></code> per term), <code class="docutils literal notranslate"><span class="pre">recoveries</span></code> (DataFrame per recovery: <code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">kind</span></code>, <code class="docutils literal notranslate"><span class="pre">tau</span></code>
+(exp τ, log τmax), <code class="docutils literal notranslate"><span class="pre">tau_min</span></code>, <code class="docutils literal notranslate"><span class="pre">tau_lo</span></code>, <code class="docutils literal notranslate"><span class="pre">tau_hi</span></code>, <code class="docutils literal notranslate"><span class="pre">at_edge</span></code>,
+<code class="docutils literal notranslate"><span class="pre">corr_slope</span></code>: correlation of the amplitude and slope estimates;
+warnings at the grid edge, <a href="#id25"><span class="problematic" id="id26">|corr|</span></a> &gt; 0.9, log τmax ≥ record),
+<code class="docutils literal notranslate"><span class="pre">fit</span></code> (DataFrame: <code class="docutils literal notranslate"><span class="pre">observed</span></code>, <code class="docutils literal notranslate"><span class="pre">trend</span></code> (a + b·t + slope changes),
+<code class="docutils literal notranslate"><span class="pre">seasonal</span></code>, <code class="docutils literal notranslate"><span class="pre">steps</span></code>, <code class="docutils literal notranslate"><span class="pre">recoveries</span></code>, <code class="docutils literal notranslate"><span class="pre">fitted</span></code>, <code class="docutils literal notranslate"><span class="pre">resid</span></code>,
+<code class="docutils literal notranslate"><span class="pre">weight</span></code>: Huber weight, &lt; 1 for downweighted values).</p>
 </dd>
 </dl>
 </dd></dl>
@@ -5623,7 +5645,7 @@ first of several arguments (<code class="docutils literal notranslate"><span cla
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 17:39.
+      <span class="lastupdated">Last updated on 2026-12-14 17:58.
       </span></p>
   </div>
 

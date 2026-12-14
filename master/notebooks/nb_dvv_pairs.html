@@ -378,29 +378,27 @@ Attributes:
 </section>
 <section id="4-·-Removing-the-seasonal-signal,-pair-by-pair">
 <h2>4 · Removing the seasonal signal, pair by pair<a class="headerlink" href="#4-·-Removing-the-seasonal-signal,-pair-by-pair" title="Link to this heading"></a></h2>
-<p>For each pair, a least-squares fit of a trend and an annual sine, <span class="math notranslate nohighlight">\(dv/v(t) = a + b\,t + c \sin(2\pi t / 1\,\mathrm{yr}) + d \cos(2\pi t / 1\,\mathrm{yr})\)</span>, then the residual. The amplitude <span class="math notranslate nohighlight">\(\sqrt{c^2+d^2}\)</span> and the phase of each pair show whether the seasonal signal is the same everywhere.</p>
+<p>For each pair, <code class="docutils literal notranslate"><span class="pre">robust_trend</span></code> (:mod:<code class="docutils literal notranslate"><span class="pre">msnoise.core.tsa</span></code>) fits a trend and an annual sine, <span class="math notranslate nohighlight">\(dv/v(t) = a + b\,t + c \cos(2\pi t / 1\,\mathrm{yr}) + d \sin(2\pi t / 1\,\mathrm{yr})\)</span>, with a Huber estimator (outliers downweighted) and intervals robust to autocorrelation (30-day stacks are strongly autocorrelated: an ordinary least-squares interval would be far too narrow). The amplitude <span class="math notranslate nohighlight">\(\sqrt{c^2+d^2}\)</span> and the phase of each pair show whether the seasonal signal is the same
+everywhere; the residual is what the model leaves.</p>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
 </pre></div>
 </div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">seasonal_fit</span><span class="p">(</span><span class="n">series</span><span class="p">):</span>
-    <span class="n">s</span> <span class="o">=</span> <span class="n">series</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
-    <span class="n">t</span> <span class="o">=</span> <span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">index</span> <span class="o">-</span> <span class="n">s</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">days</span><span class="o">.</span><span class="n">values</span> <span class="o">/</span> <span class="mf">365.25</span>
-    <span class="n">G</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">ones_like</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">t</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">t</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">t</span><span class="p">)])</span>
-    <span class="n">coef</span><span class="p">,</span> <span class="o">*</span><span class="n">_</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">lstsq</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">rcond</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
-    <span class="n">tt</span> <span class="o">=</span> <span class="p">(</span><span class="n">series</span><span class="o">.</span><span class="n">index</span> <span class="o">-</span> <span class="n">s</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">days</span><span class="o">.</span><span class="n">values</span> <span class="o">/</span> <span class="mf">365.25</span>
-    <span class="n">model</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">ones_like</span><span class="p">(</span><span class="n">tt</span><span class="p">),</span> <span class="n">tt</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">tt</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">tt</span><span class="p">)])</span> <span class="o">@</span> <span class="n">coef</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">series</span><span class="o">.</span><span class="n">index</span><span class="p">),</span> <span class="n">coef</span>
-
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.core.tsa</span><span class="w"> </span><span class="kn">import</span> <span class="n">robust_trend</span>
 
 <span class="n">p30</span> <span class="o">=</span> <span class="n">r3</span><span class="o">.</span><span class="n">get_dvv_pairs</span><span class="p">(</span><span class="s2">"CC"</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"30D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">))</span>
-<span class="n">fits</span><span class="p">,</span> <span class="n">resid</span><span class="p">,</span> <span class="n">rows</span> <span class="o">=</span> <span class="p">{},</span> <span class="p">{},</span> <span class="p">[]</span>
+<span class="n">resid</span><span class="p">,</span> <span class="n">rows</span> <span class="o">=</span> <span class="p">{},</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">p30</span><span class="p">[</span><span class="s2">"pair"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">:</span>
     <span class="n">s</span> <span class="o">=</span> <span class="n">p30</span><span class="p">[</span><span class="s2">"dvv"</span><span class="p">]</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">pair</span><span class="o">=</span><span class="n">p</span><span class="p">)</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span>
-    <span class="n">model</span><span class="p">,</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span> <span class="o">=</span> <span class="n">seasonal_fit</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
-    <span class="n">fits</span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">p</span><span class="p">)],</span> <span class="n">resid</span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">p</span><span class="p">)]</span> <span class="o">=</span> <span class="n">model</span><span class="p">,</span> <span class="n">s</span> <span class="o">-</span> <span class="n">model</span>
-    <span class="n">peak</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arctan2</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">d</span><span class="p">))</span> <span class="o">%</span> <span class="mi">360</span><span class="p">)</span> <span class="o">/</span> <span class="mi">360</span> <span class="o">*</span> <span class="mf">365.25</span>     <span class="c1"># days after the first sample</span>
+    <span class="n">fit</span> <span class="o">=</span> <span class="n">robust_trend</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">harmonics</span><span class="o">=</span><span class="p">(</span><span class="s2">"365.25D"</span><span class="p">,))</span>
+    <span class="n">resid</span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">p</span><span class="p">)]</span> <span class="o">=</span> <span class="n">fit</span><span class="p">[</span><span class="s2">"fit"</span><span class="p">][</span><span class="s2">"resid"</span><span class="p">]</span>
+    <span class="n">co</span> <span class="o">=</span> <span class="n">fit</span><span class="p">[</span><span class="s2">"coef"</span><span class="p">][</span><span class="s2">"estimate"</span><span class="p">]</span>
+    <span class="n">c</span><span class="p">,</span> <span class="n">d</span> <span class="o">=</span> <span class="n">co</span><span class="p">[</span><span class="s2">"cos 365.25D"</span><span class="p">],</span> <span class="n">co</span><span class="p">[</span><span class="s2">"sin 365.25D"</span><span class="p">]</span>
+    <span class="n">peak</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arctan2</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">c</span><span class="p">))</span> <span class="o">%</span> <span class="mi">360</span><span class="p">)</span> <span class="o">/</span> <span class="mi">360</span> <span class="o">*</span> <span class="mf">365.25</span>     <span class="c1"># days after the first sample</span>
+    <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="p">(</span><span class="n">x</span> <span class="o">*</span> <span class="mf">365.25</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">fit</span><span class="p">[</span><span class="s2">"ci95"</span><span class="p">])</span>
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"pair"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">p</span><span class="p">),</span> <span class="s2">"distance (km)"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">r3</span><span class="o">.</span><span class="n">get_distance</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">p</span><span class="p">)),</span> <span class="mi">1</span><span class="p">),</span>
+                 <span class="s2">"trend (%/yr)"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">fit</span><span class="p">[</span><span class="s2">"slope_per_day"</span><span class="p">]</span> <span class="o">*</span> <span class="mf">365.25</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
+                 <span class="s2">"trend 95 %"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">lo</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">hi</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
                  <span class="s2">"annual amplitude (%)"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">d</span><span class="p">)),</span> <span class="mi">3</span><span class="p">),</span>
                  <span class="s2">"peak (day of record year)"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">peak</span><span class="p">)})</span>
 <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"distance (km)"</span><span class="p">)</span>
@@ -432,6 +430,8 @@ Attributes:
       <th></th>
       <th>pair</th>
       <th>distance (km)</th>
+      <th>trend (%/yr)</th>
+      <th>trend 95 %</th>
       <th>annual amplitude (%)</th>
       <th>peak (day of record year)</th>
     </tr>
@@ -441,13 +441,17 @@ Attributes:
       <th>1</th>
       <td>NC.LDH.--:NC.LME.02</td>
       <td>3.0</td>
-      <td>0.097</td>
-      <td>191</td>
+      <td>-0.009</td>
+      <td>-0.026 to 0.007</td>
+      <td>0.100</td>
+      <td>190</td>
     </tr>
     <tr>
       <th>2</th>
       <td>NC.LDH.--:NC.LRR.--</td>
       <td>6.1</td>
+      <td>-0.007</td>
+      <td>-0.024 to 0.010</td>
       <td>0.031</td>
       <td>261</td>
     </tr>
@@ -455,29 +459,37 @@ Attributes:
       <th>0</th>
       <td>NC.LDH.--:NC.LEL.--</td>
       <td>7.6</td>
+      <td>0.007</td>
+      <td>-0.005 to 0.020</td>
       <td>0.034</td>
-      <td>273</td>
+      <td>269</td>
     </tr>
     <tr>
       <th>4</th>
       <td>NC.LEL.--:NC.LRR.--</td>
       <td>8.8</td>
-      <td>0.033</td>
-      <td>31</td>
+      <td>-0.008</td>
+      <td>-0.028 to 0.012</td>
+      <td>0.031</td>
+      <td>27</td>
     </tr>
     <tr>
       <th>5</th>
       <td>NC.LME.02:NC.LRR.--</td>
       <td>9.0</td>
-      <td>0.077</td>
-      <td>239</td>
+      <td>0.020</td>
+      <td>-0.008 to 0.048</td>
+      <td>0.079</td>
+      <td>241</td>
     </tr>
     <tr>
       <th>3</th>
       <td>NC.LEL.--:NC.LME.02</td>
       <td>9.4</td>
+      <td>-0.006</td>
+      <td>-0.030 to 0.018</td>
       <td>0.017</td>
-      <td>273</td>
+      <td>275</td>
     </tr>
   </tbody>
 </table>
@@ -495,7 +507,7 @@ Attributes:
 <span class="n">a1</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">ylabel</span><span class="o">=</span><span class="s2">"dv/v (%)"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"0.3–0.7 Hz, 30-day stacks: pairs (grey) and median (black)"</span><span class="p">)</span>
 <span class="n">a2</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">resid</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"0.75"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.6</span><span class="p">)</span>
 <span class="n">a2</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">resid</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">color</span><span class="o">=</span><span class="s2">"C3"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.5</span><span class="p">)</span>
-<span class="n">a2</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">ylabel</span><span class="o">=</span><span class="s2">"residual (%)"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"after removing a trend and an annual sine per pair"</span><span class="p">)</span>
+<span class="n">a2</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">ylabel</span><span class="o">=</span><span class="s2">"residual (%)"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"after removing a robust trend and an annual sine per pair"</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="p">(</span><span class="n">a1</span><span class="p">,</span> <span class="n">a2</span><span class="p">):</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="s2">"2014-08-24"</span><span class="p">),</span> <span class="n">color</span><span class="o">=</span><span class="s2">"k"</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">"--"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
@@ -634,7 +646,7 @@ LRR   -0.093
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 17:39.
+      <span class="lastupdated">Last updated on 2026-12-14 17:58.
       </span></p>
   </div>
 
