@@ -326,11 +326,12 @@ def _run_means(s, by, warn=True):
 
 def _welch_anova(vals):
     """Welch (1951) one-way ANOVA for unequal variances: (F, p); NaN when a
-    group has fewer than two values or no spread."""
+    group has fewer than ten values (its variance is then too uncertain: the
+    test becomes very liberal) or no spread."""
     from scipy import stats
     n = np.array([len(v) for v in vals], float)
     var = np.array([np.var(v, ddof=1) if len(v) > 1 else np.nan for v in vals])
-    if np.any(n < 2) or not np.all(var > 0):
+    if np.any(n < 10) or not np.all(var > 0):
         return np.nan, np.nan
     k = len(vals)
     w = n / var
@@ -357,7 +358,8 @@ def group_test(s, by="weekday", freq="auto", agg="median"):
     or days of the year need several years (warning below two). Runs of
     unequal length (weekend 2 days, weekdays 5) give run means of unequal
     variance: ANOVA and Kruskal–Wallis are then somewhat liberal; Welch's
-    ANOVA (``p_welch``, Welch 1951) is not. Returns a dict: ``n``,
+    ANOVA (``p_welch``, Welch 1951) is not, given at least ten run means per
+    group (NaN otherwise: months, weeks, days of the year of a few years). Returns a dict: ``n``,
     ``n_groups``, ``F``, ``p_anova``, ``F_welch``, ``p_welch``, ``eta2`` (share
     of the variance between groups), ``H``, ``p_kruskal``, ``epsilon2`` (rank
     effect size, Tomczak & Tomczak 2014 after Kelley 1935), all on the run

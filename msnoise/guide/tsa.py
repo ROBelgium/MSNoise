@@ -259,7 +259,7 @@ Statistics: is the difference real?
   values within a run share the persistence of the series, run means much
   less. Runs of unequal length (weekends of 2 days, weekdays of 5) have
   unequal variances: Welch's ANOVA :footcite:p:`Welch1951` (``p_welch``) is
-  then the safer test. Month groups of a few years hold few values each:
+  then the safer test (given at least ten values per group). Month groups of a few years hold few values each:
   Kruskal–Wallis is then conservative. Months, weeks or days of the year need
   several years (warning below two): a seasonal effect is only convincing
   when it repeats from year to year. Days of the year (366 groups of a few
@@ -285,53 +285,55 @@ autoregressive noise (AR(1), lag-1 correlation φ of the daily or hourly
 values, no effect): the share of false detections at p < 0.05 (nominal 5 %)
 or the share of 95 % intervals containing the truth (nominal 95 %).
 
-.. list-table:: Calibration on AR(1) noise (φ = 0 / 0.5 / 0.8)
+.. list-table:: Calibration on AR(1) noise (φ = 0 / 0.5 / 0.8 unless stated)
    :header-rows: 1
-   :widths: 40 30 30
+   :widths: 36 38 26
 
    * - Method (setting)
      - Result
      - Simulation
-   * - ``group_test`` month, Kruskal–Wallis
-     - false 2.7 / 0.7 / 1.3 %
-     - 3 years daily, 150 runs
-   * - ``group_test`` week / doy
-     - false 2.7 / 1.3 / 2.7 % / 2.7 / 4.7 / 12 %
-     - 3 years daily, 150 runs
-   * - ``group_test`` weekend / weekday
-     - false 3.3 / 0 / 0 % / 1.3 / 2.0 / 0 %
-     - 3 years daily, 150 runs
-   * - ``group_test`` daynight (φ = 0 / 0.5 / 0.9 hourly)
-     - false 2.7 / 4.0 / 0 %
-     - 120 days hourly, 150 runs
+   * - ``group_test`` month / week / doy, Kruskal–Wallis
+     - false 1.4 / 1.6 / 3.0 %; 1.4 / 1.6 / 3.4 %; 1.6 / 5.4 / 14 %
+     - 3 years daily, 500 runs
+   * - ``group_test`` weekend, Kruskal–Wallis / Welch
+     - false 4.4 / 1.4 / 0 %; 4.0 / 0.8 / 0 %
+     - 3 years daily, 500 runs
+   * - ``group_test`` weekday, Kruskal–Wallis
+     - false 5.0 / 0.6 / 0 %
+     - 3 years daily, 500 runs
+   * - ``group_test`` daynight (φ = 0 / 0.5 / 0.9 hourly), KW / Welch
+     - false 5.8 / 4.0 / 0 %; 6.4 / 4.4 / 0 %
+     - 120 days hourly, 500 runs
    * - ``compare_periods`` interval / Mann–Whitney
-     - covers 97 / 96 / 98 %; false 4.5 / 6.5 / 2.0 %
+     - covers 99 / 99.5 / 97.5 %; false 1.0 / 1.5 / 2.5 %
      - 70 + 70 days, 200 runs
    * - ``trend`` (Theil–Sen, Mann–Kendall)
-     - covers 94 / 94 / 89 %; false 5.8 / 5.8 / 9 %
-     - 200 days, 400 runs
-   * - ``robust_trend`` (Huber, with a season and a step)
-     - false 4.7 / 4.0 / 4.3 % (5.3 % at φ = 0.95; 1 % with 30 % gaps)
-     - 2 years daily, 300 runs
+     - covers 95 / 97 / 94.7 %; false 5.0 / 2.7 / 4.7 %
+     - 200 days, 300 runs
+   * - ``robust_trend`` (Huber, annual sinusoid and a step)
+     - false 4.5 / 3.0 / 5.0 % (4.5 % at φ = 0.95; 1.5 / 1.0 % with 30 % gaps at φ = 0.5 / 0.8)
+     - 2 years daily, 200 runs
    * - ``change_points`` (≥ 1 false break)
-     - 0.5 / 8.5 / 10.5 %
-     - 1 year daily
+     - 3.8 / 8.0 / 11.8 %
+     - 1 year daily, 400 runs
    * - ``circ_group_test`` month / week / doy
-     - false 7.3 / 6.0 / 4.0 % / 4.7 / 3.3 / 6.0 % / 4.0 / 9.3 / 16 %
-     - 3 years daily, 150 runs
+     - false 4.7 / 7.3 / 5.3 %; 4.7 / 6.7 / 6.0 %; 3.3 / 9.3 / 16.7 %
+     - 3 years daily, spread 30°, 150 runs
    * - ``circ_compare_periods`` interval / Watson–Williams
-     - covers 95 / 93 / 95 %; false 4.5 / 6.5 / 2.5 %
-     - 70 + 70 days, 200 runs
-   * - ``circ_trend`` interval (φ = 0 / 0.8)
-     - covers 97 / 100 %
-     - 400 days, 60 runs
+     - covers 99 / 98.5 / 94.5 %; false 1.0 / 1.5 / 3.5 %
+     - 70 + 70 days, spread 30°, 200 runs
+   * - ``circ_trend`` interval
+     - covers 100 / 97 / 96 %
+     - 400 days, spread 30°, no rotation, 100 runs
    * - ``circ_change_points`` (≥ 1 false break)
-     - 0.5 / 7.5 / 12 %
-     - 1 year daily
+     - 2.2 / 9.0 / 14.8 %
+     - 1 year daily, spread 30°, 400 runs
 
-Interleaved groups (weekdays, weekends, day and night) are conservative for
-persistent series: slow changes cancel in their contrasts. Persistent series
-(φ ≳ 0.8) give extra breaks and, for Theil–Sen, somewhat too many trends.
+The Monte Carlo uncertainty of a rate near 5 % is about ± 1 % (500 runs) to
+± 2 % (100–200 runs). Days of the year are liberal for persistent series:
+prefer weeks or months. Breaks are candidates: persistent series give
+extra ones. Interleaved groups (weekdays, weekends, day and night) are
+conservative for persistent series: slow changes cancel in their contrasts.
 Relative changes (%) need positive values: for dB or dv/v use differences
 (``relative=False``).
 

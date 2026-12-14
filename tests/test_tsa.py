@@ -397,7 +397,8 @@ def test_robust_trend_matches_statsmodels():
 def test_welch_anova_and_runs_split_at_gaps():
     from scipy import stats
     rng = np.random.default_rng(23)
-    vals = [rng.normal(0, 1, 12), rng.normal(0.5, 3, 20), rng.normal(0, 0.5, 8)]
+    vals = [rng.normal(0, 1, 12), rng.normal(0.5, 3, 20), rng.normal(0, 0.5, 10)]
+    assert np.isnan(tsa._welch_anova([rng.normal(size=9), rng.normal(size=30)])[0])
     F, p = tsa._welch_anova(vals)
     ref = stats.f_oneway(*vals, equal_var=False)
     assert F == pytest.approx(ref.statistic) and p == pytest.approx(ref.pvalue)
