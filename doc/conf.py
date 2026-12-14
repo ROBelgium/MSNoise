@@ -445,7 +445,7 @@ copybutton_prompt_text = r"\$ |>>> |\.\.\. "
 copybutton_prompt_is_regexp = True
 copybutton_only_copy_prompt_lines = False
 
-html_js_files = ['theme-auto.js', 'section-colour.js', 'versions.js', 'a11y.js']
+html_js_files = ['theme-auto.js', 'versions.js', 'a11y.js']
 
 # linkcheck (weekly CI job .github/workflows/linkcheck.yml)
 linkcheck_timeout = 20
@@ -458,7 +458,7 @@ toc_object_entries = False
 
 html_css_files = [
     'my-styles.css',
-    'vivid.css',     # colours: one per part of the docs (section-colour.js)
+    'vivid.css',     # colours: one per part of the docs (_page_part below)
 ]
 
 # Add any paths that contain custom static files (such as style sheets) here,
@@ -763,7 +763,44 @@ def _group_params(app, what, name, obj, options, lines):
             lines[i] = m.group(1) + m.group(2).replace(", ", ",\u200b") + line[m.end(2):]
 
 
+# ── Part of the docs of each page (vivid.css colours) ────────────────────────
+# The sidebar captions of the root toctrees, in order, name the parts; a page
+# belongs to the part whose toctree includes it (directly or below). Written
+# at build time into the breadcrumbs and into <html data-part> (a one-line
+# script in <head>, before the first paint: no flash of the default colour).
+_PARTS = ["start", "workflows", "results", "methods", "recipes",
+          "reference", "development"]
+
+
+def _part_map(env, root):
+    from sphinx import addnodes
+    parts = {}
+    tree = env.get_doctree(root)
+    caps = [n for n in tree.findall(addnodes.toctree) if n.get("caption")]
+    for slug, node in zip(_PARTS, caps):
+        todo = [d for _, d in node["entries"] if d in env.all_docs]
+        while todo:
+            doc = todo.pop()
+            if doc in parts:
+                continue
+            parts[doc] = (slug, node["caption"])
+            todo.extend(env.toctree_includes.get(doc, []))
+    return parts
+
+
+def _page_part(app, pagename, templatename, context, doctree):
+    env = app.env
+    key = (id(env), len(env.all_docs))
+    if getattr(app, "_msnoise_parts_key", None) != key:
+        app._msnoise_parts = _part_map(env, app.config.root_doc)
+        app._msnoise_parts_key = key
+    slug, caption = app._msnoise_parts.get(pagename, (None, None))
+    context["msnoise_part"] = slug
+    context["msnoise_part_caption"] = caption
+
+
 def setup(app):
+    app.connect("html-page-context", _page_part)
     app.add_directive("msnoise-params", _ParamsDirective)
     app.add_directive("msnoise-flow", _FlowDirective)
     app.add_directive("msnoise-checks", _ChecksDirective)
