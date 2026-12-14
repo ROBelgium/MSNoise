@@ -114,6 +114,11 @@ Available get_* methods
      - ``cc`` (+ filter, ± stack) or ``psd``
      - H/V (diffuse field) from the autocorrelations or the PSDs: estimators,
        hours of the day, transient rejection (:mod:`msnoise.core.hvsr`)
+   * - ``get_window_power``
+     - ``cc`` (+ filter, ``keep_all``) or ``psd``
+     - Power of every window per component (AC zero lag, PSD band power), for
+       quality control: :func:`~msnoise.core.qc.flag_windows`,
+       :func:`~msnoise.core.qc.daily_summary` (:mod:`msnoise.core.qc`)
 
 Reading raw CC outputs (pre-stack)
 ------------------------------------
