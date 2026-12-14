@@ -154,8 +154,8 @@ p.config_set("amplitude.1.amp_compute_stats", "N")
 p.run("utils", "create-jobs", "amplitude", "--date-range", START, END)
 p.run("stats", "compute-amplitude")
 os.chdir(p.project_dir)
-r = MSNoiseResult.from_ids(p.db, amplitude=1)
-rsam = r.get_rsam("CI.JRC2..BHZ", "1-5", window="10min").to_series().rename("RSAM 1-5 Hz (counts)")
+amp = MSNoiseResult.from_ids(p.db, amplitude=1)
+rsam = amp.get_rsam("CI.JRC2..BHZ", "1-5", window="10min").to_series().rename("RSAM 1-5 Hz (counts)")
 EV = {"2019-07-04 17:33": "M6.4", "2019-07-06 03:19": "M7.1"}
 
 # %% [markdown]

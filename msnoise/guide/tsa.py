@@ -34,15 +34,29 @@ Getting a series
 
 .. code-block:: python
 
+    from msnoise.core.db import connect
+    from msnoise.results import MSNoiseResult
     from msnoise.core import tsa
     from msnoise.plots import tsa as tp
-    from msnoise.plots.psd_rms import load_rms
 
-    rms = load_rms(MSNoiseResult.from_ids(db, psd=1, psd_rms=1), ["BE.UCC..HHZ"])
-    s = rms["BE.UCC..HHZ"]["1.0-20.0"]                       # PSD RMS of a band (m)
-    s = r.get_rsam("CI.JRC2..BHZ", "1-5", window="10min")    # RSAM (DataArray: fine too)
-    s = r.get_sara_ratio(A, B, "5-15", window="10min")       # SARA
-    # dv/v: a column of the DataFrame of r.get_dvv(...)
+    db = connect()
+    psd = MSNoiseResult.from_ids(db, psd=1, psd_rms=1)   # psd → psd_rms results
+    amp = MSNoiseResult.from_ids(db, amplitude=1)        # amplitude step results
+    dvv = MSNoiseResult.from_ids(db, preprocess=1, cc=1, filter=1, stack=1, refstack=1,
+                                 mwcs=1, mwcs_dtt=1, mwcs_dtt_dvv=1)   # dv/v results
+
+    # PSD RMS of one band (m): Dataset of the station → DataArray of the band
+    s = psd.get_psd_rms("BE.UCC..HHZ").RMS.sel(bands="1.0-20.0")
+    # RSAM of the 1–5 Hz envelope, 10-min means
+    s = amp.get_rsam("BE.UCC..HHZ", "1-5", window="10min")
+    # SARA: ratio of the 5–15 Hz envelopes of two stations
+    s = amp.get_sara_ratio("BE.UCC..HHZ", "BE.MEM..HHZ", "5-15", window="10min")
+    # dv/v: the mean of a dv/v Dataset (see :doc:`results`)
+    s = dvv.get_dvv(pair_type="CC", components="ZZ", mov_stack=("1D", "1D"))["mean"]
+
+Every function takes a :class:`pandas.Series` or a 1-D
+:class:`xarray.DataArray` along ``times`` (as returned above);
+:func:`~msnoise.core.tsa.as_series` does the conversion.
 
 The times of MSNoise outputs are UTC. Human activity follows local time: the
 plot functions take ``time_zone="Europe/Brussels"`` (an IANA name); for the
