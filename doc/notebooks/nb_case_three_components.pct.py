@@ -306,31 +306,17 @@ summed, without the factor 1/2 of the quadratic mean:
 
 $$H/V(f) = \sqrt{\frac{P_E(f) + P_N(f)}{P_Z(f)}}$$
 
-The PSDs are in dB: they are converted to power first. The unit
-(acceleration) is the same on the three components and cancels in the
-ratio. One ratio per one-hour segment gives a time-frequency map; the mean
-curve is the ratio of the mean powers.
+`get_hvsr` of the `psd` result converts the PSDs (dB) to power before the
+ratio; the unit (acceleration) is the same on the three components and
+cancels. `freq=None` gives one ratio per one-hour segment (a
+time-frequency map); `freq="1D"` the daily ratio of the mean powers.
 """
 
 # %%
 FMIN, FMAX = 0.2, 8.0
-
-
-def hv_psd(sta):
-    P = {c: 10 ** (psds[f"{sta}.HH{c}"] / 10) for c in "ZEN"}
-    common = P["Z"].index.intersection(P["E"].index).intersection(P["N"].index)
-    P = {c: v.loc[common] for c, v in P.items()}
-    hourly = np.sqrt((P["E"] + P["N"]) / P["Z"])
-    mean = np.sqrt((P["E"].mean() + P["N"].mean()) / P["Z"].mean())
-    band = (mean.index >= FMIN) & (mean.index <= FMAX)
-    return hourly.loc[:, band], mean[band]
-
-
-hv_from_psd = {}
 fig, axes = plt.subplots(1, 3, figsize=(13, 4), sharey=True)
 for ax, sta in zip(axes, STATIONS):
-    hourly, mean = hv_psd(sta)
-    hv_from_psd[sta] = mean
+    hourly = psd.get_hvsr(sta, method="psd", freq=None, fmin=FMIN, fmax=FMAX).to_pandas()
     im = ax.pcolormesh(hourly.columns, hourly.index, hourly.values,
                        vmin=0, vmax=4, shading="nearest", rasterized=True)
     log_freq_axis(ax)
@@ -349,12 +335,10 @@ the Green's function at the station, for that component. The H/V ratio is
 then computed from the autocorrelations EE, NN and ZZ, with the same
 formula.
 
-MSNoise stores the autocorrelations with lag 0 in the middle, from
-−`maxlag` to +`maxlag`. An autocorrelation is real and even, so its
-spectrum is real: lag 0 is moved to index 0 before the FFT, and the real
-part is kept. A Bartlett window over the lags keeps the spectrum positive
-(Blackman-Tukey estimate); `maxlag` = 120 s sets the frequency resolution
-to about 1/120 Hz.
+`get_hvsr(method="ac")` takes the power spectra of the autocorrelation
+stacks (real FFT with lag 0 first, Bartlett window over the lags: a
+Blackman-Tukey estimate, :mod:`msnoise.core.hvsr`); `maxlag` = 120 s sets
+the frequency resolution to about 1/120 Hz.
 
 This only holds if the relative amplitudes of Z, E and N survive the
 processing: no whitening, no temporal normalisation, CC (not PCC), linear
@@ -364,34 +348,11 @@ read from filter 2 (0.2 to 8.0 Hz); outside that band the ratio is noise.
 
 # %%
 ac = MSNoiseResult.from_ids(db, preprocess=1, cc=1, filter=2, stack=1)
-fs = float(ac.params.cc.cc_sampling_rate)
-
-
-def ac_spectrum(c, fs, nfft=32 * 1024):
-    """Power spectrum of a two-sided autocorrelation (lag 0 in the middle)."""
-    c = np.nan_to_num(np.asarray(c, dtype=float)) * np.bartlett(len(c))
-    m = len(c) // 2
-    buf = np.zeros(nfft)
-    buf[:len(c) - m] = c[m:]          # lags 0 ... +maxlag
-    buf[nfft - m:] = c[:m]            # lags -maxlag ... -dt, wrapped
-    return np.fft.rfftfreq(nfft, 1 / fs), np.fft.rfft(buf).real
 
 
 def hv_ac(sta, mov_stack):
-    acs = {c: ac.get_ccf(pair=f"{sta}:{sta}", components=c, mov_stack=mov_stack)
-           for c in ("ZZ", "EE", "NN")}
-    times = sorted(set.intersection(*[set(a.times.values) for a in acs.values()]))
-    out = {}
-    for t in times:
-        f, sZ = ac_spectrum(acs["ZZ"].sel(times=t).values, fs)
-        _, sE = ac_spectrum(acs["EE"].sel(times=t).values, fs)
-        _, sN = ac_spectrum(acs["NN"].sel(times=t).values, fs)
-        band = (f >= FMIN) & (f <= FMAX)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            hv = np.sqrt((sE + sN) / sZ)
-        hv[sZ <= 1e-6 * sZ[band].max()] = np.nan
-        out[pd.Timestamp(t)] = pd.Series(hv[band], index=f[band])
-    return pd.DataFrame(out).T
+    return ac.get_hvsr(sta, method="ac", mov_stack=mov_stack, fmin=FMIN,
+                       fmax=FMAX).to_pandas()
 
 
 hv_2h = {sta: hv_ac(sta, ("2h", "2h")) for sta in STATIONS}
@@ -419,17 +380,18 @@ dataset, such periods are excluded before averaging.
 r"""
 ## The two estimates side by side
 
-The mean H/V of each station over the three days, tremor included, from
-the 1-day autocorrelation stacks and from the PSDs.
+The mean H/V of each station over the three days, tremor included: the
+mean of the daily curves, from the 1-day autocorrelation stacks and from
+the PSDs.
 """
 
 # %%
 fig, axes = plt.subplots(1, 3, figsize=(13, 4), sharey=True)
 for ax, sta in zip(axes, STATIONS):
     hv_day = hv_ac(sta, ("1D", "1D"))
+    hv_psd = psd.get_hvsr(sta, method="psd", freq="1D", fmin=FMIN, fmax=FMAX).to_pandas()
     ax.semilogx(hv_day.columns, hv_day.mean(), "k", label="autocorrelations")
-    ax.semilogx(hv_from_psd[sta].index, hv_from_psd[sta].values, "C1",
-                label="PSD ratio")
+    ax.semilogx(hv_psd.columns, hv_psd.mean(), "C1", label="PSD ratio")
     log_freq_axis(ax)
     ax.set_xlim(FMIN, FMAX)
     ax.set_title(sta, loc="left")
