@@ -140,7 +140,7 @@
           <li class="breadcrumb-item"><a href="index.html">Example notebooks</a></li>
       <li class="breadcrumb-item active">Per-pair dv/v: select, group, compare</li>
       <li class="wy-breadcrumbs-aside">
-            <a href="../_sources/notebooks/nb_dvv_pairs.pct.py.txt" rel="nofollow"> View page source</a>
+            <a href="../_sources/notebooks/nb_dvv_pairs.ipynb.txt" rel="nofollow"> View page source</a>
       </li>
   </ul>
   <hr/>
@@ -152,6 +152,10 @@
 <h1>Per-pair dv/v: select, group, compare<a class="headerlink" href="#Per-pair-dv/v:-select,-group,-compare" title="Link to this heading"></a></h1>
 <p>The <code class="docutils literal notranslate"><span class="pre">*_dvv</span></code> steps write the network curve <strong>and</strong> the dv/v of every pair. This notebook works with the pairs: one pair, a close pair against a distant one, removing the seasonal signal pair by pair, and virtual sources (all the pairs of one station).</p>
 <p>Data: the recommended run of Taira &amp; Brenguier (2016), Lassen Volcanic Center, from the MSNoise Reproducible Papers registry: 4 stations (6 pairs, 3–9 km), 2012–2016, three bands, MWCS, stretching and WCT, 5-day and 30-day stacks. The dv/v level is 2.5 MB (<a class="reference external" href="https://doi.org/10.5281/zenodo.25124027">doi:10.5281/zenodo.25124027</a>).</p>
+<div class="admonition note">
+<p class="admonition-title fa fa-exclamation-circle"><strong>Data in this notebook</strong></p>
+<p><strong>Shortcut for this documentation.</strong> The result levels of the paper are read from a mirror (<code class="docutils literal notranslate"><span class="pre">msnoise.demo.data.fetch_doc_data(&quot;mrp&quot;)</span></code>, same sha256 as the originals); outside the documentation <code class="docutils literal notranslate"><span class="pre">MRP().get_paper(...)</span></code> downloads them from the Royal Observatory of Belgium, once. With your own project, read its results with <code class="docutils literal notranslate"><span class="pre">MSNoiseResult.from_ids(...)</span></code> instead (<a class="reference external" href="../results.html">Results</a>).</p>
+</div>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
 </pre></div>
@@ -237,7 +241,7 @@ Attributes:
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_dvv_pairs_3_0.png" src="../_images/notebooks_nb_dvv_pairs_3_0.png" />
+<img alt="../_images/notebooks_nb_dvv_pairs_4_0.png" src="../_images/notebooks_nb_dvv_pairs_4_0.png" />
 </div>
 </div>
 </section>
@@ -361,7 +365,7 @@ Attributes:
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_dvv_pairs_7_0.png" src="../_images/notebooks_nb_dvv_pairs_7_0.png" />
+<img alt="../_images/notebooks_nb_dvv_pairs_8_0.png" src="../_images/notebooks_nb_dvv_pairs_8_0.png" />
 </div>
 </div>
 </section>
@@ -495,7 +499,7 @@ Attributes:
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_dvv_pairs_10_0.png" src="../_images/notebooks_nb_dvv_pairs_10_0.png" />
+<img alt="../_images/notebooks_nb_dvv_pairs_11_0.png" src="../_images/notebooks_nb_dvv_pairs_11_0.png" />
 </div>
 </div>
 </section>
@@ -516,7 +520,7 @@ Attributes:
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_dvv_pairs_12_0.png" src="../_images/notebooks_nb_dvv_pairs_12_0.png" />
+<img alt="../_images/notebooks_nb_dvv_pairs_13_0.png" src="../_images/notebooks_nb_dvv_pairs_13_0.png" />
 </div>
 </div>
 <p>A change in mid-2013 stands out on some panels. The step of each pair (mean of August–September 2013 minus April–May 2013), and its median over the pairs of each station, show which pairs carry it:</p>
@@ -569,7 +573,7 @@ LRR   -0.093
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_dvv_pairs_16_0.png" src="../_images/notebooks_nb_dvv_pairs_16_0.png" />
+<img alt="../_images/notebooks_nb_dvv_pairs_17_0.png" src="../_images/notebooks_nb_dvv_pairs_17_0.png" />
 </div>
 </div>
 <p>The network median with and without the pairs of one station. Without LRR the step is still there (LDH–LEL carries it); without LME it is larger: the pairs that do not drop are those with LME. Either the paths away from LME changed, or LME itself changed in the other direction. The station metadata and the waveforms decide, not the dv/v alone.</p>
@@ -596,7 +600,7 @@ LRR   -0.093
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_dvv_pairs_18_0.png" src="../_images/notebooks_nb_dvv_pairs_18_0.png" />
+<img alt="../_images/notebooks_nb_dvv_pairs_19_0.png" src="../_images/notebooks_nb_dvv_pairs_19_0.png" />
 </div>
 </div>
 </section>
@@ -607,7 +611,7 @@ LRR   -0.093
 <li><p>A change on the pairs of one station only, absent elsewhere, is a station (or local) effect first: compare the station medians before interpreting.</p></li>
 <li><p>The CCFs of one station sorted by distance (a virtual-source gather): <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">plot</span> <span class="pre">distance</span> <span class="pre">--virtual-source</span> <span class="pre">LRR</span></code>.</p></li>
 </ul>
-<p>API: :meth:<code class="docutils literal notranslate"><span class="pre">~msnoise.results.MSNoiseResult.get_dvv_pair</span></code>, :meth:<code class="docutils literal notranslate"><span class="pre">~msnoise.results.MSNoiseResult.get_dvv_pairs</span></code> (<code class="docutils literal notranslate"><span class="pre">pairs=</span></code>, <code class="docutils literal notranslate"><span class="pre">stations=</span></code>), :func:<code class="docutils literal notranslate"><span class="pre">msnoise.results.select_pairs</span></code>, :mod:<code class="docutils literal notranslate"><span class="pre">msnoise.plots.virtual_source</span></code>.</p>
+<p>API: <code class="docutils literal notranslate"><span class="pre">get_dvv_pair</span></code>, <code class="docutils literal notranslate"><span class="pre">get_dvv_pairs</span></code> (<code class="docutils literal notranslate"><span class="pre">pairs=</span></code>, <code class="docutils literal notranslate"><span class="pre">stations=</span></code>), <code class="docutils literal notranslate"><span class="pre">msnoise.results.select_pairs</span></code>, <code class="docutils literal notranslate"><span class="pre">msnoise.plots.virtual_source</span></code>.</p>
 </section>
 </section>
 
@@ -623,7 +627,7 @@ LRR   -0.093
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 09:59.
+      <span class="lastupdated">Last updated on 2026-12-14 10:55.
       </span></p>
   </div>
 

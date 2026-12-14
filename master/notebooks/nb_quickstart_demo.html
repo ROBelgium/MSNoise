@@ -140,7 +140,7 @@
           <li class="breadcrumb-item"><a href="index.html">Example notebooks</a></li>
       <li class="breadcrumb-item active">Quickstart: your first dv/v in 15 minutes</li>
       <li class="wy-breadcrumbs-aside">
-            <a href="../_sources/notebooks/nb_quickstart_demo.pct.py.txt" rel="nofollow"> View page source</a>
+            <a href="../_sources/notebooks/nb_quickstart_demo.ipynb.txt" rel="nofollow"> View page source</a>
       </li>
   </ul>
   <hr/>
@@ -164,6 +164,11 @@
 <section id="1-·-Create-the-project-and-run-the-workflow">
 <h2>1 · Create the project and run the workflow<a class="headerlink" href="#1-·-Create-the-project-and-run-the-workflow" title="Link to this heading"></a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">MSNoiseProject.create</span></code> builds the project exactly as the <code class="docutils literal notranslate"><span class="pre">msnoise</span></code> command line would (<code class="docutils literal notranslate"><span class="pre">db</span> <span class="pre">init</span></code>, <code class="docutils literal notranslate"><span class="pre">datasource</span> <span class="pre">set</span></code>, <code class="docutils literal notranslate"><span class="pre">utils</span> <span class="pre">import-stationxml</span></code>, <code class="docutils literal notranslate"><span class="pre">scan-archive</span></code>, <code class="docutils literal notranslate"><span class="pre">new-jobs</span></code>), and <code class="docutils literal notranslate"><span class="pre">utils</span> <span class="pre">run-workflow</span></code> runs every step until no job is left: preprocessing, cross-correlation, filtering, moving stacks, reference stack, MWCS, dt/t, and the dv/v aggregation.</p>
+<div class="admonition note">
+<p class="admonition-title fa fa-exclamation-circle"><strong>Data in this notebook</strong></p>
+<p><strong>Shortcut for this documentation.</strong> <code class="docutils literal notranslate"><span class="pre">fetch_testdata</span></code> downloads a small prepared archive (miniSEED + responses) from <code class="docutils literal notranslate"><span class="pre">ROBelgium/msnoise-testdata</span></code>, once.</p>
+<p><strong>With your own data.</strong> Point MSNoise at your archive (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">datasource</span> <span class="pre">set</span> <span class="pre">local</span> <span class="pre">--uri</span> <span class="pre">/path/to/SDS</span> <span class="pre">--structure</span> <span class="pre">SDS</span></code>) or at a data centre (<code class="docutils literal notranslate"><span class="pre">--uri</span> <span class="pre">fdsn://https://…</span></code>, FDSN or EIDA), then download the waveforms in bulk (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">download</span></code>) or let the steps stream them: <a class="reference external" href="../getting_started.html">Getting started</a>, <a class="reference external" href="../workflow_000/002c_fdsn_download.html">Bulk waveform download</a>.</p>
+</div>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
 </pre></div>
@@ -252,7 +257,7 @@ All jobs done, none failed.
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_quickstart_demo_4_0.png" src="../_images/notebooks_nb_quickstart_demo_4_0.png" />
+<img alt="../_images/notebooks_nb_quickstart_demo_5_0.png" src="../_images/notebooks_nb_quickstart_demo_5_0.png" />
 </div>
 </div>
 </section>
@@ -296,7 +301,7 @@ All jobs done, none failed.
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_quickstart_demo_6_0.png" src="../_images/notebooks_nb_quickstart_demo_6_0.png" />
+<img alt="../_images/notebooks_nb_quickstart_demo_7_0.png" src="../_images/notebooks_nb_quickstart_demo_7_0.png" />
 </div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -317,10 +322,10 @@ network dv/v over the 3 days: -0.046 % ± 0.100 % (mean ± mean error)
 </ul>
 <p><strong>Next steps:</strong></p>
 <ul class="simple">
-<li><p>:doc:<code class="docutils literal notranslate"><span class="pre">nb_tutorial_preprocessing</span></code>, :doc:<code class="docutils literal notranslate"><span class="pre">nb_tutorial_stacking</span></code>, :doc:<code class="docutils literal notranslate"><span class="pre">nb_tutorial_cc_pcc</span></code> — what each processing choice does;</p></li>
+<li><p><a class="reference external" href="nb_tutorial_preprocessing.html">Preprocessing tutorial</a>, <a class="reference external" href="nb_tutorial_stacking.html">Stacking tutorial</a>, <a class="reference external" href="nb_tutorial_cc_pcc.html">CC and PCC tutorial</a> — what each processing choice does;</p></li>
 <li><p>the <code class="docutils literal notranslate"><span class="pre">nb_unit_*</span></code> benchmarks — one step at a time, on data with a known answer;</p></li>
-<li><p>:doc:<code class="docutils literal notranslate"><span class="pre">nb_case_three_components</span></code> — real data with 3 components, H/V and rotated correlations;</p></li>
-<li><p>:doc:<code class="docutils literal notranslate"><span class="pre">nb_results_plots</span></code> — all the plots, from Python (<code class="docutils literal notranslate"><span class="pre">MSNoiseResult</span></code>).</p></li>
+<li><p><a class="reference external" href="nb_case_three_components.html">Three components</a> — real data with 3 components, H/V and rotated correlations;</p></li>
+<li><p><a class="reference external" href="nb_results_plots.html">Result plots</a> — all the plots, from Python (<code class="docutils literal notranslate"><span class="pre">MSNoiseResult</span></code>).</p></li>
 </ul>
 </section>
 </section>
@@ -337,7 +342,7 @@ network dv/v over the 3 days: -0.046 % ± 0.100 % (mean ± mean error)
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 09:59.
+      <span class="lastupdated">Last updated on 2026-12-14 10:55.
       </span></p>
   </div>
 

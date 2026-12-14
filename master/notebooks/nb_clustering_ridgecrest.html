@@ -140,7 +140,7 @@
           <li class="breadcrumb-item"><a href="index.html">Example notebooks</a></li>
       <li class="breadcrumb-item active">Case study: clustering correlation functions, Ridgecrest 2019</li>
       <li class="wy-breadcrumbs-aside">
-            <a href="../_sources/notebooks/nb_clustering_ridgecrest.pct.py.txt" rel="nofollow"> View page source</a>
+            <a href="../_sources/notebooks/nb_clustering_ridgecrest.ipynb.txt" rel="nofollow"> View page source</a>
       </li>
   </ul>
   <hr/>
@@ -152,7 +152,7 @@
 <h1>Case study: clustering correlation functions, Ridgecrest 2019<a class="headerlink" href="#Case-study:-clustering-correlation-functions,-Ridgecrest-2019" title="Link to this heading"></a></h1>
 <p>Hierarchical clustering groups correlation functions (CCFs) by shape, without a reference period (Yates et al., 2023, <a class="reference external" href="https://doi.org/10.1093/gji/ggac469">https://doi.org/10.1093/gji/ggac469</a>). Here it is applied to the 30-minute window CCFs of one station pair across the 2019 Ridgecrest sequence (M6.4 on July 4, M7.1 on July 6).</p>
 <ul class="simple">
-<li><p><strong>Data:</strong> CI.JRC2 and CI.TOW2 (20 km apart), vertical, 2019-06-20 → 07-20, downloaded from SCEDC.</p></li>
+<li><p><strong>Data:</strong> CI.JRC2 and CI.TOW2 (20 km apart), vertical, 2019-06-20 → 07-20, SCEDC records (from the documentation data, see below).</p></li>
 <li><p><strong>MSNoise:</strong> preprocessing and cross-correlation only, with <code class="docutils literal notranslate"><span class="pre">keep_all</span> <span class="pre">=</span> <span class="pre">Y</span></code> (the CCF of every 30-minute window is kept), 0.5–2 Hz.</p></li>
 <li><p><strong>Clustering:</strong> each window CCF (lags ±30 s) normalised to unit length; Ward linkage on Euclidean distances (<code class="docutils literal notranslate"><span class="pre">scipy.cluster.hierarchy</span></code>).</p></li>
 </ul>
@@ -185,13 +185,18 @@
 </div>
 <section id="1-·-Download-the-data-(cached)">
 <h2>1 · Download the data (cached)<a class="headerlink" href="#1-·-Download-the-data-(cached)" title="Link to this heading"></a></h2>
+<div class="admonition note">
+<p class="admonition-title fa fa-exclamation-circle"><strong>Data in this notebook</strong></p>
+<p><strong>Shortcut for this documentation.</strong> <code class="docutils literal notranslate"><span class="pre">fetch_ridgecrest</span></code> takes these days from the documentation data (<code class="docutils literal notranslate"><span class="pre">msnoise.demo.data.fetch_doc_data</span></code>: a release of <code class="docutils literal notranslate"><span class="pre">ROBelgium/msnoise-testdata</span></code>, sha256-checked, copied from SCEDC), not from the data centre: the pages build quickly, always from the same records. Other days, stations or channels come from SCEDC (<code class="docutils literal notranslate"><span class="pre">source=&quot;fdsn&quot;</span></code> always does).</p>
+<p><strong>With your own data.</strong> Point MSNoise at your archive (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">datasource</span> <span class="pre">set</span> <span class="pre">local</span> <span class="pre">--uri</span> <span class="pre">/path/to/SDS</span> <span class="pre">--structure</span> <span class="pre">SDS</span></code>) or at a data centre (<code class="docutils literal notranslate"><span class="pre">--uri</span> <span class="pre">fdsn://https://…</span></code>, FDSN or EIDA), then download the waveforms in bulk (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">download</span></code>) or let the steps stream them: <a class="reference external" href="../getting_started.html">Getting started</a>, <a class="reference external" href="../workflow_000/002c_fdsn_download.html">Bulk waveform download</a>.</p>
+</div>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
 </pre></div>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">obspy</span><span class="w"> </span><span class="kn">import</span> <span class="n">UTCDateTime</span>
 
-<span class="n">sds</span> <span class="o">=</span> <span class="n">fetch_ridgecrest</span><span class="p">(</span><span class="n">START</span><span class="p">,</span> <span class="n">END</span><span class="p">)</span>   <span class="c1"># SCEDC, cached after the first run</span>
+<span class="n">sds</span> <span class="o">=</span> <span class="n">fetch_ridgecrest</span><span class="p">(</span><span class="n">START</span><span class="p">,</span> <span class="n">END</span><span class="p">)</span>   <span class="c1"># documentation data (SCEDC records), cached</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"archive:"</span><span class="p">,</span> <span class="n">sds</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -201,7 +206,7 @@
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-archive: /home/runner/msnoise_rc_sds
+archive: /home/runner/work/_temp/msnoise_rc_sds
 </pre></div></div>
 </div>
 </section>
@@ -230,7 +235,7 @@ archive: /home/runner/msnoise_rc_sds
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-&#39;2026-12-14 09:32:11 INFO    [cc 3630] start cc\n2026-12-14 09:32:11 INFO    [cc 3630] job cc_1: 2019-06-20, 1 job\n2026-12-14 09:32:11 INFO    [cc 3630] job cc_1: 2019-06-21, 1 job\n2026-12-14 09:32:11 INFO    [cc 3630] job cc_1: 2019-06-22, 1 job\n2026-12-14 09:32:12 INFO    [cc 3630] job cc_1: 2019-06-23, 1 job\n2026-12-14 09:32:12 INFO    [cc 3630] job cc_1: 2019-06-24, 1 job\n2026-12-14 09:32:12 INFO    [cc 3630] job cc_1: 2019-06-25, 1 job\n2026-12-14 09:32:12 INFO    [cc 3630] job cc_1: 2019-06-26, 1 job\n2026-12-14 09:32:13 INFO    [cc 3630] job cc_1: 2019-06-27, 1 job\n2026-12-14 09:32:13 INFO    [cc 3630] job cc_1: 2019-06-28, 1 job\n2026-12-14 09:32:13 INFO    [cc 3630] job cc_1: 2019-06-29, 1 job\n2026-12-14 09:32:13 INFO    [cc 3630] job cc_1: 2019-06-30, 1 job\n2026-12-14 09:32:14 INFO    [cc 3630] job cc_1: 2019-07-01, 1 job\n2026-12-14 09:32:14 INFO    [cc 3630] job cc_1: 2019-07-02, 1 job\n2026-12-14 09:32:14 INFO    [cc 3630] job cc_1: 2019-07-03, 1 job\n2026-12-14 09:32:14 INFO    [cc 3630] job cc_1: 2019-07-04, 1 job\n2026-12-14 09:32:15 INFO    [cc 3630] job cc_1: 2019-07-05, 1 job\n2026-12-14 09:32:15 INFO    [cc 3630] job cc_1: 2019-07-06, 1 job\n2026-12-14 09:32:15 INFO    [cc 3630] job cc_1: 2019-07-07, 1 job\n2026-12-14 09:32:15 INFO    [cc 3630] job cc_1: 2019-07-08, 1 job\n2026-12-14 09:32:15 INFO    [cc 3630] job cc_1: 2019-07-09, 1 job\n2026-12-14 09:32:16 INFO    [cc 3630] job cc_1: 2019-07-10, 1 job\n2026-12-14 09:32:16 INFO    [cc 3630] job cc_1: 2019-07-11, 1 job\n2026-12-14 09:32:16 INFO    [cc 3630] job cc_1: 2019-07-12, 1 job\n2026-12-14 09:32:16 INFO    [cc 3630] job cc_1: 2019-07-13, 1 job\n2026-12-14 09:32:17 INFO    [cc 3630] job cc_1: 2019-07-14, 1 job\n2026-12-14 09:32:17 INFO    [cc 3630] job cc_1: 2019-07-15, 1 job\n2026-12-14 09:32:17 INFO    [cc 3630] job cc_1: 2019-07-16, 1 job\n2026-12-14 09:32:17 INFO    [cc 3630] job cc_1: 2019-07-17, 1 job\n2026-12-14 09:32:18 INFO    [cc 3630] job cc_1: 2019-07-18, 1 job\n2026-12-14 09:32:18 INFO    [cc 3630] job cc_1: 2019-07-19, 1 job\n2026-12-14 09:32:18 INFO    [cc 3630] job cc_1: 2019-07-20, 1 job\n2026-12-14 09:32:18 INFO    [cc 3630] end cc: 31 jobs in 7.5 s\n&#39;
+&#39;2026-12-14 10:40:33 INFO    [cc 3252] start cc\n2026-12-14 10:40:33 INFO    [cc 3252] job cc_1: 2019-06-20, 1 job\n2026-12-14 10:40:34 INFO    [cc 3252] job cc_1: 2019-06-21, 1 job\n2026-12-14 10:40:35 INFO    [cc 3252] job cc_1: 2019-06-22, 1 job\n2026-12-14 10:40:35 INFO    [cc 3252] job cc_1: 2019-06-23, 1 job\n2026-12-14 10:40:35 INFO    [cc 3252] job cc_1: 2019-06-24, 1 job\n2026-12-14 10:40:36 INFO    [cc 3252] job cc_1: 2019-06-25, 1 job\n2026-12-14 10:40:36 INFO    [cc 3252] job cc_1: 2019-06-26, 1 job\n2026-12-14 10:40:36 INFO    [cc 3252] job cc_1: 2019-06-27, 1 job\n2026-12-14 10:40:37 INFO    [cc 3252] job cc_1: 2019-06-28, 1 job\n2026-12-14 10:40:37 INFO    [cc 3252] job cc_1: 2019-06-29, 1 job\n2026-12-14 10:40:37 INFO    [cc 3252] job cc_1: 2019-06-30, 1 job\n2026-12-14 10:40:38 INFO    [cc 3252] job cc_1: 2019-07-01, 1 job\n2026-12-14 10:40:38 INFO    [cc 3252] job cc_1: 2019-07-02, 1 job\n2026-12-14 10:40:39 INFO    [cc 3252] job cc_1: 2019-07-03, 1 job\n2026-12-14 10:40:39 INFO    [cc 3252] job cc_1: 2019-07-04, 1 job\n2026-12-14 10:40:40 INFO    [cc 3252] job cc_1: 2019-07-05, 1 job\n2026-12-14 10:40:40 INFO    [cc 3252] job cc_1: 2019-07-06, 1 job\n2026-12-14 10:40:41 INFO    [cc 3252] job cc_1: 2019-07-07, 1 job\n2026-12-14 10:40:41 INFO    [cc 3252] job cc_1: 2019-07-08, 1 job\n2026-12-14 10:40:42 INFO    [cc 3252] job cc_1: 2019-07-09, 1 job\n2026-12-14 10:40:42 INFO    [cc 3252] job cc_1: 2019-07-10, 1 job\n2026-12-14 10:40:42 INFO    [cc 3252] job cc_1: 2019-07-11, 1 job\n2026-12-14 10:40:43 INFO    [cc 3252] job cc_1: 2019-07-12, 1 job\n2026-12-14 10:40:43 INFO    [cc 3252] job cc_1: 2019-07-13, 1 job\n2026-12-14 10:40:44 INFO    [cc 3252] job cc_1: 2019-07-14, 1 job\n2026-12-14 10:40:44 INFO    [cc 3252] job cc_1: 2019-07-15, 1 job\n2026-12-14 10:40:45 INFO    [cc 3252] job cc_1: 2019-07-16, 1 job\n2026-12-14 10:40:45 INFO    [cc 3252] job cc_1: 2019-07-17, 1 job\n2026-12-14 10:40:45 INFO    [cc 3252] job cc_1: 2019-07-18, 1 job\n2026-12-14 10:40:46 INFO    [cc 3252] job cc_1: 2019-07-19, 1 job\n2026-12-14 10:40:46 INFO    [cc 3252] job cc_1: 2019-07-20, 1 job\n2026-12-14 10:40:47 INFO    [cc 3252] end cc: 31 jobs in 13.5 s\n&#39;
 </pre></div></div>
 </div>
 <div class="nbinput docutils container">
@@ -317,7 +322,7 @@ CI.JRC2.--:CI.TOW2.-- (1488, 4801) windows × lags
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_clustering_ridgecrest_9_0.png" src="../_images/notebooks_nb_clustering_ridgecrest_9_0.png" />
+<img alt="../_images/notebooks_nb_clustering_ridgecrest_10_0.png" src="../_images/notebooks_nb_clustering_ridgecrest_10_0.png" />
 </div>
 </div>
 </section>
@@ -348,7 +353,7 @@ CI.JRC2.--:CI.TOW2.-- (1488, 4801) windows × lags
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_clustering_ridgecrest_11_0.png" src="../_images/notebooks_nb_clustering_ridgecrest_11_0.png" />
+<img alt="../_images/notebooks_nb_clustering_ridgecrest_12_0.png" src="../_images/notebooks_nb_clustering_ridgecrest_12_0.png" />
 </div>
 </div>
 <div class="nbinput docutils container">
@@ -371,7 +376,7 @@ CI.JRC2.--:CI.TOW2.-- (1488, 4801) windows × lags
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_clustering_ridgecrest_12_0.png" src="../_images/notebooks_nb_clustering_ridgecrest_12_0.png" />
+<img alt="../_images/notebooks_nb_clustering_ridgecrest_13_0.png" src="../_images/notebooks_nb_clustering_ridgecrest_13_0.png" />
 </div>
 </div>
 </section>
@@ -407,7 +412,7 @@ CI.JRC2.--:CI.TOW2.-- (1488, 4801) windows × lags
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_clustering_ridgecrest_14_0.png" src="../_images/notebooks_nb_clustering_ridgecrest_14_0.png" />
+<img alt="../_images/notebooks_nb_clustering_ridgecrest_15_0.png" src="../_images/notebooks_nb_clustering_ridgecrest_15_0.png" />
 </div>
 </div>
 </section>
@@ -442,7 +447,7 @@ CI.JRC2.--:CI.TOW2.-- (1488, 4801) windows × lags
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 09:59.
+      <span class="lastupdated">Last updated on 2026-12-14 10:55.
       </span></p>
   </div>
 

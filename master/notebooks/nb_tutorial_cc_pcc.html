@@ -140,7 +140,7 @@
           <li class="breadcrumb-item"><a href="index.html">Example notebooks</a></li>
       <li class="breadcrumb-item active">Tutorial 3: classical correlation (CC) against phase correlation (PCC)</li>
       <li class="wy-breadcrumbs-aside">
-            <a href="../_sources/notebooks/nb_tutorial_cc_pcc.pct.py.txt" rel="nofollow"> View page source</a>
+            <a href="../_sources/notebooks/nb_tutorial_cc_pcc.ipynb.txt" rel="nofollow"> View page source</a>
       </li>
   </ul>
   <hr/>
@@ -368,6 +368,11 @@ PCC                peak at +7 s / peak at −3 s:  73.7
 </tr>
 </tbody>
 </table>
+<div class="admonition note">
+<p class="admonition-title fa fa-exclamation-circle"><strong>Data in this notebook</strong></p>
+<p><strong>Shortcut for this documentation.</strong> <code class="docutils literal notranslate"><span class="pre">fetch_ridgecrest</span></code> takes these days from the documentation data (<code class="docutils literal notranslate"><span class="pre">msnoise.demo.data.fetch_doc_data</span></code>: a release of <code class="docutils literal notranslate"><span class="pre">ROBelgium/msnoise-testdata</span></code>, sha256-checked, copied from SCEDC), not from the data centre: the pages build quickly, always from the same records. Other days, stations or channels come from SCEDC (<code class="docutils literal notranslate"><span class="pre">source=&quot;fdsn&quot;</span></code> always does).</p>
+<p><strong>With your own data.</strong> Point MSNoise at your archive (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">datasource</span> <span class="pre">set</span> <span class="pre">local</span> <span class="pre">--uri</span> <span class="pre">/path/to/SDS</span> <span class="pre">--structure</span> <span class="pre">SDS</span></code>) or at a data centre (<code class="docutils literal notranslate"><span class="pre">--uri</span> <span class="pre">fdsn://https://…</span></code>, FDSN or EIDA), then download the waveforms in bulk (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">download</span></code>) or let the steps stream them: <a class="reference external" href="../getting_started.html">Getting started</a>, <a class="reference external" href="../workflow_000/002c_fdsn_download.html">Bulk waveform download</a>.</p>
+</div>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
 </pre></div>
@@ -378,7 +383,7 @@ PCC                peak at +7 s / peak at −3 s:  73.7
 <span class="n">work</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"MSNOISE_NB_WORK"</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">gettempdir</span><span class="p">(),</span> <span class="s2">"msnoise_nb_ridgecrest"</span><span class="p">))</span>
 <span class="n">STATIONS</span> <span class="o">=</span> <span class="n">RIDGECREST</span>
 <span class="n">DAYS</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="s2">"2019-06-27"</span><span class="p">,</span> <span class="s2">"2019-07-09"</span><span class="p">))</span>
-<span class="n">sds</span> <span class="o">=</span> <span class="n">fetch_ridgecrest</span><span class="p">(</span><span class="n">DAYS</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">DAYS</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>   <span class="c1"># SCEDC, cached after the first run</span>
+<span class="n">sds</span> <span class="o">=</span> <span class="n">fetch_ridgecrest</span><span class="p">(</span><span class="n">DAYS</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">DAYS</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>   <span class="c1"># documentation data (SCEDC records), cached</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.project</span><span class="w"> </span><span class="kn">import</span> <span class="n">MSNoiseProject</span>
 
@@ -408,7 +413,7 @@ PCC                peak at +7 s / peak at −3 s:  73.7
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
- Run complete in 26.9s: 3 ✓  0 ✗  0 skipped
+ Run complete in 44.3s: 3 ✓  0 ✗  0 skipped
 </pre></div></div>
 </div>
 <div class="nbinput docutils container">
@@ -443,7 +448,7 @@ PCC                peak at +7 s / peak at −3 s:  73.7
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_tutorial_cc_pcc_10_0.png" src="../_images/notebooks_nb_tutorial_cc_pcc_10_0.png" />
+<img alt="../_images/notebooks_nb_tutorial_cc_pcc_11_0.png" src="../_images/notebooks_nb_tutorial_cc_pcc_11_0.png" />
 </div>
 </div>
 <p>Grey: before the M6.4; orange: July 4–6; red: aftershocks, from July 7. The same measures as in Tutorial 1: <strong>match</strong> (correlation with the mean of the other pre-event days, ±60 s) and <strong>SNR</strong> (direct-wave window over long lags).</p>
@@ -558,7 +563,7 @@ PCC                peak at +7 s / peak at −3 s:  73.7
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 09:59.
+      <span class="lastupdated">Last updated on 2026-12-14 10:55.
       </span></p>
   </div>
 

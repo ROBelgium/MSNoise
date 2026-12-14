@@ -140,7 +140,7 @@
           <li class="breadcrumb-item"><a href="index.html">Example notebooks</a></li>
       <li class="breadcrumb-item active">Tutorial 2: stacking, and why more windows give a better CCF</li>
       <li class="wy-breadcrumbs-aside">
-            <a href="../_sources/notebooks/nb_tutorial_stacking.pct.py.txt" rel="nofollow"> View page source</a>
+            <a href="../_sources/notebooks/nb_tutorial_stacking.ipynb.txt" rel="nofollow"> View page source</a>
       </li>
   </ul>
   <hr/>
@@ -354,6 +354,11 @@ tfpws  : correlation with truth 0.446 (without the transient 0.848)
 <section id="2-·-Real-records:-how-fast-does-a-CCF-converge?">
 <h2>2 · Real records: how fast does a CCF converge?<a class="headerlink" href="#2-·-Real-records:-how-fast-does-a-CCF-converge?" title="Link to this heading"></a></h2>
 <p>CI.JRC2 and CI.TOW2 (20 km apart), 0.5–2 Hz, 2019-06-20 to 07-03 (before the M6.4): 14 days of 30-minute windows, kept by MSNoise (<code class="docutils literal notranslate"><span class="pre">cc.keep_all</span> <span class="pre">=</span> <span class="pre">Y</span></code>).</p>
+<div class="admonition note">
+<p class="admonition-title fa fa-exclamation-circle"><strong>Data in this notebook</strong></p>
+<p><strong>Shortcut for this documentation.</strong> <code class="docutils literal notranslate"><span class="pre">fetch_ridgecrest</span></code> takes these days from the documentation data (<code class="docutils literal notranslate"><span class="pre">msnoise.demo.data.fetch_doc_data</span></code>: a release of <code class="docutils literal notranslate"><span class="pre">ROBelgium/msnoise-testdata</span></code>, sha256-checked, copied from SCEDC), not from the data centre: the pages build quickly, always from the same records. Other days, stations or channels come from SCEDC (<code class="docutils literal notranslate"><span class="pre">source=&quot;fdsn&quot;</span></code> always does).</p>
+<p><strong>With your own data.</strong> Point MSNoise at your archive (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">datasource</span> <span class="pre">set</span> <span class="pre">local</span> <span class="pre">--uri</span> <span class="pre">/path/to/SDS</span> <span class="pre">--structure</span> <span class="pre">SDS</span></code>) or at a data centre (<code class="docutils literal notranslate"><span class="pre">--uri</span> <span class="pre">fdsn://https://…</span></code>, FDSN or EIDA), then download the waveforms in bulk (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">download</span></code>) or let the steps stream them: <a class="reference external" href="../getting_started.html">Getting started</a>, <a class="reference external" href="../workflow_000/002c_fdsn_download.html">Bulk waveform download</a>.</p>
+</div>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
 </pre></div>
@@ -366,7 +371,7 @@ tfpws  : correlation with truth 0.446 (without the transient 0.848)
 <span class="n">work</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"MSNOISE_NB_WORK"</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">gettempdir</span><span class="p">(),</span> <span class="s2">"msnoise_nb_ridgecrest"</span><span class="p">))</span>
 <span class="n">STATIONS</span> <span class="o">=</span> <span class="n">RIDGECREST</span>
 <span class="n">START</span><span class="p">,</span> <span class="n">END</span> <span class="o">=</span> <span class="s2">"2019-06-20"</span><span class="p">,</span> <span class="s2">"2019-07-03"</span>
-<span class="n">sds</span> <span class="o">=</span> <span class="n">fetch_ridgecrest</span><span class="p">(</span><span class="n">START</span><span class="p">,</span> <span class="n">END</span><span class="p">)</span>   <span class="c1"># SCEDC, cached after the first run</span>
+<span class="n">sds</span> <span class="o">=</span> <span class="n">fetch_ridgecrest</span><span class="p">(</span><span class="n">START</span><span class="p">,</span> <span class="n">END</span><span class="p">)</span>   <span class="c1"># documentation data (SCEDC records), cached</span>
 
 <span class="n">p</span> <span class="o">=</span> <span class="n">MSNoiseProject</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="s2">"tutorial2"</span><span class="p">),</span> <span class="n">sds</span><span class="p">,</span> <span class="n">stations</span><span class="o">=</span><span class="n">STATIONS</span><span class="p">,</span> <span class="n">overwrite</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
                    <span class="n">startdate</span><span class="o">=</span><span class="n">START</span><span class="p">,</span> <span class="n">enddate</span><span class="o">=</span><span class="n">END</span><span class="p">,</span>
@@ -399,7 +404,7 @@ tfpws  : correlation with truth 0.446 (without the transient 0.848)
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
- Run complete in 17.5s: 2 ✓  0 ✗  0 skipped
+ Run complete in 30.5s: 2 ✓  0 ✗  0 skipped
 672 windows of 30 min
 </pre></div></div>
 </div>
@@ -448,7 +453,7 @@ tfpws  : correlation with truth 0.446 (without the transient 0.848)
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_tutorial_stacking_15_0.png" src="../_images/notebooks_nb_tutorial_stacking_15_0.png" />
+<img alt="../_images/notebooks_nb_tutorial_stacking_16_0.png" src="../_images/notebooks_nb_tutorial_stacking_16_0.png" />
 </div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -483,7 +488,7 @@ one 30-min window: SNR 0.27; r = 0.9 × r_ref after 56 windows (1.2 days)
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 09:59.
+      <span class="lastupdated">Last updated on 2026-12-14 10:55.
       </span></p>
   </div>
 

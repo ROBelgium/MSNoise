@@ -140,7 +140,7 @@
           <li class="breadcrumb-item"><a href="index.html">Example notebooks</a></li>
       <li class="breadcrumb-item active">Amplitude: RSAM, DSAR, SARA and noise classes at Ridgecrest 2019</li>
       <li class="wy-breadcrumbs-aside">
-            <a href="../_sources/notebooks/nb_case_amplitude.pct.py.txt" rel="nofollow"> View page source</a>
+            <a href="../_sources/notebooks/nb_case_amplitude.ipynb.txt" rel="nofollow"> View page source</a>
       </li>
   </ul>
   <hr/>
@@ -150,14 +150,19 @@
              
   <section id="Amplitude:-RSAM,-DSAR,-SARA-and-noise-classes-at-Ridgecrest-2019">
 <h1>Amplitude: RSAM, DSAR, SARA and noise classes at Ridgecrest 2019<a class="headerlink" href="#Amplitude:-RSAM,-DSAR,-SARA-and-noise-classes-at-Ridgecrest-2019" title="Link to this heading"></a></h1>
-<p>The <code class="docutils literal notranslate"><span class="pre">amplitude</span></code> step (:mod:<code class="docutils literal notranslate"><span class="pre">msnoise.s22_amplitude_compute</span></code>) on CI.JRC2 and CI.TOW2 (BHZ, 40 Hz), June 25 – July 15, 2019, across the M6.4 of July 4 and the M7.1 of July 6:</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">amplitude</span></code> step (<code class="docutils literal notranslate"><span class="pre">msnoise.s22_amplitude_compute</span></code>) on CI.JRC2 and CI.TOW2 (BHZ, 40 Hz), June 25 – July 15, 2019, across the M6.4 of July 4 and the M7.1 of July 6:</p>
 <ol class="arabic simple">
 <li><p>RSAM and SSAM: the band envelopes, 10-min means;</p></li>
 <li><p>DSAR: the ratio of two bands at one station;</p></li>
 <li><p>SARA: the ratio of one band at two stations;</p></li>
 <li><p>the noise classes of Groos &amp; Ritter (2009) per window and per day.</p></li>
 </ol>
-<p>The amplitude step reads the raw data (40 Hz here): no preprocessing, no cross-correlation. Recipe: :ref:<code class="docutils literal notranslate"><span class="pre">recipe_volcano_amplitude</span></code>.</p>
+<p>The amplitude step reads the raw data (40 Hz here): no preprocessing, no cross-correlation. Recipe: <a class="reference external" href="../how_tos.html#recipe-volcano-amplitude">Follow a volcano (recipe)</a>.</p>
+<div class="admonition note">
+<p class="admonition-title fa fa-exclamation-circle"><strong>Data in this notebook</strong></p>
+<p><strong>Shortcut for this documentation.</strong> <code class="docutils literal notranslate"><span class="pre">fetch_ridgecrest</span></code> takes these days from the documentation data (<code class="docutils literal notranslate"><span class="pre">msnoise.demo.data.fetch_doc_data</span></code>: a release of <code class="docutils literal notranslate"><span class="pre">ROBelgium/msnoise-testdata</span></code>, sha256-checked, copied from SCEDC), not from the data centre: the pages build quickly, always from the same records. Other days, stations or channels come from SCEDC (<code class="docutils literal notranslate"><span class="pre">source=&quot;fdsn&quot;</span></code> always does).</p>
+<p><strong>With your own data.</strong> Point MSNoise at your archive (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">datasource</span> <span class="pre">set</span> <span class="pre">local</span> <span class="pre">--uri</span> <span class="pre">/path/to/SDS</span> <span class="pre">--structure</span> <span class="pre">SDS</span></code>) or at a data centre (<code class="docutils literal notranslate"><span class="pre">--uri</span> <span class="pre">fdsn://https://…</span></code>, FDSN or EIDA), then download the waveforms in bulk (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">download</span></code>) or let the steps stream them: <a class="reference external" href="../getting_started.html">Getting started</a>, <a class="reference external" href="../workflow_000/002c_fdsn_download.html">Bulk waveform download</a>.</p>
+</div>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
 </pre></div>
@@ -178,7 +183,7 @@
 <span class="n">START</span><span class="p">,</span> <span class="n">END</span> <span class="o">=</span> <span class="s2">"2019-06-25"</span><span class="p">,</span> <span class="s2">"2019-07-15"</span>
 <span class="n">EVENTS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"M6.4"</span><span class="p">:</span> <span class="s2">"2019-07-04 17:33"</span><span class="p">,</span> <span class="s2">"M7.1"</span><span class="p">:</span> <span class="s2">"2019-07-06 03:19"</span><span class="p">}</span>
 <span class="n">A</span><span class="p">,</span> <span class="n">B</span> <span class="o">=</span> <span class="s2">"CI.JRC2..BHZ"</span><span class="p">,</span> <span class="s2">"CI.TOW2..BHZ"</span>
-<span class="n">sds</span> <span class="o">=</span> <span class="n">fetch_ridgecrest</span><span class="p">(</span><span class="n">START</span><span class="p">,</span> <span class="n">END</span><span class="p">)</span>   <span class="c1"># SCEDC, cached after the first run</span>
+<span class="n">sds</span> <span class="o">=</span> <span class="n">fetch_ridgecrest</span><span class="p">(</span><span class="n">START</span><span class="p">,</span> <span class="n">END</span><span class="p">)</span>   <span class="c1"># documentation data (SCEDC records), cached</span>
 
 <span class="n">p</span> <span class="o">=</span> <span class="n">MSNoiseProject</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="s2">"amplitude"</span><span class="p">),</span> <span class="n">sds</span><span class="p">,</span> <span class="n">stations</span><span class="o">=</span><span class="n">RIDGECREST</span><span class="p">,</span>
                           <span class="n">overwrite</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">startdate</span><span class="o">=</span><span class="n">START</span><span class="p">,</span> <span class="n">enddate</span><span class="o">=</span><span class="n">END</span><span class="p">)</span>
@@ -220,7 +225,7 @@
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_case_amplitude_3_0.png" src="../_images/notebooks_nb_case_amplitude_3_0.png" />
+<img alt="../_images/notebooks_nb_case_amplitude_4_0.png" src="../_images/notebooks_nb_case_amplitude_4_0.png" />
 </div>
 </div>
 </section>
@@ -246,7 +251,7 @@
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_case_amplitude_5_0.png" src="../_images/notebooks_nb_case_amplitude_5_0.png" />
+<img alt="../_images/notebooks_nb_case_amplitude_6_0.png" src="../_images/notebooks_nb_case_amplitude_6_0.png" />
 </div>
 </div>
 </section>
@@ -271,7 +276,7 @@
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_case_amplitude_7_0.png" src="../_images/notebooks_nb_case_amplitude_7_0.png" />
+<img alt="../_images/notebooks_nb_case_amplitude_8_0.png" src="../_images/notebooks_nb_case_amplitude_8_0.png" />
 </div>
 </div>
 </section>
@@ -299,7 +304,7 @@
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_case_amplitude_9_0.png" src="../_images/notebooks_nb_case_amplitude_9_0.png" />
+<img alt="../_images/notebooks_nb_case_amplitude_10_0.png" src="../_images/notebooks_nb_case_amplitude_10_0.png" />
 </div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -542,7 +547,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 09:59.
+      <span class="lastupdated">Last updated on 2026-12-14 10:55.
       </span></p>
   </div>
 

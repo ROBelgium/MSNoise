@@ -140,7 +140,7 @@
           <li class="breadcrumb-item"><a href="index.html">Example notebooks</a></li>
       <li class="breadcrumb-item active">Case study: three-component records</li>
       <li class="wy-breadcrumbs-aside">
-            <a href="../_sources/notebooks/nb_case_three_components.pct.py.txt" rel="nofollow"> View page source</a>
+            <a href="../_sources/notebooks/nb_case_three_components.ipynb.txt" rel="nofollow"> View page source</a>
       </li>
   </ul>
   <hr/>
@@ -156,6 +156,11 @@
 <li><p><strong>MSNoise:</strong> one project, the whole workflow, then <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">rotate</span></code>. About 4 minutes.</p></li>
 </ul>
 <p>Three days are enough to show the methods, not to interpret the results: the daily and weekly noise cycles, and the stability of H/V, need weeks to months of data.</p>
+<div class="admonition note">
+<p class="admonition-title fa fa-exclamation-circle"><strong>Data in this notebook</strong></p>
+<p><strong>Shortcut for this documentation.</strong> <code class="docutils literal notranslate"><span class="pre">fetch_testdata</span></code> downloads a small prepared archive (miniSEED + responses) from <code class="docutils literal notranslate"><span class="pre">ROBelgium/msnoise-testdata</span></code>, once.</p>
+<p><strong>With your own data.</strong> Point MSNoise at your archive (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">datasource</span> <span class="pre">set</span> <span class="pre">local</span> <span class="pre">--uri</span> <span class="pre">/path/to/SDS</span> <span class="pre">--structure</span> <span class="pre">SDS</span></code>) or at a data centre (<code class="docutils literal notranslate"><span class="pre">--uri</span> <span class="pre">fdsn://https://…</span></code>, FDSN or EIDA), then download the waveforms in bulk (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">download</span></code>) or let the steps stream them: <a class="reference external" href="../getting_started.html">Getting started</a>, <a class="reference external" href="../workflow_000/002c_fdsn_download.html">Bulk waveform download</a>.</p>
+</div>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
 </pre></div>
@@ -311,9 +316,9 @@ Downloading file &#39;3C/resp/PF.FOR.xml&#39; from &#39;https://github.com/ROBel
 ⚠ Single-station autocorrelations ZZ, EE, NN are in components_to_compute_single_station but filter.AC = N: they are not computed, and the stack and reference steps report them missing. [filter_1, cc_1]
     → Set filter.AC = Y, or remove ZZ, EE, NN from components_to_compute_single_station.
 
-2026-12-14 09:31:20 INFO    [cc_rotate 3372] PF.CSS.00:PF.FJS.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
-2026-12-14 09:31:20 INFO    [cc_rotate 3372] PF.CSS.00:PF.FOR.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
-2026-12-14 09:31:20 INFO    [cc_rotate 3372] PF.FJS.00:PF.FOR.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
+2026-12-14 10:47:24 INFO    [cc_rotate 3903] PF.CSS.00:PF.FJS.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
+2026-12-14 10:47:24 INFO    [cc_rotate 3903] PF.CSS.00:PF.FOR.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
+2026-12-14 10:47:24 INFO    [cc_rotate 3903] PF.FJS.00:PF.FOR.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
 </pre></div></div>
 </div>
 </section>
@@ -333,7 +338,7 @@ Downloading file &#39;3C/resp/PF.FOR.xml&#39; from &#39;https://github.com/ROBel
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_case_three_components_5_0.png" src="../_images/notebooks_nb_case_three_components_5_0.png" />
+<img alt="../_images/notebooks_nb_case_three_components_6_0.png" src="../_images/notebooks_nb_case_three_components_6_0.png" />
 </div>
 </div>
 <p>From Python, <code class="docutils literal notranslate"><span class="pre">get_psd</span></code> of the <code class="docutils literal notranslate"><span class="pre">psd</span></code> result returns one Dataset per day, with dimensions <code class="docutils literal notranslate"><span class="pre">times</span></code> (the segments) and <code class="docutils literal notranslate"><span class="pre">periods</span></code> (s). Here the median PSD of the three components of each station.</p>
@@ -379,7 +384,7 @@ Downloading file &#39;3C/resp/PF.FOR.xml&#39; from &#39;https://github.com/ROBel
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_case_three_components_7_0.png" src="../_images/notebooks_nb_case_three_components_7_0.png" />
+<img alt="../_images/notebooks_nb_case_three_components_8_0.png" src="../_images/notebooks_nb_case_three_components_8_0.png" />
 </div>
 </div>
 <p>The horizontals are 5 to 10 dB above the vertical above 0.2 Hz at the three stations. Below 0.1 Hz, the HHN channel of FJS is about 30 dB above its HHE channel: a sensor problem (tilt or a mass off centre) on that component, which matters for any use of FJS at long periods.</p>
@@ -401,7 +406,7 @@ Downloading file &#39;3C/resp/PF.FOR.xml&#39; from &#39;https://github.com/ROBel
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_case_three_components_10_0.png" src="../_images/notebooks_nb_case_three_components_10_0.png" />
+<img alt="../_images/notebooks_nb_case_three_components_11_0.png" src="../_images/notebooks_nb_case_three_components_11_0.png" />
 </div>
 </div>
 <p>The same functions are in <code class="docutils literal notranslate"><span class="pre">msnoise.plots.psd_rms</span></code>. <code class="docutils literal notranslate"><span class="pre">load_rms</span></code> returns one DataFrame per channel (index: UTC times, columns: the bands). A table of the median and the 5th and 95th percentiles per channel shows at once which station is the noisiest.</p>
@@ -564,14 +569,14 @@ bands: [np.str_(&#39;0.1-1.0&#39;), np.str_(&#39;1.0-4.0&#39;), np.str_(&#39;4.0
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_case_three_components_14_0.png" src="../_images/notebooks_nb_case_three_components_14_0.png" />
+<img alt="../_images/notebooks_nb_case_three_components_15_0.png" src="../_images/notebooks_nb_case_three_components_15_0.png" />
 </div>
 </div>
 <div class="nboutput nblast docutils container">
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_case_three_components_14_1.png" src="../_images/notebooks_nb_case_three_components_14_1.png" />
+<img alt="../_images/notebooks_nb_case_three_components_15_1.png" src="../_images/notebooks_nb_case_three_components_15_1.png" />
 </div>
 </div>
 </section>
@@ -619,14 +624,14 @@ bands: [np.str_(&#39;0.1-1.0&#39;), np.str_(&#39;1.0-4.0&#39;), np.str_(&#39;4.0
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-&lt;matplotlib.colorbar.Colorbar at 0x7101f1059400&gt;
+&lt;matplotlib.colorbar.Colorbar at 0x7e37cc94fcb0&gt;
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_case_three_components_16_1.png" src="../_images/notebooks_nb_case_three_components_16_1.png" />
+<img alt="../_images/notebooks_nb_case_three_components_17_1.png" src="../_images/notebooks_nb_case_three_components_17_1.png" />
 </div>
 </div>
 </section>
@@ -690,14 +695,14 @@ bands: [np.str_(&#39;0.1-1.0&#39;), np.str_(&#39;1.0-4.0&#39;), np.str_(&#39;4.0
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-&lt;matplotlib.colorbar.Colorbar at 0x7101efdac6e0&gt;
+&lt;matplotlib.colorbar.Colorbar at 0x7e37cc548ec0&gt;
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_case_three_components_18_1.png" src="../_images/notebooks_nb_case_three_components_18_1.png" />
+<img alt="../_images/notebooks_nb_case_three_components_19_1.png" src="../_images/notebooks_nb_case_three_components_19_1.png" />
 </div>
 </div>
 <p>The two maps show the same pattern. H/V is stable outside the tremor, and changes during it, above 1 Hz: the tremor comes from one direction and one source, and the wavefield is no longer diffuse. The diffuse-field definition of H/V does not hold there, whatever the method. On a longer dataset, such periods are excluded before averaging.</p>
@@ -730,7 +735,7 @@ bands: [np.str_(&#39;0.1-1.0&#39;), np.str_(&#39;1.0-4.0&#39;), np.str_(&#39;4.0
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_case_three_components_21_0.png" src="../_images/notebooks_nb_case_three_components_21_0.png" />
+<img alt="../_images/notebooks_nb_case_three_components_22_0.png" src="../_images/notebooks_nb_case_three_components_22_0.png" />
 </div>
 </div>
 </section>
@@ -778,7 +783,7 @@ PF.FJS.00:PF.FOR.00: 3.6 km
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_case_three_components_23_1.png" src="../_images/notebooks_nb_case_three_components_23_1.png" />
+<img alt="../_images/notebooks_nb_case_three_components_24_1.png" src="../_images/notebooks_nb_case_three_components_24_1.png" />
 </div>
 </div>
 </section>
@@ -817,7 +822,7 @@ PF.FJS.00:PF.FOR.00: 3.6 km
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_case_three_components_25_0.png" src="../_images/notebooks_nb_case_three_components_25_0.png" />
+<img alt="../_images/notebooks_nb_case_three_components_26_0.png" src="../_images/notebooks_nb_case_three_components_26_0.png" />
 </div>
 </div>
 </section>
@@ -853,7 +858,7 @@ PF.FJS.00:PF.FOR.00: 3.6 km
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 09:59.
+      <span class="lastupdated">Last updated on 2026-12-14 10:55.
       </span></p>
   </div>
 

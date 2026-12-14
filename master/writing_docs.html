@@ -330,10 +330,26 @@ branches of a marked decision or loop.</p>
 <h2>Building<a class="headerlink" href="#building" title="Link to this heading"></a></h2>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>doc/requirements.txt
 <span class="nb">cd</span><span class="w"> </span>doc
-sphinx-build<span class="w"> </span>-b<span class="w"> </span>html<span class="w"> </span>-D<span class="w"> </span><span class="nv">nbsphinx_execute</span><span class="o">=</span>never<span class="w"> </span>.<span class="w"> </span>.build/html<span class="w">   </span><span class="c1"># fast</span>
-sphinx-build<span class="w"> </span>-b<span class="w"> </span>html<span class="w"> </span>.<span class="w"> </span>.build/html<span class="w">                              </span><span class="c1"># runs the notebooks</span>
+sphinx-build<span class="w"> </span>-b<span class="w"> </span>html<span class="w"> </span>-D<span class="w"> </span><span class="nv">nbsphinx_execute</span><span class="o">=</span>never<span class="w"> </span>.<span class="w"> </span>.build/html<span class="w">   </span><span class="c1"># fast, no notebook output</span>
+<span class="c1"># as CI: execute the notebooks (changed ones only, 4 at a time), then render</span>
+python<span class="w"> </span>run_notebooks.py<span class="w"> </span>--store<span class="w"> </span>_outputs<span class="w"> </span>--jobs<span class="w"> </span><span class="m">4</span>
+<span class="nv">MSNOISE_DOC_PREEXECUTED</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>sphinx-build<span class="w"> </span>-b<span class="w"> </span>html<span class="w"> </span>-j<span class="w"> </span>auto<span class="w"> </span>.<span class="w"> </span>.build/html
 </pre></div>
 </div>
+<p>The notebooks take almost all of the build. <code class="docutils literal notranslate"><span class="pre">run_notebooks.py</span></code> executes them
+outside Sphinx, in parallel (each in its own work folder), and keeps the
+executed notebooks in <code class="docutils literal notranslate"><span class="pre">_outputs</span></code>: a notebook runs again only when its source
+changes (or with <code class="docutils literal notranslate"><span class="pre">--force</span></code>). On CI the store is the <code class="docutils literal notranslate"><span class="pre">doc-outputs</span></code> branch:
+pushes re-execute the changed notebooks only, the nightly build re-executes
+all of them with the current code.</p>
+<p>The data of the notebooks come from a release of <code class="docutils literal notranslate"><span class="pre">ROBelgium/msnoise-testdata</span></code>
+(<code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.demo.data.fetch_doc_data()</span></code>: Ridgecrest records, mirrors of MRP
+result levels), not from the data centres: the docs build fast and always
+from the same records. A new data set for a notebook: add it to
+<code class="docutils literal notranslate"><span class="pre">doc_data/build.py</span></code> in <code class="docutils literal notranslate"><span class="pre">msnoise-testdata</span></code>, run its “Doc data release”
+workflow with a new tag, then update <code class="docutils literal notranslate"><span class="pre">DOC_DATA_VERSION</span></code>. Every data
+notebook shows a “Shortcut for this documentation” box: what the shortcut is
+and how to do the same with your own data.</p>
 <p>Pull requests publish a preview at <code class="docutils literal notranslate"><span class="pre">https://docs.msnoise.org/pr-&lt;number&gt;/</span></code>;
 <code class="docutils literal notranslate"><span class="pre">master</span></code> is published at <code class="docutils literal notranslate"><span class="pre">/master/</span></code>, releases at <code class="docutils literal notranslate"><span class="pre">/&lt;tag&gt;/</span></code> and
 <code class="docutils literal notranslate"><span class="pre">/latest/</span></code>.</p>
@@ -352,7 +368,7 @@ sphinx-build<span class="w"> </span>-b<span class="w"> </span>html<span class="w
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 09:59.
+      <span class="lastupdated">Last updated on 2026-12-14 10:55.
       </span></p>
   </div>
 

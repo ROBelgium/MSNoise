@@ -140,7 +140,7 @@
           <li class="breadcrumb-item"><a href="index.html">Example notebooks</a></li>
       <li class="breadcrumb-item active">Time-series analysis: noise levels, RSAM, breaks and cycles</li>
       <li class="wy-breadcrumbs-aside">
-            <a href="../_sources/notebooks/nb_tsa_noise_levels.pct.py.txt" rel="nofollow"> View page source</a>
+            <a href="../_sources/notebooks/nb_tsa_noise_levels.ipynb.txt" rel="nofollow"> View page source</a>
       </li>
   </ul>
   <hr/>
@@ -150,12 +150,12 @@
              
   <section id="Time-series-analysis:-noise-levels,-RSAM,-breaks-and-cycles">
 <h1>Time-series analysis: noise levels, RSAM, breaks and cycles<a class="headerlink" href="#Time-series-analysis:-noise-levels,-RSAM,-breaks-and-cycles" title="Link to this heading"></a></h1>
-<p>The tools of :doc:<code class="docutils literal notranslate"><span class="pre">/tsa</span></code> (:mod:<code class="docutils literal notranslate"><span class="pre">msnoise.core.tsa</span></code>, :mod:<code class="docutils literal notranslate"><span class="pre">msnoise.plots.tsa</span></code>) on two series:</p>
+<p>The tools of <a class="reference external" href="../tsa.html">Time-series analysis</a> (<code class="docutils literal notranslate"><span class="pre">msnoise.core.tsa</span></code>, <code class="docutils literal notranslate"><span class="pre">msnoise.plots.tsa</span></code>) on two series:</p>
 <ol class="arabic simple">
 <li><p>a synthetic urban noise level whose truth is known (weekday traffic, a lockdown on 16 March 2020, a holiday, a gap, a small tide): what each tool finds, with numbers;</p></li>
 <li><p>the RSAM (1–5 Hz) of CI.JRC2 around the 2019 Ridgecrest earthquakes (<code class="docutils literal notranslate"><span class="pre">amplitude</span></code> step, raw data): cycles before, aftershocks after.</p></li>
 </ol>
-<p>The functions take any :class:<code class="docutils literal notranslate"><span class="pre">pandas.Series</span></code> with a time index: PSD RMS, RSAM, DSAR, SARA, dv/v.</p>
+<p>The functions take any <code class="docutils literal notranslate"><span class="pre">pandas.Series</span></code> with a time index: PSD RMS, RSAM, DSAR, SARA, dv/v.</p>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
 </pre></div>
@@ -292,7 +292,7 @@ change by hour of day (%), after the lockdown:
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-{&#39;n&#39;: 49, &#39;n_groups&#39;: 2, &#39;F&#39;: 60.947777949776004, &#39;p_anova&#39;: 4.953264181580955e-10, &#39;F_welch&#39;: 59.32985815739303, &#39;p_welch&#39;: 8.48491514618456e-09, &#39;eta2&#39;: 0.5646042846582048, &#39;H&#39;: 35.52159999999995, &#39;p_kruskal&#39;: 2.5223793342022506e-09, &#39;epsilon2&#39;: 0.7400333333333322, &#39;medians&#39;: weekday    1.638624e-09
+{&#39;n&#39;: 49, &#39;n_groups&#39;: 2, &#39;F&#39;: 60.94777794977606, &#39;p_anova&#39;: 4.953264181580896e-10, &#39;F_welch&#39;: 59.32985815739304, &#39;p_welch&#39;: 8.484915146184538e-09, &#39;eta2&#39;: 0.5646042846582048, &#39;H&#39;: 35.52159999999995, &#39;p_kruskal&#39;: 2.5223793342022506e-09, &#39;epsilon2&#39;: 0.7400333333333322, &#39;medians&#39;: weekday    1.638624e-09
 weekend    1.326465e-09
 dtype: float64}
 </pre></div></div>
@@ -578,7 +578,7 @@ dtype: float64}
        start        end  level    n
 0 2020-01-06 2020-03-15  1.990   65
 1 2020-03-16 2020-06-27  1.599  104
-{&#39;slope_per_day&#39;: -2.8568813914637306e-12, &#39;p&#39;: 0.0005861059544049591, &#39;r1&#39;: 0.44747881192007927}
+{&#39;slope_per_day&#39;: -2.8568813914637306e-12, &#39;p&#39;: 0.000586105954404962, &#39;r1&#39;: 0.4474788119200794}
 </pre></div></div>
 </div>
 <div class="nboutput docutils container">
@@ -604,6 +604,11 @@ dtype: float64}
 <section id="2-·-RSAM-at-Ridgecrest,-June-20-–-August-10,-2019">
 <h2>2 · RSAM at Ridgecrest, June 20 – August 10, 2019<a class="headerlink" href="#2-·-RSAM-at-Ridgecrest,-June-20-–-August-10,-2019" title="Link to this heading"></a></h2>
 <p>The 1–5 Hz RSAM of CI.JRC2 (BHZ, 40 Hz), 10-min means, local time (America/Los_Angeles). The <code class="docutils literal notranslate"><span class="pre">amplitude</span></code> step reads the raw data; no cross-correlation. M6.4 on July 4 17:33 UTC, M7.1 on July 6 03:19 UTC.</p>
+<div class="admonition note">
+<p class="admonition-title fa fa-exclamation-circle"><strong>Data in this notebook</strong></p>
+<p><strong>Shortcut for this documentation.</strong> <code class="docutils literal notranslate"><span class="pre">fetch_ridgecrest</span></code> takes these days from the documentation data (<code class="docutils literal notranslate"><span class="pre">msnoise.demo.data.fetch_doc_data</span></code>: a release of <code class="docutils literal notranslate"><span class="pre">ROBelgium/msnoise-testdata</span></code>, sha256-checked, copied from SCEDC), not from the data centre: the pages build quickly, always from the same records. Other days, stations or channels come from SCEDC (<code class="docutils literal notranslate"><span class="pre">source=&quot;fdsn&quot;</span></code> always does).</p>
+<p><strong>With your own data.</strong> Point MSNoise at your archive (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">datasource</span> <span class="pre">set</span> <span class="pre">local</span> <span class="pre">--uri</span> <span class="pre">/path/to/SDS</span> <span class="pre">--structure</span> <span class="pre">SDS</span></code>) or at a data centre (<code class="docutils literal notranslate"><span class="pre">--uri</span> <span class="pre">fdsn://https://…</span></code>, FDSN or EIDA), then download the waveforms in bulk (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">download</span></code>) or let the steps stream them: <a class="reference external" href="../getting_started.html">Getting started</a>, <a class="reference external" href="../workflow_000/002c_fdsn_download.html">Bulk waveform download</a>.</p>
+</div>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
 </pre></div>
@@ -614,7 +619,7 @@ dtype: float64}
 <span class="n">work</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"MSNOISE_NB_WORK"</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">gettempdir</span><span class="p">(),</span> <span class="s2">"msnoise_nb_ridgecrest"</span><span class="p">))</span>
 <span class="n">START</span><span class="p">,</span> <span class="n">END</span> <span class="o">=</span> <span class="s2">"2019-06-20"</span><span class="p">,</span> <span class="s2">"2019-08-10"</span>
 <span class="n">TZ</span> <span class="o">=</span> <span class="s2">"America/Los_Angeles"</span>
-<span class="n">sds</span> <span class="o">=</span> <span class="n">fetch_ridgecrest</span><span class="p">(</span><span class="n">START</span><span class="p">,</span> <span class="n">END</span><span class="p">)</span>                     <span class="c1"># SCEDC, cached after the first run</span>
+<span class="n">sds</span> <span class="o">=</span> <span class="n">fetch_ridgecrest</span><span class="p">(</span><span class="n">START</span><span class="p">,</span> <span class="n">END</span><span class="p">)</span>                     <span class="c1"># documentation data (SCEDC records), cached</span>
 <span class="n">p</span> <span class="o">=</span> <span class="n">MSNoiseProject</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="s2">"tsa"</span><span class="p">),</span> <span class="n">sds</span><span class="p">,</span>
                           <span class="n">stations</span><span class="o">=</span><span class="p">{</span><span class="s2">"CI.JRC2"</span><span class="p">:</span> <span class="n">RIDGECREST</span><span class="p">[</span><span class="s2">"CI.JRC2"</span><span class="p">]},</span> <span class="n">overwrite</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
                           <span class="n">startdate</span><span class="o">=</span><span class="n">START</span><span class="p">,</span> <span class="n">enddate</span><span class="o">=</span><span class="n">END</span><span class="p">)</span>
@@ -644,7 +649,7 @@ dtype: float64}
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_tsa_noise_levels_13_0.png" src="../_images/notebooks_nb_tsa_noise_levels_13_0.png" />
+<img alt="../_images/notebooks_nb_tsa_noise_levels_14_0.png" src="../_images/notebooks_nb_tsa_noise_levels_14_0.png" />
 </div>
 </div>
 <p>Breaks of the daily median (log): the jump of the M6.4 and M7.1 (July 4–6), then the decay as a few steps (a decay is approximated by steps). Before the events, the daily cycle by hour, as violins.</p>
@@ -681,14 +686,14 @@ dtype: float64}
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_tsa_noise_levels_15_1.png" src="../_images/notebooks_nb_tsa_noise_levels_15_1.png" />
+<img alt="../_images/notebooks_nb_tsa_noise_levels_16_1.png" src="../_images/notebooks_nb_tsa_noise_levels_16_1.png" />
 </div>
 </div>
 <div class="nboutput docutils container">
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_tsa_noise_levels_15_2.png" src="../_images/notebooks_nb_tsa_noise_levels_15_2.png" />
+<img alt="../_images/notebooks_nb_tsa_noise_levels_16_2.png" src="../_images/notebooks_nb_tsa_noise_levels_16_2.png" />
 </div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -742,7 +747,7 @@ Freq: 7D
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 09:59.
+      <span class="lastupdated">Last updated on 2026-12-14 10:55.
       </span></p>
   </div>
 
