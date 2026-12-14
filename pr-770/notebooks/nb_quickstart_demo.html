@@ -1,0 +1,391 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quickstart: your first dv/v in 15 minutes &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/nbsphinx-code-cells.css?v=2aa19091" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=35ed74ea" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=30d551ce"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      <script src="../_static/versions.js?v=4dba8bf9"></script>
+      <script src="../_static/a11y.js?v=6303b8b7"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Tutorial 1: from noise records to a correlation function" href="nb_tutorial_preprocessing.html" />
+    <link rel="prev" title="Example notebooks" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            MSNoise
+              <img src="../_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Results</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tsa.html">Time-series analysis of results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Methods and benchmarks</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../choose_dvv_method.html">Which dv/v method?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../result_quality.html">Is my result good?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../methods.html">How dv/v is measured</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../comparison.html">Comparison with MSNoise 1.x</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Example notebooks</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="index.html#tutorials">Tutorials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#benchmarks">Benchmarks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#methods">Methods</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#case-studies">Case studies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#results-and-reproducible-papers">Results and reproducible papers</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Recipes and help</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration parameter reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../core.html">Core modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">Databases and performance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release notes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Example notebooks</a></li>
+      <li class="breadcrumb-item active">Quickstart: your first dv/v in 15 minutes</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/notebooks/nb_quickstart_demo.ipynb.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="Quickstart:-your-first-dv/v-in-15-minutes">
+<h1>Quickstart: your first dv/v in 15 minutes<a class="headerlink" href="#Quickstart:-your-first-dv/v-in-15-minutes" title="Link to this heading"></a></h1>
+<p>This notebook runs the <strong>whole MSNoise workflow</strong> on a small real dataset and shows the two figures every MSNoise user should be able to produce:</p>
+<ol class="arabic simple">
+<li><p>the <strong>cross-correlation function (CCF)</strong> between two stations — the “virtual earthquake” dug out of continuous seismic noise;</p></li>
+<li><p>the <strong>dv/v time series</strong> — the relative velocity change measured from the coda of that CCF.</p></li>
+</ol>
+<ul class="simple">
+<li><p><strong>Data:</strong> the “3C” test dataset: network PF (Piton de la Fournaise volcano observatory, La Réunion), stations CSS, FJS and FOR a few km apart, channels HH? at 20 Hz (the defaults correlate ZZ), 3 days (2014-06-20 to 06-22), with StationXML responses. Downloaded once and cached (~180 MB, <code class="docutils literal notranslate"><span class="pre">msnoise.demo.data.fetch_testdata</span></code>).</p></li>
+<li><p><strong>Config:</strong> all defaults — ZZ correlations, 0.1–1.0 Hz, daily moving stacks, MWCS dv/v. Nothing to tune for a first run.</p></li>
+<li><p><strong>Runtime:</strong> about 5 minutes.</p></li>
+</ul>
+<p>Three days are enough to <em>show</em> the method, not to interpret the result — real monitoring needs months of data. The tutorials and benchmarks listed at the end go much deeper.</p>
+<section id="1-·-Create-the-project-and-run-the-workflow">
+<h2>1 · Create the project and run the workflow<a class="headerlink" href="#1-·-Create-the-project-and-run-the-workflow" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">MSNoiseProject.create</span></code> builds the project exactly as the <code class="docutils literal notranslate"><span class="pre">msnoise</span></code> command line would (<code class="docutils literal notranslate"><span class="pre">db</span> <span class="pre">init</span></code>, <code class="docutils literal notranslate"><span class="pre">datasource</span> <span class="pre">set</span></code>, <code class="docutils literal notranslate"><span class="pre">utils</span> <span class="pre">import-stationxml</span></code>, <code class="docutils literal notranslate"><span class="pre">scan-archive</span></code>, <code class="docutils literal notranslate"><span class="pre">new-jobs</span></code>), and <code class="docutils literal notranslate"><span class="pre">utils</span> <span class="pre">run-workflow</span></code> runs every step until no job is left: preprocessing, cross-correlation, filtering, moving stacks, reference stack, MWCS, dt/t, and the dv/v aggregation.</p>
+<div class="admonition note">
+<p class="admonition-title fa fa-exclamation-circle"><strong>Shortcut for this documentation.</strong> <code class="docutils literal notranslate"><span class="pre">fetch_testdata</span></code> downloads a small prepared archive (miniSEED + responses) from <code class="docutils literal notranslate"><span class="pre">ROBelgium/msnoise-testdata</span></code>, once.</p>
+<p><strong>With your own data.</strong> Point MSNoise at your archive (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">datasource</span> <span class="pre">set</span> <span class="pre">local</span> <span class="pre">--uri</span> <span class="pre">/path/to/SDS</span> <span class="pre">--structure</span> <span class="pre">SDS</span></code>) or at a data centre (<code class="docutils literal notranslate"><span class="pre">--uri</span> <span class="pre">fdsn://https://…</span></code>, FDSN or EIDA), then download the waveforms in bulk (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">download</span></code>) or let the steps stream them: <a class="reference internal" href="../getting_started.html"><span class="doc">Getting started</span></a>, <a class="reference internal" href="../workflow_000/002c_fdsn_download.html"><span class="doc">Bulk waveform download</span></a>.</p>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="o">%</span><span class="k">matplotlib</span> inline
+<span class="kn">import</span><span class="w"> </span><span class="nn">glob</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.project</span><span class="w"> </span><span class="kn">import</span> <span class="n">MSNoiseProject</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.demo.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">fetch_testdata</span>
+
+<span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">"ggplot"</span><span class="p">)</span>
+
+<span class="n">work</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"MSNOISE_NB_WORK"</span><span class="p">,</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">gettempdir</span><span class="p">())</span>
+<span class="n">work</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="s2">"msnoise_nb_quickstart"</span><span class="p">)</span>
+<span class="n">data</span><span class="p">,</span> <span class="n">resp</span> <span class="o">=</span> <span class="n">fetch_testdata</span><span class="p">(</span><span class="s2">"3C"</span><span class="p">)</span>          <span class="c1"># cached after the first run</span>
+
+<span class="n">p</span> <span class="o">=</span> <span class="n">MSNoiseProject</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="s2">"project"</span><span class="p">),</span> <span class="n">data</span><span class="p">,</span> <span class="n">structure</span><span class="o">=</span><span class="s2">"SDS"</span><span class="p">,</span>
+    <span class="n">stationxml</span><span class="o">=</span><span class="nb">sorted</span><span class="p">(</span><span class="n">glob</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="s2">"*.xml"</span><span class="p">))),</span>
+    <span class="n">startdate</span><span class="o">=</span><span class="s2">"2014-06-20"</span><span class="p">,</span> <span class="n">enddate</span><span class="o">=</span><span class="s2">"2014-06-22"</span><span class="p">,</span> <span class="n">overwrite</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="n">p</span><span class="o">.</span><span class="n">run_workflow</span><span class="p">()</span>
+<span class="n">jobs</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>
+<span class="k">assert</span> <span class="s2">"Failed: 0"</span> <span class="ow">in</span> <span class="n">jobs</span><span class="p">,</span> <span class="n">jobs</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"All jobs done, none failed."</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+All jobs done, none failed.
+</pre></div></div>
+</div>
+</section>
+<section id="2-·-The-cross-correlation-function">
+<h2>2 · The cross-correlation function<a class="headerlink" href="#2-·-The-cross-correlation-function" title="Link to this heading"></a></h2>
+<p>Correlating the noise of station A with the noise of station B, day after day, and stacking the daily results gives the <strong>CCF</strong>: the seismic wave that would travel from A to B, reconstructed from ambient noise. The <em>ballistic</em> (direct) wave arrives at about distance / velocity (dashed lines below) on the positive side, its mirror (the wave from B to A) on the negative side. The wiggles after them are the <em>coda</em> — scattered waves, where dv/v is measured.</p>
+<p><code class="docutils literal notranslate"><span class="pre">MSNoiseResult.get_ccf</span></code> reads the stacked CCF from the project’s NetCDF output, as an xarray object with <code class="docutils literal notranslate"><span class="pre">times</span></code> (the stack dates) and <code class="docutils literal notranslate"><span class="pre">taxis</span></code> (the lag) coordinates.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.core.db</span><span class="w"> </span><span class="kn">import</span> <span class="n">connect</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.results</span><span class="w"> </span><span class="kn">import</span> <span class="n">MSNoiseResult</span>
+
+<span class="n">os</span><span class="o">.</span><span class="n">chdir</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">project_dir</span><span class="p">)</span>
+<span class="n">db</span> <span class="o">=</span> <span class="n">connect</span><span class="p">()</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">from_ids</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="n">preprocess</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">cc</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="nb">filter</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">stack</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="n">pair</span> <span class="o">=</span> <span class="s2">"PF.FJS.00:PF.FOR.00"</span>
+<span class="n">ccf</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get_ccf</span><span class="p">(</span><span class="n">pair</span><span class="o">=</span><span class="n">pair</span><span class="p">,</span> <span class="n">components</span><span class="o">=</span><span class="s2">"ZZ"</span><span class="p">,</span> <span class="n">mov_stack</span><span class="o">=</span><span class="p">(</span><span class="s2">"1D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">))</span>
+<span class="n">lag</span> <span class="o">=</span> <span class="n">ccf</span><span class="o">.</span><span class="n">coords</span><span class="p">[</span><span class="s2">"taxis"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
+<span class="n">stack</span> <span class="o">=</span> <span class="n">ccf</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="s2">"times"</span><span class="p">)</span>                 <span class="c1"># average the 3 daily stacks</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">lag</span><span class="p">,</span> <span class="n">stack</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"C0"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.4</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"k"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">":"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">annotate</span><span class="p">(</span><span class="s2">"zero lag"</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">stack</span><span class="o">.</span><span class="n">max</span><span class="p">()),</span> <span class="n">ha</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s2">"bottom"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+
+<span class="n">dist</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get_distance</span><span class="p">(</span><span class="n">pair</span><span class="p">)</span>           <span class="c1"># km</span>
+<span class="n">v</span> <span class="o">=</span> <span class="mf">2.0</span>                                   <span class="c1"># assumed surface-wave velocity, km/s</span>
+<span class="n">t_arr</span> <span class="o">=</span> <span class="n">dist</span> <span class="o">/</span> <span class="n">v</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">t_arr</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"C3"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">"--"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="o">-</span><span class="n">t_arr</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"C3"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">"--"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">annotate</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ballistic wave</span><span class="se">\n</span><span class="s2">≈ </span><span class="si">{</span><span class="n">dist</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> km / </span><span class="si">{</span><span class="n">v</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> km/s = </span><span class="si">{</span><span class="n">t_arr</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> s"</span><span class="p">,</span>
+            <span class="p">(</span><span class="n">t_arr</span><span class="p">,</span> <span class="mf">0.6</span> <span class="o">*</span> <span class="n">stack</span><span class="o">.</span><span class="n">max</span><span class="p">()),</span> <span class="n">ha</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s2">"top"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">9</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"C3"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"lag (s)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"stacked CCF (a.u.)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"CCF </span><span class="si">{</span><span class="n">pair</span><span class="si">}</span><span class="s2"> — 0.1–1.0 Hz, daily stacks averaged"</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"left"</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_quickstart_demo_5_0.png" src="../_images/notebooks_nb_quickstart_demo_5_0.png" />
+</div>
+</div>
+</section>
+<section id="3-·-From-CCF-to-dv/v">
+<h2>3 · From CCF to dv/v<a class="headerlink" href="#3-·-From-CCF-to-dv/v" title="Link to this heading"></a></h2>
+<p>If the medium between A and B gets 1 % slower, the coda of the CCF arrives 1 % later: a delay <span class="math notranslate nohighlight">\(\delta t\)</span> growing linearly with the lag <span class="math notranslate nohighlight">\(t\)</span>. The MWCS step measures that delay in sliding windows of the coda, and the dt/t step fits <code class="docutils literal notranslate"><span class="pre">delay</span> <span class="pre">=</span> <span class="pre">m</span> <span class="pre">·</span> <span class="pre">lag</span></code>: the slope is <span class="math notranslate nohighlight">\(\delta t / t = -dv/v\)</span>. So <strong>dv/v is minus the slope</strong> of delay vs lag.</p>
+<p><code class="docutils literal notranslate"><span class="pre">get_dvv_pairs</span></code> returns the per-pair dv/v (here in %), <code class="docutils literal notranslate"><span class="pre">get_dvv</span></code> the network aggregate.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">dvv_result</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">from_ids</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="n">preprocess</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">cc</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="nb">filter</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">stack</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+                                    <span class="n">refstack</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">mwcs</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">mwcs_dtt</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+                                    <span class="n">mwcs_dtt_dvv</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">MOV</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"1D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">)</span>
+<span class="n">pairs</span> <span class="o">=</span> <span class="n">dvv_result</span><span class="o">.</span><span class="n">get_dvv_pairs</span><span class="p">(</span><span class="s2">"CC"</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span> <span class="n">MOV</span><span class="p">)</span>   <span class="c1"># dims (pair, times)</span>
+<span class="n">net</span> <span class="o">=</span> <span class="n">dvv_result</span><span class="o">.</span><span class="n">get_dvv</span><span class="p">(</span><span class="n">pair_type</span><span class="o">=</span><span class="s2">"CC"</span><span class="p">,</span> <span class="n">components</span><span class="o">=</span><span class="s2">"ZZ"</span><span class="p">,</span> <span class="n">mov_stack</span><span class="o">=</span><span class="n">MOV</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">pr</span> <span class="ow">in</span> <span class="n">pairs</span><span class="o">.</span><span class="n">coords</span><span class="p">[</span><span class="s2">"pair"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">:</span>      <span class="c1"># (p is the project)</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">pairs</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">pair</span><span class="o">=</span><span class="n">pr</span><span class="p">)</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="s2">"times"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">s</span><span class="p">[</span><span class="s2">"dvv"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="s2">"o-"</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">pr</span><span class="p">))</span>
+<span class="n">t</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">net</span><span class="p">[</span><span class="s2">"times"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">errorbar</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">net</span><span class="p">[</span><span class="s2">"mean"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">yerr</span><span class="o">=</span><span class="n">net</span><span class="p">[</span><span class="s2">"mean_err"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">fmt</span><span class="o">=</span><span class="s2">"s-"</span><span class="p">,</span>
+            <span class="n">color</span><span class="o">=</span><span class="s2">"k"</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.6</span><span class="p">,</span> <span class="n">capsize</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"network mean (all pairs)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"k"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">":"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"dv/v (%)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"dv/v from MWCS dt/t — 0.1–1.0 Hz, 1-day moving stacks"</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"left"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">ncol</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">autofmt_xdate</span><span class="p">()</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"network dv/v over the 3 days: </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">net</span><span class="p">[</span><span class="s1">'mean'</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2"> % "</span>
+      <span class="sa">f</span><span class="s2">"± </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">net</span><span class="p">[</span><span class="s1">'mean_err'</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> % (mean ± mean error)"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_quickstart_demo_7_0.png" src="../_images/notebooks_nb_quickstart_demo_7_0.png" />
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+network dv/v over the 3 days: -0.046 % ± 0.100 % (mean ± mean error)
+</pre></div></div>
+</div>
+</section>
+<section id="4-·-How-to-read-this-—-and-what-next">
+<h2>4 · How to read this — and what next<a class="headerlink" href="#4-·-How-to-read-this-—-and-what-next" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Three days</strong> are too short to interpret: the reference is the mean of the same three days, so dv/v stays close to zero by construction, even though an eruption of Piton de la Fournaise started on 2014-06-20. A real signal needs months of data and a reference outside the event.</p></li>
+<li><p>The <strong>error bars</strong> come from the MWCS delay errors propagated through the fit — they are what tells you whether an excursion is real.</p></li>
+<li><p>dv/v = −dt/t: a <strong>negative</strong> dv/v means the medium got <strong>slower</strong> (delays increase with lag).</p></li>
+</ul>
+<p><strong>Next steps:</strong></p>
+<ul class="simple">
+<li><p>:doc:<code class="docutils literal notranslate"><span class="pre">nb_tutorial_preprocessing</span></code>, :doc:<code class="docutils literal notranslate"><span class="pre">nb_tutorial_stacking</span></code>, :doc:<code class="docutils literal notranslate"><span class="pre">nb_tutorial_cc_pcc</span></code> — what each processing choice does;</p></li>
+<li><p>the <code class="docutils literal notranslate"><span class="pre">nb_unit_*</span></code> benchmarks — one step at a time, on data with a known answer;</p></li>
+<li><p>:doc:<code class="docutils literal notranslate"><span class="pre">nb_case_three_components</span></code> — real data with 3 components, H/V and rotated correlations;</p></li>
+<li><p>:doc:<code class="docutils literal notranslate"><span class="pre">nb_results_plots</span></code> — all the plots, from Python (<code class="docutils literal notranslate"><span class="pre">MSNoiseResult</span></code>).</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="Example notebooks" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="nb_tutorial_preprocessing.html" class="btn btn-neutral float-right" title="Tutorial 1: from noise records to a correlation function" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-14 10:12.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>

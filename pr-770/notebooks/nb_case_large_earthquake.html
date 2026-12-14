@@ -1,0 +1,386 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dv/v across a large earthquake: Ridgecrest 2019 &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/nbsphinx-code-cells.css?v=2aa19091" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=35ed74ea" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=30d551ce"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      <script src="../_static/versions.js?v=4dba8bf9"></script>
+      <script src="../_static/a11y.js?v=6303b8b7"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Amplitude: RSAM, DSAR, SARA and noise classes at Ridgecrest 2019" href="nb_case_amplitude.html" />
+    <link rel="prev" title="Case study: three-component records" href="nb_case_three_components.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            MSNoise
+              <img src="../_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Results</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tsa.html">Time-series analysis of results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Methods and benchmarks</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../choose_dvv_method.html">Which dv/v method?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../result_quality.html">Is my result good?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../methods.html">How dv/v is measured</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../comparison.html">Comparison with MSNoise 1.x</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Example notebooks</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="index.html#tutorials">Tutorials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#benchmarks">Benchmarks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#methods">Methods</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html#case-studies">Case studies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#results-and-reproducible-papers">Results and reproducible papers</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Recipes and help</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration parameter reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../core.html">Core modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">Databases and performance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release notes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Example notebooks</a></li>
+      <li class="breadcrumb-item active">dv/v across a large earthquake: Ridgecrest 2019</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/notebooks/nb_case_large_earthquake.ipynb.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="dv/v-across-a-large-earthquake:-Ridgecrest-2019">
+<h1>dv/v across a large earthquake: Ridgecrest 2019<a class="headerlink" href="#dv/v-across-a-large-earthquake:-Ridgecrest-2019" title="Link to this heading"></a></h1>
+<p>The M6.4 of July 4 and the M7.1 of July 6, 2019, recorded at CI.JRC2 and CI.TOW2 (20 km apart, 10–20 km from the rupture), 0.5–2 Hz, June 20 to August 10. After the M7.1 the aftershocks replace the noise as the source of the correlations: the CCFs no longer look like a reference taken before the event, and dv/v against that reference cannot be measured. This notebook shows it, then measures dv/v against a second reference taken after the event.</p>
+<ul class="simple">
+<li><p>One project, two <code class="docutils literal notranslate"><span class="pre">refstack</span></code> config sets: <code class="docutils literal notranslate"><span class="pre">refstack_1</span></code> before the event (June 20 – July 3), <code class="docutils literal notranslate"><span class="pre">refstack_2</span></code> after it (July 21 – August 10). Every dv/v step then runs once per reference (one lineage each).</p></li>
+<li><p>Recipe: :ref:<code class="docutils literal notranslate"><span class="pre">recipe_large_earthquake</span></code>.</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title fa fa-exclamation-circle"><strong>Shortcut for this documentation.</strong> <code class="docutils literal notranslate"><span class="pre">fetch_ridgecrest</span></code> takes these days from the documentation data (<code class="docutils literal notranslate"><span class="pre">msnoise.demo.data.fetch_doc_data</span></code>: a release of <code class="docutils literal notranslate"><span class="pre">ROBelgium/msnoise-testdata</span></code>, sha256-checked, copied from SCEDC), not from the data centre: the pages build quickly, always from the same records. Other days, stations or channels come from SCEDC (<code class="docutils literal notranslate"><span class="pre">source=&quot;fdsn&quot;</span></code> always does).</p>
+<p><strong>With your own data.</strong> Point MSNoise at your archive (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">datasource</span> <span class="pre">set</span> <span class="pre">local</span> <span class="pre">--uri</span> <span class="pre">/path/to/SDS</span> <span class="pre">--structure</span> <span class="pre">SDS</span></code>) or at a data centre (<code class="docutils literal notranslate"><span class="pre">--uri</span> <span class="pre">fdsn://https://…</span></code>, FDSN or EIDA), then download the waveforms in bulk (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">download</span></code>) or let the steps stream them: <a class="reference internal" href="../getting_started.html"><span class="doc">Getting started</span></a>, <a class="reference internal" href="../workflow_000/002c_fdsn_download.html"><span class="doc">Bulk waveform download</span></a>.</p>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.dates</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mdates</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.demo.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">RIDGECREST</span><span class="p">,</span> <span class="n">fetch_ridgecrest</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.project</span><span class="w"> </span><span class="kn">import</span> <span class="n">MSNoiseProject</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">rcParams</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s2">"figure.dpi"</span><span class="p">:</span> <span class="mi">100</span><span class="p">,</span> <span class="s2">"axes.grid"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">"grid.alpha"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">})</span>
+<span class="n">work</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"MSNOISE_NB_WORK"</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">gettempdir</span><span class="p">(),</span> <span class="s2">"msnoise_nb_ridgecrest"</span><span class="p">))</span>
+<span class="n">START</span><span class="p">,</span> <span class="n">END</span> <span class="o">=</span> <span class="s2">"2019-06-20"</span><span class="p">,</span> <span class="s2">"2019-08-10"</span>
+<span class="n">EVENTS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"M6.4"</span><span class="p">:</span> <span class="s2">"2019-07-04 17:33"</span><span class="p">,</span> <span class="s2">"M7.1"</span><span class="p">:</span> <span class="s2">"2019-07-06 03:19"</span><span class="p">}</span>
+<span class="n">sds</span> <span class="o">=</span> <span class="n">fetch_ridgecrest</span><span class="p">(</span><span class="n">START</span><span class="p">,</span> <span class="n">END</span><span class="p">)</span>   <span class="c1"># documentation data (SCEDC records), cached</span>
+
+<span class="n">p</span> <span class="o">=</span> <span class="n">MSNoiseProject</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="s2">"large_earthquake"</span><span class="p">),</span> <span class="n">sds</span><span class="p">,</span> <span class="n">stations</span><span class="o">=</span><span class="n">RIDGECREST</span><span class="p">,</span> <span class="n">overwrite</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                   <span class="n">startdate</span><span class="o">=</span><span class="n">START</span><span class="p">,</span> <span class="n">enddate</span><span class="o">=</span><span class="n">END</span><span class="p">,</span>
+                   <span class="n">config</span><span class="o">=</span><span class="p">{</span><span class="s2">"preprocess.preprocess_components"</span><span class="p">:</span> <span class="s2">"Z"</span><span class="p">,</span>
+                           <span class="s2">"preprocess.remove_response"</span><span class="p">:</span> <span class="s2">"N"</span><span class="p">,</span>
+                           <span class="s2">"cc.components_to_compute"</span><span class="p">:</span> <span class="s2">"ZZ"</span><span class="p">,</span>
+                           <span class="s2">"cc.components_to_compute_single_station"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span>
+                           <span class="s2">"cc.keep_all"</span><span class="p">:</span> <span class="s2">"N"</span><span class="p">,</span>
+                           <span class="s2">"filter.freqmin"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">"filter.freqmax"</span><span class="p">:</span> <span class="mf">2.0</span><span class="p">,</span> <span class="s2">"filter.AC"</span><span class="p">:</span> <span class="s2">"N"</span><span class="p">,</span>
+                           <span class="s2">"stack.mov_stack"</span><span class="p">:</span> <span class="s2">"(('1D','1D'),('5D','1D'))"</span><span class="p">,</span>
+                           <span class="s2">"refstack.ref_begin"</span><span class="p">:</span> <span class="s2">"2019-06-20"</span><span class="p">,</span> <span class="s2">"refstack.ref_end"</span><span class="p">:</span> <span class="s2">"2019-07-03"</span><span class="p">,</span>
+                           <span class="s2">"mwcs.freqmin"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">"mwcs.freqmax"</span><span class="p">:</span> <span class="mf">2.0</span><span class="p">,</span>
+                           <span class="s2">"wavelet.wct_freqmin"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">"wavelet.wct_freqmax"</span><span class="p">:</span> <span class="mf">2.0</span><span class="p">,</span>
+                           <span class="s2">"wavelet_dtt.wct_dtt_freqmin"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">"wavelet_dtt.wct_dtt_freqmax"</span><span class="p">:</span> <span class="mf">2.0</span><span class="p">})</span>
+<span class="c1"># the second reference: a new refstack set, wired like the first one</span>
+<span class="n">p</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"config"</span><span class="p">,</span> <span class="s2">"create-set"</span><span class="p">,</span> <span class="s2">"refstack"</span><span class="p">)</span>
+<span class="n">p</span><span class="o">.</span><span class="n">config_set</span><span class="p">(</span><span class="s2">"refstack.2.ref_begin"</span><span class="p">,</span> <span class="s2">"2019-07-21"</span><span class="p">)</span>
+<span class="n">p</span><span class="o">.</span><span class="n">config_set</span><span class="p">(</span><span class="s2">"refstack.2.ref_end"</span><span class="p">,</span> <span class="s2">"2019-08-10"</span><span class="p">)</span>
+<span class="n">log</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">run_workflow</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">next</span><span class="p">(</span><span class="n">line</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">log</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span> <span class="k">if</span> <span class="s2">"Run complete"</span> <span class="ow">in</span> <span class="n">line</span><span class="p">))</span>
+
+<span class="n">os</span><span class="o">.</span><span class="n">chdir</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">project_dir</span><span class="p">)</span>   <span class="c1"># the output folder is relative to the project</span>
+<span class="n">proj</span> <span class="o">=</span> <span class="n">p</span>   <span class="c1"># create() returns the live project</span>
+<span class="n">PAIR</span><span class="p">,</span> <span class="n">COMP</span> <span class="o">=</span> <span class="s2">"CI.JRC2.--:CI.TOW2.--"</span><span class="p">,</span> <span class="s2">"ZZ"</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">one</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The single value of a result dictionary."""</span>
+    <span class="k">return</span> <span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">values</span><span class="p">()))</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="k">else</span> <span class="n">x</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">ref_name</span><span class="p">(</span><span class="n">res</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">next</span><span class="p">(</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">res</span><span class="o">.</span><span class="n">lineage_names</span> <span class="k">if</span> <span class="n">n</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"refstack"</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">shade</span><span class="p">(</span><span class="n">ax</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">EVENTS</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">color</span><span class="o">=</span><span class="s2">"tab:red"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+ Run complete in 388.3s: 14 ✓  0 ✗  0 skipped
+</pre></div></div>
+</div>
+<section id="1-·-Do-the-stacks-still-look-like-the-reference?">
+<h2>1 · Do the stacks still look like the reference?<a class="headerlink" href="#1-·-Do-the-stacks-still-look-like-the-reference?" title="Link to this heading"></a></h2>
+<p>The correlation of each daily stack with each reference, in the lag window 3–30 s on both sides. Before the event the daily stacks resemble the pre-event reference; after the M7.1 the correlation with both references drops to about zero, then rises towards the post-event reference over the following weeks, and only partly towards the pre-event one.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">stacks</span> <span class="o">=</span> <span class="n">one</span><span class="p">(</span><span class="n">proj</span><span class="o">.</span><span class="n">list</span><span class="p">(</span><span class="s2">"stack"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_ccf</span><span class="p">(</span><span class="n">pair</span><span class="o">=</span><span class="n">PAIR</span><span class="p">,</span> <span class="n">components</span><span class="o">=</span><span class="n">COMP</span><span class="p">,</span> <span class="n">mov_stack</span><span class="o">=</span><span class="p">(</span><span class="s2">"1D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">)))</span>
+<span class="n">lag</span> <span class="o">=</span> <span class="n">stacks</span><span class="o">.</span><span class="n">taxis</span><span class="o">.</span><span class="n">values</span>
+<span class="n">win</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">lag</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">3</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">lag</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">30</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">res</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">proj</span><span class="o">.</span><span class="n">list</span><span class="p">(</span><span class="s2">"refstack"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"tab:blue"</span><span class="p">,</span> <span class="s2">"tab:orange"</span><span class="p">)):</span>
+    <span class="n">ref</span> <span class="o">=</span> <span class="n">one</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">get_ref</span><span class="p">(</span><span class="n">pair</span><span class="o">=</span><span class="n">PAIR</span><span class="p">,</span> <span class="n">components</span><span class="o">=</span><span class="n">COMP</span><span class="p">))</span><span class="o">.</span><span class="n">values</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">corrcoef</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="n">win</span><span class="p">],</span> <span class="n">ref</span><span class="p">[</span><span class="n">win</span><span class="p">])[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+         <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">stacks</span><span class="o">.</span><span class="n">values</span><span class="p">]</span>
+    <span class="n">b</span><span class="p">,</span> <span class="n">e</span> <span class="o">=</span> <span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">refstack</span><span class="o">.</span><span class="n">ref_begin</span><span class="p">,</span> <span class="n">res</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">refstack</span><span class="o">.</span><span class="n">ref_end</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">stacks</span><span class="o">.</span><span class="n">times</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="s2">"o-"</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">c</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">ref_name</span><span class="p">(</span><span class="n">res</span><span class="p">)</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">b</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+<span class="n">shade</span><span class="p">(</span><span class="n">ax</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">ylabel</span><span class="o">=</span><span class="s2">"correlation with the reference"</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">0.3</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">set_major_formatter</span><span class="p">(</span><span class="n">mdates</span><span class="o">.</span><span class="n">DateFormatter</span><span class="p">(</span><span class="s2">"%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">);</span> <span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">();</span> <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_case_large_earthquake_4_0.png" src="../_images/notebooks_nb_case_large_earthquake_4_0.png" />
+</div>
+</div>
+</section>
+<section id="2-·-dv/v-against-each-reference">
+<h2>2 · dv/v against each reference<a class="headerlink" href="#2-·-dv/v-against-each-reference" title="Link to this heading"></a></h2>
+<p>Stretching and the WCT, 5-day moving stacks, against each reference.</p>
+<ul class="simple">
+<li><p><strong>Stretching</strong> returns NaN for most days after the M7.1 against the pre-event reference: the correlation with the stretched reference is below :confval:<code class="docutils literal notranslate"><span class="pre">stretching_dvv.dvv_quality_min</span></code>. That is the right answer: the stacks are not a stretched version of that reference. Against the post-event reference it gives values again once the stacks resemble it (section 1), and shows the slow recovery.</p></li>
+<li><p><strong>The WCT</strong> keeps more days: its phase test (:confval:<code class="docutils literal notranslate"><span class="pre">wavelet_dtt.wct_pmax</span></code>) is passed by the frequencies where some of the noise wavefield survives. In the first weeks its values jump by several 0.1 % from one day to the next: with one pair they are not usable; on a network, read them with <code class="docutils literal notranslate"><span class="pre">n_pairs</span></code> and the error bars.</p></li>
+</ul>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="n">cat</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="p">(</span><span class="s2">"stretching_dvv"</span><span class="p">,</span> <span class="s2">"wavelet_dtt_dvv"</span><span class="p">)):</span>
+    <span class="k">for</span> <span class="n">res</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">proj</span><span class="o">.</span><span class="n">list</span><span class="p">(</span><span class="n">cat</span><span class="p">),</span> <span class="n">key</span><span class="o">=</span><span class="n">ref_name</span><span class="p">),</span> <span class="p">(</span><span class="s2">"tab:blue"</span><span class="p">,</span> <span class="s2">"tab:orange"</span><span class="p">)):</span>
+        <span class="n">dvv</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">get_dvv</span><span class="p">(</span><span class="n">pair_type</span><span class="o">=</span><span class="s2">"CC"</span><span class="p">,</span> <span class="n">components</span><span class="o">=</span><span class="n">COMP</span><span class="p">)</span>
+        <span class="n">ds</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">dvv</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"5D"</span><span class="p">)</span>
+        <span class="n">k</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="k">if</span> <span class="n">ds</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"dvv_unit"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"percent"</span> <span class="k">else</span> <span class="mf">100.0</span>
+        <span class="n">y</span> <span class="o">=</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"mean"</span><span class="p">]</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span> <span class="o">*</span> <span class="n">k</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">y</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="s2">"o-"</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">c</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">ref_name</span><span class="p">(</span><span class="n">res</span><span class="p">))</span>
+        <span class="n">after</span> <span class="o">=</span> <span class="n">y</span><span class="p">[</span><span class="n">y</span><span class="o">.</span><span class="n">index</span> <span class="o">&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">EVENTS</span><span class="p">[</span><span class="s2">"M7.1"</span><span class="p">])]</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">cat</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"_"</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="n">ref_name</span><span class="p">(</span><span class="n">res</span><span class="p">),</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">after</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
+    <span class="n">shade</span><span class="p">(</span><span class="n">ax</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"k"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">ylabel</span><span class="o">=</span><span class="s2">"dv/v (%)"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">cat</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">'_'</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">, 5-day stacks"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">set_major_formatter</span><span class="p">(</span><span class="n">mdates</span><span class="o">.</span><span class="n">DateFormatter</span><span class="p">(</span><span class="s2">"%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">))</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">();</span> <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"method"</span><span class="p">,</span> <span class="s2">"reference"</span><span class="p">,</span> <span class="s2">"days with a value after the M7.1"</span><span class="p">])</span>
+      <span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_case_large_earthquake_6_0.png" src="../_images/notebooks_nb_case_large_earthquake_6_0.png" />
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+    method  reference days with a value after the M7.1
+stretching refstack_1                              14%
+stretching refstack_2                              53%
+   wavelet refstack_1                              81%
+   wavelet refstack_2                              92%
+</pre></div></div>
+</div>
+</section>
+<section id="Reading-the-result">
+<h2>Reading the result<a class="headerlink" href="#Reading-the-result" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>No value is often the right value.</strong> When the stacks no longer match the reference, stretching returns NaN rather than a dv/v that is noise. Read the number of days with a value (and <code class="docutils literal notranslate"><span class="pre">n_pairs</span></code> on a network) with every curve, and check the WCT values right after the event pair by pair.</p></li>
+<li><p><strong>A reference after the event</strong> makes the post-event evolution measurable. Its dv/v is relative to that period: it shows the recovery, not the coseismic drop.</p></li>
+<li><p><strong>The coseismic change</strong> is the offset between the two references, which only means something if the wavefield has returned to its pre-event state (section 1: the correlation with the pre-event reference recovers). At these stations and in this band it does not within a month; a longer record, a lower band or the WCT per frequency (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">dvv</span> <span class="pre">plot</span> <span class="pre">wavelet-dvv</span> <span class="pre">-v</span> <span class="pre">heatmap</span></code>) see more.</p></li>
+<li><p>A rolling reference does not help here: consecutive days after the M7.1 do not correlate in this band either.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="nb_case_three_components.html" class="btn btn-neutral float-left" title="Case study: three-component records" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="nb_case_amplitude.html" class="btn btn-neutral float-right" title="Amplitude: RSAM, DSAR, SARA and noise classes at Ridgecrest 2019" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-14 10:12.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>
