@@ -115,8 +115,8 @@ Check
 - ``msnoise stats plot-amplitude NET.STA.LOC.CHAN``: envelopes, noise classes
   and their daily fractions; ``msnoise stats plot-sara A B --band 5-15``
   (:mod:`msnoise.plots.amplitude`).
-- Worked example: :doc:`/notebooks/nb_case_amplitude` (Ridgecrest 2019, and
-  the classes compared with the SKIENCE 2025 notebook); a reproduced paper:
+- Worked example: :doc:`/notebooks/nb_case_amplitude` (Ridgecrest 2019); a
+  reproduced paper:
   Taisne et al. (2011), SARA of a dike intrusion
   (``2011_Taisne_PitonDeLaFournaise`` in the MSNoise Reproducible Papers).
 
