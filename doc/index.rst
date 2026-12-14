@@ -17,7 +17,8 @@ for directions alike.
    :alt: The MSNoise workflows. msnoise cc: preprocessing, cross-correlation,
          stacks and reference, then MWCS, stretching or wavelet coherence
          to dv/v. msnoise stats: PSD to RMS noise levels, and amplitude
-         (RSAM, DSAR, SARA). All results go to time-series analysis. Click a
+         (RSAM, DSAR, SARA). The results go to time-series analysis; the PSDs
+         and the autocorrelations also give H/V spectral ratios. Click a
          box to open its page.
 
    digraph workflow {
@@ -50,11 +51,14 @@ for directions alike.
        amp  [label="Amplitude\nRSAM · DSAR · SARA", URL="workflow_psd/020_compute_amplitude.html"];
      }
      tsa [label="Time-series\nanalysis", fillcolor="#DF0E80", fontcolor="white", color="#DF0E80", URL="tsa.html"];
+     hv  [label="H/V spectral ratio\n(PSD or autocorrelations)", fillcolor="#DF0E80", fontcolor="white", color="#DF0E80", URL="notebooks/nb_hvsr_psd.html"];
 
      archive -> pre -> cc -> stk;
      stk -> wct; stk -> str; stk -> mwcs; wct -> dvv; str -> dvv; mwcs -> dvv;
      archive -> psd -> rms; archive -> amp;
      dvv -> tsa; rms -> tsa; amp -> tsa;
+     psd -> hv;
+     {rank=same; tsa; hv}
      {rank=same; pre; psd}
      {rank=same; cc; rms; amp}
    }
