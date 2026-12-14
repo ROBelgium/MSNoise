@@ -198,6 +198,16 @@ html[data-theme] .wy-side-nav-search input[type="text"] { border: 2px solid var(
 .wy-nav-top, html[data-theme] body .wy-nav-top { background: var(--acc); }
 .wy-nav-top a, .wy-nav-top i, html[data-theme] .wy-nav-top a { color: var(--acc-on) !important; }
 @media (max-width: 768px) { .wy-nav-content { border-top: 0; } }
+/* wide screens: more room for tables, code and figures */
+@media (min-width: 1300px) { .wy-nav-content { max-width: 68rem; } }
+@media (min-width: 1700px) { .wy-nav-content { max-width: 80rem; } }
+@media (min-width: 2000px) { .wy-nav-content { max-width: 92rem; } }
+/* table cells wrap (the theme keeps them on one line, which forces sideways scrolling) */
+@media (min-width: 769px) {
+    .rst-content table.docutils td, .rst-content table.docutils th,
+    .wy-table-responsive table td, .wy-table-responsive table th { white-space: normal !important; }
+    .rst-content table.docutils td code.literal { white-space: nowrap; }
+}
 
 /* prev / next buttons */
 .rst-content .btn-neutral, footer .btn-neutral {
