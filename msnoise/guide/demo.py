@@ -13,6 +13,23 @@ feeds one step an input whose answer is known, runs the functions the
 workflow step runs, and compares the output with the answer, in a figure
 and in numbers.
 
+.. admonition:: Run it yourself: example notebooks
+   :class: seealso
+
+   - :doc:`/notebooks/nb_unit_01_preprocessing`
+   - :doc:`/notebooks/nb_unit_02_cross_correlation`
+   - :doc:`/notebooks/nb_unit_04_moving_stacks`
+   - :doc:`/notebooks/nb_unit_05_mwcs`
+   - :doc:`/notebooks/nb_unit_06_stretching`
+   - :doc:`/notebooks/nb_unit_07_wct`
+   - :doc:`/notebooks/nb_unit_08_dvv_methods`
+   - :doc:`/notebooks/nb_unit_09_rolling_reference`
+   - :doc:`/notebooks/nb_unit_10_psd`
+   - :doc:`/notebooks/nb_unit_11_autocorrelation`
+   - :doc:`/notebooks/nb_unit_99_end_to_end`
+
+   All the notebooks: :doc:`/notebooks/index`.
+
 You can also use the notebooks to try your parameters before running a
 project: change a value and see what happens to a known signal.
 

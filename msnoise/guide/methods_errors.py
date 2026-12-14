@@ -12,6 +12,14 @@ tells whether a change is significant. This page gives the model of each
 method and how it was checked. Figures:
 :doc:`notebooks/nb_methods_statistics`.
 
+.. admonition:: Run it yourself: example notebooks
+   :class: seealso
+
+   - :doc:`/notebooks/nb_methods_statistics`
+   - :doc:`/notebooks/nb_unit_08_dvv_methods`
+
+   All the notebooks: :doc:`/notebooks/index`.
+
 The common problem: correlated samples
 --------------------------------------
 

@@ -11,6 +11,14 @@ This page explains both, and why the line is fitted with Huber weights
 rather than plain least squares. Step pages: :ref:`step_mwcs`,
 :ref:`step_mwcs_dtt`. Figures: :doc:`notebooks/nb_methods_statistics`.
 
+.. admonition:: Run it yourself: example notebooks
+   :class: seealso
+
+   - :doc:`/notebooks/nb_methods_statistics`
+   - :doc:`/notebooks/nb_unit_05_mwcs`
+
+   All the notebooks: :doc:`/notebooks/index`.
+
 The delay of one window
 -----------------------
 

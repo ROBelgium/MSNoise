@@ -14,6 +14,13 @@ of an unrelated trace would, and set dv/v to NaN if not. Parameters:
 :confval:`mwcs_dtt.dtt_pmax`, :confval:`wavelet_dtt.wct_pmax` (0.05; 0:
 no test). Figures: :doc:`notebooks/nb_methods_statistics`.
 
+.. admonition:: Run it yourself: example notebooks
+   :class: seealso
+
+   - :doc:`/notebooks/nb_methods_statistics`
+
+   All the notebooks: :doc:`/notebooks/index`.
+
 The score
 ---------
 
