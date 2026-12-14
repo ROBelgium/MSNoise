@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "msnoise"
 dynamic = ["version"]
-description = "A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise"
+description = "Ambient seismic noise, end to end: velocity changes (dv/v), noise characterisation and time-series analysis of the results."
 readme = "README.md"
 license = "EUPL-1.1"
 authors = [
