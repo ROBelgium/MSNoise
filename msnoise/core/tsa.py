@@ -1235,3 +1235,12 @@ def hysteresis(x, y, by="month", freq="auto"):
 
 # angles (directions, axes): msnoise.core.tsa_circular
 from .tsa_circular import *  # noqa: E402,F401,F403
+
+
+def __getattr__(name):
+    # tsa_circular imported first: the star import above ran on a partly
+    # initialised module and copied nothing; resolve on access instead.
+    from . import tsa_circular
+    if name in tsa_circular.__all__:
+        return getattr(tsa_circular, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

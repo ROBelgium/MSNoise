@@ -182,7 +182,7 @@ MODULE_CATEGORY = {
     "s04_stack_mov": "stack", "s04_refstack": "refstack",
     "s05_compute_mwcs": "mwcs", "s06_compute_mwcs_dtt": "mwcs_dtt",
     "s08_compute_wct": "wavelet", "s09_compute_wct_dtt": "wavelet_dtt",
-    "s10_stretching": "stretching", "s20_psd_compute": "psd",
+    "s10_stretching": "stretching", "s11_spectro": "spectro", "s20_psd_compute": "psd",
     "s21_psd_compute_rms": "psd_rms", "s22_amplitude_compute": "amplitude",
 }
 

@@ -1238,7 +1238,7 @@ def _dvv_column_spec(parent_category: str, pair_type: str, params) -> tuple:
         dv_col  = getattr(params.category_layer, f"dvv_{pt_lower}_value",  "m" if pt == "CC" else "m0")
         err_col = "e" + dv_col  # em for m, em0 for m0
         return dv_col, err_col, "mcoh"
-    if parent_category == "stretching":
+    if parent_category in ("stretching", "spectro"):
         return "Delta", "Error", "Coeff"
     if parent_category == "wavelet_dtt":
         # WCT stores DTT/ERR/COH per frequency; scalar extracted separately
@@ -1548,7 +1548,7 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
             parent_category, pt, params)
 
         try:
-            if parent_category in ("mwcs_dtt", "stretching"):
+            if parent_category in ("mwcs_dtt", "stretching", "spectro"):
                 # MWCS: dv/v = -dt/t; stretching: dv/v = Delta - 1 (the
                 # reference is stretched, not the current CCF)
                 get, var, sign, off = ((xr_get_dtt, "DTT", -1, 0)

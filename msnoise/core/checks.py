@@ -494,6 +494,47 @@ def _rule_mwcs_dtt(p, names, ctx):
     return out
 
 
+def _rule_spectro(p, names, ctx):
+    """Spectroscopy: quefrency band within the lags, band within the filter."""
+    s = _layer(p, "spectro")
+    if s is None:
+        return []
+    out, step = [], (_step_of(names, "spectro"),)
+    qmin, qmax = _f(s, "spectro_qmin"), _f(s, "spectro_qmax")
+    cc = _layer(p, "cc")
+    maxlag = _f(s, "spectro_maxlag") or (_f(cc, "maxlag") if cc is not None else None)
+    if qmin is not None and qmax is not None and qmin >= qmax:
+        out.append(Issue("error", "spectro.q", f"spectro_qmin {qmin:g} s ≥ spectro_qmax {qmax:g} s.",
+                         "Use e.g. 1 and 5.", step, ("spectro.spectro_qmin", "spectro.spectro_qmax")))
+    if qmax is not None and maxlag and qmax > maxlag:
+        out.append(Issue("error", "spectro.qmax",
+                         f"spectro_qmax {qmax:g} s is beyond the lags used ({maxlag:g} s): "
+                         f"the spectrum holds no fluctuation that slow.",
+                         "Lower spectro_qmax, or raise cc.maxlag / spectro_maxlag.",
+                         step, ("spectro.spectro_qmax",)))
+    flt = _layer(p, "filter")
+    fb = (_f(flt, "freqmin"), _f(flt, "freqmax")) if flt is not None else (None, None)
+    band = (_f(s, "spectro_freqmin") or fb[0], _f(s, "spectro_freqmax") or fb[1])
+    if None not in fb and None not in band:
+        out += _band_issue("spectro.band", band, fb, "spectro band", "filter band", step,
+                           ("spectro.spectro_freqmin", "spectro.spectro_freqmax"), hard=False)
+        if None not in (qmin, qmax) and qmax > qmin and band[1] > band[0]:
+            n = 2 * (qmax - qmin) * (band[1] - band[0])
+            if n < 10:
+                out.append(Issue("warning", "spectro.dof",
+                                 f"About {n:.0f} independent spectral values in "
+                                 f"{band[0]:g}–{band[1]:g} Hz for q {qmin:g}–{qmax:g} s: "
+                                 f"df/f will be poorly constrained.",
+                                 "Widen the band or the quefrency range.", step,
+                                 ("spectro.spectro_qmax",)))
+    mx = _f(s, "spectro_max")
+    if mx is not None and not (0 < mx <= 0.2):
+        out.append(Issue("warning", "spectro.max", f"spectro_max {mx:g} (fraction): typical "
+                         f"values are 0.005–0.05.", "Use e.g. 0.02.", step,
+                         ("spectro.spectro_max",)))
+    return out
+
+
 def _rule_stretching(p, names, ctx):
     out = _lag_window_rule(p, names, ctx, "stretching", "stretching", "Stretching")
     s = _layer(p, "stretching")
@@ -759,7 +800,7 @@ def _rule_dvv_reconstruct(p, names, ctx):
     if r is None or not str(_s(r, "ref_begin")).strip().startswith("-"):
         return []
     out = []
-    for cat in ("mwcs_dtt_dvv", "stretching_dvv", "wavelet_dtt_dvv"):
+    for cat in ("mwcs_dtt_dvv", "stretching_dvv", "wavelet_dtt_dvv", "spectro_dvv"):
         lay = _layer(p, cat)
         if lay is None:
             continue
@@ -1200,14 +1241,16 @@ LINEAGE_RULES = [
     ("mwcs", _rule_mwcs),
     ("mwcs_dtt", _rule_mwcs_dtt),
     ("stretching", _rule_stretching),
+    ("spectro", _rule_spectro),
     ("wavelet_dtt_dvv", _rule_wavelet),
     ("wavelet_dtt", _rule_wavelet),
     ("wavelet", _rule_wavelet),
     ("mwcs", _rule_reference),
     ("stretching", _rule_reference),
+    ("spectro", _rule_reference),
     ("wavelet", _rule_reference),
     ("mwcs_dtt_dvv", _rule_dvv_reconstruct), ("stretching_dvv", _rule_dvv_reconstruct),
-    ("wavelet_dtt_dvv", _rule_dvv_reconstruct),
+    ("wavelet_dtt_dvv", _rule_dvv_reconstruct), ("spectro_dvv", _rule_dvv_reconstruct),
 ]
 
 
@@ -1410,7 +1453,7 @@ def _project_rules(session, gparams, ctx):
     for l in links:
         parents.setdefault(l.to_step_id, set()).add(l.from_step_id)
     for s in steps:
-        if not s.is_active or s.category not in ("mwcs", "stretching", "wavelet"):
+        if not s.is_active or s.category not in ("mwcs", "stretching", "wavelet", "spectro"):
             continue
         cats = {by_id[p].category for p in parents.get(s.step_id, ()) if p in by_id}
         if "stack" in cats and "refstack" not in cats:

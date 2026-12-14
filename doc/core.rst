@@ -109,6 +109,12 @@ Reader: :meth:`msnoise.results.MSNoiseResult.get_hvsr`.
 .. automodule:: msnoise.core.hvsr
    :members:
 
+Peak tracking
+-------------
+
+.. automodule:: msnoise.core.peaks
+   :members:
+
 Project archive I/O
 --------------------
 

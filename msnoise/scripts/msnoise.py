@@ -2532,6 +2532,11 @@ for _name, _module, _help in (
          "from the stretch of the reference coda that best matches it "
          "(stretching_max, stretching_nsteps, lag window). Next: 'msnoise cc dtt dvv "
          "compute-stretching-dvv'.\nDocumentation: " + _DVV_DOC + "011_compute_stretching.html"),
+        ("compute-spectro", "s11_spectro",
+         "Compute the spectroscopy jobs (spectro_N).\n\ndf/f of each moving stack "
+         "from the fluctuations of its amplitude spectrum against the reference "
+         "(spectro_qmin…spectro_qmax, spectro_freqmin…spectro_freqmax). Next: 'msnoise "
+         "cc dtt dvv compute-spectro-dvv'.\nDocumentation: " + _DVV_DOC + "013_compute_spectro.html"),
         ("compute-wct", "s08_compute_wct",
          "Compute the wavelet coherence jobs (wavelet_N).\n\nWavelet coherence "
          "between each moving stack and the reference: delay per frequency and lag. "
@@ -2556,6 +2561,7 @@ def dtt_dvv():
 
 for _cat, _label, _extra in (
         ("mwcs_dtt_dvv", "MWCS", ""), ("stretching_dvv", "Stretching", ""),
+        ("spectro_dvv", "Spectroscopy (df/f)", ""),
         ("wavelet_dtt_dvv", "WCT", "\n\nThe dv/v of each pair is the mean or median "
          "over dvv_freqmin…dvv_freqmax.")):
     _step_command(dtt_dvv, f"compute-{_cat.replace('_', '-')}", "s07_compute_dvv",
