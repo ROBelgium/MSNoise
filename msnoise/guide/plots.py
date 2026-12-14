@@ -187,10 +187,15 @@ command.
 
 * ``msnoise``: the look of the MSNoise diagrams: navy, orange and teal
   first (8 colours checked for colour-blind readers), bold titles on the
-  left, axis labels at the ends of the axes, thin muted axes, no box, no
-  grid; colour maps ``msnoise`` (sequential) and ``msnoise_div`` (diverging,
-  for dv/v around 0). :func:`~msnoise.plots.theme.subtitle` adds the muted line
-  under a title.
+  left, axis labels at the ends of the axes, thin muted axes, no box, a light
+  grid behind the data; colour maps ``msnoise`` (sequential) and
+  ``msnoise_div`` (diverging, for dv/v around 0).
+  :func:`~msnoise.plots.theme.subtitle` adds the muted line under a title.
+* ``msnoise_bright``: the same with the vivid colours of this documentation
+  (fuchsia, amber, sky, green, indigo, red, purple, teal).
+* ``msnoise_dark``, ``msnoise_bright_dark``: both on a dark background, colours
+  lightened for it (and checked again), colour maps ``msnoise_dark`` and
+  ``msnoise_div_dark``.
 * ``light``: white background, the MSNoise colours.
 * ``dark``: dark background, light text and lighter colours, for dark screens
   and slides.
@@ -208,7 +213,7 @@ From Python, :func:`~msnoise.plots.theme.set_theme` sets a theme for the session
     with use_theme("paper"):           # only this one
         ...
 
-The same figure in four themes:
+The same figure in six themes:
 
 .. plot::
 
@@ -218,7 +223,8 @@ The same figure in four themes:
     from msnoise.plots.theme import ink
     t = np.linspace(0, 60, 600)
     figs = []
-    for name in ("msnoise", "light", "dark", "paper"):
+    for name in ("msnoise", "msnoise_bright", "msnoise_dark", "msnoise_bright_dark",
+                 "dark", "paper"):
         with use_theme(name):
             fig, ax = plt.subplots(figsize=(3.2, 2.2))
             for k in range(4):

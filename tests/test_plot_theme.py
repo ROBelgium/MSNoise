@@ -71,4 +71,9 @@ def test_msnoise_theme(tmp_path):
         plt.close(fig)
     set_theme("msnoise")
     set_theme("msnoise")                  # colour maps registered once, no error
+    for name in ("msnoise_bright", "msnoise_dark", "msnoise_bright_dark"):
+        set_theme(name)
+        assert mpl.rcParams["axes.grid"] and mpl.rcParams["axes.axisbelow"]
+        assert mpl.rcParams["image.cmap"] in mpl.colormaps
+    assert mpl.rcParams["axes.facecolor"] == "#131A22"     # bright dark
     set_theme("matplotlib")
