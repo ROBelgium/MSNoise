@@ -9,8 +9,9 @@ stretching, wavelet coherence, spectroscopy df/f).
 From the same archive it also computes single-station noise statistics
 (``msnoise stats``): PSDs and noise levels, band envelopes (RSAM, DSAR, SARA)
 and noise classes. H/V curves come from the autocorrelations or the PSDs.
-All these results are time series: :doc:`tsa` finds their daily and weekly cycles, seasons, breaks, trends and relations, for levels and
-for directions alike.
+All these results are time series: :doc:`tsa` finds their daily and weekly
+cycles, seasons, breaks, trends and relations, for levels and for directions
+alike.
 
 .. graphviz::
    :align: center
