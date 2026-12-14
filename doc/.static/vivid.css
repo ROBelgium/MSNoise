@@ -1,0 +1,160 @@
+/* =============================================================================
+   MSNoise documentation — vivid colours (loaded after my-styles.css)
+   Each part of the docs has its own colour (section-colour.js sets
+   html[data-part]); notes, tips and warnings have fixed colours.
+   Rainbow in sidebar order: fuchsia, purple, indigo, sky, teal, green, lime.
+   --acc: the bright colour (bars, rules, fills); --acc-on: text on it;
+   --acc-ink: the hue as text on the page (>= 4.5:1 on white).
+   ============================================================================= */
+
+:root {
+    /* rainbow, in sidebar order: bright fill / text on white (>= 4.5:1) / text on the fill */
+    --c-start: #F0148C; --c-start-ink: #D1006F; --c-start-on: #FFFFFF;   /* fuchsia */
+    --c-work:  #A855F7; --c-work-ink:  #9333EA; --c-work-on:  #FFFFFF;   /* purple  */
+    --c-res:   #6366F1; --c-res-ink:   #4F46E5; --c-res-on:   #FFFFFF;   /* indigo  */
+    --c-meth:  #0EA5E9; --c-meth-ink:  #0277B6; --c-meth-on:  #0B1220;   /* sky     */
+    --c-rec:   #14B8A6; --c-rec-ink:   #0B7F74; --c-rec-on:   #0B1220;   /* teal    */
+    --c-ref:   #22C55E; --c-ref-ink:   #12833B; --c-ref-on:   #0B1220;   /* green   */
+    --c-dev:   #84CC16; --c-dev-ink:   #4D7C0F; --c-dev-on:   #0B1220;   /* lime    */
+    /* notes / tips / warnings / important */
+    --c-note: #2563EB; --c-note-on: #FFFFFF; --c-tip: #22C55E; --c-tip-on: #0B1220;
+    --c-warn: #EF4444; --c-warn-on: #0B1220; --c-imp: #F0148C; --c-imp-on: #FFFFFF;
+    --acc: var(--c-start); --acc-ink: var(--c-start-ink); --acc-on: var(--c-start-on);  /* home */
+    --ink: #141B24; --link: #1D5FE0; --rule: #D5DCE4; --code-bg: #151B26;
+}
+html[data-part="start"]       { --acc: var(--c-start); --acc-ink: var(--c-start-ink); --acc-on: var(--c-start-on); }
+html[data-part="workflows"]   { --acc: var(--c-work);  --acc-ink: var(--c-work-ink);  --acc-on: var(--c-work-on); }
+html[data-part="results"]     { --acc: var(--c-res);   --acc-ink: var(--c-res-ink);   --acc-on: var(--c-res-on); }
+html[data-part="methods"]     { --acc: var(--c-meth);  --acc-ink: var(--c-meth-ink);  --acc-on: var(--c-meth-on); }
+html[data-part="recipes"]     { --acc: var(--c-rec);   --acc-ink: var(--c-rec-ink);   --acc-on: var(--c-rec-on); }
+html[data-part="reference"]   { --acc: var(--c-ref);   --acc-ink: var(--c-ref-ink);   --acc-on: var(--c-ref-on); }
+html[data-part="development"] { --acc: var(--c-dev);   --acc-ink: var(--c-dev-ink);   --acc-on: var(--c-dev-on); }
+
+/* dark: same bright fills; text colours become light tints */
+html[data-theme="dark"] {
+    --c-start-ink: #FF5CB3; --c-work-ink: #C084FC; --c-res-ink: #A5B4FC;
+    --c-meth-ink: #38BDF8;  --c-rec-ink: #2DD4BF;  --c-ref-ink: #4ADE80;  --c-dev-ink: #A3E635;
+    --ink: #E6EBF1; --link: #7DB3FF; --rule: #2C3846; --code-bg: #0B0F16;
+}
+
+/* ── page ──────────────────────────────────────────────────────────────────── */
+.rst-content { color: var(--ink); }
+.wy-nav-content { border-top: 6px solid var(--acc); }
+.rst-content h1 { color: var(--ink) !important; font-weight: 800;
+    border-bottom: 6px solid var(--acc) !important; padding-bottom: .25em; }
+.rst-content h2 { color: var(--ink) !important; border-top: 0 !important;
+    border-left: 8px solid var(--acc); padding-left: .55em; margin-top: 2em; }
+#configuration-parameter-reference h2 { border-left: 8px solid var(--acc) !important; border-top: 0 !important; }
+.rst-content h3 { color: var(--acc-ink) !important; }
+.rst-content h4 { color: var(--acc-ink) !important; text-transform: uppercase;
+    letter-spacing: .05em; font-size: .95em; }
+.rst-content a, .rst-content a:visited { color: var(--link); }
+.rst-content a:hover { color: var(--c-start-ink); }
+.rst-content p a.reference, .rst-content li a.reference {
+    text-decoration-color: var(--acc); text-decoration-thickness: 2px; }
+/* page contents lists: no heavy underline, coloured bullets */
+.rst-content .contents a.reference, .rst-content .toctree-wrapper a.reference,
+.rst-content nav.contents a.reference { text-decoration: none !important; font-weight: 600; }
+.rst-content .contents li::marker, .rst-content .toctree-wrapper li::marker { color: var(--acc); }
+
+/* inline code: a tint of the part colour */
+.rst-content code.literal, .rst-content tt.literal {
+    background: color-mix(in srgb, var(--acc) 14%, transparent) !important;
+    color: var(--ink) !important; border: 0 !important; }
+.rst-content a code.xref, .rst-content code.xref { background: none !important; color: var(--link) !important; }
+
+/* code blocks: dark, part-coloured edge, bright syntax */
+.rst-content div.highlight, .rst-content pre, .highlight pre {
+    background: var(--code-bg) !important; color: #E5E9F0 !important; border: 0 !important; }
+.rst-content div[class^="highlight"] { border-left: 5px solid var(--acc) !important; border-radius: 4px; }
+.highlight span { color: #E5E9F0; }
+.highlight .c, .highlight .c1, .highlight .cm, .highlight .ch, .highlight .cs,
+.highlight .cp { color: #94A3B8 !important; font-style: italic; }
+.highlight .k, .highlight .kn, .highlight .kc, .highlight .kd, .highlight .kr,
+.highlight .ow { color: #F472B6 !important; font-weight: 600; }
+.highlight .s, .highlight .s1, .highlight .s2, .highlight .sd, .highlight .si,
+.highlight .sa { color: #FBBF24 !important; }
+.highlight .mi, .highlight .mf, .highlight .m, .highlight .il { color: #4ADE80 !important; }
+.highlight .nb, .highlight .bp, .highlight .nf, .highlight .fm { color: #60A5FA !important; }
+.highlight .nc, .highlight .nn { color: #2DD4BF !important; }
+.highlight .n, .highlight .o, .highlight .p, .highlight .nv, .highlight .na,
+.highlight .w { color: #E5E9F0 !important; }
+.highlight .hll { background: #2A3446 !important; }
+.highlight .gp, .highlight .go { color: #F9A8D4 !important; }
+.highlight .nt, .highlight .nd, .highlight .ne { color: #F472B6 !important; }      /* YAML/XML keys, decorators */
+.highlight .l, .highlight .ld, .highlight .se, .highlight .sx, .highlight .sr { color: #FBBF24 !important; }
+.highlight .err { color: #FCA5A5 !important; background: none !important; }
+
+/* tables: header filled with the part colour, white rows, thin rules */
+.rst-content table.docutils thead th {
+    background: var(--acc) !important; color: var(--acc-on) !important;
+    border-color: var(--acc) !important; }
+.rst-content table.docutils tbody td, .rst-content table.docutils tbody tr:nth-child(even) td {
+    background: transparent !important; border-color: var(--rule) !important; }
+.rst-content table.docutils tbody tr:hover td {
+    background: color-mix(in srgb, var(--acc) 7%, transparent) !important; }
+
+/* notes, tips, warnings: solid title bar, fixed colours (not the part's) */
+.rst-content .admonition, .rst-content .note, .rst-content .warning, .rst-content .tip,
+.rst-content .seealso, .rst-content .important, .rst-content .danger, .rst-content .hint,
+.rst-content .attention, .rst-content .caution {
+    --adm: var(--c-note); --adm-on: var(--c-note-on);
+    background: transparent !important; border: 2px solid var(--adm) !important;
+    border-radius: 6px; padding: 0 1em .7em !important; }
+.rst-content .tip, .rst-content .hint, .rst-content .seealso { --adm: var(--c-tip); --adm-on: var(--c-tip-on); }
+.rst-content .warning, .rst-content .caution, .rst-content .attention { --adm: var(--c-warn); --adm-on: var(--c-warn-on); }
+.rst-content .important, .rst-content .danger, .rst-content .error { --adm: var(--c-imp); --adm-on: var(--c-imp-on); }
+.rst-content .admonition > .admonition-title,
+.rst-content [class*="admonition"] > .admonition-title {
+    background: var(--adm) !important; color: var(--adm-on) !important; margin: 0 -1em .7em !important;
+    padding: .4em 1em !important; font-weight: 800; border-radius: 3px 3px 0 0; }
+.rst-content .admonition-title::before { color: inherit !important; }
+
+/* API and config objects: names in the part colour */
+.rst-content dt .sig-name, .rst-content dt .sig-name .pre,
+.rst-content dl.std.confval > dt .sig-name { color: var(--acc-ink) !important; }
+.rst-content dl.field-list > dt { color: var(--acc-ink) !important; }
+.rst-content dl.field-list > dd > ul > li > p > strong:first-child,
+.rst-content dl.field-list > dd > p > strong:first-child { color: var(--ink) !important; }
+.rst-content dl.std.confval, .rst-content dl.py:not(.field-list) { border-top-color: var(--rule) !important; }
+
+/* home page: each "start here" card in a colour */
+.rst-content ul.start-paths > li { background: transparent !important;
+    border: 2px solid var(--rule) !important; border-top: 7px solid var(--c-start) !important; }
+.rst-content ul.start-paths > li:nth-child(2) { border-top-color: var(--c-work) !important; }
+.rst-content ul.start-paths > li:nth-child(3) { border-top-color: var(--c-res) !important; }
+.rst-content ul.start-paths > li:nth-child(4) { border-top-color: var(--c-meth) !important; }
+.rst-content ul.start-paths > li:nth-child(5) { border-top-color: var(--c-rec) !important; }
+.rst-content ul.start-paths > li:nth-child(6) { border-top-color: var(--c-ref) !important; }
+.rst-content ul.start-paths > li:nth-child(7) { border-top-color: var(--c-dev) !important; }
+.rst-content ul.start-paths > li > p:first-child { color: var(--ink) !important; font-weight: 800; }
+
+/* ── sidebar: each part caption in its colour ──────────────────────────────── */
+.wy-menu-vertical p.caption { margin: 1.4em 10px .4em !important; padding: .25em .7em !important;
+    background: var(--cap); border-radius: 5px; line-height: 1.6; }
+.wy-menu-vertical p.caption, .wy-menu-vertical p.caption > span { color: var(--cap-on) !important;
+    font-weight: 800; letter-spacing: .07em; }
+.wy-menu-vertical p.caption:nth-of-type(1) { --cap: var(--c-start); --cap-on: var(--c-start-on); }
+.wy-menu-vertical p.caption:nth-of-type(2) { --cap: var(--c-work); --cap-on: var(--c-work-on); }
+.wy-menu-vertical p.caption:nth-of-type(3) { --cap: var(--c-res); --cap-on: var(--c-res-on); }
+.wy-menu-vertical p.caption:nth-of-type(4) { --cap: var(--c-meth); --cap-on: var(--c-meth-on); }
+.wy-menu-vertical p.caption:nth-of-type(5) { --cap: var(--c-rec); --cap-on: var(--c-rec-on); }
+.wy-menu-vertical p.caption:nth-of-type(6) { --cap: var(--c-ref); --cap-on: var(--c-ref-on); }
+.wy-menu-vertical p.caption:nth-of-type(7) { --cap: var(--c-dev); --cap-on: var(--c-dev-on); }
+.wy-menu-vertical a { color: var(--ink) !important; }
+.wy-menu-vertical a:hover { background: color-mix(in srgb, var(--acc) 10%, transparent) !important; }
+.wy-menu-vertical li.current { background: transparent !important; }
+.wy-menu-vertical li.current a { border: 0 !important; }
+.wy-menu-vertical li.toctree-l1.current > a {
+    background: var(--acc) !important; color: var(--acc-on) !important; font-weight: 800; }
+.wy-menu-vertical li.toctree-l2.current > a, .wy-menu-vertical li.toctree-l3.current > a {
+    background: transparent !important; color: var(--acc-ink) !important; font-weight: 700;
+    box-shadow: inset 4px 0 0 var(--acc); }
+.wy-side-nav-search { border-bottom: 6px solid var(--acc); }
+.wy-side-nav-search input[type="text"] { border: 2px solid var(--rule) !important; }
+.wy-side-nav-search input[type="text"]:focus { border-color: var(--acc) !important; }
+
+/* prev / next buttons */
+.rst-content .btn-neutral, footer .btn-neutral {
+    background: transparent !important; color: var(--acc-ink) !important;
+    border: 2px solid var(--acc) !important; box-shadow: none !important; font-weight: 700; }

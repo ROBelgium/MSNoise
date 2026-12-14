@@ -445,7 +445,7 @@ copybutton_prompt_text = r"\$ |>>> |\.\.\. "
 copybutton_prompt_is_regexp = True
 copybutton_only_copy_prompt_lines = False
 
-html_js_files = ['theme-auto.js', 'versions.js', 'a11y.js']
+html_js_files = ['theme-auto.js', 'section-colour.js', 'versions.js', 'a11y.js']
 
 # linkcheck (weekly CI job .github/workflows/linkcheck.yml)
 linkcheck_timeout = 20
@@ -458,6 +458,7 @@ toc_object_entries = False
 
 html_css_files = [
     'my-styles.css',
+    'vivid.css',     # colours: one per part of the docs (section-colour.js)
 ]
 
 # Add any paths that contain custom static files (such as style sheets) here,
