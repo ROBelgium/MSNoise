@@ -407,7 +407,7 @@ def circ_trend(s, period=360.0, weights=None, freq="1D", max_rate=None, n_boot=5
                block="auto", seed=0):
     """Steady rotation: θ(t) = θ0 + rate·t (mod *period*), fitted on the *freq*
     phasor means by maximising the resultant length of the rotated phasors
-    (exact search, any number of turns; *max_rate*: largest |rate| in degrees
+    (exact search, any number of turns; *max_rate*: largest absolute rate in degrees
     per day searched, default the Nyquist rate of *freq*). 95 % interval from a
     moving-block bootstrap (capped at n/3 values per block).
 

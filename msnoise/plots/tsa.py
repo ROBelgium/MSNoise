@@ -533,7 +533,7 @@ def hysteresis(x, y, by="month", freq="auto", xlabel="x", ylabel="y", title=None
 
 
 def lagcorr(x, y, max_lag="7D", freq="1h", ax=None, title=None, show=False, outfile=None):
-    """Correlation of *y*(t) with *x*(t − lag); the best lag marked."""
+    """Correlation of *y* (t) with *x* (t − lag); the best lag marked."""
     lc = T.lagged_correlation(x, y, max_lag, freq)
     if lc.isna().all():
         raise ValueError("lagcorr: x and y do not overlap")

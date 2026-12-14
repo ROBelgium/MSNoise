@@ -655,7 +655,7 @@ def align(x, y, freq="1h", agg="mean") -> pd.DataFrame:
 
 
 def lagged_correlation(x, y, max_lag="7D", freq="1h") -> pd.Series:
-    """Pearson r between *y*(t) and *x*(t − lag), for lags in ±*max_lag*.
+    """Pearson r between *y* (t) and *x* (t − lag), for lags in ±*max_lag*.
 
     A peak at a positive lag: *y* follows *x* by that lag. Indexed by lag
     (Timedelta).
@@ -672,7 +672,7 @@ def lagged_correlation(x, y, max_lag="7D", freq="1h") -> pd.Series:
 
 
 def lag_regression(x, y, max_lag="7D", freq="1h"):
-    """Best lag (largest |r|), then the least-squares fit y = a + b·x(t − lag).
+    """Best lag (largest absolute r), then the least-squares fit y = a + b·x(t − lag).
 
     Returns a dict (``lag``, ``r``, ``slope``, ``intercept``, ``r2``, ``n``,
     ``n_eff``, ``p``). ``n_eff`` corrects n for the lag-1 autocorrelation of both
