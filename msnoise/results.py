@@ -1313,7 +1313,7 @@ class MSNoiseResult:
         band = (fmin or 0.0, fmax or np.inf)
         jobs = [(self.output_folder, lineage, step_name, seeds, d, *sel, band) for d in days]
         attrs["seed_ids"] = ",".join(seeds)
-        return _hv_assemble(_hv_map(H.psd_day, jobs, n_jobs), band, attrs)
+        return _hv_assemble(_hv_map(H.psd_day, jobs, n_jobs, band), band, attrs)
 
     def _hvsr_ac_stack(self, station, mov_stack, fs, nfft, cen, smooth, band, attrs):
         import pandas as pd
@@ -1322,15 +1322,21 @@ class MSNoiseResult:
         comps = _ac_comps(self.get_ccf(pair=pair, mov_stack=mov_stack))
         acs = [self.get_ccf(pair=pair, components=c, mov_stack=mov_stack) for c in comps]
         times = sorted(set.intersection(*[set(a.times.values) for a in acs]))
-        p = []
-        for a in acs:
-            f, pa = H.ac_power(a.sel(times=times).values, fs, nfft)
-            p.append(pa if cen is None else H.octave_smooth(f, pa, cen, smooth))
+        arrays = [a.sel(times=times).values for a in acs]
         attrs.update(mov_stack=str(mov_stack), estimator="single stack",
                      time_label="stack label (window end)")
-        out = (pd.DatetimeIndex(times), H.hv_ratio(*p, estimator=None),
-               np.full(len(times), -1), f if cen is None else cen)
-        return _hv_assemble([out], band, attrs)
+        out = []
+        for i in range(0, len(times), _HV_BLOCK):      # bounded memory: (block, nfft)
+            p = []
+            for a in arrays:
+                f, pa = H.ac_power(a[i:i + _HV_BLOCK], fs, nfft)
+                p.append(pa if cen is None else H.octave_smooth(f, pa, cen, smooth))
+            freqs = f if cen is None else cen
+            k = (freqs >= band[0]) & (freqs <= band[1])
+            hv = H.hv_ratio(*p, estimator=None)[:, k].astype(np.float32)
+            t_blk = pd.DatetimeIndex(times[i:i + _HV_BLOCK])
+            out.append((t_blk, hv, np.full(len(t_blk), -1), freqs[k]))
+        return _hv_assemble(out, (-np.inf, np.inf), attrs)
 
     def _hvsr_ac_windows(self, station, sel, fs, nfft, cen, smooth, band, n_jobs, attrs):
         from .core import hvsr as H
@@ -1356,7 +1362,7 @@ class MSNoiseResult:
         sm = (cen, smooth) if cen is not None else None
         jobs = [(self.output_folder, cc_lineage, filter_step, station, comps, d, fs, nfft,
                  *sel, sm) for d in days]
-        return _hv_assemble(_hv_map(H.ac_day, jobs, n_jobs), band, attrs)
+        return _hv_assemble(_hv_map(H.ac_day, jobs, n_jobs, band), band, attrs)
 
     @_lineage_method("psd_rms")
     def get_psd_rms(self, seed_id=None):
@@ -1641,13 +1647,26 @@ def select_pairs(ds, pairs=None, stations=None):
     return ds.isel(pair=[i for i, k in enumerate(keep) if k])
 
 
-def _hv_map(worker, jobs, n_jobs):
-    """*worker* over *jobs*, in *n_jobs* processes if > 1."""
+def _hv_crop(o, band):
+    """A worker output cut to *band* and stored in float32, as it arrives:
+    days are held only in the size the result will have."""
+    if o is None:
+        return None
+    labels, hv, n, f = o
+    k = (f >= band[0]) & (f <= band[1])
+    return labels, np.asarray(hv)[:, k].astype(np.float32), n, f[k]
+
+
+def _hv_map(worker, jobs, n_jobs, band=(-np.inf, np.inf)):
+    """*worker* over *jobs*, in *n_jobs* processes if > 1; outputs cropped to *band*."""
     if n_jobs and n_jobs > 1:
         from concurrent.futures import ProcessPoolExecutor
         with ProcessPoolExecutor(n_jobs) as ex:
-            return list(ex.map(worker, jobs, chunksize=4))
-    return [worker(j) for j in jobs]
+            return [_hv_crop(o, band) for o in ex.map(worker, jobs, chunksize=4)]
+    return [_hv_crop(worker(j), band) for j in jobs]
+
+
+_HV_BLOCK = 256          # stacks per FFT block in get_hvsr (memory ~ block × nfft)
 
 
 def _hv_assemble(out, band, attrs):
@@ -1658,8 +1677,14 @@ def _hv_assemble(out, band, attrs):
         return None
     f = out[0][3]
     k = (f >= band[0]) & (f <= band[1])
+    n = sum(len(o[0]) for o in out)
+    hv = np.empty((n, int(k.sum())), dtype=np.float32)    # float32: half the memory
+    i = 0
+    for o in out:                                          # filled in place, no concat copy
+        hv[i:i + len(o[0])] = o[1][:, k]
+        i += len(o[0])
     return xr.DataArray(
-        np.concatenate([o[1][:, k] for o in out]), dims=("times", "frequency"), name="HV",
+        hv, dims=("times", "frequency"), name="HV",
         coords={"times": np.concatenate([np.asarray(o[0]) for o in out]),
                 "frequency": f[k], "n_windows": ("times", np.concatenate([o[2] for o in out]))},
         attrs=attrs)
