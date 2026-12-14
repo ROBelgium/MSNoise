@@ -30,7 +30,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from ..core.db import connect, get_logger
-from .theme import ink
+from .theme import ink, tok
 
 #: colours of the noise classes (-1 no data is not drawn)
 CLASS_COLORS = {0: "#bbbbbb", 1: "#1a9850", 2: "#91cf60", 3: "#fee08b", 4: "#d73027",
@@ -53,8 +53,7 @@ def _panel_envelope(ax, r, seed_id, start, end, window):
         ax.semilogy(ssam["times"].values, ssam.sel(band=b).values, lw=0.8,
                     label=f"{b} Hz")
     ax.set_ylabel(f"RSAM ({window}) [{ssam.attrs.get('units', '')}]".replace(" []", ""))
-    ax.legend(loc="upper left", fontsize=8, ncol=4)
-    ax.grid(True, which="both", alpha=0.3)
+    ax.legend(loc="upper left", ncol=4)
 
 
 def _short(name):
@@ -80,14 +79,14 @@ def _panel_classes(ax, r, seed_id, start, end, band=None):
         m = (c == k) & np.isfinite(pf)
         if m.any():
             ax.scatter(t[m], pf[m], s=5, color=col, label=_short(CLASS_NAMES[k]), linewidths=0)
-    ax.axhline(1.5, color="0.4", lw=0.8, ls="--")
+    ax.axhline(1.5, color=tok("muted"), lw=0.8, ls="--")
     ok = np.isfinite(pf) & (pf > 0)
     if ok.any() and np.nanmax(pf[ok]) / np.nanmin(pf[ok]) > 3:   # log only for a wide range
         ax.set_yscale("log")
     ax.set_ylabel("peak factor I99/I95")
     ax.set_title(f"Noise class per window, {b} Hz (Groos & Ritter 2009; Gaussian: 1.5)",
                  fontsize=9)
-    ax.legend(loc="upper left", bbox_to_anchor=(1.0, 1.0), fontsize=7, markerscale=2.5)
+    ax.legend(loc="upper left", bbox_to_anchor=(1.0, 1.0), markerscale=2.5)
 
 
 def _panel_fractions(ax, r, seed_id, start, end, band):
@@ -104,7 +103,7 @@ def _panel_fractions(ax, r, seed_id, start, end, band):
         bottom += frac[col].values
     ax.set_ylim(0, 1)
     ax.set_ylabel("fraction of windows")
-    ax.legend(loc="upper left", bbox_to_anchor=(1.0, 1.0), fontsize=7)
+    ax.legend(loc="upper left", bbox_to_anchor=(1.0, 1.0))
 
 
 TSA_TYPES = ("timeseries", "clockplot", "hourmap", "gridmap", "dailyplot", "seasonal",
@@ -193,9 +192,8 @@ def main_sara(seed_a, seed_b, band, amplitude_id=1, start=None, end=None,
     lo, hi = np.nanmin(v), np.nanmax(v)
     if lo > 0 and hi / lo > 10:          # log scale only for a wide range
         ax.set_yscale("log")
-    ax.axhline(1.0, color="0.5", lw=0.8, ls="--")
+    ax.axhline(1.0, color=tok("muted"), lw=0.8, ls="--")
     ax.set_ylabel(f"{seed_a} / {seed_b}")
-    ax.grid(True, which="both", alpha=0.3)
     ax.set_title(f"SARA {band} Hz, {window or 'raw'} windows, "
                  f"normalise={normalise}", fontsize=10)
     plt.setp(ax.get_xticklabels(), rotation=30, ha="right")

@@ -42,6 +42,7 @@ r"""
 import os
 
 import matplotlib.pyplot as plt
+from msnoise.plots.theme import tok
 import numpy as np
 import pandas as pd
 
@@ -88,7 +89,7 @@ for method, color in (("mwcs_dtt_dvv", "C0"), ("stretching_dvv", "C1"), ("wavele
     ax.plot(t, s["dvv"], color=color, lw=0.8, label=method.split("_")[0])
     ax.fill_between(t, s["dvv"] - s["err"], s["dvv"] + s["err"], color=color, alpha=0.2, lw=0)
 ax.set_ylim(-0.4, 0.4)
-ax.axvline(pd.Timestamp("2014-08-24"), color="k", ls="--", lw=0.8)
+ax.axvline(pd.Timestamp("2014-08-24"), color=tok("ink"), ls="--", lw=0.8)
 ax.text(pd.Timestamp("2014-08-24"), 0.38, " South Napa M6.0", va="top", fontsize=8)
 ax.set(ylabel="dv/v (%)", title="LDH–LME, 0.5–0.9 Hz, 30-day stacks (± error)")
 ax.legend(fontsize=8, ncol=3, loc="lower left")
@@ -127,9 +128,9 @@ fig, (a1, a2) = plt.subplots(2, 1, figsize=(11, 5), sharex=True)
 a1.plot(near, label="LDH–LME, 3 km")
 a1.plot(far, label="LEL–LME, 9.4 km")
 a1.set(ylabel="dv/v (%)", title="0.3–0.7 Hz, 30-day stacks")
-a1.legend(fontsize=8)
-a2.plot(near - far, color="k", lw=0.8)
-a2.axhline(0, color="0.6", lw=0.8)
+a1.legend()
+a2.plot(near - far, color=tok("ink"), lw=0.8)
+a2.axhline(0, color=tok("faint"), lw=0.8)
 a2.set(ylabel="near − far (%)")
 plt.show()
 
@@ -189,14 +190,14 @@ pd.DataFrame(rows).sort_values("distance (km)")
 resid = pd.DataFrame(resid)
 raw = p30["dvv"].to_pandas().T
 fig, (a1, a2) = plt.subplots(2, 1, figsize=(11, 5.5), sharex=True, sharey=True)
-a1.plot(raw, color="0.75", lw=0.6)
-a1.plot(raw.median(axis=1), color="k", lw=1.5)
+a1.plot(raw, color=tok("faint"), lw=0.6)
+a1.plot(raw.median(axis=1), color=tok("ink"), lw=1.5)
 a1.set(ylabel="dv/v (%)", title="0.3–0.7 Hz, 30-day stacks: pairs (grey) and median (black)")
-a2.plot(resid, color="0.75", lw=0.6)
+a2.plot(resid, color=tok("faint"), lw=0.6)
 a2.plot(resid.median(axis=1), color="C3", lw=1.5)
 a2.set(ylabel="residual (%)", title="after removing a robust trend and an annual sine per pair")
 for ax in (a1, a2):
-    ax.axvline(pd.Timestamp("2014-08-24"), color="k", ls="--", lw=0.8)
+    ax.axvline(pd.Timestamp("2014-08-24"), color=tok("ink"), ls="--", lw=0.8)
 plt.show()
 
 # %% [markdown]
@@ -258,14 +259,14 @@ waveforms decide, not the dv/v alone.
 p5 = r.get_dvv_pairs("CC", "ZZ", ("30D", "1D"))
 t5 = pd.to_datetime(p5["times"].values)
 fig, ax = plt.subplots(figsize=(11, 3.5))
-ax.plot(t5, p5["dvv"].median("pair"), color="k", lw=1.5, label="all 6 pairs")
+ax.plot(t5, p5["dvv"].median("pair"), color=tok("ink"), lw=1.5, label="all 6 pairs")
 for st, color in (("LRR", "C3"), ("LME", "C0")):
     keep = [str(p) for p in p5["pair"].values if f".{st}." not in str(p)]
     ax.plot(t5, p5["dvv"].sel(pair=keep).median("pair"), color=color, lw=0.9,
             label=f"without {st} ({len(keep)} pairs)")
-ax.axvline(pd.Timestamp("2014-08-24"), color="k", ls="--", lw=0.8)
+ax.axvline(pd.Timestamp("2014-08-24"), color=tok("ink"), ls="--", lw=0.8)
 ax.set(ylabel="dv/v (%)", title="0.5–0.9 Hz, 30-day stacks, median of the pairs")
-ax.legend(fontsize=8)
+ax.legend()
 plt.show()
 
 # %% [markdown]

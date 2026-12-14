@@ -40,6 +40,7 @@ import tempfile
 import warnings
 
 import matplotlib.pyplot as plt
+from msnoise.plots.theme import tok
 import numpy as np
 import pandas as pd
 from obspy.core import AttribDict
@@ -114,11 +115,11 @@ out = {k_: f(x) for k_, f in schemes.items()}
 
 fig, ax = plt.subplots(len(out), 2, figsize=(12, 13), gridspec_kw=dict(width_ratios=[1.6, 1]))
 for i, (name, y) in enumerate(out.items()):
-    ax[i, 0].plot(t / 60, y, lw=0.3, color="0.2")
+    ax[i, 0].plot(t / 60, y, lw=0.3, color=tok("muted"))
     ax[i, 0].set_ylabel(name, rotation=0, ha="right", fontsize=9)
     f, a = spectrum(y)
     ax[i, 1].loglog(f[1:], a[1:] / a[1:].max(), lw=0.6)
-    ax[i, 1].axvspan(*BAND, color="tab:green", alpha=0.1)
+    ax[i, 1].axvspan(*BAND, color="C2", alpha=0.1)
     ax[i, 1].set_ylim(1e-5, 2)
 ax[-1, 0].set_xlabel("minutes")
 ax[-1, 1].set_xlabel("frequency (Hz)")
@@ -170,7 +171,7 @@ for name, y in cases.items():
     ax[1].semilogy(f, a / spectrum(s)[1].max(), label=name, lw=0.8)
 ax[0].set(xlabel="s", title="time")
 ax[0].legend(fontsize=7, loc="lower left")
-ax[1].axvspan(*BAND, color="tab:green", alpha=0.1)
+ax[1].axvspan(*BAND, color="C2", alpha=0.1)
 ax[1].set(xlim=(0, 3), ylim=(1e-4, 2), xlabel="frequency (Hz)",
           title="spectrum, relative to the sine")
 fig.tight_layout()
@@ -226,7 +227,7 @@ for a_, d in zip(ax, (day_pre, day_post)):
     u = UTCDateTime(d.strftime("%Y-%m-%d"))
     tr = read(f"{sds}/{u.year}/CI/JRC2/BHZ.D/CI.JRC2..BHZ.D.{u.year}.{u.julday:03d}")[0]
     tr.detrend("demean")
-    a_.plot(tr.times() / 3600, tr.data, lw=0.2, color="0.2")
+    a_.plot(tr.times() / 3600, tr.data, lw=0.2, color=tok("muted"))
     a_.set_title(f"CI.JRC2, {d.date()}", loc="left", fontsize=9)
 ax[-1].set_xlabel("hours")
 fig.tight_layout()
@@ -307,14 +308,14 @@ for i, (n_, name) in enumerate(labels.items()):
     for j, (d, x) in enumerate(zip(times, X)):
         if not np.isfinite(x).all():
             continue
-        col = "0.4" if pre[j] else ("tab:red" if post[j] else "tab:orange")
+        col = "0.4" if pre[j] else (tok("alert") if post[j] else "C1")
         ax[i, 0].plot(taxis, x / np.abs(x).max() + 1.2 * j, lw=0.5, color=col)
         f, a = spectrum(x)
         ax[i, 1].semilogy(f, a / a.max(), lw=0.5, color=col)
     ax[i, 0].set(xlim=(-60, 60), yticks=[])
     ax[i, 0].set_ylabel(name, rotation=0, ha="right", fontsize=9)
     ax[i, 1].set(xlim=(0, 4), ylim=(1e-3, 1.5))
-    ax[i, 1].axvspan(*BAND, color="tab:green", alpha=0.1)
+    ax[i, 1].axvspan(*BAND, color="C2", alpha=0.1)
 ax[-1, 0].set_xlabel("lag (s)")
 ax[-1, 1].set_xlabel("frequency (Hz)")
 fig.tight_layout()

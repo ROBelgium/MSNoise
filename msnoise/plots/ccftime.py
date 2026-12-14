@@ -39,7 +39,7 @@ from ..core.stations import (get_station,
                              get_interstation_distance)
 from ..core.workflow import build_movstack_datelist
 from . import finish, load_pair_ccf
-from .theme import ink
+from .theme import ink, tok
 
 register_matplotlib_converters()
 
@@ -114,7 +114,6 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item
 
     plt.xlabel("Lag Time (s)")
     plt.axhline(0, lw=0.5, c=ink())
-    plt.grid()
     # inter-station distance (skip when coordinates are the 0/0 placeholder)
     dist_str = ""
     try:
@@ -144,6 +143,6 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item
     ax.fmt_ydata = mdates.DateFormatter('%Y-%m-%d')
     plt.tight_layout()
     if show:
-        cursor = Cursor(ax, useblit=True, color='red', linewidth=1)  # noqa: F841
+        cursor = Cursor(ax, useblit=True, color=tok("alert"), linewidth=1)  # noqa: F841
     finish(plt.gcf(), outfile, "ccftime", result, show, logger,
            pair=pair, components=components, mov_stack=mov_stack)

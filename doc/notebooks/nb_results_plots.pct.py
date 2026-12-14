@@ -41,6 +41,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
+from msnoise.plots.theme import tok
 from IPython.display import Image, display
 
 from msnoise.demo import synth
@@ -164,11 +165,11 @@ pair = "SY.S1.00:SY.S2.00"
 ccf = result.get_ccf(pair=pair, components="ZZ",
                      mov_stack=params.stack.mov_stack[0])
 fig, ax = plt.subplots(1, 2, figsize=(12, 4.5), sharey=True)
-ccf.T.plot(ax=ax[0], robust=True, cmap="RdBu_r", add_colorbar=False)
+ccf.T.plot(ax=ax[0], robust=True, cmap=tok("div"), add_colorbar=False)
 ax[0].set_title(f"{pair}, 1-day stacks", loc="left")
 # a 5-step running mean along time, with xarray's rolling
 ccf.rolling(times=5, center=True).mean().T.plot(ax=ax[1], robust=True,
-                                                cmap="RdBu_r",
+                                                cmap=tok("div"),
                                                 add_colorbar=False)
 ax[1].set_title("5-day running mean of the same", loc="left")
 for a in ax:
@@ -189,7 +190,7 @@ ccf5 = result.get_ccf(pair=pair, components="ZZ",
                       mov_stack=params.stack.mov_stack[-1])
 ref = result.get_ref(pair=pair, components="ZZ")
 fig, ax = plt.subplots(1, 2, figsize=(12, 4), width_ratios=(2, 1))
-ccf5.sel(taxis=slice(-20, 20)).T.plot(ax=ax[0], robust=True, cmap="RdBu_r")
+ccf5.sel(taxis=slice(-20, 20)).T.plot(ax=ax[0], robust=True, cmap=tok("div"))
 ax[0].set_title(f"{pair}, 5-day stacks", loc="left")
 ax[0].set_ylabel("lag (s)")
 mean = ccf5.mean("times")
@@ -197,7 +198,7 @@ ax[1].plot(mean.taxis, mean / abs(mean).max(), label="mean of the 5-day stacks")
 ax[1].plot(ref.taxis, ref / abs(ref).max(), "k--", lw=0.8, label="REF")
 ax[1].set_xlim(-20, 20)
 ax[1].set_xlabel("lag (s)")
-ax[1].legend(fontsize=8)
+ax[1].legend()
 fig.autofmt_xdate()
 fig.tight_layout()
 
@@ -262,7 +263,7 @@ for i, (label, m) in enumerate(maps.items()):
     ax, ax2 = axes[2 * i], axes[2 * i + 1]
     times = pd.DatetimeIndex(m.times.values)
     im = ax.pcolormesh(times, np.arange(m.sizes["pair"]), m.values,
-                       cmap="RdBu", vmin=-vmax, vmax=vmax, shading="nearest")
+                       cmap=tok("div"), vmin=-vmax, vmax=vmax, shading="nearest")
     ax.set_yticks(np.arange(m.sizes["pair"]))
     ax.set_yticklabels([str(x) for x in m.pair.values], fontsize=7)
     ax.set_title(f"{label}, dv/v per pair, stacks {MOV_STACK[0]}", loc="left")
@@ -290,7 +291,7 @@ by_sta = np.array([m.sel(pair=[pr for pr in m.pair.values
                    for sta in codes])
 fig, ax = plt.subplots(figsize=(11, 2.8))
 im = ax.pcolormesh(pd.DatetimeIndex(m.times.values), np.arange(len(codes)),
-                   by_sta, cmap="RdBu", vmin=-vmax, vmax=vmax,
+                   by_sta, cmap=tok("div"), vmin=-vmax, vmax=vmax,
                    shading="nearest")
 ax.set_yticks(np.arange(len(codes)))
 ax.set_yticklabels(codes, fontsize=8)

@@ -49,6 +49,7 @@ import tempfile
 
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
+from msnoise.plots.theme import tok
 import numpy as np
 import pandas as pd
 
@@ -97,7 +98,7 @@ def ref_name(res):
 
 def shade(ax):
     for t in EVENTS.values():
-        ax.axvline(pd.Timestamp(t), color="tab:red", lw=0.8, alpha=0.7)
+        ax.axvline(pd.Timestamp(t), color=tok("alert"), lw=0.8, alpha=0.7)
 
 
 # %% [markdown]
@@ -116,7 +117,7 @@ stacks = one(proj.list("stack")[0].get_ccf(pair=PAIR, components=COMP, mov_stack
 lag = stacks.taxis.values
 win = (np.abs(lag) >= 3) & (np.abs(lag) <= 30)
 fig, ax = plt.subplots(figsize=(11, 3.5))
-for res, c in zip(proj.list("refstack"), ("tab:blue", "tab:orange")):
+for res, c in zip(proj.list("refstack"), ("C0", "C1")):
     ref = one(res.get_ref(pair=PAIR, components=COMP)).values
     r = [np.corrcoef(s[win], ref[win])[0, 1] if np.isfinite(s).all() else np.nan
          for s in stacks.values]
@@ -125,7 +126,7 @@ for res, c in zip(proj.list("refstack"), ("tab:blue", "tab:orange")):
 shade(ax)
 ax.set(ylabel="correlation with the reference", ylim=(-0.3, 1))
 ax.xaxis.set_major_formatter(mdates.DateFormatter("%m-%d"))
-ax.legend(fontsize=8)
+ax.legend()
 fig.tight_layout()
 plt.show()
 
@@ -152,7 +153,7 @@ Stretching and the WCT, 5-day moving stacks, against each reference.
 fig, axes = plt.subplots(2, 1, figsize=(11, 6), sharex=True, sharey=True)
 rows = []
 for ax, cat in zip(axes, ("stretching_dvv", "wavelet_dtt_dvv")):
-    for res, c in zip(sorted(proj.list(cat), key=ref_name), ("tab:blue", "tab:orange")):
+    for res, c in zip(sorted(proj.list(cat), key=ref_name), ("C0", "C1")):
         dvv = res.get_dvv(pair_type="CC", components=COMP)
         ds = next(v for k, v in dvv.items() if k[-1][0] == "5D")
         k = 1.0 if ds.attrs.get("dvv_unit") == "percent" else 100.0
@@ -161,9 +162,9 @@ for ax, cat in zip(axes, ("stretching_dvv", "wavelet_dtt_dvv")):
         after = y[y.index > pd.Timestamp(EVENTS["M7.1"])]
         rows.append((cat.split("_")[0], ref_name(res), f"{after.notna().mean():.0%}"))
     shade(ax)
-    ax.axhline(0, color="k", lw=0.5)
+    ax.axhline(0, color=tok("ink"), lw=0.5)
     ax.set(ylabel="dv/v (%)", title=f"{cat.split('_')[0]}, 5-day stacks")
-    ax.legend(fontsize=8)
+    ax.legend()
 axes[-1].xaxis.set_major_formatter(mdates.DateFormatter("%m-%d"))
 fig.tight_layout()
 plt.show()

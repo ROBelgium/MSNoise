@@ -24,7 +24,7 @@ Options
 .. footbibliography::
 """
 
-from .theme import ink
+from .theme import ink, tok
 import matplotlib.pyplot as plt
 import numpy as np
 import xarray as xr
@@ -56,7 +56,7 @@ def load_psd(seed_id, psd_id=1):
     return da.isel(times=np.sort(idx))
 
 
-def main(seed_id, psd_id=1, period_lim=None, cmap="viridis",
+def main(seed_id, psd_id=1, period_lim=None, cmap=None,
          color_lim=None, show=False, outfile=None, loglevel="INFO"):
     """Plot PSD percentiles and spectrogram for *seed_id* (NET.STA.LOC.CHAN)."""
     logger = get_logger("msnoise.plot_psd", loglevel, with_pid=True)
@@ -77,7 +77,7 @@ def main(seed_id, psd_id=1, period_lim=None, cmap="viridis",
 
     ax1 = fig.add_subplot(gs[0, 0])
     q05, q50, q95 = np.nanpercentile(psd, [5, 50, 95], axis=0)
-    ax1.fill_between(periods, q05, q95, color="0.8", label="5–95 %")
+    ax1.fill_between(periods, q05, q95, color=tok("faint"), label="5–95 %")
     ax1.semilogx(periods, q50, color=ink(), lw=1.5, label="median")
     unit = da.attrs.get("psd_unit", "acceleration")
     if unit == "mixed":
@@ -88,23 +88,22 @@ def main(seed_id, psd_id=1, period_lim=None, cmap="viridis",
             raise ImportError       # noise models are in acceleration only
         from obspy.signal.spectral_estimation import get_nlnm, get_nhnm
         p, nlnm = get_nlnm()
-        ax1.semilogx(p, nlnm, "0.4", ls="--", lw=1, label="NLNM / NHNM")
+        ax1.semilogx(p, nlnm, color=tok("muted"), ls="--", lw=1, label="NLNM / NHNM")
         p, nhnm = get_nhnm()
-        ax1.semilogx(p, nhnm, "0.4", ls="--", lw=1)
+        ax1.semilogx(p, nhnm, color=tok("muted"), ls="--", lw=1)
     except Exception:  # pragma: no cover - obspy always present in practice  # noqa: S110
         pass
     ax1.set_xlim(*period_lim)
     ax1.set_xlabel("Period [s]")
     ax1.set_ylabel("Amplitude [dB re 1 count²/Hz]" if unit == "counts"
                    else "Amplitude [dB re 1 (m/s²)²/Hz]")
-    ax1.grid(True, which="both", alpha=0.3)
     ax1.legend(loc="lower right")
 
     ax2 = fig.add_subplot(gs[1, 0])
     kw = {}
     if color_lim:
         kw["vmin"], kw["vmax"] = color_lim
-    im = ax2.pcolormesh(da["times"].values, periods, psd.T, cmap=cmap,
+    im = ax2.pcolormesh(da["times"].values, periods, psd.T, cmap=cmap or tok("seq"),
                         shading="nearest", rasterized=True, **kw)
     ax2.set_yscale("log")
     ax2.set_ylim(*period_lim)

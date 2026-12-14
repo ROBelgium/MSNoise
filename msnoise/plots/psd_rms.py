@@ -176,7 +176,7 @@ def clock24_plot_commons(ax, unit: str = "nm") -> None:
     """Apply standard 24-hour polar axis decoration in-place."""
     from matplotlib.ticker import FixedLocator, FuncFormatter
     ax.set_xticks(np.linspace(0, 2 * np.pi, 24, endpoint=False))
-    ax.set_xticklabels([f"{h:d} h" for h in range(24)], fontsize=8)
+    ax.set_xticklabels([f"{h:d} h" for h in range(24)])
     # Fix radial ticks before labelling to avoid FixedLocator warning
     rticks = ax.get_yticks()
     ax.yaxis.set_major_locator(FixedLocator(rticks))
@@ -187,8 +187,7 @@ def clock24_plot_commons(ax, unit: str = "nm") -> None:
     ax.set_rlabel_position(0)
     ax.set_theta_direction(-1)
     ax.set_theta_offset(np.pi / 2.0)
-    plt.xlabel("Hour (local time)", fontsize=10)
-    plt.grid(True)
+    plt.xlabel("Hour (local time)")
 
 
 # Data loading
@@ -286,7 +285,7 @@ def plot_timeseries(
                       annotations=annotations if k == len(data) - 1 else None)
     ax.set_ylabel(f"Amplitude ({unit})")
     ax.set_title(f"Seismic noise RMS — band [{b0}] Hz ({time_zone})")
-    ax.legend(loc="center left", bbox_to_anchor=(1, 0.5), fontsize=8)
+    ax.legend(loc="center left", bbox_to_anchor=(1, 0.5))
     return tp._finish(fig, None, show, outfile)
 
 

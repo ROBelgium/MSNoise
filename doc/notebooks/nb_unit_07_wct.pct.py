@@ -32,6 +32,7 @@ dv/v = +0.2 % at every frequency.
 # %matplotlib inline
 import numpy as np
 import matplotlib.pyplot as plt
+from msnoise.plots.theme import tok
 from obspy.core import AttribDict
 
 from msnoise.core.signal import xwt
@@ -79,7 +80,7 @@ im = ax[0].pcolormesh(taxis, freqs, np.abs(Wcoh), shading="auto", vmin=0, vmax=1
 ax[0].set_title("coherence", loc="left")
 dt_shown = np.where(np.abs(Wcoh) > 0.6, WXdt, np.nan)
 im2 = ax[1].pcolormesh(taxis, freqs, dt_shown, shading="auto",
-                       cmap="RdBu_r", vmin=-0.16, vmax=0.16)
+                       cmap=tok("div"), vmin=-0.16, vmax=0.16)
 ax[1].set_title("δt where coherence > 0.6 (s); truth = −0.002·t", loc="left")
 for a in ax:
     for s in (-1, 1):
@@ -104,7 +105,7 @@ frequency short and early.
 # %%
 fig, ax = plt.subplots(figsize=(8, 3.5))
 ax.errorbar(f, dvv_f, err_f, fmt=".", label="WCT dv/v(f)")
-ax.axhline(dvv_true, color="k", lw=1, label="truth")
+ax.axhline(dvv_true, color=tok("ink"), lw=1, label="truth")
 ax.set_xlabel("frequency (Hz)")
 ax.set_ylabel("dv/v (%)")
 ax.set_ylim(dvv_true - 0.3, dvv_true + 0.3)
@@ -251,7 +252,7 @@ for fit in ["auto", "huber"]:
                                                 wct_codacycles=40)), wavelet=pw)
     f3, dvv3, err3, _, _ = dvv_per_freq(ref, cur3, params=p3)
     ax.errorbar(f3, dvv3, err3, fmt=".", label=fit)
-ax.axhline(3.0, color="k", lw=1, label="truth")
+ax.axhline(3.0, color=tok("ink"), lw=1, label="truth")
 ax.set_xscale("log")
 ax.set_xlabel("frequency (Hz)")
 ax.set_ylabel("dv/v (%)")

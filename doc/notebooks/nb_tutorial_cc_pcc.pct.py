@@ -36,6 +36,7 @@ import tempfile
 import warnings
 
 import matplotlib.pyplot as plt
+from msnoise.plots.theme import tok
 import numpy as np
 import pandas as pd
 from scipy.fft import irfft, rfft, rfftfreq
@@ -101,12 +102,12 @@ fig, ax = plt.subplots(3, 2, figsize=(12, 7), gridspec_kw=dict(width_ratios=[1.6
 for i, (name, y) in enumerate((("band-passed record", x),
                                ("one-bit", np.sign(x)),
                                ("PCC: Re φ(t)", phi.real))):
-    ax[i, 0].plot(t, y, lw=0.4, color="0.2")
+    ax[i, 0].plot(t, y, lw=0.4, color=tok("muted"))
     ax[i, 0].set_ylabel(name, rotation=0, ha="right", fontsize=9)
     ax[i, 0].set_xlim(280, 330)
     f, a = spectrum(y)
     ax[i, 1].semilogy(f, a / a.max(), lw=0.6)
-    ax[i, 1].axvspan(*BAND, color="tab:green", alpha=0.1)
+    ax[i, 1].axvspan(*BAND, color="C2", alpha=0.1)
     ax[i, 1].set(xlim=(0, 8), ylim=(1e-4, 1.5))
 ax[-1, 0].set_xlabel("time (s), around the start of the earthquake")
 ax[-1, 1].set_xlabel("frequency (Hz)")
@@ -154,9 +155,9 @@ res = {"CC, no normalisation": cc(a, b, maxlag),
        "PCC": pcc(a, b, maxlag)}
 fig, ax = plt.subplots(len(res), 1, figsize=(10, 7), sharex=True)
 for a_, (name, c) in zip(ax, res.items()):
-    a_.plot(taxis, c, lw=0.8, color="0.2")
-    a_.axvline(lag_true, color="tab:blue", ls="--", lw=1)
-    a_.axvline(lag_eq, color="tab:red", ls="--", lw=1)
+    a_.plot(taxis, c, lw=0.8, color=tok("muted"))
+    a_.axvline(lag_true, color="C0", ls="--", lw=1)
+    a_.axvline(lag_eq, color=tok("alert"), ls="--", lw=1)
     a_.set_title(name, loc="left", fontsize=9)
 ax[-1].set_xlabel("lag (s); blue: the noise (+7 s), red: the earthquake (−3 s)")
 fig.tight_layout()
@@ -189,8 +190,8 @@ for i, (name, v) in enumerate(W.items()):
     ax.plot(taxis, s / np.abs(s).max() + 2.2 * i, lw=0.8, label=name)
     ip, iq = np.argmin(np.abs(taxis - lag_true)), np.argmin(np.abs(taxis - lag_eq))
     print(f"{name:18s} peak at +7 s / peak at −3 s: {abs(s[ip]) / abs(s[iq]):5.1f}")
-ax.axvline(lag_true, color="tab:blue", ls="--", lw=1)
-ax.axvline(lag_eq, color="tab:red", ls="--", lw=1)
+ax.axvline(lag_true, color="C0", ls="--", lw=1)
+ax.axvline(lag_eq, color=tok("alert"), ls="--", lw=1)
 ax.set(yticks=[], xlabel="lag (s)", title="stack of 48 windows, 5 with an earthquake")
 ax.legend(fontsize=8, loc="upper left")
 fig.tight_layout()
@@ -271,7 +272,7 @@ fig, ax = plt.subplots(1, len(labels), figsize=(13, 5), sharey=True)
 for a_, (n_, name) in zip(ax, labels.items()):
     for j, xx in enumerate(ccf[n_].values):
         if np.isfinite(xx).all():
-            col = "0.4" if pre[j] else ("tab:red" if post[j] else "tab:orange")
+            col = "0.4" if pre[j] else (tok("alert") if post[j] else "C1")
             a_.plot(lags, xx / np.abs(xx).max() + 1.2 * j, lw=0.5, color=col)
     a_.set(xlim=(-60, 60), yticks=[], xlabel="lag (s)", title=name)
 fig.tight_layout()

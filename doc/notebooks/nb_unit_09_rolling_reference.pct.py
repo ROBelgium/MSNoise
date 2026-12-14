@@ -44,6 +44,7 @@ project is needed. The equations are in the documentation of the dv/v aggregatio
 # %matplotlib inline
 import numpy as np
 import matplotlib.pyplot as plt
+from msnoise.plots.theme import tok
 
 from msnoise.core.dvv_reconstruct import (
     moving_stack_operator, n_rows_without_ref, reconstruct, recursive,
@@ -97,7 +98,7 @@ for ax, (name, eps) in zip(axes, truth.items()):
     ax.plot(T[lead:], demean(np.cumsum(m)), "C3--", label="cumsum of measured")
     ax.set_title(name, loc="left")
     ax.set_ylabel("dv/v (%)")
-axes[0].legend(ncol=2, fontsize=8)
+axes[0].legend(ncol=2)
 fig.tight_layout()
 
 # %% [markdown]
@@ -135,7 +136,7 @@ for ax, (name, eps) in zip(axes, truth.items()):
     ax.plot(T[lead:], demean(rec), "k:", lw=2, label="least squares (MSNoise)")
     ax.set_title(name, loc="left")
     ax.set_ylabel("dv/v (%)")
-axes[0].legend(fontsize=8)
+axes[0].legend()
 fig.tight_layout()
 
 # %% [markdown]
@@ -178,7 +179,7 @@ for lam, c in [(0.01, "k"), (3, "C3"), (100, "C2")]:
     ax.plot(T[lead:], demean(rec), c, label=f"reconstruction, λ = {lam}")
     if lam == 0.01:
         ax.fill_between(T[lead:], demean(rec) - err, demean(rec) + err,
-                        color="k", alpha=.15, lw=0, label="±1 error (λ = 0.01)")
+                        color=tok("ink"), alpha=.15, lw=0, label="±1 error (λ = 0.01)")
 ax.set_ylabel("dv/v (%)")
 ax.legend(fontsize=8, ncol=2)
 fig.tight_layout()
@@ -204,7 +205,7 @@ for k, (t, err) in res.items():
     ax.plot(t, err, label=k)
 ax.set_ylabel("error (%)")
 ax.set_title(f"error of the reconstruction, measurement error {sigma} %", loc="left")
-ax.legend(fontsize=8)
+ax.legend()
 fig.tight_layout()
 
 # %% [markdown]
@@ -231,7 +232,7 @@ for lam, c in [(0.01, "C3"), (0.001, "C2")]:
     ax.plot(T[lead:], demean(full), c, label=f"deconvolve, λ = {lam}")
 ax.set_xlim(T[55], T[100])
 ax.set_ylabel("dv/v (%)")
-ax.legend(fontsize=8)
+ax.legend()
 fig.tight_layout()
 
 # %% [markdown]
@@ -275,7 +276,7 @@ ax.plot(T, demean(K_R @ eps), "C0", lw=3, alpha=.6, label="fixed reference (mode
 ax.plot(T, meas, "C1", label="stretching vs rolling reference")
 ax.plot(T[lead:], demean(rec), "k:", lw=2, label="reconstructed")
 ax.set_ylabel("dv/v (%)")
-ax.legend(fontsize=8)
+ax.legend()
 fig.tight_layout()
 print("RMS (reconstructed - fixed reference): %.4f %%"
       % np.sqrt(np.mean((demean(rec) - demean((K_R @ eps)[lead:])) ** 2)))

@@ -37,6 +37,7 @@ Here $\varepsilon = +0.2\,\%$ and $\tau = 0.05$ s.
 # %matplotlib inline
 import numpy as np
 import matplotlib.pyplot as plt
+from msnoise.plots.theme import tok
 
 from msnoise.core.compute import coda_lag_start, mwcs, mwcs_dtt_fit
 from msnoise.demo import defaults, metrics, synth
@@ -134,7 +135,7 @@ print(f"dv/v = -m  : {-fit['m'][0] * 100:+.4f} %   (truth {dvv_true:+.4f} %)")
 
 fig, ax = plt.subplots(figsize=(10, 3.5))
 ax.plot(tc[used], dt[used], "o", ms=4, label="windows used")
-ax.plot(tc[~used], dt[~used], ".", color="0.7", label="rejected")
+ax.plot(tc[~used], dt[~used], ".", color=tok("faint"), label="rejected")
 tt = np.linspace(-stop, stop, 10)
 ax.plot(tt, fit["m"][0] * tt + fit["a"][0], "C3", label="fit m·t + a")
 ax.plot(tt, fit["m0"][0] * tt, "C1--", label="fit m0·t (through 0)")
@@ -142,7 +143,7 @@ ax.set_xlim(-stop - 10, stop + 10)
 ax.set_ylim(-0.15, 0.2)
 ax.set_xlabel("lag (s)")
 ax.set_ylabel("δt (s)")
-ax.legend(fontsize=8)
+ax.legend()
 fig.tight_layout()
 
 # %% [markdown]
@@ -209,12 +210,12 @@ x = np.arange(len(snr_list))
 for (name, width), sl in slopes.items():
     ax.plot(x, sl, "o-" if name == "defaults" else "s--",
             label=f"{name}, {width:.0f} s lag window")
-ax.axhline(1, color="k", lw=0.8)
+ax.axhline(1, color=tok("ink"), lw=0.8)
 ax.set_xticks(x, [str(s) for s in snr_list])
 ax.set_xlabel("SNR in the lag window")
 ax.set_ylabel("recovered / true dv/v")
 ax.set_ylim(0, 1.2)
-ax.legend(fontsize=8)
+ax.legend()
 fig.tight_layout()
 
 # %% [markdown]

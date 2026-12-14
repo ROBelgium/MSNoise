@@ -32,6 +32,7 @@ import matplotlib.dates as mdates
 from ..core.db import connect, get_logger
 from ..core.stations import get_station_pairs
 from . import dvv_timeseries, find_result, finish, mov_stacks_of
+from .theme import tok
 
 
 def _plot_heatmap(result, mov_stack, comp, logger):
@@ -67,9 +68,9 @@ def _plot_heatmap(result, mov_stack, comp, logger):
     freqs = dtt_df.columns.astype(float)
 
     fig, axes = plt.subplots(3, 1, figsize=(14, 10), sharex=True)
-    variables = [("dtt", "dt/t", "RdBu_r", None, None),
-                 ("err", "Error", "viridis", 0, None),
-                 ("coh", "Coherence", "RdYlGn", 0, 1)]
+    variables = [("dtt", "dt/t", tok("div"), None, None),         # diverging around 0
+                 ("err", "Error", tok("seq"), 0, None),
+                 ("coh", "Coherence", tok("seq"), 0, 1)]
 
     for ax, (var, label, cmap, vmin, vmax) in zip(axes, variables):
         var = var.upper() if var.upper() in ds else var   # DTT, ERR, COH

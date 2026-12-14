@@ -30,6 +30,7 @@ made with the MSNoise kernels on synthetic correlations of known dv/v.
 import warnings
 
 import matplotlib.pyplot as plt
+from msnoise.plots.theme import tok
 from matplotlib.ticker import NullFormatter
 import numpy as np
 from obspy.core import AttribDict
@@ -132,16 +133,16 @@ for f, d in fits.items():
           f"clock = {d['a'][0]:+.4f} s   (truth +0.200 %, +0.05 s)")
 
 fig, ax = plt.subplots(1, 2, figsize=(11, 3.8), gridspec_kw=dict(width_ratios=[2.2, 1]))
-ax[0].errorbar(both, DT, EM, fmt="o", ms=3, color="0.3", label="MWCS delays")
+ax[0].errorbar(both, DT, EM, fmt="o", ms=3, color=tok("muted"), label="MWCS delays")
 tt = np.linspace(-START - pd_.dtt_width, START + pd_.dtt_width, 2)
-for (f, d), c in zip(fits.items(), ("tab:orange", "tab:blue")):
+for (f, d), c in zip(fits.items(), ("C1", "C0")):
     ax[0].plot(tt, d["m"][0] * tt + d["a"][0], color=c,
                label=f"{'least squares' if f == 'ls' else 'Huber'}: dv/v {-d['m'][0] * 100:+.2f} %")
 ax[0].set(xlabel="lag (s)", ylabel="delay (s)")
-ax[0].legend(fontsize=8)
+ax[0].legend()
 u = np.linspace(-5, 5, 400)
-ax[1].plot(u, np.minimum(1, 1.345 / np.abs(u)), color="tab:blue")
-ax[1].axvspan(-1.345, 1.345, color="tab:blue", alpha=0.08)
+ax[1].plot(u, np.minimum(1, 1.345 / np.abs(u)), color="C0")
+ax[1].axvspan(-1.345, 1.345, color="C0", alpha=0.08)
 ax[1].set(xlabel="residual / s", ylabel="Huber weight factor", ylim=(0, 1.05))
 fig.tight_layout()
 plt.show()
@@ -171,17 +172,17 @@ mm = np.linspace(-0.04, 0.04, 801)
 J = np.array([np.sum(w ** 2 * np.cos(2 * np.pi * f0 * (y - m * tl))) for m in mm])
 
 fig, ax = plt.subplots(1, 2, figsize=(11, 3.8))
-ax[0].plot(tl, y, ".", color="0.4", label="WCT delays (wrapped)")
-ax[0].plot(tl, m_line * tl, color="tab:orange", label=f"straight line: {-m_line * 100:+.2f} %")
+ax[0].plot(tl, y, ".", color=tok("muted"), label="WCT delays (wrapped)")
+ax[0].plot(tl, m_line * tl, color="C1", label=f"straight line: {-m_line * 100:+.2f} %")
 for k in (-1, 0, 1):
-    ax[0].plot(tl, m_ph * tl + k / f0, color="tab:blue", lw=1,
+    ax[0].plot(tl, m_ph * tl + k / f0, color="C0", lw=1,
                label=f"phasor: {-m_ph * 100:+.2f} %" if k == 0 else None)
 ax[0].set(xlabel="lag (s)", ylabel="delay (s)", ylim=(-0.7, 0.7))
-ax[0].legend(fontsize=8)
-ax[1].plot(-mm * 100, J / J.max(), color="tab:blue")
-ax[1].axvline(-m_true * 100, color="k", ls=":", label="truth")
+ax[0].legend()
+ax[1].plot(-mm * 100, J / J.max(), color="C0")
+ax[1].axvline(-m_true * 100, color=tok("ink"), ls=":", label="truth")
 ax[1].set(xlabel="trial dv/v (%)", ylabel="J(m) / max")
-ax[1].legend(fontsize=8)
+ax[1].legend()
 ax[1].xaxis.set_minor_formatter(NullFormatter())
 fig.tight_layout()
 plt.show()
@@ -226,15 +227,15 @@ for snr in SNRS:
           f"{rows[-1][4]:.2f}, {rows[-1][5]:.2f}, {rows[-1][6]:.2f})")
 r = np.array(rows)
 fig, ax = plt.subplots(figsize=(6, 3.6))
-for j, (lab, c) in enumerate((("MWCS", "tab:blue"), ("stretching", "tab:green"),
-                              ("WCT, 0.5 Hz", "tab:purple")), 1):
+for j, (lab, c) in enumerate((("MWCS", "C0"), ("stretching", "C2"),
+                              ("WCT, 0.5 Hz", "C7")), 1):
     ax.plot(r[:, 0], r[:, j], "o-", color=c, label=lab)
     ax.plot(r[:, 0], r[:, j + 3], "--", color=c, lw=0.8)
-ax.axhline(1, color="k", lw=0.8)
-ax.axhspan(0.8, 1.25, color="0.85", alpha=0.5)
+ax.axhline(1, color=tok("ink"), lw=0.8)
+ax.axhspan(0.8, 1.25, color=tok("fill"), alpha=0.5)
 ax.set(xscale="log", xticks=SNRS, xticklabels=SNRS, xlabel="SNR in the lag window",
        ylabel="reported / actual error", ylim=(0, 2))
-ax.legend(fontsize=8)
+ax.legend()
 ax.xaxis.set_minor_formatter(NullFormatter())
 fig.tight_layout()
 plt.show()
@@ -269,17 +270,17 @@ for snr in (0.25, 0.5, 1, 2):
 
 fig, ax = plt.subplots(1, 2, figsize=(11, 3.6))
 al = np.linspace(0, 1, 101)
-ax[0].plot(al, [np.mean(p_noise <= a) for a in al], color="tab:blue", label=f"MWCS, {NN} noise traces")
-ax[0].plot([0, 1], [0, 1], color="k", lw=0.8, ls=":", label="exact")
-ax[0].plot([0.05], [w_kept], "s", color="tab:purple", label=f"WCT, {NW} traces")
+ax[0].plot(al, [np.mean(p_noise <= a) for a in al], color="C0", label=f"MWCS, {NN} noise traces")
+ax[0].plot([0, 1], [0, 1], color=tok("ink"), lw=0.8, ls=":", label="exact")
+ax[0].plot([0.05], [w_kept], "s", color="C7", label=f"WCT, {NW} traces")
 ax[0].set(xlabel="α", ylabel="fraction of noise days with p ≤ α", xlim=(0, 1), ylim=(0, 1))
-ax[0].legend(fontsize=8)
+ax[0].legend()
 k_ = np.array(kept)
-ax[1].plot(k_[:, 0], k_[:, 1] * 100, "o-", color="tab:blue", label="MWCS, signal + noise")
-ax[1].axhline(5, color="k", ls=":", label="pure noise (expected 5 %)")
+ax[1].plot(k_[:, 0], k_[:, 1] * 100, "o-", color="C0", label="MWCS, signal + noise")
+ax[1].axhline(5, color=tok("ink"), ls=":", label="pure noise (expected 5 %)")
 ax[1].set(xscale="log", xlabel="SNR in the lag window", ylabel="days kept (%)",
           xticks=[0.25, 0.5, 1, 2], xticklabels=["0.25", "0.5", "1", "2"], ylim=(0, 105))
-ax[1].legend(fontsize=8)
+ax[1].legend()
 ax[1].xaxis.set_minor_formatter(NullFormatter())
 fig.tight_layout()
 plt.show()

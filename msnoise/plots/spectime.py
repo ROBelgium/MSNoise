@@ -33,7 +33,7 @@ from ..core.db import connect, get_logger
 from ..core.workflow import build_movstack_datelist
 from ..core.signal import prepare_abs_positive_fft
 from . import finish, load_pair_ccf
-from .theme import ink
+from .theme import ink, tok
 
 def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item=1,
          components="ZZ", ampli=5, show=True, outfile=None,  refilter=None,
@@ -95,7 +95,6 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item
 
     ax.set_xlabel("Frequency [Hz]")
     ax.set_xscale('log')
-    ax.grid()
 
     title = '%s : %s, %s\n Preprocess %i - CC %i - Filter %d (%.2f - %.2f Hz) - Stack %i (%s_%s)' %\
             (sta1, sta2, components, preprocessid, ccid,
@@ -105,6 +104,6 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item
     ax.set_title(title)
 
     if show:
-        cursor = Cursor(ax, useblit=True, color='red', linewidth=1)  # noqa: F841
+        cursor = Cursor(ax, useblit=True, color=tok("alert"), linewidth=1)  # noqa: F841
     finish(plt.gcf(), outfile, "spectime", result, show, logger,
            pair=pair, components=components, mov_stack=mov_stack)

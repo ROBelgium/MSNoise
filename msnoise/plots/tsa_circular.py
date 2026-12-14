@@ -20,7 +20,7 @@ from ..core import tsa_circular as C
 from .tsa import _cycle_mesh, _finish, _new, _polar_hours
 
 from matplotlib.colors import LinearSegmentedColormap
-from .theme import ink, paper
+from .theme import ink, paper, tok
 
 #: cyclic colormap of hues of moderate lightness (white means low R, not a direction)
 CMAP = LinearSegmentedColormap.from_list(
@@ -111,13 +111,13 @@ def rose(s, period=360.0, weights=None, bins=36, compass=True, split=None, ax=No
     for j in range(rep):
         off = np.deg2rad(e[:-1] + j * period)
         ax.bar(off, h, width=np.deg2rad(period / bins), align="edge",
-               color="0.35" if j == 0 else "0.7", edgecolor=paper(), lw=0.4)
+               color=tok("muted") if j == 0 else tok("faint"), edgecolor=paper(), lw=0.4)
     st = C.circ_stats(v, period, wv)
     hm = h.max() if len(h) and h.max() > 0 else 1
     for j in range(rep):
         a = np.deg2rad(st["mean"] + j * period)
         ax.annotate("", xy=(a, st["R"] * hm), xytext=(0, 0),
-                    arrowprops=dict(arrowstyle="->", color="C3", lw=2))
+                    arrowprops=dict(arrowstyle="->", color=tok("alert"), lw=2))
     _compass(ax, compass)
     ax.set_yticklabels([])
     ax.set_title(f"{label + ': ' if label else ''}mean {st['mean']:.0f}°, R {st['R']:.2f}, "
@@ -141,12 +141,12 @@ def circ_timeseries(s, period=360.0, weights=None, freq="1D", time_zone="UTC", a
         step = int(np.ceil(len(v) / max_points))
         v, wv = v.iloc[::step], wv.iloc[::step]
     a = (wv / wv.max()).clip(0.02, 1).values * 0.5 if len(wv) and wv.max() > 0 else 0.3
-    ax.scatter(v.index, v.values, s=2, c="0.4", alpha=a, lw=0, rasterized=True)
+    ax.scatter(v.index, v.values, s=2, c=tok("muted"), alpha=a, lw=0, rasterized=True)
     r = C.circ_resample(s, freq, period, weights).dropna(subset=["mean"])
     sd = np.rad2deg(np.sqrt(-2 * np.log(r["R"].clip(1e-6, 1)))) / C._k(period)
     for off in (-period, 0, period):
-        ax.errorbar(r.index, r["mean"] + off, yerr=sd, fmt="o", ms=2.5, color="C3",
-                    ecolor="C3", elinewidth=0.6, alpha=0.8,
+        ax.errorbar(r.index, r["mean"] + off, yerr=sd, fmt="o", ms=2.5, color=tok("alert"),
+                    ecolor=tok("alert"), elinewidth=0.6, alpha=0.8,
                     label=f"{freq} mean ± circ. std" if off == 0 else None)
     for _, g in (segments.iterrows() if segments is not None else []):
         for off in (-period, 0, period):
@@ -154,8 +154,7 @@ def circ_timeseries(s, period=360.0, weights=None, freq="1D", time_zone="UTC", a
     ax.set_ylim(0, period)
     ax.set_yticks(np.linspace(0, period, 5))
     ax.set_ylabel(f"{s.name or 'angle'} [{unit}]")
-    ax.legend(loc="upper right", fontsize=8)
-    ax.grid(alpha=0.3)
+    ax.legend(loc="upper right")
     return _finish(fig, title, show, outfile)
 
 
@@ -187,7 +186,7 @@ def circ_clockplot(s, period=360.0, weights=None, time_zone="UTC", rows="auto",
     _polar_hours(ax)
     ax.set_ylim(0, 9)
     ax.set_yticks(rr[:-1] + 0.5)
-    ax.set_yticklabels([d[:3] for d in T.WEEKDAYS], fontsize=7)
+    ax.set_yticklabels([d[:3] for d in T.WEEKDAYS])
     ax.set_rlabel_position(0)
     _wheel_inset(fig, period, compass)
     return _finish(fig, title or f"Mean direction per weekday and time of day ({time_zone})",
@@ -205,6 +204,7 @@ def circ_gridmap(s, period=360.0, weights=None, time_zone="UTC", freq="1h", smoo
     x0, x1 = mdates.date2num(mean.index[0]), mdates.date2num(mean.index[-1] + pd.Timedelta("1D"))
     ax.imshow(_colors(mean.values.T, R.values.T, period), aspect="auto", origin="lower",
               extent=(x0, x1, 0, 24), interpolation="nearest")
+    ax.grid(False)                      # no grid over an image
     ax.xaxis_date()
     ax.set_yticks(range(0, 25, 6))
     ax.set_ylabel(f"time of day ({time_zone})")
@@ -262,11 +262,11 @@ def circ_rose_freq(df, period=360.0, weights=None, bins=36, compass=True, title=
     re = np.log10(re) if log else re
     fig = plt.figure(figsize=(6.5, 6))
     ax = fig.add_subplot(projection="polar")
-    m = ax.pcolormesh(th, re - re[0], H, cmap="magma_r", shading="flat")
+    m = ax.pcolormesh(th, re - re[0], H, cmap=tok("seq"), shading="flat")
     _compass(ax, compass)
     ticks = [x for x in (0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50) if f[0] <= x <= f[-1]]
     ax.set_yticks([(np.log10(x) if log else x) - re[0] for x in ticks])
-    ax.set_yticklabels([f"{x:g} Hz" for x in ticks], fontsize=7)
+    ax.set_yticklabels([f"{x:g} Hz" for x in ticks])
     fig.colorbar(m, ax=ax, pad=0.1, shrink=0.7, label="share per frequency")
     return _finish(fig, title, show, outfile)
 

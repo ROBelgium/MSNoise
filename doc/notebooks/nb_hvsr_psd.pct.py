@@ -69,6 +69,7 @@ import warnings
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from msnoise.plots.theme import tok
 from matplotlib.ticker import NullFormatter, ScalarFormatter
 
 from msnoise.project import MSNoiseProject
@@ -231,7 +232,7 @@ f0 = {}
 for ax, sta in zip(axes, STATIONS):
     r = HV[sta]["counts, sensitivity"]
     q05, q50, q95 = r.quantile([0.05, 0.5, 0.95]).values
-    ax.fill_between(r.columns, q05, q95, color="0.85", label="5–95 %")
+    ax.fill_between(r.columns, q05, q95, color=tok("fill"), label="5–95 %")
     ax.plot(r.columns, q50, "k", label="median, counts / sensitivity")
     ax.plot(r.columns, HV[sta]["acceleration"].median().values, "C3--", lw=1,
             label="median, response removed")
@@ -241,7 +242,7 @@ for ax, sta in zip(axes, STATIONS):
     log_freq_axis(ax)
     ax.set_xlabel("frequency (Hz)")
 axes[0].set_ylabel("H/V")
-axes[0].legend(loc="upper left", fontsize=8)
+axes[0].legend(loc="upper left")
 
 # %% [markdown]
 r"""
@@ -284,7 +285,7 @@ for k, sta in enumerate(STATIONS):
     axes[0, k].set_title(sta, loc="left")
     peak = r.columns.values[np.argmax(r.values, axis=1)]
     tr = track_peak(r, (0.5, 5.0), log=True, max_jump=0.3)
-    axes[1, k].plot(peak, r.index, ".", ms=3, color="0.6", label="maximum")
+    axes[1, k].plot(peak, r.index, ".", ms=3, color=tok("faint"), label="maximum")
     axes[1, k].plot(tr["peak"], tr.index, ".", ms=3, color="C0", label="track_peak")
     axes[1, k].set_xlabel("frequency (Hz)")
     log_freq_axis(axes[1, k])
@@ -311,7 +312,7 @@ for ax, sta in zip(axes, STATIONS):
     db_rel = 10 * np.log10(Pc["Z"] / Pc["Z"].median())
     band = (db_rel.columns >= 0.05) & (db_rel.columns <= 8)
     im = ax.pcolormesh(db_rel.columns[band], db_rel.index, db_rel.loc[:, band].values,
-                       vmin=-15, vmax=15, cmap="RdBu_r", shading="nearest", rasterized=True)
+                       vmin=-15, vmax=15, cmap=tok("div"), shading="nearest", rasterized=True)
     log_freq_axis(ax, (0.05, 0.2, 1, 5))
     ax.set_title(f"{sta}.HHZ", loc="left")
     ax.set_xlabel("frequency (Hz)")

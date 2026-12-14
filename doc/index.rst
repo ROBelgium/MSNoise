@@ -146,6 +146,7 @@ If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
     notebooks/index
     results
     plotting
+    plot_themes
     tsa
     project
     papers

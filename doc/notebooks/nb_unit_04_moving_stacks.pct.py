@@ -39,6 +39,7 @@ import tempfile
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from msnoise.plots.theme import tok
 
 from msnoise.demo import dvv, synth
 from msnoise.project import MSNoiseProject
@@ -100,12 +101,12 @@ for ms in (("1D", "1D"), ("2D", "1D"), ("12h", "6h")):
 fig, ax = plt.subplots(figsize=(10, 4))
 d0 = daily - daily.mean()              # relative to the reference
 ax.step(list(days) + [days[-1] + pd.Timedelta("1D")], list(d0) + [d0[-1]],
-        where="post", color="k", lw=2, label="truth (per day, minus the reference)")
+        where="post", color=tok("ink"), lw=2, label="truth (per day, minus the reference)")
 for (ms, df), m in zip(results.items(), "osd"):
     ax.plot(df.index, df["measured dv/v"], m, ms=7, mfc="none",
             label=f"stack {ms[0]}/{ms[1]} at its label (window end)")
 ax.set_ylabel("dv/v (%)")
-ax.legend(fontsize=8)
+ax.legend()
 fig.tight_layout()
 
 # %% [markdown]
