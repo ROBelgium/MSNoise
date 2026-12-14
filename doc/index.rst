@@ -14,42 +14,35 @@ for directions alike.
 
 .. graphviz::
    :align: center
-   :alt: The MSNoise workflows. msnoise cc: preprocessing, cross-correlation,
+   :alt: The MSNoise workflow: archive, preprocessing, cross-correlation,
          stacks and reference, then MWCS, stretching or wavelet coherence
-         to dv/v. msnoise stats: PSD to RMS noise levels, and amplitude
-         (RSAM, DSAR, SARA). Click a box to open its page.
+         to dv/v; and the single-station statistics: PSD to RMS noise levels,
+         amplitude (RSAM, DSAR, SARA, noise classes). Click a box to open its page.
 
    digraph workflow {
-     rankdir=LR; newrank=true; bgcolor="transparent"; nodesep=0.18; ranksep=0.32;
-     node [shape=box, style="filled", fillcolor="white", color="#9aa3ad", penwidth=0.8,
-           fontname="Helvetica", fontsize=10.5, fontcolor="#1b2430", height=0.36, margin="0.10,0.04", target="_top"];
-     edge [color="#9aa3ad", arrowsize=0.5, penwidth=0.8];
-
-     archive [label="Seismic archive", URL="workflow_000/0000_intro.html"];
-
-     subgraph cluster_cc {
-       label="msnoise cc"; labeljust="l"; fontname="Helvetica-Bold"; fontsize=10; fontcolor="#7E22CE";
-       style="solid"; color="#d9c7f5"; penwidth=0.8; margin=10; URL="workflow_ccf/0000_intro.html";
-       pre  [group=m, label="Preprocess", URL="workflow_ccf/004b_preprocess.html"];
-       cc   [group=m, label="Cross-correlate", URL="workflow_ccf/005_compute_cc.html"];
-       stk  [group=m, label="Stacks + reference", URL="workflow_ccf/006_stack.html"];
-       mwcs [label="MWCS", URL="workflow_dvv/007_compute_mwcs.html"];
-       str  [group=m, label="Stretching", URL="workflow_dvv/011_compute_stretching.html"];
-       wct  [label="Wavelet coherence", URL="workflow_dvv/010_compute_wct.html"];
-       dvv  [group=m, label="dv/v", penwidth=1.4, color="#1b2430", fontname="Helvetica-Bold", URL="workflow_dvv/009_compute_dvv.html"];
-     }
+     rankdir=LR; newrank=true; bgcolor="transparent"; nodesep=0.12; ranksep=0.25;
+     node [shape=box, style="rounded,filled", fillcolor="#e8f0fa", color="#4a7ab5",
+           fontname="Helvetica", fontsize=11, height=0.4, margin="0.08,0.03", target="_top"];
+     edge [color="#4a7ab5", arrowsize=0.6];
+     archive [label="Seismic\narchive", fillcolor="#ffffff", URL="workflow_000/0000_intro.html"];
+     pre  [label="Preprocess", URL="workflow_ccf/004b_preprocess.html"];
+     cc   [label="Cross-\ncorrelate", URL="workflow_ccf/005_compute_cc.html"];
+     stk  [label="Moving stacks\n+ reference", URL="workflow_ccf/006_stack.html"];
+     mwcs [label="MWCS → dt/t", URL="workflow_dvv/007_compute_mwcs.html"];
+     str  [label="Stretching", URL="workflow_dvv/011_compute_stretching.html"];
+     wct  [label="Wavelet\ncoherence", URL="workflow_dvv/010_compute_wct.html"];
+     dvv  [label="dv/v", fillcolor="#24467f", fontcolor="white", URL="workflow_dvv/009_compute_dvv.html"];
      subgraph cluster_stats {
-       label="msnoise stats"; labeljust="l"; fontname="Helvetica-Bold"; fontsize=10; fontcolor="#0277B6";
-       style="solid"; color="#bfe3f6"; penwidth=0.8; margin=10; URL="workflow_psd/0000_intro.html";
-       psd  [group=s, label="PSD", URL="workflow_psd/009_compute_psd.html"];
-       rms  [group=s, label="RMS noise levels", URL="workflow_psd/010_compute_psd_rms.html"];
-       amp  [label="Amplitude\nRSAM, DSAR, SARA", URL="workflow_psd/020_compute_amplitude.html"];
+       label="msnoise stats"; labeljust="l";
+       fontname="Helvetica"; fontsize=10; fontcolor="#4a7ab5";
+       style="rounded,dashed"; color="#4a7ab5"; margin=8; URL="workflow_psd/0000_intro.html";
+       psd  [label="PSD → RMS\nnoise levels", URL="workflow_psd/009_compute_psd.html"];
+       amp  [label="Amplitude: RSAM,\nDSAR, SARA, classes", URL="workflow_psd/020_compute_amplitude.html"];
      }
-
      archive -> pre -> cc -> stk;
-     stk -> wct; stk -> str; stk -> mwcs; wct -> dvv; str -> dvv; mwcs -> dvv;
-     archive -> psd -> rms; archive -> amp;
-
+     stk -> mwcs -> dvv; stk -> str -> dvv; stk -> wct -> dvv;
+     archive -> psd; archive -> amp;
+     {rank=same; pre; psd; amp}
    }
 
 Start here
