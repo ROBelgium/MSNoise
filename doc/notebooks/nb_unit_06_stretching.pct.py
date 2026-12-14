@@ -83,7 +83,7 @@ print(f"dv/v = {dvv:+.4f} ± {err:.4f} %  (truth {dvv_true:+.4f} %), Coeff = {co
 
 fig, ax = plt.subplots(1, 2, figsize=(11, 3.5), gridspec_kw={"width_ratios": [2, 1]})
 masked = apply_coda_mask(np.array(cur), mid, start, stop, fs)
-ax[0].plot(taxis, apply_coda_mask(ref.copy(), mid, start, stop, fs), "k", lw=.8,
+ax[0].plot(taxis, apply_coda_mask(ref.copy(), mid, start, stop, fs), color=tok("ink"), lw=.8,
            label="reference (masked)")
 ax[0].plot(taxis, masked, "C3", lw=.8, alpha=.8, label="current (masked)")
 ax[0].set_xlim(-stop - 5, stop + 5)

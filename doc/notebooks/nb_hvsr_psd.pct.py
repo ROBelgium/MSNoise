@@ -233,7 +233,7 @@ for ax, sta in zip(axes, STATIONS):
     r = HV[sta]["counts, sensitivity"]
     q05, q50, q95 = r.quantile([0.05, 0.5, 0.95]).values
     ax.fill_between(r.columns, q05, q95, color=tok("fill"), label="5–95 %")
-    ax.plot(r.columns, q50, "k", label="median, counts / sensitivity")
+    ax.plot(r.columns, q50, color=tok("ink"), label="median, counts / sensitivity")
     ax.plot(r.columns, HV[sta]["acceleration"].median().values, "C3--", lw=1,
             label="median, response removed")
     f0[sta] = r.columns[np.argmax(q50)]

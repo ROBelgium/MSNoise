@@ -73,7 +73,7 @@ cur = synth.add_noise(synth.shift(synth.stretch(ref, taxis, dvv_true), fs, clock
 
 fig, ax = plt.subplots(2, 1, figsize=(10, 5))
 for a, xl in zip(ax, [(-80, 80), (30, 34)]):
-    a.plot(taxis, ref, "k", lw=1, label="reference")
+    a.plot(taxis, ref, color=tok("ink"), lw=1, label="reference")
     a.plot(taxis, cur, "C3", lw=1, label="current")
     a.set_xlim(xl)
 for s in (-1, 1):
@@ -95,7 +95,7 @@ tc, dt, err, coh = out[:, 0], out[:, 1], out[:, 2], out[:, 3]
 
 fig, ax = plt.subplots(2, 1, figsize=(10, 5), sharex=True)
 ax[0].errorbar(tc, dt, err, fmt=".", ms=4, label="MWCS δt")
-ax[0].plot(tc, -dvv_true / 100 * tc + clock_true, "k", lw=1,
+ax[0].plot(tc, -dvv_true / 100 * tc + clock_true, color=tok("ink"), lw=1,
            label="truth −ε·t + τ")
 ax[0].set_ylim(-0.25, 0.25)
 ax[0].set_ylabel("δt (s)")

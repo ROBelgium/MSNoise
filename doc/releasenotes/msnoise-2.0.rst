@@ -5,9 +5,9 @@ MSNoise 2.0
 
 Release type: **major**
 
-.. TODO Thomas: edit the intro below (draft) and add the signature.
-
-MSNoise 2.0 is a rewrite of the processing model. A project is now a
+Since 1.6.5: over
+2300 commits and about 80 000 lines of code, tests and documentation added or
+changed. MSNoise 2.0 is a rewrite of the processing model. A project is now a
 **workflow graph**: several frequency bands, moving stacks, references and
 dv/v methods live side by side, each path through the graph (a lineage)
 computed and stored on its own. The dv/v methods were revised and tested on
@@ -15,8 +15,20 @@ synthetics with a known dv/v, and their errors are calibrated. The same data
 run through 1.6.5, the last pre-2.0 version and 2.0 are compared in
 :doc:`../comparison`.
 
+Besides dv/v, MSNoise now covers the single-station side of ambient noise:
+PSDs and noise levels, band envelopes and noise classes, H/V curves, and a
+time-series analysis toolbox for all these results. The method pages say
+what was tested and how, and the example notebooks
+(:doc:`../notebooks/index`) run on real and synthetic data each time the
+documentation is built.
+
 1.x projects are not upgraded in place: create a 2.x project and follow
 :doc:`../migration_1x`. **IMPACT** marks a change of computed values.
+
+Thanks to everyone who tested the development versions. Please tell us how
+you use MSNoise, and cite it (:footcite:t:`Lecocq2014`)!
+
+*Thomas*
 
 .. include:: ../workflow_graphs.hrst
 
@@ -269,10 +281,10 @@ with ``MSNoiseResult`` and plot them yourself.
 Contributors
 ------------
 
-.. TODO Thomas: signature.
-
 Code contributors since 1.6: Thomas Lecocq, Alec Yates, Laure Brenot,
 Hong-Mao Huang, Dylan Pulver, Jannik Kuehn, Omry Volk.
 
 Thanks to Laure Brenot, Corentin Caudron and Raphaël De Plaen, and to
 everyone who tested the development versions and reported problems.
+
+.. footbibliography::

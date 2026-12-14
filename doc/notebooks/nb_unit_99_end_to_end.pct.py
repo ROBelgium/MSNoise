@@ -143,7 +143,7 @@ for j, ms in enumerate((("1D", "1D"), ("5D", "1D"))):
                 continue
             labels, meas, exp = curves[(ref_name, m, ms)]
             if first:
-                a.plot(labels, exp - (np.nanmean(exp) if i else 0), "k", lw=2,
+                a.plot(labels, exp - (np.nanmean(exp) if i else 0), color=tok("ink"), lw=2,
                        label="expected")
                 first = False
             a.plot(labels, meas - (np.nanmean(meas) if i else 0), ".-", lw=.8, label=m)

@@ -42,6 +42,7 @@ import warnings
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from msnoise.plots.theme import tok
 
 warnings.filterwarnings("ignore", category=RuntimeWarning)  # coherence = 1 exactly
 
@@ -81,7 +82,7 @@ est = {m: np.array([fn(ref, row, taxis) for row in series.values])
        for m, fn in methods.items()}
 
 fig, ax = plt.subplots(figsize=(10, 3.5))
-ax.plot(days, truth, "k", lw=2, label="truth")
+ax.plot(days, truth, color=tok("ink"), lw=2, label="truth")
 for m, v in est.items():
     ax.plot(days, v, ".-", lw=.8, label=m)
 ax.set_ylabel("dv/v (%)")

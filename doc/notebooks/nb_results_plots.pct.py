@@ -130,7 +130,7 @@ refs = result.get_ref()
 fig, axes = plt.subplots(len(refs), 1, figsize=(10, 1.4 * len(refs)),
                          sharex=True)
 for ax, ((pair, comp), ref) in zip(axes, sorted(refs.items())):
-    ax.plot(ref.taxis, ref / abs(ref).max(), "k", lw=0.6)
+    ax.plot(ref.taxis, ref / abs(ref).max(), color=tok("ink"), lw=0.6)
     ax.set_ylabel(pair.replace(":", "\n"), rotation=0, ha="right",
                   va="center", fontsize=7)
     ax.set_yticks([])
@@ -268,7 +268,7 @@ for i, (label, m) in enumerate(maps.items()):
     ax.set_yticklabels([str(x) for x in m.pair.values], fontsize=7)
     ax.set_title(f"{label}, dv/v per pair, stacks {MOV_STACK[0]}", loc="left")
     fig.colorbar(im, ax=[ax, ax2], pad=0.01, label="dv/v (%)")
-    ax2.plot(expected.index, expected.values, "k", lw=2, label="expected")
+    ax2.plot(expected.index, expected.values, color=tok("ink"), lw=2, label="expected")
     ax2.plot(times, m.median("pair"), ".-", color="C3", lw=0.8,
              label="median of the pairs")
     ax2.set_ylabel("dv/v (%)")

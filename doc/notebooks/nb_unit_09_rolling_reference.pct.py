@@ -92,7 +92,7 @@ fig, axes = plt.subplots(3, 1, figsize=(10, 9), sharex=True)
 for ax, (name, eps) in zip(axes, truth.items()):
     x = K_R @ eps
     m = (H @ x)[lead:]
-    ax.plot(T, demean(eps), "k", lw=1, label="true daily dv/v")
+    ax.plot(T, demean(eps), color=tok("ink"), lw=1, label="true daily dv/v")
     ax.plot(T, demean(x), "C0", lw=2, label="fixed reference (5D stacks)")
     ax.plot(T[lead:], m, "C1", lw=2, label="rolling reference: measured")
     ax.plot(T[lead:], demean(np.cumsum(m)), "C3--", label="cumsum of measured")
@@ -174,7 +174,7 @@ mn[30:34] = np.nan                                  # rejected rows
 fig, ax = plt.subplots(figsize=(10, 4))
 ax.plot(T, demean(x), "C0", lw=3, alpha=.6, label="fixed reference")
 ax.plot(T[lead:], mn, "C1.", ms=3, label=f"measured, σ = {sigma} %")
-for lam, c in [(0.01, "k"), (3, "C3"), (100, "C2")]:
+for lam, c in [(0.01, tok("ink")), (3, "C3"), (100, "C2")]:
     rec, err = reconstruct(T[lead:], mn, np.full(m.size, sigma), b, e, smooth=lam)
     ax.plot(T[lead:], demean(rec), c, label=f"reconstruction, λ = {lam}")
     if lam == 0.01:
@@ -224,7 +224,7 @@ eps = truth["drop of 0.3 % between flat epochs"]
 x = K_R @ eps
 m = (H @ x)[lead:]
 fig, ax = plt.subplots(figsize=(10, 3.5))
-ax.plot(T, demean(eps), "k", lw=1, label="true daily dv/v")
+ax.plot(T, demean(eps), color=tok("ink"), lw=1, label="true daily dv/v")
 ax.plot(T, demean(x), "C0", lw=2, label="fixed reference (5D stacks)")
 for lam, c in [(0.01, "C3"), (0.001, "C2")]:
     full, _ = reconstruct(T[lead:], m, np.full(m.size, 1e-3), b, e, smooth=lam,
