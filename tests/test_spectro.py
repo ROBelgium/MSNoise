@@ -106,4 +106,7 @@ def test_config_rule():
     codes = [i.code for i in _rule_spectro(p, ["spectro_1"], None)]
     assert "spectro.qmax" in codes
     lay["spectro"].spectro_qmax = 5.0
+    codes = [i.code for i in _rule_spectro(p, ["spectro_1"], None)]
+    assert codes == ["spectro.amplitudes"]                 # defaults: whitening A, PCC AC
+    lay["cc"] = SimpleNamespace(maxlag=60.0, whitening="N", cc_type_single_station_AC="CC")
     assert _rule_spectro(p, ["spectro_1"], None) == []
