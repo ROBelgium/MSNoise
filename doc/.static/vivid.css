@@ -54,11 +54,12 @@ html[data-theme="dark"] {
     letter-spacing: .05em; font-size: .95em; }
 .rst-content a, .rst-content a:visited { color: var(--link); }
 .rst-content a:hover, html[data-theme] .wy-nav-content a:hover { color: var(--acc-ink); }
-/* underline in the part colour (the text colour of the hue: visible on white) */
+/* links: thin underline in the link colour; the part colour only on hover */
 .rst-content p a.reference, .rst-content li a.reference, .rst-content dd a.reference {
-    text-decoration-color: var(--acc-ink); text-decoration-thickness: 2px; }
+    text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+    text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .rst-content p a.reference:hover, .rst-content li a.reference:hover, .rst-content dd a.reference:hover {
-    text-decoration-thickness: 3px; }
+    text-decoration-color: var(--acc); text-decoration-thickness: 2px; }
 /* footnote and citation back-links: underlined too (grey label text around them) */
 .rst-content aside.footnote a, .rst-content .citation a { text-decoration: underline; }
 /* page contents lists: no heavy underline, coloured bullets */
