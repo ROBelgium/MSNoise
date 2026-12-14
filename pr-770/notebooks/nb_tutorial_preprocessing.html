@@ -322,8 +322,9 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
 <h2>3 · Real records: Ridgecrest 2019<a class="headerlink" href="#3-·-Real-records:-Ridgecrest-2019" title="Link to this heading"></a></h2>
 <p>Two stations of the CI network, JRC2 and TOW2, 20 km apart, vertical. 2019-06-27 to 07-09: seven days before the M6.4 (July 4), the two earthquakes, and three days of aftershocks after the M7.1 (July 6). The data are SCEDC records (from the documentation data, see the box below).</p>
 <div class="admonition note">
-<p class="admonition-title fa fa-exclamation-circle"><strong>Shortcut for this documentation.</strong> <code class="docutils literal notranslate"><span class="pre">fetch_ridgecrest</span></code> takes these days from the documentation data (<code class="docutils literal notranslate"><span class="pre">msnoise.demo.data.fetch_doc_data</span></code>: a release of <code class="docutils literal notranslate"><span class="pre">ROBelgium/msnoise-testdata</span></code>, sha256-checked, copied from SCEDC), not from the data centre: the pages build quickly, always from the same records. Other days, stations or channels come from SCEDC (<code class="docutils literal notranslate"><span class="pre">source=&quot;fdsn&quot;</span></code> always does).</p>
-<p><strong>With your own data.</strong> Point MSNoise at your archive (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">datasource</span> <span class="pre">set</span> <span class="pre">local</span> <span class="pre">--uri</span> <span class="pre">/path/to/SDS</span> <span class="pre">--structure</span> <span class="pre">SDS</span></code>) or at a data centre (<code class="docutils literal notranslate"><span class="pre">--uri</span> <span class="pre">fdsn://https://…</span></code>, FDSN or EIDA), then download the waveforms in bulk (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">download</span></code>) or let the steps stream them: <a class="reference internal" href="../getting_started.html"><span class="doc">Getting started</span></a>, <a class="reference internal" href="../workflow_000/002c_fdsn_download.html"><span class="doc">Bulk waveform download</span></a>.</p>
+<p class="admonition-title fa fa-exclamation-circle"><strong>Data in this notebook</strong></p>
+<p><strong>Shortcut for this documentation.</strong> <code class="docutils literal notranslate"><span class="pre">fetch_ridgecrest</span></code> takes these days from the documentation data (<code class="docutils literal notranslate"><span class="pre">msnoise.demo.data.fetch_doc_data</span></code>: a release of <code class="docutils literal notranslate"><span class="pre">ROBelgium/msnoise-testdata</span></code>, sha256-checked, copied from SCEDC), not from the data centre: the pages build quickly, always from the same records. Other days, stations or channels come from SCEDC (<code class="docutils literal notranslate"><span class="pre">source=&quot;fdsn&quot;</span></code> always does).</p>
+<p><strong>With your own data.</strong> Point MSNoise at your archive (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">datasource</span> <span class="pre">set</span> <span class="pre">local</span> <span class="pre">--uri</span> <span class="pre">/path/to/SDS</span> <span class="pre">--structure</span> <span class="pre">SDS</span></code>) or at a data centre (<code class="docutils literal notranslate"><span class="pre">--uri</span> <span class="pre">fdsn://https://…</span></code>, FDSN or EIDA), then download the waveforms in bulk (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">download</span></code>) or let the steps stream them: <a class="reference external" href="../getting_started.html">Getting started</a>, <a class="reference external" href="../workflow_000/002c_fdsn_download.html">Bulk waveform download</a>.</p>
 </div>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
@@ -433,7 +434,7 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
- Run complete in 51.3s: 3 ✓  0 ✗  0 skipped
+ Run complete in 43.9s: 3 ✓  0 ✗  0 skipped
 </pre></div></div>
 </div>
 <div class="nbinput nblast docutils container">
@@ -624,7 +625,7 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 10:12.
+      <span class="lastupdated">Last updated on 2026-12-14 10:29.
       </span></p>
   </div>
 

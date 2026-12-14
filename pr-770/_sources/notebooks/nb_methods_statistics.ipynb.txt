@@ -2,7 +2,7 @@
  "cells": [
   {
    "cell_type": "markdown",
-   "id": "d93c5e46",
+   "id": "62a43ca4",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -22,13 +22,13 @@
   {
    "cell_type": "code",
    "execution_count": 1,
-   "id": "8fc91e0a",
+   "id": "6fa54a4e",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T09:57:46.593508Z",
-     "iopub.status.busy": "2026-12-14T09:57:46.593302Z",
-     "iopub.status.idle": "2026-12-14T09:57:49.103256Z",
-     "shell.execute_reply": "2026-12-14T09:57:49.102473Z"
+     "iopub.execute_input": "2026-12-14T10:18:14.697261Z",
+     "iopub.status.busy": "2026-12-14T10:18:14.696386Z",
+     "iopub.status.idle": "2026-12-14T10:18:16.932245Z",
+     "shell.execute_reply": "2026-12-14T10:18:16.930853Z"
     },
     "lines_to_next_cell": 1
    },
@@ -122,7 +122,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "b948b31c",
+   "id": "e6130102",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -138,13 +138,13 @@
   {
    "cell_type": "code",
    "execution_count": 2,
-   "id": "be08a094",
+   "id": "fa5e556a",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T09:57:49.105950Z",
-     "iopub.status.busy": "2026-12-14T09:57:49.105716Z",
-     "iopub.status.idle": "2026-12-14T09:57:49.562336Z",
-     "shell.execute_reply": "2026-12-14T09:57:49.560918Z"
+     "iopub.execute_input": "2026-12-14T10:18:16.934711Z",
+     "iopub.status.busy": "2026-12-14T10:18:16.933820Z",
+     "iopub.status.idle": "2026-12-14T10:18:17.268054Z",
+     "shell.execute_reply": "2026-12-14T10:18:17.266948Z"
     }
    },
    "outputs": [
@@ -200,7 +200,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "f617136f",
+   "id": "ae734d5e",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -217,13 +217,13 @@
   {
    "cell_type": "code",
    "execution_count": 3,
-   "id": "b1127119",
+   "id": "f9fb0c56",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T09:57:49.565772Z",
-     "iopub.status.busy": "2026-12-14T09:57:49.564394Z",
-     "iopub.status.idle": "2026-12-14T09:57:49.917722Z",
-     "shell.execute_reply": "2026-12-14T09:57:49.917162Z"
+     "iopub.execute_input": "2026-12-14T10:18:17.270908Z",
+     "iopub.status.busy": "2026-12-14T10:18:17.269842Z",
+     "iopub.status.idle": "2026-12-14T10:18:17.576921Z",
+     "shell.execute_reply": "2026-12-14T10:18:17.576283Z"
     }
    },
    "outputs": [
@@ -273,7 +273,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "43622100",
+   "id": "f9c4a4b1",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -293,13 +293,13 @@
   {
    "cell_type": "code",
    "execution_count": 4,
-   "id": "dd2303c1",
+   "id": "ff3de183",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T09:57:49.922220Z",
-     "iopub.status.busy": "2026-12-14T09:57:49.921347Z",
-     "iopub.status.idle": "2026-12-14T09:58:53.801905Z",
-     "shell.execute_reply": "2026-12-14T09:58:53.801434Z"
+     "iopub.execute_input": "2026-12-14T10:18:17.579060Z",
+     "iopub.status.busy": "2026-12-14T10:18:17.578856Z",
+     "iopub.status.idle": "2026-12-14T10:18:53.598555Z",
+     "shell.execute_reply": "2026-12-14T10:18:53.597939Z"
     }
    },
    "outputs": [
@@ -372,7 +372,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "6fb5a75b",
+   "id": "31600c2a",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -392,13 +392,13 @@
   {
    "cell_type": "code",
    "execution_count": 5,
-   "id": "8a6a66be",
+   "id": "5db84785",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T09:58:53.805853Z",
-     "iopub.status.busy": "2026-12-14T09:58:53.805025Z",
-     "iopub.status.idle": "2026-12-14T09:59:29.838621Z",
-     "shell.execute_reply": "2026-12-14T09:59:29.838182Z"
+     "iopub.execute_input": "2026-12-14T10:18:53.602591Z",
+     "iopub.status.busy": "2026-12-14T10:18:53.602230Z",
+     "iopub.status.idle": "2026-12-14T10:19:19.002290Z",
+     "shell.execute_reply": "2026-12-14T10:19:19.001762Z"
     }
    },
    "outputs": [
@@ -514,9 +514,9 @@
   },
   "msnoise_doc": {
    "errors": 0,
-   "executed": "2026-12-14T09:59:30+00:00",
+   "executed": "2026-12-14T10:19:19+00:00",
    "key": "772483680a4f235c2ce5fa2648e64de1a55edcc21d760443dd664da333424abf",
-   "seconds": 104.9
+   "seconds": 65.8
   }
  },
  "nbformat": 4,

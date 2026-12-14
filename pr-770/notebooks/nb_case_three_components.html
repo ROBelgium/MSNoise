@@ -157,8 +157,9 @@
 </ul>
 <p>Three days are enough to show the methods, not to interpret the results: the daily and weekly noise cycles, and the stability of H/V, need weeks to months of data.</p>
 <div class="admonition note">
-<p class="admonition-title fa fa-exclamation-circle"><strong>Shortcut for this documentation.</strong> <code class="docutils literal notranslate"><span class="pre">fetch_testdata</span></code> downloads a small prepared archive (miniSEED + responses) from <code class="docutils literal notranslate"><span class="pre">ROBelgium/msnoise-testdata</span></code>, once.</p>
-<p><strong>With your own data.</strong> Point MSNoise at your archive (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">datasource</span> <span class="pre">set</span> <span class="pre">local</span> <span class="pre">--uri</span> <span class="pre">/path/to/SDS</span> <span class="pre">--structure</span> <span class="pre">SDS</span></code>) or at a data centre (<code class="docutils literal notranslate"><span class="pre">--uri</span> <span class="pre">fdsn://https://…</span></code>, FDSN or EIDA), then download the waveforms in bulk (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">download</span></code>) or let the steps stream them: <a class="reference internal" href="../getting_started.html"><span class="doc">Getting started</span></a>, <a class="reference internal" href="../workflow_000/002c_fdsn_download.html"><span class="doc">Bulk waveform download</span></a>.</p>
+<p class="admonition-title fa fa-exclamation-circle"><strong>Data in this notebook</strong></p>
+<p><strong>Shortcut for this documentation.</strong> <code class="docutils literal notranslate"><span class="pre">fetch_testdata</span></code> downloads a small prepared archive (miniSEED + responses) from <code class="docutils literal notranslate"><span class="pre">ROBelgium/msnoise-testdata</span></code>, once.</p>
+<p><strong>With your own data.</strong> Point MSNoise at your archive (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">datasource</span> <span class="pre">set</span> <span class="pre">local</span> <span class="pre">--uri</span> <span class="pre">/path/to/SDS</span> <span class="pre">--structure</span> <span class="pre">SDS</span></code>) or at a data centre (<code class="docutils literal notranslate"><span class="pre">--uri</span> <span class="pre">fdsn://https://…</span></code>, FDSN or EIDA), then download the waveforms in bulk (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">download</span></code>) or let the steps stream them: <a class="reference external" href="../getting_started.html">Getting started</a>, <a class="reference external" href="../workflow_000/002c_fdsn_download.html">Bulk waveform download</a>.</p>
 </div>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
@@ -315,9 +316,9 @@ Downloading file &#39;3C/resp/PF.FOR.xml&#39; from &#39;https://github.com/ROBel
 ⚠ Single-station autocorrelations ZZ, EE, NN are in components_to_compute_single_station but filter.AC = N: they are not computed, and the stack and reference steps report them missing. [filter_1, cc_1]
     → Set filter.AC = Y, or remove ZZ, EE, NN from components_to_compute_single_station.
 
-2026-12-14 10:04:29 INFO    [cc_rotate 4582] PF.CSS.00:PF.FJS.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
-2026-12-14 10:04:29 INFO    [cc_rotate 4582] PF.CSS.00:PF.FOR.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
-2026-12-14 10:04:30 INFO    [cc_rotate 4582] PF.FJS.00:PF.FOR.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
+2026-12-14 10:23:14 INFO    [cc_rotate 3795] PF.CSS.00:PF.FJS.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
+2026-12-14 10:23:14 INFO    [cc_rotate 3795] PF.CSS.00:PF.FOR.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
+2026-12-14 10:23:14 INFO    [cc_rotate 3795] PF.FJS.00:PF.FOR.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
 </pre></div></div>
 </div>
 </section>
@@ -623,7 +624,7 @@ bands: [np.str_(&#39;0.1-1.0&#39;), np.str_(&#39;1.0-4.0&#39;), np.str_(&#39;4.0
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-&lt;matplotlib.colorbar.Colorbar at 0x7b12d9fe7cb0&gt;
+&lt;matplotlib.colorbar.Colorbar at 0x784049367cb0&gt;
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -694,7 +695,7 @@ bands: [np.str_(&#39;0.1-1.0&#39;), np.str_(&#39;1.0-4.0&#39;), np.str_(&#39;4.0
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-&lt;matplotlib.colorbar.Colorbar at 0x7b12d9be0ec0&gt;
+&lt;matplotlib.colorbar.Colorbar at 0x784048f64ec0&gt;
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -857,7 +858,7 @@ PF.FJS.00:PF.FOR.00: 3.6 km
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 10:12.
+      <span class="lastupdated">Last updated on 2026-12-14 10:29.
       </span></p>
   </div>
 

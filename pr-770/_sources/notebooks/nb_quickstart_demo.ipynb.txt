@@ -2,7 +2,7 @@
  "cells": [
   {
    "cell_type": "markdown",
-   "id": "154e6af6",
+   "id": "c2346d41",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -33,7 +33,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "f180c142",
+   "id": "ffb26ebb",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -50,16 +50,18 @@
   },
   {
    "cell_type": "markdown",
-   "id": "bc7248bc",
+   "id": "05e1612f",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
    "source": [
     "<div class=\"alert alert-info\">\n",
     "\n",
+    "**Data in this notebook**\n",
+    "\n",
     "**Shortcut for this documentation.** `fetch_testdata` downloads a small prepared archive (miniSEED + responses) from `ROBelgium/msnoise-testdata`, once.\n",
     "\n",
-    "**With your own data.** Point MSNoise at your archive (`msnoise datasource set local --uri /path/to/SDS --structure SDS`) or at a data centre (`--uri fdsn://https://…`, FDSN or EIDA), then download the waveforms in bulk (`msnoise utils download`) or let the steps stream them: [Getting started](../getting_started.rst), [Bulk waveform download](../workflow_000/002c_fdsn_download.rst).\n",
+    "**With your own data.** Point MSNoise at your archive (`msnoise datasource set local --uri /path/to/SDS --structure SDS`) or at a data centre (`--uri fdsn://https://…`, FDSN or EIDA), then download the waveforms in bulk (`msnoise utils download`) or let the steps stream them: [Getting started](../getting_started.html), [Bulk waveform download](../workflow_000/002c_fdsn_download.html).\n",
     "\n",
     "</div>"
    ]
@@ -67,13 +69,13 @@
   {
    "cell_type": "code",
    "execution_count": 1,
-   "id": "95f964ce",
+   "id": "35111b5e",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T09:59:39.279621Z",
-     "iopub.status.busy": "2026-12-14T09:59:39.279439Z",
-     "iopub.status.idle": "2026-12-14T10:01:47.636348Z",
-     "shell.execute_reply": "2026-12-14T10:01:47.635591Z"
+     "iopub.execute_input": "2026-12-14T10:19:22.660073Z",
+     "iopub.status.busy": "2026-12-14T10:19:22.659145Z",
+     "iopub.status.idle": "2026-12-14T10:20:46.319964Z",
+     "shell.execute_reply": "2026-12-14T10:20:46.318208Z"
     }
    },
    "outputs": [
@@ -118,7 +120,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "004bb060",
+   "id": "e9fe8e30",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -141,13 +143,13 @@
   {
    "cell_type": "code",
    "execution_count": 2,
-   "id": "a9f5b63d",
+   "id": "c7da6af8",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T10:01:47.638168Z",
-     "iopub.status.busy": "2026-12-14T10:01:47.637667Z",
-     "iopub.status.idle": "2026-12-14T10:01:48.238275Z",
-     "shell.execute_reply": "2026-12-14T10:01:48.237661Z"
+     "iopub.execute_input": "2026-12-14T10:20:46.322972Z",
+     "iopub.status.busy": "2026-12-14T10:20:46.322104Z",
+     "iopub.status.idle": "2026-12-14T10:20:46.808059Z",
+     "shell.execute_reply": "2026-12-14T10:20:46.806877Z"
     }
    },
    "outputs": [
@@ -196,7 +198,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "fee4d857",
+   "id": "b432c7ed",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -216,13 +218,13 @@
   {
    "cell_type": "code",
    "execution_count": 3,
-   "id": "c1cc331d",
+   "id": "706b33ea",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T10:01:48.247241Z",
-     "iopub.status.busy": "2026-12-14T10:01:48.246794Z",
-     "iopub.status.idle": "2026-12-14T10:01:48.593877Z",
-     "shell.execute_reply": "2026-12-14T10:01:48.593190Z"
+     "iopub.execute_input": "2026-12-14T10:20:46.811777Z",
+     "iopub.status.busy": "2026-12-14T10:20:46.810814Z",
+     "iopub.status.idle": "2026-12-14T10:20:47.148814Z",
+     "shell.execute_reply": "2026-12-14T10:20:47.147843Z"
     }
    },
    "outputs": [
@@ -274,7 +276,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "96704e0a",
+   "id": "2c56b1b7",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -292,13 +294,13 @@
     "\n",
     "**Next steps:**\n",
     "\n",
-    "- :doc:`nb_tutorial_preprocessing`, :doc:`nb_tutorial_stacking`,\n",
-    "  :doc:`nb_tutorial_cc_pcc` — what each processing choice does;\n",
+    "- [Preprocessing tutorial](nb_tutorial_preprocessing.html), [Stacking tutorial](nb_tutorial_stacking.html),\n",
+    "  [CC and PCC tutorial](nb_tutorial_cc_pcc.html) — what each processing choice does;\n",
     "- the `nb_unit_*` benchmarks — one step at a time, on data with a known\n",
     "  answer;\n",
-    "- :doc:`nb_case_three_components` — real data with 3 components, H/V and\n",
+    "- [Three components](nb_case_three_components.html) — real data with 3 components, H/V and\n",
     "  rotated correlations;\n",
-    "- :doc:`nb_results_plots` — all the plots, from Python (`MSNoiseResult`)."
+    "- [Result plots](nb_results_plots.html) — all the plots, from Python (`MSNoiseResult`)."
    ]
   }
  ],
@@ -330,9 +332,9 @@
   },
   "msnoise_doc": {
    "errors": 0,
-   "executed": "2026-12-14T10:01:49+00:00",
-   "key": "6dbb75d360e99702712d18cfa4ec11b62d46f0640f8a928e1b45b02a28243963",
-   "seconds": 131.3
+   "executed": "2026-12-14T10:20:47+00:00",
+   "key": "1f70f101fec7a8b153e0d373b33fbef877ec9d5a968bf741ffd7739e60b2541f",
+   "seconds": 86.0
   }
  },
  "nbformat": 4,

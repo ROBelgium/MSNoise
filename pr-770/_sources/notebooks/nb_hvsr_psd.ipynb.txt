@@ -2,7 +2,7 @@
  "cells": [
   {
    "cell_type": "markdown",
-   "id": "e16bff43",
+   "id": "2f5cde95",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -41,16 +41,18 @@
   },
   {
    "cell_type": "markdown",
-   "id": "75b9ace5",
+   "id": "e037bb6d",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
    "source": [
     "<div class=\"alert alert-info\">\n",
     "\n",
+    "**Data in this notebook**\n",
+    "\n",
     "**Shortcut for this documentation.** `fetch_testdata` downloads a small prepared archive (miniSEED + responses) from `ROBelgium/msnoise-testdata`, once.\n",
     "\n",
-    "**With your own data.** Point MSNoise at your archive (`msnoise datasource set local --uri /path/to/SDS --structure SDS`) or at a data centre (`--uri fdsn://https://…`, FDSN or EIDA), then download the waveforms in bulk (`msnoise utils download`) or let the steps stream them: [Getting started](../getting_started.rst), [Bulk waveform download](../workflow_000/002c_fdsn_download.rst).\n",
+    "**With your own data.** Point MSNoise at your archive (`msnoise datasource set local --uri /path/to/SDS --structure SDS`) or at a data centre (`--uri fdsn://https://…`, FDSN or EIDA), then download the waveforms in bulk (`msnoise utils download`) or let the steps stream them: [Getting started](../getting_started.html), [Bulk waveform download](../workflow_000/002c_fdsn_download.html).\n",
     "\n",
     "</div>"
    ]
@@ -58,13 +60,13 @@
   {
    "cell_type": "code",
    "execution_count": 1,
-   "id": "275889e2",
+   "id": "681418ba",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T09:57:18.784771Z",
-     "iopub.status.busy": "2026-12-14T09:57:18.784534Z",
-     "iopub.status.idle": "2026-12-14T09:57:21.331462Z",
-     "shell.execute_reply": "2026-12-14T09:57:21.329922Z"
+     "iopub.execute_input": "2026-12-14T10:17:52.330446Z",
+     "iopub.status.busy": "2026-12-14T10:17:52.330222Z",
+     "iopub.status.idle": "2026-12-14T10:17:54.338112Z",
+     "shell.execute_reply": "2026-12-14T10:17:54.336074Z"
     }
    },
    "outputs": [],
@@ -91,7 +93,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "85d6426c",
+   "id": "876aa8c8",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -106,13 +108,13 @@
   {
    "cell_type": "code",
    "execution_count": 2,
-   "id": "ac26ea56",
+   "id": "548f30c1",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T09:57:21.341427Z",
-     "iopub.status.busy": "2026-12-14T09:57:21.340853Z",
-     "iopub.status.idle": "2026-12-14T09:59:32.517277Z",
-     "shell.execute_reply": "2026-12-14T09:59:32.516139Z"
+     "iopub.execute_input": "2026-12-14T10:17:54.342477Z",
+     "iopub.status.busy": "2026-12-14T10:17:54.341101Z",
+     "iopub.status.idle": "2026-12-14T10:19:17.869961Z",
+     "shell.execute_reply": "2026-12-14T10:19:17.868863Z"
     }
    },
    "outputs": [
@@ -155,7 +157,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "ed078d87",
+   "id": "f19adc42",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -171,13 +173,13 @@
   {
    "cell_type": "code",
    "execution_count": 3,
-   "id": "8f111035",
+   "id": "339755be",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T09:59:32.519268Z",
-     "iopub.status.busy": "2026-12-14T09:59:32.518987Z",
-     "iopub.status.idle": "2026-12-14T09:59:33.496684Z",
-     "shell.execute_reply": "2026-12-14T09:59:33.496223Z"
+     "iopub.execute_input": "2026-12-14T10:19:17.872402Z",
+     "iopub.status.busy": "2026-12-14T10:19:17.871671Z",
+     "iopub.status.idle": "2026-12-14T10:19:18.411098Z",
+     "shell.execute_reply": "2026-12-14T10:19:18.410488Z"
     }
    },
    "outputs": [
@@ -241,7 +243,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "af17d2a9",
+   "id": "67c9c0ea",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -259,13 +261,13 @@
   {
    "cell_type": "code",
    "execution_count": 4,
-   "id": "65d352a5",
+   "id": "d5be1975",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T09:59:33.498946Z",
-     "iopub.status.busy": "2026-12-14T09:59:33.498748Z",
-     "iopub.status.idle": "2026-12-14T09:59:33.823656Z",
-     "shell.execute_reply": "2026-12-14T09:59:33.822278Z"
+     "iopub.execute_input": "2026-12-14T10:19:18.413568Z",
+     "iopub.status.busy": "2026-12-14T10:19:18.413345Z",
+     "iopub.status.idle": "2026-12-14T10:19:18.711088Z",
+     "shell.execute_reply": "2026-12-14T10:19:18.709978Z"
     }
    },
    "outputs": [
@@ -317,7 +319,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "9dae02d2",
+   "id": "bd0bf247",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -333,20 +335,20 @@
   {
    "cell_type": "code",
    "execution_count": 5,
-   "id": "ee735195",
+   "id": "53691e6e",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T09:59:33.826887Z",
-     "iopub.status.busy": "2026-12-14T09:59:33.825627Z",
-     "iopub.status.idle": "2026-12-14T09:59:34.713762Z",
-     "shell.execute_reply": "2026-12-14T09:59:34.713259Z"
+     "iopub.execute_input": "2026-12-14T10:19:18.713070Z",
+     "iopub.status.busy": "2026-12-14T10:19:18.712510Z",
+     "iopub.status.idle": "2026-12-14T10:19:19.196849Z",
+     "shell.execute_reply": "2026-12-14T10:19:19.196166Z"
     }
    },
    "outputs": [
     {
      "data": {
       "text/plain": [
-       "<matplotlib.legend.Legend at 0x74e6dcb05160>"
+       "<matplotlib.legend.Legend at 0x7f9b2e48d2b0>"
       ]
      },
      "execution_count": 5,
@@ -385,7 +387,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "3dcc47dd",
+   "id": "87e9c1d3",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -403,20 +405,20 @@
   {
    "cell_type": "code",
    "execution_count": 6,
-   "id": "847ce2a5",
+   "id": "87b8e5ed",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T09:59:34.717321Z",
-     "iopub.status.busy": "2026-12-14T09:59:34.717090Z",
-     "iopub.status.idle": "2026-12-14T09:59:36.089228Z",
-     "shell.execute_reply": "2026-12-14T09:59:36.087798Z"
+     "iopub.execute_input": "2026-12-14T10:19:19.199820Z",
+     "iopub.status.busy": "2026-12-14T10:19:19.199097Z",
+     "iopub.status.idle": "2026-12-14T10:19:20.356285Z",
+     "shell.execute_reply": "2026-12-14T10:19:20.355305Z"
     }
    },
    "outputs": [
     {
      "data": {
       "text/plain": [
-       "<matplotlib.colorbar.Colorbar at 0x74e6d99b42f0>"
+       "<matplotlib.colorbar.Colorbar at 0x7f9b29140440>"
       ]
      },
      "execution_count": 6,
@@ -454,7 +456,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "94da7610",
+   "id": "cef82f03",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -471,20 +473,20 @@
   {
    "cell_type": "code",
    "execution_count": 7,
-   "id": "b25a1759",
+   "id": "7c5c159b",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T09:59:36.091421Z",
-     "iopub.status.busy": "2026-12-14T09:59:36.090985Z",
-     "iopub.status.idle": "2026-12-14T09:59:37.251826Z",
-     "shell.execute_reply": "2026-12-14T09:59:37.250576Z"
+     "iopub.execute_input": "2026-12-14T10:19:20.357743Z",
+     "iopub.status.busy": "2026-12-14T10:19:20.357560Z",
+     "iopub.status.idle": "2026-12-14T10:19:21.233345Z",
+     "shell.execute_reply": "2026-12-14T10:19:21.232597Z"
     }
    },
    "outputs": [
     {
      "data": {
       "text/plain": [
-       "<matplotlib.colorbar.Colorbar at 0x74e6d964a660>"
+       "<matplotlib.colorbar.Colorbar at 0x7f9b28fd27b0>"
       ]
      },
      "execution_count": 7,
@@ -519,7 +521,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "0b89990d",
+   "id": "e6353c30",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -569,9 +571,9 @@
   },
   "msnoise_doc": {
    "errors": 0,
-   "executed": "2026-12-14T09:59:38+00:00",
-   "key": "d0cd10508b93b8192f7a495823829204a9707fcd1c6a623f77635f93d2a93f47",
-   "seconds": 140.5
+   "executed": "2026-12-14T10:19:21+00:00",
+   "key": "715614d92b3c9ef7c6648d334615fb78dd254ad607580c7fa101b33840209799",
+   "seconds": 90.3
   }
  },
  "nbformat": 4,

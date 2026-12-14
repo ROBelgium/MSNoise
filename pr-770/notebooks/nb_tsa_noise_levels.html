@@ -150,12 +150,12 @@
              
   <section id="Time-series-analysis:-noise-levels,-RSAM,-breaks-and-cycles">
 <h1>Time-series analysis: noise levels, RSAM, breaks and cycles<a class="headerlink" href="#Time-series-analysis:-noise-levels,-RSAM,-breaks-and-cycles" title="Link to this heading"></a></h1>
-<p>The tools of :doc:<code class="docutils literal notranslate"><span class="pre">/tsa</span></code> (:mod:<code class="docutils literal notranslate"><span class="pre">msnoise.core.tsa</span></code>, :mod:<code class="docutils literal notranslate"><span class="pre">msnoise.plots.tsa</span></code>) on two series:</p>
+<p>The tools of <a class="reference external" href="../tsa.html">Time-series analysis</a> (<code class="docutils literal notranslate"><span class="pre">msnoise.core.tsa</span></code>, <code class="docutils literal notranslate"><span class="pre">msnoise.plots.tsa</span></code>) on two series:</p>
 <ol class="arabic simple">
 <li><p>a synthetic urban noise level whose truth is known (weekday traffic, a lockdown on 16 March 2020, a holiday, a gap, a small tide): what each tool finds, with numbers;</p></li>
 <li><p>the RSAM (1–5 Hz) of CI.JRC2 around the 2019 Ridgecrest earthquakes (<code class="docutils literal notranslate"><span class="pre">amplitude</span></code> step, raw data): cycles before, aftershocks after.</p></li>
 </ol>
-<p>The functions take any :class:<code class="docutils literal notranslate"><span class="pre">pandas.Series</span></code> with a time index: PSD RMS, RSAM, DSAR, SARA, dv/v.</p>
+<p>The functions take any <code class="docutils literal notranslate"><span class="pre">pandas.Series</span></code> with a time index: PSD RMS, RSAM, DSAR, SARA, dv/v.</p>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
 </pre></div>
@@ -605,8 +605,9 @@ dtype: float64}
 <h2>2 · RSAM at Ridgecrest, June 20 – August 10, 2019<a class="headerlink" href="#2-·-RSAM-at-Ridgecrest,-June-20-–-August-10,-2019" title="Link to this heading"></a></h2>
 <p>The 1–5 Hz RSAM of CI.JRC2 (BHZ, 40 Hz), 10-min means, local time (America/Los_Angeles). The <code class="docutils literal notranslate"><span class="pre">amplitude</span></code> step reads the raw data; no cross-correlation. M6.4 on July 4 17:33 UTC, M7.1 on July 6 03:19 UTC.</p>
 <div class="admonition note">
-<p class="admonition-title fa fa-exclamation-circle"><strong>Shortcut for this documentation.</strong> <code class="docutils literal notranslate"><span class="pre">fetch_ridgecrest</span></code> takes these days from the documentation data (<code class="docutils literal notranslate"><span class="pre">msnoise.demo.data.fetch_doc_data</span></code>: a release of <code class="docutils literal notranslate"><span class="pre">ROBelgium/msnoise-testdata</span></code>, sha256-checked, copied from SCEDC), not from the data centre: the pages build quickly, always from the same records. Other days, stations or channels come from SCEDC (<code class="docutils literal notranslate"><span class="pre">source=&quot;fdsn&quot;</span></code> always does).</p>
-<p><strong>With your own data.</strong> Point MSNoise at your archive (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">datasource</span> <span class="pre">set</span> <span class="pre">local</span> <span class="pre">--uri</span> <span class="pre">/path/to/SDS</span> <span class="pre">--structure</span> <span class="pre">SDS</span></code>) or at a data centre (<code class="docutils literal notranslate"><span class="pre">--uri</span> <span class="pre">fdsn://https://…</span></code>, FDSN or EIDA), then download the waveforms in bulk (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">download</span></code>) or let the steps stream them: <a class="reference internal" href="../getting_started.html"><span class="doc">Getting started</span></a>, <a class="reference internal" href="../workflow_000/002c_fdsn_download.html"><span class="doc">Bulk waveform download</span></a>.</p>
+<p class="admonition-title fa fa-exclamation-circle"><strong>Data in this notebook</strong></p>
+<p><strong>Shortcut for this documentation.</strong> <code class="docutils literal notranslate"><span class="pre">fetch_ridgecrest</span></code> takes these days from the documentation data (<code class="docutils literal notranslate"><span class="pre">msnoise.demo.data.fetch_doc_data</span></code>: a release of <code class="docutils literal notranslate"><span class="pre">ROBelgium/msnoise-testdata</span></code>, sha256-checked, copied from SCEDC), not from the data centre: the pages build quickly, always from the same records. Other days, stations or channels come from SCEDC (<code class="docutils literal notranslate"><span class="pre">source=&quot;fdsn&quot;</span></code> always does).</p>
+<p><strong>With your own data.</strong> Point MSNoise at your archive (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">datasource</span> <span class="pre">set</span> <span class="pre">local</span> <span class="pre">--uri</span> <span class="pre">/path/to/SDS</span> <span class="pre">--structure</span> <span class="pre">SDS</span></code>) or at a data centre (<code class="docutils literal notranslate"><span class="pre">--uri</span> <span class="pre">fdsn://https://…</span></code>, FDSN or EIDA), then download the waveforms in bulk (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">download</span></code>) or let the steps stream them: <a class="reference external" href="../getting_started.html">Getting started</a>, <a class="reference external" href="../workflow_000/002c_fdsn_download.html">Bulk waveform download</a>.</p>
 </div>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
@@ -746,7 +747,7 @@ Freq: 7D
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 10:12.
+      <span class="lastupdated">Last updated on 2026-12-14 10:29.
       </span></p>
   </div>
 

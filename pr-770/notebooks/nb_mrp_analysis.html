@@ -158,7 +158,8 @@
 </ul>
 <p>The rest is the same whatever the source. Here: De Plaen et al. (2016), Piton de la Fournaise, single-station cross-components and autocorrelations in 4 bands, at the <code class="docutils literal notranslate"><span class="pre">stack</span></code> (0.24 GB) and <code class="docutils literal notranslate"><span class="pre">dvv</span></code> (1 MB) levels; then the network dv/v of Lecocq et al. (2014).</p>
 <div class="admonition note">
-<p><strong>Shortcut for this documentation.</strong> The result levels of the paper are read from a mirror (<code class="docutils literal notranslate"><span class="pre">msnoise.demo.data.fetch_doc_data(&quot;mrp&quot;)</span></code>, same sha256 as the originals); outside the documentation <code class="docutils literal notranslate"><span class="pre">MRP().get_paper(...)</span></code> downloads them from the Royal Observatory of Belgium, once. With your own project, read its results with <code class="docutils literal notranslate"><span class="pre">MSNoiseResult.from_ids(...)</span></code> instead (<a class="reference internal" href="../results.html"><span class="doc">Results</span></a>).</p>
+<p class="admonition-title fa fa-exclamation-circle"><strong>Data in this notebook</strong></p>
+<p><strong>Shortcut for this documentation.</strong> The result levels of the paper are read from a mirror (<code class="docutils literal notranslate"><span class="pre">msnoise.demo.data.fetch_doc_data(&quot;mrp&quot;)</span></code>, same sha256 as the originals); outside the documentation <code class="docutils literal notranslate"><span class="pre">MRP().get_paper(...)</span></code> downloads them from the Royal Observatory of Belgium, once. With your own project, read its results with <code class="docutils literal notranslate"><span class="pre">MSNoiseResult.from_ids(...)</span></code> instead (<a class="reference external" href="../results.html">Results</a>).</p>
 </div>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
@@ -370,7 +371,7 @@ mwcs_dtt_dvv   preprocess_1/cc_1/filter_4/stack_4/refstack_4/mwcs_4/mwcs_dtt_1/m
 <img alt="../_images/notebooks_nb_mrp_analysis_12_0.png" src="../_images/notebooks_nb_mrp_analysis_12_0.png" />
 </div>
 </div>
-<p>MSNoise 1.6.5 and 2.0 give the same UnderVolc curve (stretching: correlation 0.96–1.00; MWCS 0.95–0.97 for 5- and 10-day stacks; <a class="reference internal" href="../comparison.html"><span class="doc">comparison</span></a>). More: the dv/v of each pair (<a class="reference internal" href="nb_dvv_pairs.html"><span class="doc">per-pair dv/v</span></a>) and the <code class="docutils literal notranslate"><span class="pre">MSNoiseResult</span></code> methods (<code class="docutils literal notranslate"><span class="pre">get_ccf_raw</span></code>, <code class="docutils literal notranslate"><span class="pre">get_dvv_pairs</span></code>, <code class="docutils literal notranslate"><span class="pre">get_mwcs</span></code>, <code class="docutils literal notranslate"><span class="pre">export_dvv</span></code>) in <a class="reference internal" href="../results.html"><span class="doc">the results page</span></a>.</p>
+<p>MSNoise 1.6.5 and 2.0 give the same UnderVolc curve (stretching: correlation 0.96–1.00; MWCS 0.95–0.97 for 5- and 10-day stacks; <a class="reference internal" href="../comparison.html"><span class="doc">comparison</span></a>). More: the dv/v of each pair (<a class="reference internal" href="nb_dvv_pairs.html"><span class="doc">per-pair dv/v</span></a>) and the <code class="docutils literal notranslate"><span class="pre">MSNoiseResult</span></code> methods (<code class="docutils literal notranslate"><span class="pre">get_ccf_raw</span></code>, <code class="docutils literal notranslate"><span class="pre">get_dvv_pairs</span></code>, <code class="docutils literal notranslate"><span class="pre">get_mwcs</span></code>, <code class="docutils literal notranslate"><span class="pre">export_dvv</span></code>) in <a class="reference external" href="../results.html">the results page</a>.</p>
 </section>
 </section>
 
@@ -386,7 +387,7 @@ mwcs_dtt_dvv   preprocess_1/cc_1/filter_4/stack_4/refstack_4/mwcs_4/mwcs_dtt_1/m
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 10:12.
+      <span class="lastupdated">Last updated on 2026-12-14 10:29.
       </span></p>
   </div>
 

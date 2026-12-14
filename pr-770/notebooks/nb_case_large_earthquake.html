@@ -153,11 +153,12 @@
 <p>The M6.4 of July 4 and the M7.1 of July 6, 2019, recorded at CI.JRC2 and CI.TOW2 (20 km apart, 10–20 km from the rupture), 0.5–2 Hz, June 20 to August 10. After the M7.1 the aftershocks replace the noise as the source of the correlations: the CCFs no longer look like a reference taken before the event, and dv/v against that reference cannot be measured. This notebook shows it, then measures dv/v against a second reference taken after the event.</p>
 <ul class="simple">
 <li><p>One project, two <code class="docutils literal notranslate"><span class="pre">refstack</span></code> config sets: <code class="docutils literal notranslate"><span class="pre">refstack_1</span></code> before the event (June 20 – July 3), <code class="docutils literal notranslate"><span class="pre">refstack_2</span></code> after it (July 21 – August 10). Every dv/v step then runs once per reference (one lineage each).</p></li>
-<li><p>Recipe: :ref:<code class="docutils literal notranslate"><span class="pre">recipe_large_earthquake</span></code>.</p></li>
+<li><p>Recipe: <a class="reference external" href="../how_tos.html#recipe-large-earthquake">dv/v across a large earthquake (recipe)</a>.</p></li>
 </ul>
 <div class="admonition note">
-<p class="admonition-title fa fa-exclamation-circle"><strong>Shortcut for this documentation.</strong> <code class="docutils literal notranslate"><span class="pre">fetch_ridgecrest</span></code> takes these days from the documentation data (<code class="docutils literal notranslate"><span class="pre">msnoise.demo.data.fetch_doc_data</span></code>: a release of <code class="docutils literal notranslate"><span class="pre">ROBelgium/msnoise-testdata</span></code>, sha256-checked, copied from SCEDC), not from the data centre: the pages build quickly, always from the same records. Other days, stations or channels come from SCEDC (<code class="docutils literal notranslate"><span class="pre">source=&quot;fdsn&quot;</span></code> always does).</p>
-<p><strong>With your own data.</strong> Point MSNoise at your archive (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">datasource</span> <span class="pre">set</span> <span class="pre">local</span> <span class="pre">--uri</span> <span class="pre">/path/to/SDS</span> <span class="pre">--structure</span> <span class="pre">SDS</span></code>) or at a data centre (<code class="docutils literal notranslate"><span class="pre">--uri</span> <span class="pre">fdsn://https://…</span></code>, FDSN or EIDA), then download the waveforms in bulk (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">download</span></code>) or let the steps stream them: <a class="reference internal" href="../getting_started.html"><span class="doc">Getting started</span></a>, <a class="reference internal" href="../workflow_000/002c_fdsn_download.html"><span class="doc">Bulk waveform download</span></a>.</p>
+<p class="admonition-title fa fa-exclamation-circle"><strong>Data in this notebook</strong></p>
+<p><strong>Shortcut for this documentation.</strong> <code class="docutils literal notranslate"><span class="pre">fetch_ridgecrest</span></code> takes these days from the documentation data (<code class="docutils literal notranslate"><span class="pre">msnoise.demo.data.fetch_doc_data</span></code>: a release of <code class="docutils literal notranslate"><span class="pre">ROBelgium/msnoise-testdata</span></code>, sha256-checked, copied from SCEDC), not from the data centre: the pages build quickly, always from the same records. Other days, stations or channels come from SCEDC (<code class="docutils literal notranslate"><span class="pre">source=&quot;fdsn&quot;</span></code> always does).</p>
+<p><strong>With your own data.</strong> Point MSNoise at your archive (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">datasource</span> <span class="pre">set</span> <span class="pre">local</span> <span class="pre">--uri</span> <span class="pre">/path/to/SDS</span> <span class="pre">--structure</span> <span class="pre">SDS</span></code>) or at a data centre (<code class="docutils literal notranslate"><span class="pre">--uri</span> <span class="pre">fdsn://https://…</span></code>, FDSN or EIDA), then download the waveforms in bulk (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">download</span></code>) or let the steps stream them: <a class="reference external" href="../getting_started.html">Getting started</a>, <a class="reference external" href="../workflow_000/002c_fdsn_download.html">Bulk waveform download</a>.</p>
 </div>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
@@ -225,7 +226,7 @@
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
- Run complete in 388.3s: 14 ✓  0 ✗  0 skipped
+ Run complete in 273.0s: 14 ✓  0 ✗  0 skipped
 </pre></div></div>
 </div>
 <section id="1-·-Do-the-stacks-still-look-like-the-reference?">
@@ -336,7 +337,7 @@ stretching refstack_2                              53%
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 10:12.
+      <span class="lastupdated">Last updated on 2026-12-14 10:29.
       </span></p>
   </div>
 
