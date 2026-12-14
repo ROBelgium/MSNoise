@@ -510,10 +510,10 @@ def baseline(s, ref, by="hour_of_week", time_zone="UTC", freq="auto", agg="mean"
                    show, outfile)
 
 
-def hysteresis(x, y, by="week", freq="auto", xlabel="x", ylabel="y", title=None, show=False,
+def hysteresis(x, y, by="month", freq="auto", xlabel="x", ylabel="y", title=None, show=False,
                outfile=None):
     """*y* against *x* coloured by time, and the mean *by* cycle as a loop
-    (``week`` or ``month``: annual, ``hour``: daily); the loop area and lag in the title."""
+    (``month`` or ``week``: annual, ``hour``: daily); the loop area and lag in the title."""
     cyc, area, lag = T.hysteresis(x, y, by=by, freq=freq)
     f = ("1h" if by in ("hour", "halfhour") else "1D") if freq == "auto" else freq
     df = T.align(x, y, f).dropna()

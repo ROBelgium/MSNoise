@@ -212,11 +212,16 @@ Statistics: is the difference real?
 - :func:`~msnoise.core.tsa.group_test`: one-way ANOVA and Kruskal–Wallis
   :footcite:p:`KruskalWallis1952` (ranks: robust to outliers and skew), with
   the effect sizes η² (share of the variance between groups) and ε².
+  Months, weeks or days of the year are stretches of time: any slow change of
+  the series looks like a group effect. The tests then shrink F and H by the
+  persistence of the series and warn below two years of data; a seasonal
+  effect is only convincing when it repeats from year to year.
 - :func:`~msnoise.core.tsa.pairwise`: which groups differ, Mann–Whitney with
   the Holm correction :footcite:p:`Holm1979` for multiple tests.
 - :func:`~msnoise.core.tsa.compare_periods`: change of the median between two
   periods with a 95 % interval from a block bootstrap (blocks of consecutive
-  days keep their correlation), Cliff's δ :footcite:p:`Cliff1993` (−1 to 1:
+  days keep their correlation; still too narrow for very persistent series,
+  none when the periods are too short for it), Cliff's δ :footcite:p:`Cliff1993` (−1 to 1:
   how often one period is above the other) and a Mann–Whitney p corrected for
   the day-to-day correlation.
 
@@ -224,8 +229,9 @@ Consecutive values of a time series are not independent: tests on raw
 10-min values give p-values far too small. The tests aggregate first
 (``freq="auto"``: daily values for weekdays, months…; hourly values for
 hours) and correct for the lag-1 correlation where they can. Daily values are
-still correlated (weather, campaigns) and the corrections are approximate:
-read p-values as indications, and look at the effect sizes and intervals.
+still correlated (weather, campaigns) and the corrections are approximate,
+optimistic for persistent series: read p-values and intervals as
+indications, and look at the effect sizes.
 Relative changes (%) need positive values: for dB or dv/v use differences
 (``relative=False``).
 
@@ -239,9 +245,10 @@ dv/v against temperature, rain or groundwater; RSAM against DSAR; two stations:
   of the response.
 - :func:`~msnoise.core.tsa.lag_regression`: the linear fit at that lag (slope,
   r²) — e.g. dv/v per degree, after the thermal delay. Its p corrects for the
-  autocorrelation (effective n) and for the lag search (Bonferroni):
-  smooth series correlate by chance, so check that the lag makes physical
-  sense.
+  autocorrelation (effective n) and for the lag search (Bonferroni), but not
+  for shared cycles: two series with a daily cycle always correlate (remove
+  the cycle first, see decomposition). Smooth series correlate by chance:
+  check that the lag makes physical sense.
 - :func:`~msnoise.core.tsa.granger`: does the past of *x* improve the
   prediction of *y* beyond its own past :footcite:p:`Granger1969`? On
   differenced series (stationarity). Predictive, not physical causality: a

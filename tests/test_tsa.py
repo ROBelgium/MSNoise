@@ -312,3 +312,45 @@ def test_cli_plot_types():
         out = r.invoke(cli, cmd, obj={})
         assert out.exit_code == 0 and "seasonal" in out.output and "periodogram" in out.output
     assert "--timezone" in r.invoke(cli, ["stats", "plot-amplitude", "--help"], obj={}).output
+
+
+# regressions (second red-team review)
+
+def test_compare_periods_short_persistent_gives_no_interval():
+    t = pd.date_range("2020-01-01", periods=28, freq="1D")
+    x = pd.Series(np.linspace(0, 1, 28) + 1, index=t)                  # smooth ramp
+    with pytest.warns(UserWarning):
+        c = tsa.compare_periods(x, (t[0], t[13]), (t[14], t[27]))
+    assert np.isnan(c["ci95"][0])
+
+
+def test_month_groups_of_persistent_noise():
+    rng = np.random.default_rng(7)
+    t = pd.date_range("2020-01-01", periods=3 * 365, freq="1D")
+    fp = sum(tsa.group_test(pd.Series(_ar1(len(t), 0.8, rng), index=t), "month")["p_kruskal"]
+             < 0.05 for _ in range(30))
+    assert fp <= 6
+    with pytest.warns(UserWarning):
+        tsa.group_test(pd.Series(_ar1(200, 0.5, rng), index=t[:200]), "month")
+
+
+def test_align_regular_grid_and_no_overlap():
+    t = pd.date_range("2020-01-01", periods=10, freq="1h")
+    df = tsa.align(pd.Series(1.0, index=t[:3]), pd.Series(2.0, index=t[7:]))
+    assert len(df) == 10
+    with pytest.raises(ValueError):
+        tsa.lag_regression(pd.Series(np.arange(3.0), index=t[:3]),
+                           pd.Series(np.arange(3.0), index=t[7:]), "3h", "1h")
+
+
+def test_periodogram_short_periods_not_aliased():
+    t = pd.date_range("2020-01-01", periods=6 * 24 * 20, freq="10min")
+    s = pd.Series(np.sin(2 * np.pi * np.arange(len(t)) / 4.5), index=t)   # 45 min
+    p = tsa.periodogram(s, min_period="30min", max_period="1D")
+    assert abs(p.idxmax() - 0.75) < 0.01
+
+
+def test_trend_refuses_huge_series():
+    t = pd.date_range("2020-01-01", periods=30000, freq="1h")
+    with pytest.raises(ValueError):
+        tsa.trend(pd.Series(np.zeros(30000), index=t), freq="1h")
