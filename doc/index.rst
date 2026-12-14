@@ -8,15 +8,16 @@ references and measures the velocity changes with four methods (MWCS,
 stretching, wavelet coherence, spectroscopy df/f).
 From the same archive it also computes single-station noise statistics
 (``msnoise stats``): PSDs and noise levels, band envelopes (RSAM, DSAR, SARA)
-and noise classes. All these results are time series: :doc:`tsa` finds their
-daily and weekly cycles, seasons, breaks, trends and relations, for levels and
+and noise classes. H/V curves come from the autocorrelations or the PSDs.
+All these results are time series: :doc:`tsa` finds their daily and weekly cycles, seasons, breaks, trends and relations, for levels and
 for directions alike.
 
 .. graphviz::
    :align: center
    :alt: The MSNoise workflow: archive, preprocessing, cross-correlation,
          stacks and reference, then MWCS, stretching, wavelet coherence
-         or spectroscopy (df/f) to dv/v; and the single-station statistics: PSD to RMS noise levels,
+         or spectroscopy (df/f) to dv/v; H/V from autocorrelations or PSDs;
+         and the single-station statistics: PSD to RMS noise levels,
          amplitude (RSAM, DSAR, SARA, noise classes). Click a box to open its page.
 
    digraph workflow {
@@ -32,6 +33,7 @@ for directions alike.
      str  [label="Stretching", URL="workflow_dvv/011_compute_stretching.html"];
      wct  [label="Wavelet\ncoherence", URL="workflow_dvv/010_compute_wct.html"];
      spc  [label="Spectroscopy\ndf/f", URL="workflow_dvv/013_compute_spectro.html"];
+     hv   [label="H/V", fillcolor="#24467f", fontcolor="white", URL="notebooks/nb_hvsr_psd.html"];
      dvv  [label="dv/v", fillcolor="#24467f", fontcolor="white", URL="workflow_dvv/009_compute_dvv.html"];
      subgraph cluster_stats {
        label="msnoise stats"; labeljust="l";
@@ -43,6 +45,8 @@ for directions alike.
      archive -> pre -> cc -> stk;
      stk -> mwcs -> dvv; stk -> str -> dvv; stk -> wct -> dvv; stk -> spc -> dvv;
      archive -> psd; archive -> amp;
+     stk -> hv [label="autocorr.", fontname="Helvetica", fontsize=9, fontcolor="#4a7ab5"];
+     psd -> hv [label="PSD", fontname="Helvetica", fontsize=9, fontcolor="#4a7ab5"];
      {rank=same; pre; psd; amp}
    }
 
