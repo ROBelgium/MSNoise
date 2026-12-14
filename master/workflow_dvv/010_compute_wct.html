@@ -15,6 +15,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
       <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
       <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=8b895a45" />
+      <link rel="stylesheet" type="text/css" href="../_static/vivid.css?v=1248fb8c" />
       <link rel="stylesheet" type="text/css" href="../_static/dark_mode_css/general.css?v=c0a7eb24" />
       <link rel="stylesheet" type="text/css" href="../_static/dark_mode_css/dark.css?v=70edf1c7" />
 
@@ -32,14 +33,16 @@
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
       <script src="../_static/theme-auto.js?v=1296d7e7"></script>
       <script src="../_static/versions.js?v=4dba8bf9"></script>
-      <script src="../_static/a11y.js?v=6303b8b7"></script>
+      <script src="../_static/a11y.js?v=39f38ce3"></script>
       <script src="../_static/dark_mode_js/default_light.js?v=c2e647ce"></script>
       <script src="../_static/dark_mode_js/theme_switcher.js?v=358d3910"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Wavelet dt/t: dv/v per frequency" href="010b_compute_wct_dtt.html" />
-    <link rel="prev" title="Plot: dv/v (stretching)" href="011b_plot_stretching.html" /> 
+    <link rel="prev" title="Plot: dv/v (stretching)" href="011b_plot_stretching.html" /><script>document.documentElement.setAttribute("data-part", "workflows");</script>
+   
+
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -62,12 +65,11 @@
   </form>
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+              <p class="caption" role="heading"><span class="caption-text">Start</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow concepts</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
@@ -92,16 +94,21 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Results</span></p>
+<p class="caption" role="heading"><span class="caption-text">Results &amp; examples</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example notebooks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../tsa.html">Time-series analysis of results</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tsa.html">Time-series analysis of results</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Methods and benchmarks</span></p>
+<p class="caption" role="heading"><span class="caption-text">Understand the methods</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../choose_dvv_method.html">Which dv/v method?</a></li>
@@ -109,31 +116,24 @@
 <li class="toctree-l1"><a class="reference internal" href="../methods.html">How dv/v is measured</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../comparison.html">Comparison with MSNoise 1.x</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example notebooks</a></li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Recipes and help</span></p>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration parameter reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../core.html">Core modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../core.html">Core modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table definitions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with plugins</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<p class="caption" role="heading"><span class="caption-text">About &amp; contribute</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">Databases and performance</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release notes</a></li>
 </ul>
 
         </div>
@@ -150,8 +150,10 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item part-crumb">Workflows</li>
           <li class="breadcrumb-item"><a href="0000_intro.html">Workflow: dv/v</a></li>
       <li class="breadcrumb-item active">Wavelet coherence: delays per frequency</li>
+
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/workflow_dvv/010_compute_wct.rst.txt" rel="nofollow"> View page source</a>
       </li>
@@ -439,7 +441,7 @@ by their smoothed amplitude spectra (<a class="reference internal" href="../work
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 11:39.
+      <span class="lastupdated">Last updated on 2026-12-14 12:37.
       </span></p>
   </div>
 

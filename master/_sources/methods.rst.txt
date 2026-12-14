@@ -9,6 +9,15 @@ the equations, the references and figures made on synthetics of known dv/v
 (:doc:`notebooks/nb_methods_statistics`). The step pages give the
 parameters; :doc:`benchmarks` shows each step on known inputs.
 
+.. admonition:: Run it yourself: example notebooks
+   :class: seealso
+
+   - :doc:`/notebooks/nb_methods_statistics`
+   - :doc:`/notebooks/nb_unit_08_dvv_methods`
+   - :doc:`/notebooks/nb_unit_07_wct`
+
+   All the notebooks: :doc:`/notebooks/index`.
+
 .. toctree::
    :maxdepth: 1
 

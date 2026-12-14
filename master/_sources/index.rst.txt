@@ -51,17 +51,24 @@ Start here
 - **New to MSNoise?**
 
   :doc:`installation`, then :doc:`getting_started`: from an empty folder to
-  a dv/v curve in ten steps.
+  a dv/v curve in ten steps. :doc:`workflow_concepts` explains config sets,
+  lineages and jobs.
 
-- **Coming from MSNoise 1.x?**
+- **Processing your data?**
 
-  :doc:`migration_1x` maps the old commands and parameters to 2.x.
+  The workflows, step by step: :doc:`workflow_ccf/0000_intro`,
+  :doc:`workflow_dvv/0000_intro`, :doc:`workflow_psd/0000_intro`;
+  :doc:`how_tos` and :doc:`troubleshooting` when a run needs help.
+
+- **Want to see it work?**
+
+  :doc:`notebooks/index`: tutorials, benchmarks, case studies and published
+  results, run on real and synthetic data.
 
 - **Want to understand a step?**
 
   :doc:`physics` explains what the processing assumes;
   :doc:`methods` how dv/v, its error and its significance are computed;
-  :doc:`workflow_concepts` explains config sets, lineages and jobs;
   :doc:`benchmarks` shows what each step does to a known input;
   :doc:`comparison` compares 2.0 with 1.x on real data.
 
@@ -71,24 +78,32 @@ Start here
   :doc:`clickhelp/msnoise` (every command), :doc:`results` (Python access to
   the outputs).
 
+- **Coming from MSNoise 1.x?**
+
+  :doc:`migration_1x` maps the old commands and parameters to 2.x.
+
 How these pages are organised
 -----------------------------
 
-Getting started
-    Install, a first project, the concepts, the web interface.
+Start
+    Install, a first project in ten steps, the concepts (config sets,
+    lineages, jobs), coming from 1.x.
 Workflows
-    Each step in order: what it does, its parameters, the command that runs
-    it, and the plot that checks it.
-Results
-    Reading the outputs in Python, plots, project archives, and the results
-    of published papers.
-Methods and benchmarks
-    The physics behind dv/v, what each step does to a known input, and
-    example notebooks.
-Recipes and help
-    How-to recipes and troubleshooting.
+    Each workflow step in order (what it does, its parameters, the command
+    and the plot that checks it), the web interface and project checks to run
+    and follow a project, how-to recipes and troubleshooting.
+Results & examples
+    The example notebooks, then reading the outputs in Python, plots,
+    time-series analysis, project archives and published papers.
+Understand the methods
+    The physics behind dv/v, which method to use, how good a result is, how it
+    is measured, and what each step does to a known input.
 Reference
-    Parameters, commands, Python API, database tables.
+    Parameters, commands, Python API, database tables, plugins, glossary,
+    bibliography.
+About & contribute
+    Release notes, contributors, writing the documentation, databases and
+    performance.
 
 If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
 
@@ -98,13 +113,13 @@ If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
 .. toctree::
     :hidden:
     :maxdepth: 2
-    :caption: Getting started
+    :caption: Start
 
     installation
     getting_started
     workflow_concepts
-    web_interface
     migration_1x
+
 
 .. toctree::
     :hidden:
@@ -115,22 +130,29 @@ If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
     workflow_ccf/0000_intro.rst
     workflow_dvv/0000_intro.rst
     workflow_psd/0000_intro.rst
+    web_interface
+    checks
+    how_tos
+    troubleshooting
+
 
 .. toctree::
     :hidden:
     :maxdepth: 2
-    :caption: Results
+    :caption: Results & examples
 
+    notebooks/index
     results
-    tsa
     plotting
+    tsa
     project
     papers
 
+
 .. toctree::
     :hidden:
     :maxdepth: 2
-    :caption: Methods and benchmarks
+    :caption: Understand the methods
 
     physics
     choose_dvv_method
@@ -138,37 +160,30 @@ If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
     methods
     benchmarks
     comparison
-    notebooks/index
 
-.. toctree::
-    :hidden:
-    :maxdepth: 2
-    :caption: Recipes and help
-
-    how_tos
-    troubleshooting
 
 .. toctree::
     :hidden:
     :maxdepth: 2
     :caption: Reference
 
-    glossary
-    checks
     config_reference
     clickhelp/msnoise
-    core
     api
+    core
     table_def
     plugins
+    glossary
+    references
+
 
 .. toctree::
     :hidden:
     :maxdepth: 2
-    :caption: Development
+    :caption: About & contribute
 
+    releasenotes
+    contributors
     writing_docs
     about_db_performances
-    references
-    contributors
-    releasenotes
+

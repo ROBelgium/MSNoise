@@ -8,6 +8,15 @@ that tell a measured change from an artefact, in the order of the
 processing: data, CCFs, reference, dv/v of each pair, network dv/v. Each
 check names the command or Python call that shows it.
 
+.. admonition:: Run it yourself: example notebooks
+   :class: seealso
+
+   - :doc:`/notebooks/nb_methods_statistics`
+   - :doc:`/notebooks/nb_dvv_pairs`
+   - :doc:`/notebooks/nb_unit_09_rolling_reference`
+
+   All the notebooks: :doc:`/notebooks/index`.
+
 1. The run itself
 -----------------
 
