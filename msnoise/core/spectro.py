@@ -14,9 +14,9 @@ _TINY = np.finfo(float).tiny
 
 
 def amp_spectrum(ccf, fs, nfft=None, maxlag=None, taxis=None):
-    """|FFT| of CCFs ``(..., lags)``, Hann taper.
+    """``|FFT|`` of CCFs ``(..., lags)``, Hann taper.
 
-    :param maxlag: keep |lag| ≤ *maxlag* (s; needs *taxis*); ``None``: all.
+    :param maxlag: keep ``|lag|`` ≤ *maxlag* (s; needs *taxis*); ``None``: all.
     :param nfft: FFT length; default 4 × the next power of 2 (fine frequency
         sampling for the stretching).
     :returns: ``(freqs, amplitude)``.

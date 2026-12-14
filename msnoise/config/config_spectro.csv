@@ -3,6 +3,6 @@ spectro_freqmin,0.0,"Lowest frequency (Hz) of the band where the spectra are com
 spectro_freqmax,0.0,"Highest frequency (Hz) of the band where the spectra are compared; 0: filter.freqmax.",float,,Hz,essential,
 spectro_qmin,1.0,"Lowest quefrency (s) of the spectral fluctuations: slower variations of the spectrum along frequency are the smooth part (the source). About the shortest scattering lag used.",float,,s,essential,
 spectro_qmax,5.0,"Highest quefrency (s) of the spectral fluctuations: about the longest scattering lag used (≤ cc.maxlag). Sens-Schönfelder (2026): 1–5 s at Kilauea, 1–12 s at Atacama and Nepal.",float,,s,essential,
-spectro_maxlag,0.0,"Lags of the CCFs used for the spectra (|lag| ≤ this, s); 0: all (cc.maxlag).",float,,s,advanced,
-spectro_max,0.02,"Largest |df/f| searched (fraction, one side); a best value on the edge is NaN.",float,,,essential,
+spectro_maxlag,0.0,"Lags of the CCFs used for the spectra (``|lag| ≤`` this, s); 0: all (cc.maxlag).",float,,s,advanced,
+spectro_max,0.02,"Largest ``|df/f|`` searched (fraction, one side); a best value on the edge is NaN.",float,,,essential,
 spectro_nsteps,401,"Number of df/f values tested in ±spectro_max (refined by a parabola around the best).",int,,,advanced,
