@@ -125,7 +125,9 @@ for res, c in zip(proj.list("refstack"), ("tab:blue", "tab:orange")):
 shade(ax)
 ax.set(ylabel="correlation with the reference", ylim=(-0.3, 1))
 ax.xaxis.set_major_formatter(mdates.DateFormatter("%m-%d"))
-ax.legend(fontsize=8); fig.tight_layout(); plt.show()
+ax.legend(fontsize=8)
+fig.tight_layout()
+plt.show()
 
 # %% [markdown]
 r"""
@@ -163,7 +165,8 @@ for ax, cat in zip(axes, ("stretching_dvv", "wavelet_dtt_dvv")):
     ax.set(ylabel="dv/v (%)", title=f"{cat.split('_')[0]}, 5-day stacks")
     ax.legend(fontsize=8)
 axes[-1].xaxis.set_major_formatter(mdates.DateFormatter("%m-%d"))
-fig.tight_layout(); plt.show()
+fig.tight_layout()
+plt.show()
 print(pd.DataFrame(rows, columns=["method", "reference", "days with a value after the M7.1"])
       .to_string(index=False))
 

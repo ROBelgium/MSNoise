@@ -73,12 +73,21 @@ needs $N \approx 4/\mathrm{SNR}_1^2$.
 taxis = synth.lag_axis(maxlag=60.0, fs=FS)
 G = synth.greens_function(taxis, band=(0.5, 2.0), distance=20.0, velocity=3.0, decay=15.0, seed=1)
 snr1 = 0.1
-noise = lambda k: snr1 ** -1 * G.std() * synth.band_noise(taxis.size, FS, (0.5, 2.0), seed=1000 + k)
+def noise(k):
+    """Noise of window k: band-limited, scaled so that one window has SNR snr1."""
+    unit = synth.band_noise(taxis.size, FS, (0.5, 2.0), seed=1000 + k)
+    return G.std() / snr1 * unit
 W = np.array([G + noise(k) for k in range(2000)])
 Ns = np.unique(np.logspace(0, np.log10(2000), 25).astype(int))
-r_lin = [np.corrcoef(W[:n].mean(0), G)[0, 1] for n in Ns]
-r_pws = [np.corrcoef(stack(W[:n], "pws", pws_timegate=10.0, pws_power=2, goal_sampling_rate=FS), G)[0, 1]
-         if n > 1 else np.nan for n in Ns]
+r_lin, r_pws = [], []
+for n in Ns:
+    linear = W[:n].mean(0)
+    r_lin.append(np.corrcoef(linear, G)[0, 1])
+    if n == 1:                                     # a phase-weighted stack needs ≥ 2 windows
+        r_pws.append(np.nan)
+        continue
+    pws = stack(W[:n], "pws", pws_timegate=10.0, pws_power=2, goal_sampling_rate=FS)
+    r_pws.append(np.corrcoef(pws, G)[0, 1])
 theory = 1 / np.sqrt(1 + 1 / (Ns * snr1 ** 2))
 fig, ax = plt.subplots(1, 2, figsize=(12, 3.8))
 ax[0].semilogx(Ns, r_lin, "o", label="linear stack")
@@ -86,11 +95,13 @@ ax[0].semilogx(Ns, r_pws, "s", ms=4, label="pws")
 ax[0].semilogx(Ns, theory, "k-", lw=1, label="theory, $1/\\sqrt{1+1/(N\\,\\mathrm{SNR}_1^2)}$")
 ax[0].set(xlabel="N windows", ylabel="corr(stack, G)", title=f"one window: SNR {snr1}")
 ax[0].legend(fontsize=8)
-for n, c in ((10, "0.6"), (100, "tab:blue"), (1000, "k")):
+for n, c, offset in ((10, "0.6", 4), (100, "tab:blue", 2), (1000, "k", 0)):
     s = W[:n].mean(0)
-    ax[1].plot(taxis, s / np.abs(s).max() + {10: 4, 100: 2, 1000: 0}[n], color=c, lw=0.7, label=f"N = {n}")
-ax[1].set(xlim=(-40, 40), xlabel="lag (s)", yticks=[], title="linear stacks"); ax[1].legend(fontsize=8)
-fig.tight_layout(); plt.show()
+    ax[1].plot(taxis, s / np.abs(s).max() + offset, color=c, lw=0.7, label=f"N = {n}")
+ax[1].set(xlim=(-40, 40), xlabel="lag (s)", yticks=[], title="linear stacks")
+ax[1].legend(fontsize=8)
+fig.tight_layout()
+plt.show()
 
 # %% [markdown]
 r"""
@@ -114,7 +125,9 @@ for name, v in amp.items():
     ax.semilogx(Ns[2:], v, "o-", ms=3, label=name)
 ax.axhline(1, color="k", lw=0.8)
 ax.set(xlabel="N windows", ylabel="direct-wave amplitude / truth")
-ax.legend(fontsize=8); fig.tight_layout(); plt.show()
+ax.legend(fontsize=8)
+fig.tight_layout()
+plt.show()
 
 # %% [markdown]
 r"""
@@ -171,7 +184,8 @@ ax[0].loglog(Nb, res["linear"][0, 0] * np.sqrt(Nb), "k--", lw=1, label="√N")
 ax[0].set(xlabel="N", ylabel="SNR of the stack")
 ax[1].set(xlabel="N", ylabel="correlation with the truth (coda)")
 ax[0].legend(fontsize=8)
-fig.tight_layout(); plt.show()
+fig.tight_layout()
+plt.show()
 for m, q in res.items():
     print(f"{m:7s} N=200: SNR {q[-1, 0]:7.1f}, correlation with truth {q[-1, 1]:.3f}")
 
@@ -289,7 +303,9 @@ for n in Nr:
             vals.append(np.corrcoef(s[win], refB["linear"][win])[0, 1])
         curves[m].append(np.mean(vals))
 
-law = lambda N, s1, rref: rref / np.sqrt(1 + 1 / (N * s1 ** 2))
+def law(N, s1, rref):
+    """Expected correlation of an N-window stack (SNR s1 per window), saturating at rref."""
+    return rref / np.sqrt(1 + 1 / (N * s1 ** 2))
 (s1, rref), _ = curve_fit(law, Nr, curves["linear"], p0=(0.1, 0.9), bounds=([1e-3, 0.1], [10, 1]))
 fig, ax = plt.subplots(figsize=(7, 4))
 for m, c in zip(methods, ("tab:blue", "tab:orange", "tab:green")):
@@ -297,9 +313,12 @@ for m, c in zip(methods, ("tab:blue", "tab:orange", "tab:green")):
 nn = np.logspace(0, np.log10(len(A)), 100)
 ax.semilogx(nn, law(nn, s1, rref), "k--", lw=1, label=f"√N law: SNR of one window {s1:.2f}")
 for h, lab in ((2, "1 h"), (48, "1 day"), (240, "5 days")):
-    ax.axvline(h, color="0.7", lw=0.8); ax.text(h, 0.02, lab, fontsize=8, rotation=90)
+    ax.axvline(h, color="0.7", lw=0.8)
+    ax.text(h, 0.02, lab, fontsize=8, rotation=90)
 ax.set(xlabel="N windows of 30 min", ylabel="corr with the other half", ylim=(0, 1))
-ax.legend(fontsize=8); fig.tight_layout(); plt.show()
+ax.legend(fontsize=8)
+fig.tight_layout()
+plt.show()
 print(f"one 30-min window: SNR {s1:.2f}; r = 0.9 × r_ref after {4 / s1 ** 2:.0f} windows "
       f"({4 / s1 ** 2 / 48:.1f} days)")
 

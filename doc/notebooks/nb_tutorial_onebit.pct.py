@@ -113,13 +113,17 @@ fig, ax = plt.subplots(1, 2, figsize=(12, 3.8), gridspec_kw=dict(width_ratios=[1
 ax[0].plot(lags, rho, "k", lw=1, label="classical (ACF)")
 ax[0].plot(lags, c1, "tab:red", lw=2.5, alpha=0.5, label="one-bit, measured")
 ax[0].plot(lags, 2 / np.pi * np.arcsin(rho), "k:", lw=1.2, label=r"$\frac{2}{\pi}\arcsin\rho$ (theory)")
-ax[0].set(xlim=(0, 6), xlabel="lag (s)", title="autocorrelation of 0.3–1.5 Hz Gaussian noise"); ax[0].legend(fontsize=8)
+ax[0].set(xlim=(0, 6), xlabel="lag (s)", title="autocorrelation of 0.3–1.5 Hz Gaussian noise")
+ax[0].legend(fontsize=8)
 r = np.linspace(-1, 1, 201)
 ax[1].plot(rho, c1, ".", ms=3, color="tab:red", label="measured, every lag")
 ax[1].plot(r, 2 / np.pi * np.arcsin(r), "k", lw=1, label=r"$\frac{2}{\pi}\arcsin\rho$")
 ax[1].plot(r, 2 / np.pi * r, "k:", lw=1, label=r"$\frac{2}{\pi}\rho$ (linear)")
-ax[1].set(xlabel=r"classical $\rho$", ylabel="one-bit", aspect="equal"); ax[1].legend(fontsize=8)
-fig.tight_layout(); savefig(fig, "ob1_arcsine.png"); plt.show()
+ax[1].set(xlabel=r"classical $\rho$", ylabel="one-bit", aspect="equal")
+ax[1].legend(fontsize=8)
+fig.tight_layout()
+savefig(fig, "ob1_arcsine.png")
+plt.show()
 print("max |measured - arcsine law|:", np.abs(c1 - 2 / np.pi * np.arcsin(rho)).max().round(4))
 
 # %% [markdown]
@@ -194,24 +198,31 @@ truth = xcorr(a_, b_, ml)
 cc_w, ob_w = [], []
 for k in range(1500):
     a, b = pair_inband(nw, k, local=3.0)
-    cc_w.append(xcorr(a, b, ml)); ob_w.append(bp(onebit(a, b, ml), BAND))
+    cc_w.append(xcorr(a, b, ml))
+    ob_w.append(bp(onebit(a, b, ml), BAND))
 cc_w, ob_w = np.array(cc_w), np.array(ob_w)
 Ns = np.unique(np.logspace(0, np.log10(1500), 25).astype(int))
 win = np.abs(lags) <= 50
 r_cc = [np.corrcoef(cc_w[:n].mean(0)[win], truth[win])[0, 1] for n in Ns]
 r_ob = [np.corrcoef(ob_w[:n].mean(0)[win], truth[win])[0, 1] for n in Ns]
 from scipy.optimize import curve_fit
-law = lambda N, s1: 1 / np.sqrt(1 + 1 / (N * s1 ** 2))
+def law(N, s1):
+    """Correlation of an N-window stack with the Green's function, s1 = SNR of one window."""
+    return 1 / np.sqrt(1 + 1 / (N * s1 ** 2))
 s_cc = curve_fit(law, Ns, r_cc, p0=[0.2])[0][0]
 s_ob = curve_fit(law, Ns, r_ob, p0=[0.2])[0][0]
 fig, ax = plt.subplots(figsize=(7, 3.8))
 ax.semilogx(Ns, r_cc, "o", ms=4, color="k", label=f"classical, one-window SNR {s_cc:.3f}")
 ax.semilogx(Ns, r_ob, "s", ms=4, color="tab:red", label=f"one-bit (in band), {s_ob:.3f}")
 NN = np.logspace(0, np.log10(1500), 100)
-ax.semilogx(NN, law(NN, s_cc), "k", lw=0.8); ax.semilogx(NN, law(NN, s_ob), "tab:red", lw=0.8)
+ax.semilogx(NN, law(NN, s_cc), "k", lw=0.8)
+ax.semilogx(NN, law(NN, s_ob), "tab:red", lw=0.8)
 ax.set(xlabel="N windows (10 min)", ylabel="corr(stack, truth)",
        title=f"efficiency η = {s_ob / s_cc:.2f}: one-bit needs {(s_cc / s_ob) ** 2:.1f}× the windows")
-ax.legend(fontsize=8); fig.tight_layout(); savefig(fig, "ob2_efficiency.png"); plt.show()
+ax.legend(fontsize=8)
+fig.tight_layout()
+savefig(fig, "ob2_efficiency.png")
+plt.show()
 
 # %% [markdown]
 r"""
@@ -269,9 +280,12 @@ a_.plot(lags, pred_all - pred_lin, color="tab:red", lw=0.7, label=r"non-linear p
 a_.set_title("arcsine law applied to the broadband CCF, band-passed 0.5–2 Hz", loc="left", fontsize=9)
 a_.legend(fontsize=8, loc="upper right")
 for a_ in ax:
-    a_.axvline(-4, color="tab:orange", ls="--", lw=0.8); a_.axvline(7, color="tab:green", ls="--", lw=0.8)
+    a_.axvline(-4, color="tab:orange", ls="--", lw=0.8)
+    a_.axvline(7, color="tab:green", ls="--", lw=0.8)
 ax[-1].set(xlim=(-30, 40), xlabel="lag (s); orange: microseism (−4 s), green: 0.5–2 Hz Green's function (+7 s)")
-fig.tight_layout(); savefig(fig, "ob3_harmonics.png"); plt.show()
+fig.tight_layout()
+savefig(fig, "ob3_harmonics.png")
+plt.show()
 print("one-bit broadband vs arcsine prediction:",
       np.corrcoef(np.mean(acc["one-bit, broadband"], 0), pred_all)[0, 1].round(3))
 
@@ -309,7 +323,10 @@ ax.plot(aa, 2 / np.pi * aa ** 3 / 24, "k:", lw=1, label=r"leading term $\frac{2}
 ax.set(xlabel="a: peak of the microseism CCF in one window", ylabel="harmonic amplitude",
        title="harmonics grow as $a^3$, $a^5$: only strong coherent sources ring")
 # (the 5th-harmonic band also catches the edges of the 3rd and 7th: measured > theory at large a)
-ax.legend(fontsize=8); fig.tight_layout(); savefig(fig, "ob4_harmonic_vs_a.png"); plt.show()
+ax.legend(fontsize=8)
+fig.tight_layout()
+savefig(fig, "ob4_harmonic_vs_a.png")
+plt.show()
 
 # %% [markdown]
 r"""
@@ -324,14 +341,23 @@ harmonics, **if** it is applied to the normalised one-bit CCF of the
 truth_bb = bp(rho_bb.mean(0), BAND)
 sel4 = np.abs(lags + 4) < 3
 fig, ax = plt.subplots(figsize=(11, 4.5))
-for i, name in enumerate(("classical", "one-bit, broadband", "one-bit, broadband + inverse", "one-bit, after band-pass")):
+classical = np.mean(acc["classical"], 0)
+names = ("classical", "one-bit, broadband", "one-bit, broadband + inverse",
+         "one-bit, after band-pass")
+for i, name in enumerate(names):
     s = np.mean(acc[name], 0)
-    ax.plot(lags, s / np.abs(s).max() + 2.2 * (3 - i), lw=0.7, label=name)
-    print(f"{name:30s} corr with classical {np.corrcoef(s, np.mean(acc['classical'], 0))[0, 1]:.2f};"
-          f"  arrival at −4 s / max {np.abs(s[sel4]).max() / np.abs(s).max():.2f}")
-ax.axvline(-4, color="tab:orange", ls="--", lw=0.8); ax.axvline(7, color="tab:green", ls="--", lw=0.8)
+    offset = 2.2 * (3 - i)
+    ax.plot(lags, s / np.abs(s).max() + offset, lw=0.7, label=name)
+    corr = np.corrcoef(s, classical)[0, 1]
+    arrival = np.abs(s[sel4]).max() / np.abs(s).max()        # spurious −4 s arrival, relative
+    print(f"{name:30s} corr with classical {corr:.2f};  arrival at −4 s / max {arrival:.2f}")
+ax.axvline(-4, color="tab:orange", ls="--", lw=0.8)
+ax.axvline(7, color="tab:green", ls="--", lw=0.8)
 ax.set(xlim=(-30, 40), yticks=[], xlabel="lag (s)", title="one day, 0.5–2 Hz, normalised")
-ax.legend(fontsize=8, loc="upper right"); fig.tight_layout(); savefig(fig, "ob4b_inverse.png"); plt.show()
+ax.legend(fontsize=8, loc="upper right")
+fig.tight_layout()
+savefig(fig, "ob4b_inverse.png")
+plt.show()
 
 # %% [markdown]
 r"""
@@ -389,7 +415,9 @@ for a_, (label, gamma, local, tm) in zip(ax, CASES):
     a_.set(xlabel="day", title=label)
     a_.legend(fontsize=7, loc="lower left")
 ax[0].set_ylabel("dv/v (%)  (truth: black, −0.5 % from day 15)")
-fig.tight_layout(); savefig(fig, "ob5_dvv.png"); plt.show()
+fig.tight_layout()
+savefig(fig, "ob5_dvv.png")
+plt.show()
 for row in summary:
     print("{:40s} {:30s} match {:.2f}  step {:+.3f} %  scatter {:.3f} %".format(*row))
 
@@ -400,11 +428,15 @@ for col, case in enumerate((CASES[2], CASES[3])):
     X = res[case[0]][name]
     for j in range(0, 30, 3):
         a_.plot(lags, X[j] / np.abs(X[j]).max() + 1.5 * j / 3, lw=0.5, color="0.3" if j < 15 else "tab:red")
-    a_.set_title(f"{name} — {case[0]}", loc="left", fontsize=8); a_.set_yticks([])
-    a_.axvline(case[3], color="tab:orange", ls="--", lw=0.8); a_.axvline(7, color="tab:green", ls="--", lw=0.8)
+    a_.set_title(f"{name} — {case[0]}", loc="left", fontsize=8)
+    a_.set_yticks([])
+    a_.axvline(case[3], color="tab:orange", ls="--", lw=0.8)
+    a_.axvline(7, color="tab:green", ls="--", lw=0.8)
 for a_ in ax[-1]:
     a_.set(xlim=(-40, 40), xlabel="lag (s)")
-fig.tight_layout(); savefig(fig, "ob6_daily.png"); plt.show()
+fig.tight_layout()
+savefig(fig, "ob6_daily.png")
+plt.show()
 
 # %% [markdown]
 r"""
@@ -457,7 +489,8 @@ for day in DAYS:
         RHO.append(xcorr(x1, x2, ml))
         OB.append(onebit(x1, x2, ml))
         CCB.append(xcorr(bp(x1, BAND), bp(x2, BAND), ml))
-        RAA.append(xcorr(x1, x1, ml)); OBA.append(onebit(x1, x1, ml))
+        RAA.append(xcorr(x1, x1, ml))
+        OBA.append(onebit(x1, x1, ml))
         CCA.append(xcorr(bp(x1, BAND), bp(x1, BAND), ml))
 RHO, OB, CCB, RAA, OBA, CCA = map(np.array, (RHO, OB, CCB, RAA, OBA, CCA))
 print(len(RHO), "windows")
@@ -479,16 +512,24 @@ ax[0, 1].plot(r, 2 / np.pi * np.arcsin(r), "k", lw=1)
 lim = np.abs(RHO).max() * 1.1
 ax[0, 1].set(xlim=(-lim, lim), ylim=(-lim, lim), xlabel=r"classical broadband $\rho$", ylabel="one-bit broadband",
              title="every lag of every window vs the arcsine law")
-for a_, (name, v) in zip([ax[1, 0]] * 3, (("one-bit broadband, measured", meas), (r"linear part $\frac{2}{\pi}\rho$", lin),
-                                          ("non-linear part (×10)", 10 * nonlin))):
-    a_.plot(lags, v, lw=0.7, label=name)
-ax[1, 0].set(xlim=(-60, 60), xlabel="lag (s)", title="14-day stack, 0.5–2 Hz"); ax[1, 0].legend(fontsize=8)
+parts = {"one-bit broadband, measured": meas,
+         r"linear part $\frac{2}{\pi}\rho$": lin,
+         "non-linear part (×10)": 10 * nonlin}
+for name, v in parts.items():
+    ax[1, 0].plot(lags, v, lw=0.7, label=name)
+ax[1, 0].set(xlim=(-60, 60), xlabel="lag (s)", title="14-day stack, 0.5–2 Hz")
+ax[1, 0].legend(fontsize=8)
 cin = CCB.mean(0)
 ax[1, 1].plot(lags, cin / np.abs(cin).max(), "k", lw=0.7, label="classical, in band")
 ax[1, 1].plot(lags, meas / np.abs(meas).max() + 2, "tab:red", lw=0.7, label="one-bit broadband")
-ax[1, 1].set(xlim=(-60, 60), yticks=[], xlabel="lag (s)", title="normalised stacks"); ax[1, 1].legend(fontsize=8)
-fig.tight_layout(); savefig(fig, "ob7_real.png"); plt.show()
-rms = lambda v: np.sqrt(np.mean(v[np.abs(lags) < 60] ** 2))
+ax[1, 1].set(xlim=(-60, 60), yticks=[], xlabel="lag (s)", title="normalised stacks")
+ax[1, 1].legend(fontsize=8)
+fig.tight_layout()
+savefig(fig, "ob7_real.png")
+plt.show()
+def rms(v):
+    """RMS over lags within ±60 s."""
+    return np.sqrt(np.mean(v[np.abs(lags) < 60] ** 2))
 print("median a:", np.median(a_real).round(3), " 90th pct:", np.percentile(a_real, 90).round(3))
 print("non-linear / linear RMS in 0.5-2 Hz:", (rms(nonlin) / rms(lin)).round(4))
 print("corr(measured, arcsine prediction):", np.corrcoef(meas, lin + nonlin)[0, 1].round(3))
@@ -513,7 +554,9 @@ lin_a = bp((2 / np.pi * RAA).mean(0), BAND)
 non_a = bp((2 / np.pi * (np.arcsin(np.clip(RAA, -1, 1)) - RAA)).mean(0), BAND)
 meas_a = bp(OBA.mean(0), BAND)
 cin_a = CCA.mean(0)
-env = lambda v: np.abs(hilbert(v))
+def env(v):
+    """Envelope (modulus of the analytic signal)."""
+    return np.abs(hilbert(v))
 fig, ax = plt.subplots(1, 2, figsize=(13, 3.8))
 ax[0].plot(lags, np.median(a_ac, 0), "k")
 ax[0].set(xlim=(0, 40), xlabel="lag (s)", ylabel="a(τ)", title="microseism envelope of the broadband ACF (median)")
@@ -524,12 +567,18 @@ inv_a = bp(np.sin(np.pi / 2 * OBA).mean(0), BAND)
 ax[1].semilogy(lags, env(inv_a), color="tab:green", lw=0.6, label="one-bit broadband + inverse")
 ax[1].axvline(5, color="0.5", ls="--", lw=0.8)
 ax[1].set(xlim=(0, 40), ylim=(1e-5, 0.2), xlabel="lag (s); dashed: cc.ac_minlag = 5 s",
-          title="JRC2 one-bit broadband ACF, 0.5–2 Hz, 14 days (envelopes)"); ax[1].legend(fontsize=8)
-fig.tight_layout(); savefig(fig, "ob8_ac.png"); plt.show()
-print("AC: a(τ) median at 5/10/20 s:", [float(np.median(a_ac[:, np.argmin(np.abs(lags - t))]).round(2)) for t in (5, 10, 20)])
+          title="JRC2 one-bit broadband ACF, 0.5–2 Hz, 14 days (envelopes)")
+ax[1].legend(fontsize=8)
+fig.tight_layout()
+savefig(fig, "ob8_ac.png")
+plt.show()
+for lag in (5, 10, 20):
+    i = np.argmin(np.abs(lags - lag))                           # sample closest to that lag
+    print(f"AC: median a(τ) at {lag} s: {np.median(a_ac[:, i]):.2f}")
 for lo, hi in ((5, 10), (10, 40)):
     pos = (lags >= lo) & (lags <= hi)
-    rmsp = lambda v: np.sqrt(np.mean(v[pos] ** 2))
+    def rmsp(v):
+        return np.sqrt(np.mean(v[pos] ** 2))
     print(f"AC {lo}-{hi} s: non-linear/linear RMS {rmsp(non_a) / rmsp(lin_a):.2f};",
           f"corr(one-bit, classical in band) {np.corrcoef(meas_a[pos], cin_a[pos])[0, 1]:.2f};",
           f"corr(one-bit, its non-linear part) {np.corrcoef(meas_a[pos], non_a[pos])[0, 1]:.2f};",
@@ -579,7 +628,9 @@ for day in DAYS:
 M7 = {k: np.mean(v, 0) for k, v in acc7.items()}
 R7 = {k: np.array(v) for k, v in acc7.items() if k[0] == "rho"}
 
-WINS = {"CC": (np.abs(lags) <= 60), "AC 5–10 s": (lags >= 5) & (lags <= 10), "AC 10–40 s": (lags >= 10) & (lags <= 40)}
+WINS = {"CC": np.abs(lags) <= 60,
+        "AC 5–10 s": (lags >= 5) & (lags <= 10),
+        "AC 10–40 s": (lags >= 10) & (lags <= 40)}
 rows = []
 for kp in PRE:
     for ka, bnd in ABANDS.items():
@@ -592,7 +643,8 @@ for kp in PRE:
             rho_ = R7[("rho", kind, kp)]
             lin_ = bp((2 / np.pi * rho_).mean(0), bnd)
             non_ = bp((2 / np.pi * (np.arcsin(np.clip(rho_, -1, 1)) - rho_)).mean(0), bnd)
-            r_ = lambda v: np.sqrt(np.mean(v[wsel] ** 2))
+            def r_(v):
+                return np.sqrt(np.mean(v[wsel] ** 2))
             rows.append(dict(one_bit_on=kp, analysis=ka, window=wname,
                              corr_with_classical=np.corrcoef(ob[wsel], cl[wsel])[0, 1],
                              ringing_over_linear=r_(non_) / r_(lin_)))
@@ -607,7 +659,9 @@ for a_, wname in zip(ax, WINS):
     a_.set_xticks(range(len(sub)), sub.one_bit_on, rotation=20, ha="right", fontsize=8)
     a_.set(title=f"{wname}, analysis 0.5–2 Hz", ylim=(-0.2, 1))
 ax[0].set_ylabel("corr with classical 0.5–2 Hz")
-fig.tight_layout(); savefig(fig, "ob9_preband.png"); plt.show()
+fig.tight_layout()
+savefig(fig, "ob9_preband.png")
+plt.show()
 
 # %% [markdown]
 r"""

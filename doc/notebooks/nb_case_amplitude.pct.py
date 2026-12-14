@@ -95,7 +95,9 @@ for b in ssam.band.values:
     ax.semilogy(ssam.times, ssam.sel(band=b), lw=0.7, label=f"{b} Hz")
 shade(ax)
 ax.set(ylabel=f"RSAM, 10 min [{ssam.attrs.get('units', 'counts')}]", title=A)
-ax.legend(fontsize=8); fig.tight_layout(); plt.show()
+ax.legend(fontsize=8)
+fig.tight_layout()
+plt.show()
 
 # %% [markdown]
 r"""
@@ -116,7 +118,9 @@ ax.plot(dsar.times, dsar, lw=0.4, color="0.6", label="10 min")
 ax.plot(daily.times + pd.Timedelta("12h"), daily, "o-", color="k", label="daily median")
 shade(ax)
 ax.set(ylabel="DSAR (4.5–8 / 8–16 Hz)", title=A)
-ax.legend(fontsize=8); fig.tight_layout(); plt.show()
+ax.legend(fontsize=8)
+fig.tight_layout()
+plt.show()
 
 # %% [markdown]
 r"""
@@ -136,7 +140,8 @@ ax.semilogy(sara.times, sara, lw=0.6, color="k")
 ax.axhline(1, color="0.5", ls="--", lw=0.8)
 shade(ax)
 ax.set(ylabel="SARA JRC2 / TOW2, 8–16 Hz")
-fig.tight_layout(); plt.show()
+fig.tight_layout()
+plt.show()
 
 # %% [markdown]
 r"""

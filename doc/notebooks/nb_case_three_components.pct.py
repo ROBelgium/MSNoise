@@ -306,10 +306,19 @@ summed, without the factor 1/2 of the quadratic mean:
 
 $$H/V(f) = \sqrt{\frac{P_E(f) + P_N(f)}{P_Z(f)}}$$
 
-`get_hvsr` of the `psd` result converts the PSDs (dB) to power before the
-ratio; the unit (acceleration) is the same on the three components and
-cancels. `freq=None` gives one ratio per one-hour segment (a
-time-frequency map); `freq="1D"` the daily ratio of the mean powers.
+`get_hvsr` of the `psd` result does, for each station:
+
+1. read the PSDs of Z, E and N (dB, one row per one-hour segment) and keep
+   the segments present on the three components;
+2. convert to power, $P = 10^{\mathrm{dB}/10}$: averages and ratios are taken
+   on power, not on dB (a mean of dB is a geometric mean of power);
+3. take the ratio above for each segment (`freq=None`: a time-frequency map),
+   or per group of segments (`freq="1D"`: one curve per day) with an
+   `estimator`: `mean` (ratio of the mean powers, the default), `median` or
+   `geometric` (of the segment ratios).
+
+The unit (acceleration here) is the same on the three components and
+cancels in the ratio.
 """
 
 # %%
@@ -335,10 +344,25 @@ the Green's function at the station, for that component. The H/V ratio is
 then computed from the autocorrelations EE, NN and ZZ, with the same
 formula.
 
-`get_hvsr(method="ac")` takes the power spectra of the autocorrelation
-stacks (real FFT with lag 0 first, Bartlett window over the lags: a
-Blackman-Tukey estimate, :mod:`msnoise.core.hvsr`); `maxlag` = 120 s sets
-the frequency resolution to about 1/120 Hz.
+What `get_hvsr(method="ac")` does with each stack of ZZ, EE and NN
+(:mod:`msnoise.core.hvsr`):
+
+1. An autocorrelation $c(\tau)$ is real and even, $c(-\tau) = c(\tau)$,
+   so its Fourier transform is real: the power spectrum
+   $P(f) = \sum_\tau w(\tau)\, c(\tau)\, e^{-2\pi i f \tau}$.
+2. MSNoise stores lags from −`maxlag` to +`maxlag`, lag 0 in the middle.
+   The FFT expects lag 0 first: the positive lags go to the start of the
+   buffer, the negative lags wrap to its end. The real part of the FFT is
+   $P(f)$ (the imaginary part is zero, up to rounding).
+3. $w(\tau) = 1 - |\tau| / \mathrm{maxlag}$ (Bartlett window) keeps
+   $P(f) \ge 0$: this is the Blackman–Tukey estimate of the power spectrum.
+   `maxlag` = 120 s sets the frequency resolution to about 1/120 Hz.
+4. $H/V = \sqrt{(P_E + P_N) / P_Z}$, at each frequency.
+
+The FFT is linear: the spectrum of a linear stack is the mean of the
+spectra of its windows, so `estimator="mean"` on windows and the H/V of a
+linear stack are the same thing. The next cell does steps 1–4 by hand for
+one stack and compares with `get_hvsr`.
 
 This only holds if the relative amplitudes of Z, E and N survive the
 processing: no whitening, no temporal normalisation, CC (not PCC), linear
@@ -355,6 +379,28 @@ def hv_ac(sta, mov_stack):
                        fmax=FMAX).to_pandas()
 
 
+# %% the same, by hand, for one 1-day stack of one station
+sta = STATIONS[1]
+fs = float(ac.params.cc.cc_sampling_rate)
+nfft = 32 * 1024
+power = {}
+for comp in ("ZZ", "EE", "NN"):
+    stacks = ac.get_ccf(pair=f"{sta}:{sta}", components=comp, mov_stack=("1D", "1D"))
+    c = stacks.isel(times=0).values                   # lags −maxlag … +maxlag
+    c = c * np.bartlett(len(c))                       # step 3
+    m = len(c) // 2                                   # index of lag 0
+    buf = np.zeros(nfft)
+    buf[:m + 1] = c[m:]                               # lags 0 … +maxlag
+    buf[nfft - m:] = c[:m]                            # lags −maxlag … −dt, at the end
+    power[comp] = np.fft.rfft(buf).real               # steps 1–2
+freqs = np.fft.rfftfreq(nfft, 1 / fs)
+by_hand = np.sqrt((power["EE"] + power["NN"]) / power["ZZ"])      # step 4
+
+helper = ac.get_hvsr(sta, method="ac", mov_stack=("1D", "1D"), nfft=nfft).isel(times=0)
+by_hand = np.interp(helper.frequency.values, freqs, by_hand)
+print("largest relative difference:", float(np.max(np.abs(helper.values / by_hand - 1))))
+
+# %%
 hv_2h = {sta: hv_ac(sta, ("2h", "2h")) for sta in STATIONS}
 fig, axes = plt.subplots(1, 3, figsize=(13, 4), sharey=True)
 for ax, sta in zip(axes, STATIONS):
