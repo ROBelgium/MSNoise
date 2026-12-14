@@ -53,6 +53,11 @@ Start here
   :doc:`installation`, then :doc:`getting_started`: from an empty folder to
   a dv/v curve in ten steps.
 
+- **Want to see it work?**
+
+  :doc:`notebooks/index`: tutorials, benchmarks, case studies and published
+  results, run on real and synthetic data.
+
 - **Coming from MSNoise 1.x?**
 
   :doc:`migration_1x` maps the old commands and parameters to 2.x.
@@ -76,6 +81,8 @@ How these pages are organised
 
 Getting started
     Install, a first project, the concepts, the web interface.
+Examples
+    Notebooks: tutorials, benchmarks, methods, case studies, published results.
 Workflows
     Each step in order: what it does, its parameters, the command that runs
     it, and the plot that checks it.
@@ -83,12 +90,14 @@ Results
     Reading the outputs in Python, plots, project archives, and the results
     of published papers.
 Methods and benchmarks
-    The physics behind dv/v, what each step does to a known input, and
-    example notebooks.
+    The physics behind dv/v, which method to use, how good a result is, and
+    what each step does to a known input.
 Recipes and help
     How-to recipes and troubleshooting.
 Reference
     Parameters, commands, Python API, database tables.
+Development
+    Writing the documentation, databases, references, release notes.
 
 If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
 
@@ -105,6 +114,13 @@ If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
     workflow_concepts
     web_interface
     migration_1x
+
+.. toctree::
+    :hidden:
+    :maxdepth: 2
+    :caption: Examples
+
+    notebooks/index
 
 .. toctree::
     :hidden:
@@ -138,7 +154,6 @@ If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
     methods
     benchmarks
     comparison
-    notebooks/index
 
 .. toctree::
     :hidden:
