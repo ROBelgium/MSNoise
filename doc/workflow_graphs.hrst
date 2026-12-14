@@ -20,8 +20,9 @@
    :align: center
    :caption: 2.0: a workflow graph. Here two bands, two references (before and
              after an event) and three dv/v methods give twelve lineages, each
-             computed and stored on its own; the single-station statistics
-             (PSD, amplitude) run next to it.
+             computed and stored on its own (spectroscopy, df/f, is a fourth,
+             opt-in method); the single-station statistics (PSD, amplitude)
+             run next to it.
    :alt: A graph from global, preprocess and cc to two filters, each with moving
          stacks and two references, each reference feeding MWCS, stretching
          and wavelet coherence, each ending in a dv/v step; PSD and amplitude
