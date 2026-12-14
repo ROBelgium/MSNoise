@@ -1,6 +1,7 @@
 # Sphinx doc build requirements
 sphinx>=7.4        # .. confval:: (configuration parameters as searchable objects)
 sphinx-rtd-theme
+sphinx-rtd-dark-mode  # light/dark switch (button bottom right)
 sphinx-copybutton
 graphviz
 numpydoc

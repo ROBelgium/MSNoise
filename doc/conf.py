@@ -254,7 +254,9 @@ extensions = [
     'nbsphinx',
     "sphinx_gallery.load_style",  # thumbnail CSS for the nbgallery pages
     "matplotlib.sphinxext.plot_directive",  # figures of the time-series guide, built from code
+    'sphinx_rtd_dark_mode',  # light/dark switch; first visit follows the system setting (theme-auto.js)
 ]
+default_dark_mode = False
 plot_html_show_source_link = False
 plot_html_show_formats = False
 plot_formats = [("png", 110)]
@@ -443,7 +445,7 @@ copybutton_prompt_text = r"\$ |>>> |\.\.\. "
 copybutton_prompt_is_regexp = True
 copybutton_only_copy_prompt_lines = False
 
-html_js_files = ['versions.js', 'a11y.js']
+html_js_files = ['theme-auto.js', 'versions.js', 'a11y.js']
 
 # linkcheck (weekly CI job .github/workflows/linkcheck.yml)
 linkcheck_timeout = 20
