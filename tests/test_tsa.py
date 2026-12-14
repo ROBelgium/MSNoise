@@ -173,3 +173,142 @@ def test_day_night_window():
     assert DayNightWindow(0, 24).off
     with pytest.raises(ValueError):
         DayNightWindow(25, 3)
+
+
+# regressions (red-team review of the TSA module)
+
+def _ar1(n, phi, rng):
+    e = rng.normal(size=n)
+    x = np.empty(n)
+    x[0] = e[0]
+    for i in range(1, n):
+        x[i] = phi * x[i - 1] + e[i] * np.sqrt(1 - phi ** 2)
+    return x
+
+
+def test_segment_is_the_optimal_partition():
+    import itertools
+    rng = np.random.default_rng(3)
+
+    def brute(y, pen, ms):
+        n, best = len(y), (np.inf, None)
+        for k in range(n // ms):
+            for bk in itertools.combinations(range(ms, n - ms + 1), k):
+                e = [0, *bk, n]
+                if any(b - a < ms for a, b in zip(e[:-1], e[1:])):
+                    continue
+                o = sum(((y[a:b] - y[a:b].mean()) ** 2).sum()
+                        for a, b in zip(e[:-1], e[1:])) + pen * k
+                if o < best[0] - 1e-12:
+                    best = (o, list(bk))
+        return best[1]
+    for _ in range(60):
+        n, ms = int(rng.integers(8, 14)), int(rng.integers(1, 5))
+        y = rng.normal(size=n) + np.repeat(rng.normal(size=3) * 2, 5)[:n]
+        assert tsa._segment(y, 1.0, ms) == brute(y, 1.0, ms)
+
+
+def test_change_points_autocorrelated_noise():
+    rng = np.random.default_rng(4)
+    t = pd.date_range("2020-01-01", periods=365, freq="1D")
+    nb = [len(tsa.change_points(pd.Series(_ar1(365, 0.7, rng) + 5, index=t),
+                                deseason=None)) - 1 for _ in range(20)]
+    assert np.mean(nb) < 0.5
+    y = pd.Series(_ar1(365, 0.5, rng) + np.r_[np.zeros(180), np.full(185, 2.0)], index=t)
+    br = tsa.change_points(y, deseason=None)["start"].iloc[1:]
+    assert len(br) >= 1 and abs((br.iloc[0] - t[180]).days) <= 10
+
+
+def test_to_local_keeps_the_dst_fall_back_hour():
+    d = pd.Series(np.r_[np.full(150, 100.0), np.full(138, 200.0)],
+                  index=pd.date_range("2024-10-26 22:00", periods=288, freq="10min"))
+    n = tsa.to_local(d, "Europe/Brussels", agg="count")
+    assert n.sum() == len(d) and n.loc["2024-10-27 02:00"] == 2      # nothing dropped
+
+
+def test_periodogram_long_fine_series():
+    import tracemalloc
+    t = pd.date_range("2019-01-01", periods=6 * 24 * 270, freq="10min")
+    s = pd.Series(np.sin(2 * np.pi * np.arange(len(t)) / (6 * 12.4206)), index=t)
+    tracemalloc.start()
+    p = tsa.periodogram(s)
+    peak = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+    assert peak < 500e6
+    assert p[(p.index > 12.3) & (p.index < 12.55)].max() > 0.9      # narrow M2 sampled
+
+
+def test_compare_and_trend_autocorrelated_null():
+    rng = np.random.default_rng(5)
+    t = pd.date_range("2020-01-01", periods=365, freq="1D")
+    fp_mw = fp_mk = 0
+    for _ in range(40):
+        x = pd.Series(_ar1(140, 0.8, rng) + 10, index=t[:140])
+        fp_mw += tsa.compare_periods(x, (t[0], t[69]), (t[70], t[139]))["p_mannwhitney"] < 0.05
+        fp_mk += tsa.trend(pd.Series(_ar1(365, 0.8, rng), index=t))["p"] < 0.05
+    assert fp_mw <= 8 and fp_mk <= 8                                  # nominal 2 of 40
+
+
+def test_granger_with_gaps_and_relation_errors():
+    rng = np.random.default_rng(6)
+    t = pd.date_range("2020-01-01", periods=500, freq="1D")
+    x = pd.Series(rng.normal(size=500), index=t)
+    y = x.shift(1) + 0.1 * rng.normal(size=500)
+    m = rng.random(500) < 0.3
+    assert tsa.granger(x.mask(m), y.mask(m), 1, diff=False)["p"].iloc[0] < 1e-6
+    with pytest.raises(ValueError):
+        tsa.lag_regression(x.loc[:"2020-03-01"], y.loc["2020-06-01":], "2D", "1D")
+    th = pd.date_range("2020-01-01", periods=48, freq="1h")
+    tsa.hysteresis(pd.Series(np.arange(48.0), index=th), pd.Series(np.arange(48.0), index=th),
+                   by="hour")
+    with pytest.raises(ValueError):
+        tsa.baseline_change(pd.Series(-150.0, index=t), (t[0], t[10]))
+
+
+def test_seasonal_split_with_empty_side(s):
+    import matplotlib.pyplot as plt
+    from msnoise.plots import tsa as tp
+    tp.seasonal(s, by="weekday", split="2030-01-01")
+    plt.close("all")
+
+
+def test_psd_rms_generic_types_and_amplitude_tsa(tmp_path, monkeypatch, s):
+    import matplotlib.pyplot as plt
+    import xarray as xr
+    from msnoise.plots import psd_rms as p, amplitude as pa
+    data = {"BE.UCC..HHZ": s.to_frame("1.0-10.0")}
+    for typ in ("seasonal", "calendar", "decomposition", "breaks", "periodogram", "overview"):
+        fn = tmp_path / f"{typ}.png"
+        p._plot_generic(typ, data, outfile=str(fn), show=False, split_date="2020-03-16")
+        assert fn.stat().st_size > 0, typ
+    plt.close("all")
+
+    class R:
+        def get_envelope(self, *a, **k):
+            env = xr.DataArray(np.ones((1, 2)), dims=("band", "times"),
+                               coords={"band": ["1.0-5.0"], "times": s.index[:2]})
+            env.attrs["units"] = "m/s"
+            return xr.Dataset({"ENV": env})
+
+        def get_rsam(self, *a, **k):
+            return xr.DataArray(s.values, dims="times", coords={"times": s.index}, name="RSAM")
+
+    class DB:
+        def close(self):
+            pass
+    monkeypatch.setattr(pa, "_result", lambda i: (DB(), R()))
+    for typ in ("clockplot", "seasonal"):
+        fn = tmp_path / f"amp_{typ}.png"
+        pa.main("BE.UCC..HHZ", plot_type=typ, outfile=str(fn), split="2020-03-16")
+        assert fn.stat().st_size > 0
+    plt.close("all")
+
+
+def test_cli_plot_types():
+    from click.testing import CliRunner
+    from msnoise.scripts.msnoise import cli
+    r = CliRunner()
+    for cmd in (["stats", "plot-psd-rms", "--help"], ["stats", "plot-amplitude", "--help"]):
+        out = r.invoke(cli, cmd, obj={})
+        assert out.exit_code == 0 and "seasonal" in out.output and "periodogram" in out.output
+    assert "--timezone" in r.invoke(cli, ["stats", "plot-amplitude", "--help"], obj={}).output

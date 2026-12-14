@@ -282,6 +282,7 @@ def plot_timeseries(
         b0 = b0 or b
         tp.timeseries(df[b], time_zone=time_zone, freq=resample_freq, agg=agg_func,
                       scale=scale, unit=unit, day_night=day_night, ax=ax, label=sid,
+                      shade=(k == 0),
                       annotations=annotations if k == len(data) - 1 else None)
     ax.set_ylabel(f"Amplitude ({unit})")
     ax.set_title(f"Seismic noise RMS — band [{b0}] Hz ({time_zone})")

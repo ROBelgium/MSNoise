@@ -4,10 +4,13 @@ Pure pandas / NumPy / SciPy functions on one :class:`pandas.Series` with a
 :class:`~pandas.DatetimeIndex` (naive UTC, or local time after :func:`to_local`).
 Plots: :mod:`msnoise.plots.tsa`. Guide: :doc:`/tsa`.
 
-Statistical tests on time series assume independent samples, which
-consecutive windows are not: the functions that test work on **daily**
-aggregates by default and say so (``freq``), and the trend test inflates its
-variance for lag-1 autocorrelation. Read p-values as indications.
+Statistical tests assume independent samples, which consecutive values of a
+time series are not. The tests here aggregate first (``freq``: daily values
+for day-level groups, hourly for hour-level groups) and correct for the lag-1
+autocorrelation where they can (effective sample size, block bootstrap); the
+corrections are approximate. Read p-values as indications, next to the effect
+sizes and intervals. Core functions work in the time of the index: convert to
+local time first with :func:`to_local` (the plots take ``time_zone=``).
 """
 from __future__ import annotations
 
@@ -21,6 +24,37 @@ WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", 
 #: periods (hours) marked on periodograms
 KNOWN_PERIODS = {"7 d": 168.0, "1 d": 24.0, "12 h": 12.0, "M2": 12.4206, "O1": 25.8193,
                  "K1": 23.9345}
+
+
+# autocorrelation helpers
+
+def _r1(x):
+    """Lag-1 autocorrelation of *x* (NaN dropped; 0 if undefined)."""
+    x = np.asarray(x, float)
+    x = x[np.isfinite(x)]
+    if len(x) < 4 or np.std(x) == 0:
+        return 0.0
+    r = float(np.corrcoef(x[:-1], x[1:])[0, 1])
+    return r if np.isfinite(r) else 0.0
+
+
+def _ar1_from_diff(y, phi_max=0.8):
+    """Robust (σ², φ) of an AR(1) series with level steps, from its differences."""
+    dd = np.diff(np.asarray(y, float))
+    sd = np.median(np.abs(dd - np.median(dd))) / 0.6745
+    if not sd > 0:
+        sd = np.std(dd) or 1.0
+    c = np.clip(dd - np.median(dd), -4 * sd, 4 * sd)
+    rd = _r1(c)
+    phi = float(np.clip(1 + 2 * rd, 0.0, phi_max))
+    return sd ** 2 / (2 * (1 - phi)), phi
+
+
+def _inflation(r1):
+    """Variance inflation (1 + r1) / (1 − r1) of the mean of an AR(1) series
+    (lag-1 effective sample size n (1 − r1)/(1 + r1)); 1 for r1 ≤ 0."""
+    r1 = min(max(r1, 0.0), 0.98)
+    return (1 + r1) / (1 - r1)
 
 
 # conversion
@@ -64,19 +98,25 @@ def to_local(s, time_zone="UTC", freq="auto", agg="mean") -> pd.Series:
     """*s* (naive UTC) in local time *time_zone*, binned at *freq* with *agg*.
 
     ``freq="auto"``: the median sample spacing (a finer bin would leave every
-    other bin empty). Daylight-saving changes: hours are wall-clock hours (one
-    hour repeated or missing on those days).
+    other bin empty). Daylight-saving changes: hours are wall-clock hours; the
+    repeated autumn hour is aggregated into the same bins, the missing spring
+    hour is empty.
     """
     s = as_series(s)
     step = s.index.to_series().diff().median() if len(s) > 1 else None
     if freq in (None, "", "auto"):
         freq = step if step is not None and step > pd.Timedelta(0) else "30min"
-    elif step is not None and pd.Timedelta(pd.tseries.frequencies.to_offset(freq)) < step:
-        freq = step
+    else:
+        try:
+            if step is not None and pd.Timedelta(pd.tseries.frequencies.to_offset(freq)) < step:
+                freq = step
+        except ValueError:          # calendar offsets ("MS", "W-MON"): as given
+            pass
     out = s.dropna()
     if time_zone not in (None, "UTC"):
+        # the repeated autumn hour gives duplicate local times: resample
+        # aggregates both into the same bins (nothing dropped)
         out = out.tz_localize("UTC").tz_convert(time_zone).tz_localize(None)
-        out = out[~out.index.duplicated()]
     return out.resample(freq).agg(agg)
 
 
@@ -158,12 +198,16 @@ def day_hour_matrix(s) -> pd.DataFrame:
 def baseline_change(s, ref, by="hour_of_week", relative=True) -> pd.Series:
     """Change of *s* from its median in the reference period *ref* = (start, end),
     for the same *by* group (Lecocq et al. 2020: noise relative to the same hour
-    of the week before the lockdown). *relative*: in %; else in units of *s*."""
+    of the week before the lockdown). *relative*: in % (positive amplitudes
+    only); else in units of *s* (dB, dv/v: use ``relative=False``)."""
     s = as_series(s)
     r = s.loc[ref[0]:ref[1]].dropna()
     if r.empty:
         raise ValueError(f"baseline_change: no data in the reference period {ref}")
     base = r.groupby(groups(r.index, by).values).median()
+    if relative and (base <= 0).any():
+        raise ValueError("baseline_change: a reference median is ≤ 0: a relative change is "
+                         "meaningless (dB, dv/v…); use relative=False")
     b = pd.Series(groups(s.index, by).map(base).values, index=s.index).astype(float)
     out = (s - b) / b * 100 if relative else s - b
     out.name = f"{s.name or 'value'} change" + (" (%)" if relative else "")
@@ -212,19 +256,30 @@ def decompose(s, trend="7D", seasonal="hour_of_week", log=False, method="median"
 
 # tests
 
-def group_test(s, by="weekday", freq=None, agg="median"):
+_DAY_LEVEL = ("weekday", "weekend", "month", "week", "doy")
+
+
+def _aggregate(s, by, freq, agg):
+    if freq == "auto":
+        freq = "1D" if by in _DAY_LEVEL else "1h"
+    if freq:
+        s = s.resample(freq).agg(agg)
+    return s.dropna()
+
+
+def group_test(s, by="weekday", freq="auto", agg="median"):
     """Are the groups different? One-way ANOVA and Kruskal–Wallis, with effect sizes.
 
-    *freq*: aggregate first (e.g. ``"1D"`` with ``by="weekday"``: one value per
-    day, closer to independent samples). Returns a dict: ``n``, ``n_groups``,
+    *freq*: aggregate first; ``"auto"``: daily values for day-level groups
+    (weekday, weekend, month, week, doy), hourly for hour-level groups;
+    ``None``: the raw values (consecutive values are correlated: p far too
+    small). Even daily values are correlated (weather, campaigns): read p as an
+    indication. Returns a dict: ``n``, ``n_groups``,
     ``F``, ``p_anova``, ``eta2`` (share of the variance between groups),
     ``H``, ``p_kruskal``, ``epsilon2`` (rank effect size), ``medians``.
     """
     from scipy import stats
-    s = as_series(s)
-    if freq:
-        s = s.resample(freq).agg(agg)
-    s = s.dropna()
+    s = _aggregate(as_series(s), by, freq, agg)
     g = groups(s.index, by)
     parts = {k: v.values for k, v in s.groupby(g.values, observed=True) if len(v) >= 2}
     if len(parts) < 2:
@@ -243,13 +298,11 @@ def group_test(s, by="weekday", freq=None, agg="median"):
             "medians": pd.Series({k: float(np.median(v)) for k, v in parts.items()})}
 
 
-def pairwise(s, by="weekday", freq=None, agg="median") -> pd.DataFrame:
-    """Mann–Whitney U of every pair of groups, Holm-corrected (Holm 1979)."""
+def pairwise(s, by="weekday", freq="auto", agg="median") -> pd.DataFrame:
+    """Mann–Whitney U of every pair of groups, Holm-corrected (Holm 1979);
+    *freq* as :func:`group_test`."""
     from scipy import stats
-    s = as_series(s)
-    if freq:
-        s = s.resample(freq).agg(agg)
-    s = s.dropna()
+    s = _aggregate(as_series(s), by, freq, agg)
     g = groups(s.index, by)
     parts = {k: v.values for k, v in s.groupby(g.values, observed=True) if len(v) >= 2}
     rows = []
@@ -272,22 +325,35 @@ def pairwise(s, by="weekday", freq=None, agg="median") -> pd.DataFrame:
 
 
 def cliffs_delta(a, b) -> float:
-    """Cliff's δ: P(a > b) − P(a < b), in [−1, 1] (Cliff 1993)."""
+    """Cliff's δ: P(a > b) − P(a < b), in [−1, 1] (Cliff 1993), from the
+    Mann–Whitney U (ties count half; O(n log n))."""
+    from scipy import stats
     a, b = np.asarray(a, float), np.asarray(b, float)
     a, b = a[np.isfinite(a)], b[np.isfinite(b)]
     if not len(a) or not len(b):
         return np.nan
-    gt = (a[:, None] > b[None, :]).sum()
-    lt = (a[:, None] < b[None, :]).sum()
-    return float((gt - lt) / (len(a) * len(b)))
+    u = stats.mannwhitneyu(a, b, alternative="two-sided").statistic
+    return float(2 * u / (len(a) * len(b)) - 1)
 
 
-def compare_periods(s, a, b, freq="1D", n_boot=2000, seed=0):
+def _block_medians(x, n_boot, block, rng):
+    """Medians of moving-block bootstrap resamples of *x* (Künsch 1989)."""
+    n = len(x)
+    block = max(1, min(block, n))
+    nb = int(np.ceil(n / block))
+    starts = rng.integers(0, n - block + 1, size=(n_boot, nb))
+    idx = (starts[:, :, None] + np.arange(block)[None, None, :]).reshape(n_boot, -1)[:, :n]
+    return np.median(x[idx], axis=1)
+
+
+def compare_periods(s, a, b, freq="1D", n_boot=2000, block="auto", seed=0):
     """Period *b* against period *a* (each ``(start, end)``), on *freq* medians.
 
-    Change of the median (``change``, and ``change_pct`` of the median of
-    *a*) with a bootstrap 95 % interval (days resampled), Mann–Whitney p and
-    Cliff's δ (positive: *b* higher).
+    Change of the median (``change``; ``change_pct`` of the median of *a*, for
+    positive values only) with a 95 % interval from a moving-block bootstrap
+    (*block* values per block; ``"auto"``: from the lag-1 autocorrelation,
+    at least n^(1/3)), Cliff's δ (positive: *b* higher) and a Mann–Whitney p
+    with the variance inflated for the lag-1 autocorrelation (approximate).
     """
     from scipy import stats
     s = as_series(s)
@@ -297,81 +363,92 @@ def compare_periods(s, a, b, freq="1D", n_boot=2000, seed=0):
         raise ValueError("compare_periods: fewer than two values in a period")
     rng = np.random.default_rng(seed)
     ma, mb = np.median(xa), np.median(xb)
-    boot = (np.median(rng.choice(xb, (n_boot, len(xb))), axis=1)
-            - np.median(rng.choice(xa, (n_boot, len(xa))), axis=1))
+    r1 = max(_r1(xa), _r1(xb))
+    if block == "auto":
+        n = min(len(xa), len(xb))
+        block = int(max(round(n ** (1 / 3)), round(2 * r1 / (1 - min(r1, 0.95))) if r1 > 0 else 1))
+    boot = _block_medians(xb, n_boot, block, rng) - _block_medians(xa, n_boot, block, rng)
     lo, hi = np.percentile(boot, [2.5, 97.5])
-    _, p = stats.mannwhitneyu(xb, xa, alternative="two-sided")
+    u = stats.mannwhitneyu(xb, xa, alternative="two-sided").statistic
+    na, nb = len(xa), len(xb)
+    var = na * nb * (na + nb + 1) / 12.0 * _inflation(r1)
+    p = float(2 * stats.norm.sf(abs(u - na * nb / 2) / np.sqrt(var)))
     return {"median_a": float(ma), "median_b": float(mb), "change": float(mb - ma),
-            "change_pct": float((mb - ma) / ma * 100) if ma else np.nan,
-            "ci95": (float(lo), float(hi)), "p_mannwhitney": float(p),
-            "cliffs_delta": cliffs_delta(xb, xa), "n_a": len(xa), "n_b": len(xb)}
+            "change_pct": float((mb - ma) / ma * 100) if ma > 0 else np.nan,
+            "ci95": (float(lo), float(hi)), "p_mannwhitney": p,
+            "cliffs_delta": cliffs_delta(xb, xa), "n_a": na, "n_b": nb, "r1": r1,
+            "block": block}
 
 
 def trend(s, freq="1D"):
     """Monotonic trend of the *freq* medians of *s*.
 
-    Theil–Sen slope (per day) with its 95 % interval (Sen 1968), and the
-    Mann–Kendall test (Mann 1945; Kendall 1975) with the variance inflated for
-    lag-1 autocorrelation r1 by (1 + r1) / (1 − r1) (Hamed & Rao 1998,
-    simplified). Returns a dict (``slope_per_day``, ``ci95``, ``tau``, ``z``,
-    ``p``, ``r1``, ``n``).
+    Theil–Sen slope per day (Sen 1968) and the Mann–Kendall test (Mann 1945),
+    both corrected for the lag-1 autocorrelation r1 of the residuals: the
+    Theil–Sen 95 % interval is widened and the Kendall variance inflated by
+    (1 + r1)/(1 − r1) (a simplified lag-1 effective-sample-size correction, in
+    the spirit of Hamed & Rao 1998). A step is not a trend: look for breaks
+    first. Returns a dict (``slope_per_day``, ``ci95``, ``tau``, ``z``, ``p``,
+    ``r1``, ``n``).
     """
     from scipy import stats
     s = as_series(s)
     d = s.resample(freq).median().dropna() if freq else s.dropna()
     if len(d) < 4:
         raise ValueError("trend: fewer than four values")
-    x = (d.index - d.index[0]) / pd.Timedelta("1D")
+    x = ((d.index - d.index[0]) / pd.Timedelta("1D")).values
     y = d.values
     slope, icpt, lo, hi = stats.theilslopes(y, x)
     n = len(y)
-    sgn = np.sign(y[None, :] - y[:, None])
-    S = np.triu(sgn, 1).sum()
+    tau_b = stats.kendalltau(x, y).statistic          # x has no ties
+    n0 = n * (n - 1) / 2
     _, t = np.unique(y, return_counts=True)
+    n2 = float((t * (t - 1) / 2).sum())
+    S = tau_b * np.sqrt(n0 * (n0 - n2)) if np.isfinite(tau_b) else 0.0
     var = (n * (n - 1) * (2 * n + 5) - (t * (t - 1) * (2 * t + 5)).sum()) / 18.0
-    res = y - (icpt + slope * x)
-    r1 = float(np.corrcoef(res[:-1], res[1:])[0, 1]) if n > 3 else 0.0
-    if np.isfinite(r1) and r1 > 0:
-        var *= (1 + r1) / (1 - r1) if r1 < 0.99 else 199.0
+    r1 = _r1(y - (icpt + slope * x))
+    f = _inflation(r1)
+    var *= f
+    lo, hi = slope - (slope - lo) * np.sqrt(f), slope + (hi - slope) * np.sqrt(f)
     z = (S - np.sign(S)) / np.sqrt(var) if var > 0 else 0.0
     p = 2 * stats.norm.sf(abs(z))
-    tau = S / (n * (n - 1) / 2)
     return {"slope_per_day": float(slope), "intercept": float(icpt), "ci95": (float(lo), float(hi)),
-            "tau": float(tau), "z": float(z), "p": float(p), "r1": r1, "n": n,
+            "tau": float(S / n0), "z": float(z), "p": float(p), "r1": r1, "n": n,
             "start": d.index[0]}
 
 
 # breaks
 
-def _pelt(y, pen, min_size):
-    """PELT (Killick et al. 2012) for changes of the mean, L2 cost. Returns the
-    indices where new segments start."""
+def _segment(y, pen, min_size):
+    """Optimal partitioning of *y* for changes of the mean (L2 cost, penalty
+    *pen* per segment, segments of at least *min_size*), exact: the result PELT
+    (Killick et al. 2012) prunes its way to, without pruning (O(n²), vectorised;
+    fine for daily series of decades). Returns the indices where new segments
+    start."""
     n = len(y)
-    c1 = np.concatenate([[0], np.cumsum(y)])
-    c2 = np.concatenate([[0], np.cumsum(y * y)])
-
-    def cost(a, b):          # samples a..b-1
-        m = b - a
-        return c2[b] - c2[a] - (c1[b] - c1[a]) ** 2 / m
-
+    c1 = np.concatenate([[0.0], np.cumsum(y)])
+    c2 = np.concatenate([[0.0], np.cumsum(y * y)])
     F = np.full(n + 1, np.inf)
     F[0] = -pen
     last = np.zeros(n + 1, int)
-    cands = [0]
     for t in range(min_size, n + 1):
-        ok = [s for s in cands if t - s >= min_size]
-        if not ok:
+        s_ = np.arange(0, t - min_size + 1)
+        ok = np.isfinite(F[s_])
+        if not ok.any():
             continue
-        vals = np.array([F[s] + cost(s, t) + pen for s in ok])
-        k = int(np.argmin(vals))
-        F[t], last[t] = vals[k], ok[k]
-        cands = [s for s, v in zip(ok, vals) if v - pen <= F[t]] + \
-                [s for s in cands if t - s < min_size] + [t]
+        s_ = s_[ok]
+        m = t - s_
+        cost = c2[t] - c2[s_] - (c1[t] - c1[s_]) ** 2 / m
+        v = F[s_] + cost + pen
+        k = int(np.argmin(v))
+        F[t], last[t] = v[k], s_[k]
+    if not np.isfinite(F[n]):
+        return []
     bk, t = [], n
     while t > 0:
         t = last[t]
         if t > 0:
-            bk.append(t)
+            bk.append(int(t))
     return sorted(bk)
 
 
@@ -379,10 +456,16 @@ def change_points(s, freq="1D", log=False, penalty="bic", min_size=7, method="pe
                   deseason="weekday"):
     """Changes of the mean level of *s* (on *freq* medians).
 
-    ``method="pelt"``: PELT with an L2 cost (Killick et al. 2012), NumPy only;
+    ``method="pelt"``: the optimal partition with an L2 cost and a penalty per
+    break (the PELT objective, Killick et al. 2012; solved exactly, NumPy only);
     ``method="ruptures"``: :class:`ruptures.Pelt` (Truong et al. 2020) if
-    installed. *penalty*: ``"bic"`` = 2 σ² ln n with σ from the MAD of the first
-    differences (robust to the steps themselves), or a number.
+    installed. *penalty*: ``"bic"`` = 2 σ² f ln n, with σ² and the lag-1
+    autocorrelation φ of an AR(1) noise estimated robustly from the first
+    differences (a step moves only one of them) and f = (1 + φ)/(1 − φ)
+    (correlated days otherwise make spurious breaks; φ capped at 0.8, as a decay
+    after an event also looks persistent); or a number. Series more persistent
+    than φ = 0.8 still give spurious breaks. Breaks remain candidates: check
+    them.
     *min_size*: shortest segment (in *freq* steps). *deseason*: remove the
     median profile of that group first (``"weekday"``: the weekly cycle of
     daily values, which would otherwise make weekends look like breaks;
@@ -404,14 +487,21 @@ def change_points(s, freq="1D", log=False, penalty="bic", min_size=7, method="pe
     y = d.values.astype(float)
     if len(y) < 2 * min_size:
         raise ValueError("change_points: series too short")
-    sig = np.median(np.abs(np.diff(y) - np.median(np.diff(y)))) / 0.6745 / np.sqrt(2)
-    sig = sig if sig > 0 else np.std(y) or 1.0
-    pen = 2 * sig ** 2 * np.log(len(y)) if penalty == "bic" else float(penalty)
+    # AR(1) noise from the first differences (a step only moves one of them):
+    # var(Δy) = 2σ²(1 − φ), corr(Δy_t, Δy_t+1) = −(1 − φ)/2; the penalty uses
+    # the long-run variance σ²(1 + φ)/(1 − φ), else correlated days look like
+    # many small breaks
+    sig2, r1 = _ar1_from_diff(y)
+    sig = np.sqrt(sig2)
+    if penalty == "bic":
+        pen = 2 * sig ** 2 * _inflation(r1) * np.log(len(y))
+    else:
+        pen = float(penalty)
     if method == "ruptures":
         import ruptures as rpt
-        bk = rpt.Pelt(model="l2", min_size=min_size).fit(y).predict(pen=pen)[:-1]
+        bk = rpt.Pelt(model="l2", min_size=min_size, jump=1).fit(y).predict(pen=pen)[:-1]
     elif method == "pelt":
-        bk = _pelt(y, pen, min_size)
+        bk = _segment(y, pen, min_size)
     else:
         raise ValueError(f"change_points: method must be pelt or ruptures, not {method!r}")
     edges = [0] + list(bk) + [len(y)]
@@ -425,22 +515,34 @@ def change_points(s, freq="1D", log=False, penalty="bic", min_size=7, method="pe
 
 # spectral
 
-def periodogram(s, min_period="2h", max_period="30D", n=3000) -> pd.Series:
+def periodogram(s, min_period="2h", max_period="30D", oversample=5, max_freqs=200_000):
     """Lomb–Scargle periodogram of *s* (gaps allowed; Lomb 1976, Scargle 1982).
 
-    :returns: normalised power indexed by period in hours (log-spaced).
+    Values finer than 1 h are binned to 1 h first (memory; periods ≥ 2 h). The
+    frequency grid is uniform with a step of 1/(*oversample* · T) (VanderPlas
+    2018), so narrow peaks of long records are sampled; computed in chunks.
+
+    :returns: normalised power indexed by period in hours (decreasing).
     """
     from scipy.signal import lombscargle
     s = as_series(s).dropna()
+    if len(s) > 1 and s.index.to_series().diff().median() < pd.Timedelta("1h"):
+        s = s.resample("1h").mean().dropna()
     if len(s) < 10:
         raise ValueError("periodogram: fewer than ten samples")
     t = ((s.index - s.index[0]) / pd.Timedelta("1h")).values
     y = s.values - s.values.mean()
     p0 = pd.Timedelta(min_period) / pd.Timedelta("1h")
     p1 = pd.Timedelta(max_period) / pd.Timedelta("1h")
-    periods = np.logspace(np.log10(p0), np.log10(p1), n)
-    pw = lombscargle(t, y, 2 * np.pi / periods, normalize=True)
-    return pd.Series(pw, index=pd.Index(periods, name="period_h"), name="power")
+    T = max(t[-1] - t[0], p1)
+    df = 1.0 / (oversample * T)
+    f = np.arange(1.0 / p1, 1.0 / p0 + df / 2, df)
+    if len(f) > max_freqs:
+        f = np.linspace(1.0 / p1, 1.0 / p0, max_freqs)
+    chunk = max(1, int(2e6 // max(len(t), 1)))
+    pw = np.concatenate([lombscargle(t, y, 2 * np.pi * f[i:i + chunk], normalize=True)
+                         for i in range(0, len(f), chunk)])
+    return pd.Series(pw, index=pd.Index(1.0 / f, name="period_h"), name="power")
 
 
 # relations between two series
@@ -471,17 +573,29 @@ def lagged_correlation(x, y, max_lag="7D", freq="1h") -> pd.Series:
 def lag_regression(x, y, max_lag="7D", freq="1h"):
     """Best lag (largest |r|), then the least-squares fit y = a + b·x(t − lag).
 
-    Returns a dict (``lag``, ``r``, ``slope``, ``intercept``, ``r2``, ``p``, ``n``)."""
+    Returns a dict (``lag``, ``r``, ``slope``, ``intercept``, ``r2``, ``n``,
+    ``n_eff``, ``p``). ``n_eff`` corrects n for the lag-1 autocorrelation of both
+    series (Bretherton et al. 1999); ``p`` uses it and is multiplied by the
+    number of lags tried (Bonferroni, at most 1): conservative, approximate.
+    Smooth series correlate by chance: check that the lag makes physical sense.
+    """
     from scipy import stats
     lc = lagged_correlation(x, y, max_lag, freq)
+    if lc.isna().all():
+        raise ValueError("lag_regression: x and y do not overlap")
     lag = lc.abs().idxmax()
     df = align(x, y, freq)
     a = df["x"].shift(int(lag / pd.Timedelta(freq)))
     m = a.notna() & df["y"].notna()
     fit = stats.linregress(a[m].values, df["y"][m].values)
-    return {"lag": lag, "r": float(fit.rvalue), "slope": float(fit.slope),
-            "intercept": float(fit.intercept), "r2": float(fit.rvalue ** 2),
-            "p": float(fit.pvalue), "n": int(m.sum())}
+    n = int(m.sum())
+    rx, ry = _r1(a[m].values), _r1(df["y"][m].values)
+    n_eff = max(3.0, n * (1 - rx * ry) / (1 + rx * ry))
+    r = float(fit.rvalue)
+    tstat = r * np.sqrt((n_eff - 2) / max(1e-12, 1 - r * r))
+    p = min(1.0, 2 * stats.t.sf(abs(tstat), n_eff - 2) * len(lc))
+    return {"lag": lag, "r": r, "slope": float(fit.slope), "intercept": float(fit.intercept),
+            "r2": r * r, "n": n, "n_eff": float(n_eff), "p": float(p)}
 
 
 def granger(x, y, max_lag=3, freq="1D", diff=True) -> pd.DataFrame:
@@ -494,17 +608,22 @@ def granger(x, y, max_lag=3, freq="1D", diff=True) -> pd.DataFrame:
     season, gives the same result).
     """
     from scipy import stats
-    df = align(x, y, freq).dropna() if freq else pd.DataFrame({"x": x, "y": y}).dropna()
+    df = align(x, y, freq) if freq else pd.DataFrame({"x": as_series(x), "y": as_series(y)})
     if diff:
-        df = df.diff().dropna()
+        df = df.diff()                 # on the regular grid: gaps stay NaN
     rows = []
     for p in range(1, max_lag + 1):
-        Y = df["y"].values[p:]
+        cols = {"Y": df["y"]}
+        for k in range(1, p + 1):      # lags on the grid, then complete rows only
+            cols[f"y{k}"] = df["y"].shift(k)
+            cols[f"x{k}"] = df["x"].shift(k)
+        M = pd.DataFrame(cols).dropna()
+        Y = M["Y"].values
         n = len(Y)
         if n <= 2 * p + 2:
             break
-        lags_y = np.column_stack([df["y"].values[p - k:-k or None][:n] for k in range(1, p + 1)])
-        lags_x = np.column_stack([df["x"].values[p - k:-k or None][:n] for k in range(1, p + 1)])
+        lags_y = M[[f"y{k}" for k in range(1, p + 1)]].values
+        lags_x = M[[f"x{k}" for k in range(1, p + 1)]].values
         one = np.ones((n, 1))
         Xr = np.hstack([one, lags_y])
         Xu = np.hstack([one, lags_y, lags_x])
@@ -516,16 +635,20 @@ def granger(x, y, max_lag=3, freq="1D", diff=True) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def hysteresis(x, y, by="week", freq="1D"):
+def hysteresis(x, y, by="week", freq="auto"):
     """Mean cycle of *x* and *y* per *by* group (``week`` or ``month``: annual,
     ``hour``: daily), its loop area (shoelace, in units of x·y; sign: + anticlockwise)
     and the lag of *y* behind *x* on that cycle (cross-correlation, in groups).
 
     :returns: ``(cycle DataFrame [x, y], area, lag)``.
     """
+    if freq == "auto":
+        freq = "1h" if by in ("hour", "halfhour") else "1D"
     df = align(x, y, freq).dropna()
     g = groups(df.index, by).values
     cyc = df.groupby(g).mean().sort_index()
+    if len(cyc) < 3:
+        raise ValueError(f"hysteresis: fewer than three {by} groups (freq={freq!r} too coarse?)")
     xs, ys = cyc["x"].values, cyc["y"].values
     area = 0.5 * float(np.sum(xs * np.roll(ys, -1) - np.roll(xs, -1) * ys))
     xa, ya = xs - xs.mean(), ys - ys.mean()

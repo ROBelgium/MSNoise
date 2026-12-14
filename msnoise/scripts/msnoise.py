@@ -2887,7 +2887,7 @@ def stats_plot_sara(ctx, seed_a, seed_b, band, amplitude_id, start, end, window,
 @click.option('--day-end', default=19.0, show_default=True, type=float,
               help='End of daytime in decimal hours (local time), e.g. 19.0 = 19:00')
 @click.option('--split-date', default=None,
-              help='ISO date (YYYY-MM-DD) for before/after split (clockplot, dailyplot)')
+              help='ISO date (YYYY-MM-DD) for before/after split (clockplot, dailyplot, seasonal, overview)')
 @click.option('--annotate', '-a', default=None,
               help='Event annotations as DATE=LABEL,DATE=LABEL')
 @click.option('--resample-freq', '-R', default='auto', show_default=True,

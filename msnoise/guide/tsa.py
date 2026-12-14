@@ -44,9 +44,11 @@ Getting a series
     s = r.get_sara_ratio(A, B, "5-15", window="10min")       # SARA
     # dv/v: a column of the DataFrame of r.get_dvv(...)
 
-The times of MSNoise outputs are UTC. Human activity follows local time: pass
-``time_zone="Europe/Brussels"`` (an IANA name) to every function that groups
-by hour or weekday. Daylight-saving days have one hour more or less.
+The times of MSNoise outputs are UTC. Human activity follows local time: the
+plot functions take ``time_zone="Europe/Brussels"`` (an IANA name); for the
+computations, convert first: ``s = tsa.to_local(s, "Europe/Brussels")``.
+On daylight-saving days the repeated autumn hour is averaged into the same
+bins and the spring hour is empty.
 
 Daily and weekly cycles
 -----------------------
@@ -54,8 +56,8 @@ Daily and weekly cycles
 **Clock plot** — the median of each half hour, one curve per weekday, around
 a 24-hour clock: weekdays and weekends separate, rush hours stand out; with
 ``split=`` the two panels compare before and after a date (here the
-lockdown). Night (07–19 h by default, :class:`~msnoise.plots.tsa.DayNightWindow`)
-is shaded.
+lockdown). Night (outside 07–19 h by default,
+:class:`~msnoise.plots.tsa.DayNightWindow`) is shaded.
 
 .. plot::
 
@@ -159,11 +161,14 @@ Breaks and trends
 -----------------
 
 :func:`~msnoise.core.tsa.change_points` finds changes of the mean level of
-the daily medians: PELT :footcite:p:`Killick2012` with a penalty set from the
-day-to-day scatter (ruptures :footcite:p:`Truong2020` if you prefer and have
-it). The weekly cycle is removed first, or every weekend would be a break.
-Breaks also follow slow cycles: here the second break is the spring–neap
-modulation of the synthetic tide in the daily medians. Use them as
+the daily medians: the PELT objective :footcite:p:`Killick2012`, solved
+exactly, with a penalty set from the day-to-day scatter (ruptures :footcite:p:`Truong2020` if you prefer and have
+it). The weekly cycle is removed first, or every weekend would be a break,
+and the penalty grows with the day-to-day correlation of the noise, estimated
+from the day-to-day differences, which a step barely changes (correlated days
+otherwise look like many small breaks; very persistent series still give some). Breaks also follow
+slow cycles: daily medians of a series with a 12.42-h tide oscillate with a
+14.8-day period (the tide aliased by the daily sampling). Use breaks as
 candidates, then look.
 
 .. plot::
@@ -173,10 +178,10 @@ candidates, then look.
     tp.breaks(synthetic_noise_levels(), log=True, scale=1e9, unit="nm")
 
 :func:`~msnoise.core.tsa.trend` gives the Theil–Sen slope :footcite:p:`Sen1968`
-of the daily medians with its 95 % interval, and the Mann–Kendall test
-:footcite:p:`Mann1945` with its variance inflated for the day-to-day
-correlation (after :footcite:t:`HamedRao1998`). A step (the lockdown) is not a
-trend: test for breaks first.
+of the daily medians and the Mann–Kendall test :footcite:p:`Mann1945`, both
+corrected for the day-to-day correlation (a simplified lag-1 correction in the
+spirit of :footcite:t:`HamedRao1998`: wider interval, inflated variance). A
+step (the lockdown) is not a trend: test for breaks first.
 
 Periodicities
 -------------
@@ -184,7 +189,9 @@ Periodicities
 The Lomb–Scargle periodogram :footcite:p:`Lomb1976,Scargle1982,VanderPlas2018`
 works with gaps. Peaks at 7 days, 24 h and 12 h are human activity (and
 wind, temperature); tides sit next to them (M2 12.42 h, K1 23.93 h, O1
-25.82 h): resolving them needs weeks of data.
+25.82 h). Telling two periods apart needs a record longer than
+1 / abs(1/P1 − 1/P2): M2 from 12 h or O1 from 24 h, about two weeks; K1 from 24 h,
+about a year.
 
 .. plot::
 
@@ -208,13 +215,19 @@ Statistics: is the difference real?
 - :func:`~msnoise.core.tsa.pairwise`: which groups differ, Mann–Whitney with
   the Holm correction :footcite:p:`Holm1979` for multiple tests.
 - :func:`~msnoise.core.tsa.compare_periods`: change of the median between two
-  periods, its bootstrap 95 % interval, Mann–Whitney p and Cliff's δ
-  :footcite:p:`Cliff1993` (−1 to 1: how often one period is above the other).
+  periods with a 95 % interval from a block bootstrap (blocks of consecutive
+  days keep their correlation), Cliff's δ :footcite:p:`Cliff1993` (−1 to 1:
+  how often one period is above the other) and a Mann–Whitney p corrected for
+  the day-to-day correlation.
 
 Consecutive values of a time series are not independent: tests on raw
-10-min values give p-values far too small. The functions work on daily
-values (``freq="1D"``) by default, or say how they correct; read p-values as
-indications, and look at the effect sizes and intervals.
+10-min values give p-values far too small. The tests aggregate first
+(``freq="auto"``: daily values for weekdays, months…; hourly values for
+hours) and correct for the lag-1 correlation where they can. Daily values are
+still correlated (weather, campaigns) and the corrections are approximate:
+read p-values as indications, and look at the effect sizes and intervals.
+Relative changes (%) need positive values: for dB or dv/v use differences
+(``relative=False``).
 
 Two series: lags, causality, hysteresis
 ---------------------------------------
@@ -225,7 +238,10 @@ dv/v against temperature, rain or groundwater; RSAM against DSAR; two stations:
   correlation of *y* with *x* shifted by each lag; the best lag is the delay
   of the response.
 - :func:`~msnoise.core.tsa.lag_regression`: the linear fit at that lag (slope,
-  r², p) — e.g. dv/v per degree, after the thermal delay.
+  r²) — e.g. dv/v per degree, after the thermal delay. Its p corrects for the
+  autocorrelation (effective n) and for the lag search (Bonferroni):
+  smooth series correlate by chance, so check that the lag makes physical
+  sense.
 - :func:`~msnoise.core.tsa.granger`: does the past of *x* improve the
   prediction of *y* beyond its own past :footcite:p:`Granger1969`? On
   differenced series (stationarity). Predictive, not physical causality: a

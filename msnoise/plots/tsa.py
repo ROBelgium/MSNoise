@@ -146,6 +146,12 @@ def _new(ax, **kw):
     return plt.subplots(**kw)
 
 
+def _split(v, split):
+    """``(before, from)`` *split*: strictly before / at or after the timestamp."""
+    t = pd.Timestamp(split)
+    return v[v.index < t], v[v.index >= t]
+
+
 def _dnw(day_night):
     return DEFAULT_DAY_NIGHT if day_night is None else day_night
 
@@ -166,8 +172,9 @@ def _annotate(ax, annotations):
 
 def timeseries(s, time_zone="UTC", freq="auto", agg="mean", scale=1.0, unit="", log=False,
                day_night=None, daily_median=True, annotations=None, ax=None, title=None,
-               show=False, outfile=None, label=None):
-    """The series against local time, night shading, the daytime median per day."""
+               show=False, outfile=None, label=None, shade=True):
+    """The series against local time, night shading (records up to 120 days;
+    *shade*), the daytime median per day."""
     v = _prep(s, time_zone, freq, agg, scale)
     fig, ax = _new(ax, figsize=(12, 4))
     ax.plot(v.index, v.values, lw=0.6, label=label or (v.name or "series"))
@@ -175,10 +182,12 @@ def timeseries(s, time_zone="UTC", freq="auto", agg="mean", scale=1.0, unit="", 
     if daily_median and len(v.dropna()):
         g = T.groups(v.index, "daynight", (dnw.day_start, dnw.day_end)) if not dnw.off else None
         dd = (v[g.values == "day"] if g is not None else v).resample("1D").median()
-        dd.index = dd.index + pd.Timedelta(hours=(dnw.day_start + dnw.day_end) / 2)
-        ax.plot(dd.index, dd.values, "k--", lw=1.2,
-                label=f"daytime median ({dnw.day_label})" if not dnw.off else "daily median")
-    if len(v) and len(v) < 24 * 400:
+        a_, b_ = dnw.day_start, dnw.day_end + (24 if dnw.day_end <= dnw.day_start else 0)
+        dd.index = dd.index + pd.Timedelta(hours=((a_ + b_) / 2) % 24)
+        what = f"daytime median ({dnw.day_label})" if not dnw.off else "daily median"
+        ax.plot(dd.index, dd.values, "--", lw=1.2,
+                label=f"{label}, {what}" if label else what)
+    if shade and len(v) and (v.index.max() - v.index.min()) <= pd.Timedelta("120D"):
         dnw.shade_cartesian_time(ax, v.index.min(), v.index.max())
     _annotate(ax, annotations)
     if log:
@@ -194,14 +203,16 @@ def clockplot(s, time_zone="UTC", freq="auto", agg="mean", scale=1.0, unit="", s
     """24-hour polar plot of the median per weekday and time of day
     :footcite:p:`Lecocq2020`; two panels before / after *split*."""
     v = _prep(s, time_zone, freq, agg, scale)
-    parts = [("", v)] if split is None else [(f"before {split}", v.loc[:split]),
-                                            (f"from {split}", v.loc[split:])]
+    parts = [("", v)] if split is None else list(zip((f"before {split}", f"from {split}"),
+                                                    _split(v, split)))
     rmax = float(np.nanpercentile(v.dropna(), 95)) * 1.3 if v.notna().any() else 1
     fig = plt.figure(figsize=(6 * len(parts), 6.2))
     cmap = plt.get_cmap("tab10")
     for k, (lab, p) in enumerate(parts):
         ax = fig.add_subplot(1, len(parts), k + 1, projection="polar")
-        tab = T.cycle_table(p, "halfhour", "weekday")
+        tab = T.cycle_table(p, "halfhour", "weekday") if p.notna().any() else pd.DataFrame()
+        if tab.empty:
+            lab += " — no data"
         for j, d in enumerate(tab.columns):
             y = tab[d].values
             th = 2 * np.pi * tab.index.values / 24
@@ -296,8 +307,8 @@ def dailyplot(s, time_zone="UTC", freq="auto", agg="mean", scale=1.0, unit="", s
     v = _prep(s, time_zone, freq, agg, scale)
     fig, ax = _new(ax, figsize=(11, 4.5))
     cmap = plt.get_cmap("tab10")
-    for part, ls, leg in ((v if split is None else v.loc[:split], "-", True),
-                          (None if split is None else v.loc[split:], "--", False)):
+    pre, post = (v, None) if split is None else _split(v, split)
+    for part, ls, leg in ((pre, "-", True), (post, "--", False)):
         if part is None or part.dropna().empty:
             continue
         tab = T.cycle_table(part, "halfhour", "weekday")
@@ -333,8 +344,12 @@ def seasonal(s, by="hour", kind="violin", split=None, time_zone="UTC", freq="aut
     if log:
         v = v[v > 0]
     fig, ax = _new(ax, figsize=(12 if by in ("hour", "hour_of_week") else 8, 4.2))
-    parts = [(None, v, "C0")] if split is None else [(f"before {split}", v.loc[:split], "C0"),
-                                                    (f"from {split}", v.loc[split:], "C1")]
+    if split is None:
+        parts = [(None, v, "C0")]
+    else:
+        a_, b_ = _split(v, split)
+        parts = [(lab, p, c) for lab, p, c in ((f"before {split}", a_, "C0"),
+                                                (f"from {split}", b_, "C1")) if len(p)]
     keys = _ORDER.get(by) or sorted(T.groups(v.index, by).unique())
     pos = np.arange(len(keys))
     w = 0.8 / len(parts)
@@ -344,6 +359,8 @@ def seasonal(s, by="hour", kind="violin", split=None, time_zone="UTC", freq="aut
                 for key in keys]
         x = pos + (k - (len(parts) - 1) / 2) * w
         ok = [i for i, d in enumerate(data) if len(d) > 1]
+        if not ok:
+            continue
         if kind == "violin":
             vp = ax.violinplot([data[i] for i in ok], positions=x[ok], widths=w * 0.95,
                                showextrema=False, showmedians=False)
@@ -493,12 +510,13 @@ def baseline(s, ref, by="hour_of_week", time_zone="UTC", freq="auto", agg="mean"
                    show, outfile)
 
 
-def hysteresis(x, y, by="week", freq="1D", xlabel="x", ylabel="y", title=None, show=False,
+def hysteresis(x, y, by="week", freq="auto", xlabel="x", ylabel="y", title=None, show=False,
                outfile=None):
     """*y* against *x* coloured by time, and the mean *by* cycle as a loop
     (``week`` or ``month``: annual, ``hour``: daily); the loop area and lag in the title."""
-    df = T.align(x, y, freq).dropna()
     cyc, area, lag = T.hysteresis(x, y, by=by, freq=freq)
+    f = ("1h" if by in ("hour", "halfhour") else "1D") if freq == "auto" else freq
+    df = T.align(x, y, f).dropna()
     fig, ax = plt.subplots(figsize=(6.5, 5.5))
     sc = ax.scatter(df["x"], df["y"], c=(df.index - df.index[0]) / pd.Timedelta("1D"), s=6,
                     cmap="viridis", alpha=0.6)
@@ -517,6 +535,8 @@ def hysteresis(x, y, by="week", freq="1D", xlabel="x", ylabel="y", title=None, s
 def lagcorr(x, y, max_lag="7D", freq="1h", ax=None, title=None, show=False, outfile=None):
     """Correlation of *y*(t) with *x*(t − lag); the best lag marked."""
     lc = T.lagged_correlation(x, y, max_lag, freq)
+    if lc.isna().all():
+        raise ValueError("lagcorr: x and y do not overlap")
     fig, ax = _new(ax, figsize=(9, 3.6))
     h = np.array([t / pd.Timedelta("1h") for t in lc.index])
     ax.plot(h, lc.values, color="k")
