@@ -150,6 +150,28 @@ with ``:term:`CCF```.
       Probabilistic power spectral density (McNamara & Buland): a noise
       spectrum per window, per station and channel (:mod:`msnoise.s20_psd_compute`).
 
+   RSAM
+   SSAM
+      Real-time seismic amplitude (Endo & Murray 1991): the mean amplitude of
+      the signal over minutes, in one band (RSAM) or several (SSAM); from the
+      band envelopes of the amplitude step (:ref:`step_amplitude`).
+
+   DSAR
+      Displacement seismic amplitude ratio (Caudron et al. 2019): low band
+      (4.5–8 Hz) over high band (8–16 Hz) at one station
+      (:meth:`~msnoise.results.MSNoiseResult.get_dsar`).
+
+   SARA
+      Seismic amplitude ratio analysis (Taisne et al. 2011): the ratio of one
+      band at two stations; it follows a moving source
+      (:meth:`~msnoise.results.MSNoiseResult.get_sara_ratio`).
+
+   noise class
+      Character of the amplitude distribution of a window (Groos & Ritter
+      2009): Gaussian (NC1, NC2), positive kurtosis or transients (NC3, NC4),
+      negative kurtosis (NC5), asymmetric (NC6), corrupt (NC10–NC13)
+      (:ref:`step_amplitude`).
+
    MSNoiseResult
       The Python object that reads the outputs of a lineage
       (:ref:`msnoise_result`).

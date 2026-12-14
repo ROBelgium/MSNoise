@@ -2802,7 +2802,7 @@ def stats_compute_amplitude(ctx, chunk_size):
 @click.option('--type', '-t', 'plot_type', default='all', show_default=True,
               type=click.Choice(['envelope', 'classes', 'fractions', 'all']),
               help='Panel(s): envelopes (RSAM per band), noise classes, daily class fractions')
-@click.option('--band', default=None, help='Stats band of the fractions (e.g. 1-50), if several')
+@click.option('--band', default=None, help='Stats band of the classes and fractions (e.g. 1-50); default: the first')
 @click.option('--start', default=None, help='First day YYYY-MM-DD')
 @click.option('--end', default=None, help='Last day YYYY-MM-DD')
 @click.option('--window', default='10min', show_default=True,

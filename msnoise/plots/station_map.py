@@ -1,4 +1,3 @@
-import html
 r"""Plot: station map
 -----------------
 
@@ -17,6 +16,7 @@ Options
 
 .. include:: /clickhelp/msnoise-plot-station-map.rst
 """
+import html
 
 import datetime
 import logging

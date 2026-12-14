@@ -1,11 +1,12 @@
-r"""Plot: amplitude of one channel (envelopes, noise classes), SARA
--------------------------------------------------------------
+r"""Plot: amplitude, noise classes and SARA
+---------------------------------------
 
 From the outputs of :mod:`msnoise.s22_amplitude_compute`:
 
 - ``envelope``: RSAM of each envelope band (mean per ``--window``), log scale;
-- ``classes``: noise class of each window of the distribution statistics
-  (Groos & Ritter 2009), one row per stats band;
+- ``classes``: peak factor of each window of the distribution statistics
+  (Gaussian = 1.5; log scale for a wide range), coloured by its noise class (Groos & Ritter
+  2009), for one stats band (``--band``, default the first);
 - ``fractions``: fraction of the windows in each class, per day;
 - ``all``: the three panels.
 
@@ -55,26 +56,37 @@ def _panel_envelope(ax, r, seed_id, start, end, window):
     ax.grid(True, which="both", alpha=0.3)
 
 
-def _panel_classes(ax, r, seed_id, start, end):
+def _short(name):
+    """'NC4 positive kurtosis (transients)' → 'NC4 transients'."""
+    short = {1: "Gaussian", 2: "small deviations", 3: "moderate kurtosis", 4: "transients",
+             5: "negative kurtosis", 6: "asymmetric", 10: "zero trace", 11: "mainly zero",
+             12: "extreme / clipping", 13: "artefacts", 0: "unclassified", -1: "no data"}
+    from ..core.amplitude import CLASS_NAMES
+    k = {v: c for c, v in CLASS_NAMES.items()}.get(name, name)
+    return (f"NC{k} " if isinstance(k, int) and k > 0 else "") + short.get(k, str(name))
+
+
+def _panel_classes(ax, r, seed_id, start, end, band=None):
     from ..core.amplitude import CLASS_NAMES
     st = r.get_amplitude_stats(seed_id, start, end)
     if st is None:
         ax.text(0.5, 0.5, "no distribution", transform=ax.transAxes, ha="center")
         return
-    c = st["noise_class"]
-    t = c["times"].values
-    bands = list(st["band"].values)
-    for ib, b in enumerate(bands):
-        v = c.isel(band=ib).values
-        for k, col in CLASS_COLORS.items():
-            m = v == k
-            if m.any():
-                ax.scatter(t[m], np.full(m.sum(), ib), s=6, marker="s", color=col,
-                           label=CLASS_NAMES[k] if ib == 0 else None, linewidths=0)
-    ax.set_yticks(range(len(bands)), [f"{b} Hz" for b in bands])
-    ax.set_ylim(-0.6, len(bands) - 0.4)
-    ax.set_title("Noise class per window (Groos & Ritter 2009)", fontsize=9)
-    ax.legend(loc="upper left", bbox_to_anchor=(1.0, 1.0), fontsize=7, markerscale=2)
+    b = band if band is not None else str(st["band"].values[0])
+    s = st.sel(band=b if isinstance(b, str) else f"{b[0]:g}-{b[1]:g}")
+    t, pf, c = s["times"].values, s["pf"].values, s["noise_class"].values
+    for k, col in CLASS_COLORS.items():
+        m = (c == k) & np.isfinite(pf)
+        if m.any():
+            ax.scatter(t[m], pf[m], s=5, color=col, label=_short(CLASS_NAMES[k]), linewidths=0)
+    ax.axhline(1.5, color="0.4", lw=0.8, ls="--")
+    ok = np.isfinite(pf) & (pf > 0)
+    if ok.any() and np.nanmax(pf[ok]) / np.nanmin(pf[ok]) > 3:   # log only for a wide range
+        ax.set_yscale("log")
+    ax.set_ylabel("peak factor I99/I95")
+    ax.set_title(f"Noise class per window, {b} Hz (Groos & Ritter 2009; Gaussian: 1.5)",
+                 fontsize=9)
+    ax.legend(loc="upper left", bbox_to_anchor=(1.0, 1.0), fontsize=7, markerscale=2.5)
 
 
 def _panel_fractions(ax, r, seed_id, start, end, band):
@@ -87,7 +99,7 @@ def _panel_fractions(ax, r, seed_id, start, end, band):
     bottom = np.zeros(len(frac))
     for col in frac.columns:
         ax.bar(frac.index, frac[col].values, bottom=bottom, width=0.9, align="edge",
-               color=CLASS_COLORS.get(names[col], "#999999"), label=col)
+               color=CLASS_COLORS.get(names[col], "#999999"), label=_short(col))
         bottom += frac[col].values
     ax.set_ylim(0, 1)
     ax.set_ylabel("fraction of windows")
@@ -116,7 +128,7 @@ def main(seed_id, amplitude_id=1, plot_type="all", band=None, start=None, end=No
             if p == "envelope":
                 _panel_envelope(ax, r, seed_id, start, end, window)
             elif p == "classes":
-                _panel_classes(ax, r, seed_id, start, end)
+                _panel_classes(ax, r, seed_id, start, end, band)
             else:
                 _panel_fractions(ax, r, seed_id, start, end, band)
         fig.suptitle(f"{seed_id} — amplitude_{amplitude_id}")
