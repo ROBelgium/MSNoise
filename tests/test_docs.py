@@ -133,3 +133,18 @@ def test_cli_doc_links():
     assert pages
     missing = [p for p in pages if not (ROOT / "doc" / f"{p}.rst").is_file()]
     assert not missing, missing
+
+
+def test_notebook_links():
+    """Relative ``.html`` links in the notebooks point to existing pages."""
+    nb = ROOT / "doc" / "notebooks"
+    bad = []
+    for p in sorted(nb.glob("nb_*.pct.py")):
+        for target in re.findall(r"\]\(([^)#\s]+?)\.html(?:#[^)]*)?\)", p.read_text()):
+            if "://" in target:
+                continue
+            base = (nb / target).resolve()
+            if not any(base.with_name(base.name + ext).exists()
+                       for ext in (".rst", ".pct.py", ".ipynb", ".py")):
+                bad.append(f"{p.name}: {target}.html")
+    assert not bad, "broken notebook links:\n" + "\n".join(bad)

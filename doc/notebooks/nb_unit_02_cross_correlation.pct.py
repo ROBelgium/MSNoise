@@ -126,7 +126,7 @@ g = sosfiltfilt(sos, truth["gf"][("S1", "S2")])
 fig, ax = plt.subplots(len(labels), 1, figsize=(10, 8), sharex=True)
 for a_, n in zip(ax, labels):
     x = ccfs[(n, "S1", "S2")]
-    a_.plot(t, g / np.abs(g).max(), "k", lw=1.5, alpha=.5, label="truth")
+    a_.plot(t, g / np.abs(g).max(), color=tok("ink"), lw=1.5, alpha=.5, label="truth")
     a_.plot(t, x / np.abs(x).max(), "C3", lw=.7, label=labels[n])
     a_.legend(fontsize=7, loc="upper right")
     for s in (-1, 1):

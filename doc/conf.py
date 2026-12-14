@@ -413,7 +413,10 @@ autodoc_default_options = {
 autodoc_mock_imports = []
 
 # Suppress warnings for modules that can't be imported in CI
-suppress_warnings = ['autodoc.import_object']
+# nbsphinx checks links to local files, and an .html page is not one: the
+# notebooks' links to other pages (../getting_started.html) work in the site
+# but warn. tests/test_docs.py checks that they point to existing pages.
+suppress_warnings = ['autodoc.import_object', 'nbsphinx.localfile']
 
 # -- Options for HTML output ---------------------------------------------------
 

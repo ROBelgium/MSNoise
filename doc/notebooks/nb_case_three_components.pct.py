@@ -205,7 +205,7 @@ psds = {f"{sta}.HH{c}": load_psd(f"{sta}.HH{c}") for sta in STATIONS
         for c in "ZEN"}
 fig, axes = plt.subplots(1, 3, figsize=(13, 4), sharey=True)
 for ax, sta in zip(axes, STATIONS):
-    for c, color in zip("ZEN", ("k", "C0", "C3")):
+    for c, color in zip("ZEN", (tok("ink"), "C0", "C3")):
         med = psds[f"{sta}.HH{c}"].median()
         ax.semilogx(med.index, med.values, color=color, label=f"HH{c}")
     ax.set_title(sta, loc="left")
@@ -436,7 +436,7 @@ fig, axes = plt.subplots(1, 3, figsize=(13, 4), sharey=True)
 for ax, sta in zip(axes, STATIONS):
     hv_day = hv_ac(sta, ("1D", "1D"))
     hv_psd = psd.get_hvsr(sta, method="psd", freq="1D", fmin=FMIN, fmax=FMAX).to_pandas()
-    ax.semilogx(hv_day.columns, hv_day.mean(), "k", label="autocorrelations")
+    ax.semilogx(hv_day.columns, hv_day.mean(), color=tok("ink"), label="autocorrelations")
     ax.semilogx(hv_psd.columns, hv_psd.mean(), "C1", label="PSD ratio")
     log_freq_axis(ax)
     ax.set_xlim(FMIN, FMAX)
@@ -500,7 +500,7 @@ direct wave: lags from 1 to 8 s, apparent velocities of 3.6 to 0.45 km/s at
 # %%
 win = (taxis >= 1) & (taxis <= 8)
 fig, axes = plt.subplots(1, 3, figsize=(14, 4.5), width_ratios=(1.6, 1, 1))
-for comp, color in (("ZZ", "k"), ("ZR", "C0"), ("RR", "C3"), ("TT", "C2")):
+for comp, color in (("ZZ", tok("ink")), ("ZR", "C0"), ("RR", "C3"), ("TT", "C2")):
     axes[0].plot(taxis, refs[comp] / amax, color=color, lw=0.8, label=comp)
 axes[0].axvspan(1, 8, color=tok("fill"))
 axes[0].set_xlim(-15, 15)
