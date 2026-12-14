@@ -65,7 +65,7 @@ jobs:
       # one archive for all notebooks (msnoise.demo.data.fetch_ridgecrest),
       # kept between builds; new days are added to it
       - name: Cache Ridgecrest records
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/msnoise_rc_sds
           key: ridgecrest-sds-${{ hashFiles('doc/notebooks/nb_*.pct.py') }}
@@ -73,7 +73,7 @@ jobs:
 
       # MSNoise Reproducible Papers archives (dvv and small stack levels)
       - name: Cache MRP downloads
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/msnoise-mrp
           key: mrp-${{ hashFiles('doc/notebooks/nb_mrp_*.pct.py') }}
