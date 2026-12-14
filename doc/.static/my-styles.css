@@ -1,7 +1,7 @@
 /* =============================================================================
    MSNoise Documentation — RTD theme refinements
    Goal: clean, light, readable. Scientific but not dramatic.
-   No dark backgrounds. Subtle blue accents only.
+   Subtle blue accents. Dark theme block at the end (sphinx_rtd_dark_mode).
    ============================================================================= */
 
 
@@ -380,3 +380,94 @@ footer a { text-decoration: underline; }
 .rst-content table.docutils.msnoise-params:not(.field-list) tbody tr td { background: none; }
 .rst-content table.docutils.msnoise-params:not(.field-list) tbody tr:hover td { background: var(--blue-ghost); }
 .rst-content table.docutils.msnoise-params tbody td { border-top: 1px solid #e6eaee; }
+
+/* ── Dark theme (sphinx_rtd_dark_mode sets html[data-theme="dark"]) ─────────── */
+html[data-theme="dark"] {
+    --blue: #6fa8e8;
+    --blue-soft: #5b8fcc;
+    --blue-pale: #1d2a3a;
+    --blue-ghost: #182230;
+    --navy: #a9c6ee;
+    --teal: #5ed3c8;
+    --text: #d3d9e0;
+    --muted: #9aa5b3;
+    --border: #2c3846;
+    color-scheme: dark;
+}
+html[data-theme="dark"] body, html[data-theme="dark"] .section,
+html[data-theme="dark"] .rst-content { color: var(--text); }
+html[data-theme="dark"] .wy-nav-content-wrap { background: #10151c; }
+html[data-theme="dark"] .wy-nav-content { background: #131a22; }
+html[data-theme="dark"] .wy-nav-side,
+html[data-theme="dark"] .wy-side-nav-search { background: #0f141a; border-color: var(--border); }
+html[data-theme="dark"] .wy-side-nav-search > a,
+html[data-theme="dark"] .wy-side-nav-search > div.version { color: #e6ebf1 !important; }
+html[data-theme="dark"] .wy-side-nav-search input[type="text"] {
+    background: #1a222c; color: var(--text); border-color: var(--border); }
+html[data-theme="dark"] .wy-menu-vertical a { color: #b7c1cd; }
+html[data-theme="dark"] .wy-menu-vertical p.caption,
+html[data-theme="dark"] .wy-menu-vertical p.caption > span { color: #8fb6e6 !important; }
+html[data-theme="dark"] .wy-menu-vertical li.current { background: #151c25; }
+html[data-theme="dark"] .wy-menu-vertical li.current a { color: #c9d3de; border-color: var(--border); }
+html[data-theme="dark"] .wy-menu-vertical li[class*="toctree-l"].current > a,
+html[data-theme="dark"] .wy-menu-vertical a:hover { background: var(--blue-pale); color: #e6ebf1; }
+html[data-theme="dark"] .wy-nav-top { background: #0f141a; }
+/* code */
+html[data-theme="dark"] .rst-content code, html[data-theme="dark"] .rst-content tt,
+html[data-theme="dark"] code, html[data-theme="dark"] .rst-content code.literal {
+    background: #1b232d; color: #d6dde5; border-color: var(--border); }
+html[data-theme="dark"] .rst-content a code.xref,
+html[data-theme="dark"] .rst-content code.xref { background: none; color: var(--blue); }
+html[data-theme="dark"] .rst-content pre, html[data-theme="dark"] .highlight pre,
+html[data-theme="dark"] div.highlight { background: #161d26; color: #d6dde5; border-color: var(--border); }
+html[data-theme="dark"] .highlight .c, html[data-theme="dark"] .highlight .c1,
+html[data-theme="dark"] .highlight .cm, html[data-theme="dark"] .highlight .ch,
+html[data-theme="dark"] .highlight .cs, html[data-theme="dark"] .highlight .cp { color: #8aa1ad; }
+html[data-theme="dark"] .highlight .nn { color: #7cc4e0; }
+/* admonitions */
+html[data-theme="dark"] .rst-content .admonition,
+html[data-theme="dark"] .rst-content .note { background: #17222f; }
+html[data-theme="dark"] .rst-content .warning { background: #2a2116; }
+html[data-theme="dark"] .rst-content .seealso,
+html[data-theme="dark"] .rst-content .tip { background: #162619; }
+html[data-theme="dark"] .rst-content .important,
+html[data-theme="dark"] .rst-content .danger { background: #2c1818; }
+/* tables, signatures, field lists */
+html[data-theme="dark"] .rst-content table.docutils,
+html[data-theme="dark"] .rst-content table.docutils td,
+html[data-theme="dark"] .rst-content table.docutils th { border-color: var(--border); }
+html[data-theme="dark"] .rst-content table.docutils tbody td { background: transparent; color: var(--text); }
+html[data-theme="dark"] .rst-content table.docutils.msnoise-params thead th,
+html[data-theme="dark"] .rst-content table.docutils.msnoise-params caption { color: var(--muted); }
+html[data-theme="dark"] .rst-content table.docutils.msnoise-params tbody td { border-top-color: var(--border); }
+html[data-theme="dark"] dl dl > dt.sig.sig-object.py { background: #18202a; }
+html[data-theme="dark"] .sig-prename.descclassname { color: #8ea6bf; }
+html[data-theme="dark"] .rst-content dl:not(.docutils) dt { color: var(--navy); }
+/* landing page cards, version menu, footer */
+html[data-theme="dark"] .rst-content ul.start-paths > li { background: var(--blue-ghost); border-color: var(--border); }
+html[data-theme="dark"] .wy-side-nav-search .msnoise-version { color: var(--navy); }
+html[data-theme="dark"] .wy-side-nav-search .msnoise-version select {
+    background: #1a222c; color: var(--text); border-color: var(--border); }
+html[data-theme="dark"] footer, html[data-theme="dark"] footer p,
+html[data-theme="dark"] footer .lastupdated, html[data-theme="dark"] aside.footnote-list,
+html[data-theme="dark"] aside.footnote-list p, html[data-theme="dark"] .rst-content .citation { color: var(--muted); }
+/* figures drawn for white paper: graphviz diagrams are inverted (hue kept),
+   plots and notebook outputs get a light card so their axes stay readable */
+html[data-theme="dark"] .rst-content div.graphviz > img,
+html[data-theme="dark"] .rst-content div.graphviz > object,
+html[data-theme="dark"] .rst-content div.graphviz > svg { filter: invert(0.88) hue-rotate(180deg); }
+html[data-theme="dark"] .rst-content img:not(.logo),
+html[data-theme="dark"] div.nboutput .output_area img { background: #f4f6f9; border-radius: 4px; }
+html[data-theme="dark"] div.nboutput .output_area,
+html[data-theme="dark"] div.nbinput .input_area { color: var(--text); }
+html[data-theme="dark"] .sphx-glr-thumbcontainer { background: #161d26; border-color: var(--border); }
+html[data-theme="dark"] .wy-side-nav-search img.logo { background: #f4f6f9; border-radius: 6px; padding: 4px; }
+/* object headings (API signatures, config values): the extension's
+   near-black bars hid our names */
+html[data-theme="dark"] .rst-content dl[class]:not(.field-list):not(.footnote):not(.simple) > dt {
+    background: var(--blue-ghost) !important; color: var(--navy) !important; border-color: var(--blue-soft) !important; }
+html[data-theme="dark"] .rst-content dl[class]:not(.field-list) dl:not(.field-list) > dt {
+    background: #18202a !important; color: var(--text) !important; }
+html[data-theme="dark"] .rst-content dt .sig-name, html[data-theme="dark"] .rst-content dt .sig-name .pre,
+html[data-theme="dark"] .rst-content dt .descname { color: var(--navy) !important; background: none; }
+html[data-theme="dark"] .rst-content dt .sig-prename, html[data-theme="dark"] .rst-content dt .sig-param { color: #9fb3c8 !important; }
