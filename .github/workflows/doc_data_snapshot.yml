@@ -1,0 +1,50 @@
+name: Doc data snapshot
+
+# Packs the cached doc data (Ridgecrest SDS, MRP downloads) as artifacts, to be
+# published as release assets of ROBelgium/msnoise-testdata (doc data, fetched by
+# msnoise.demo.data.fetch_doc_data). Manual, or on a PR touching this file.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['.github/workflows/doc_data_snapshot.yml']
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Restore Ridgecrest records
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/msnoise_rc_sds
+          key: ridgecrest-sds-none
+          restore-keys: ridgecrest-sds-
+      - name: Restore MRP downloads
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/msnoise-mrp
+          key: mrp-none
+          restore-keys: mrp-
+      - name: Inventory
+        run: |
+          du -sh ~/msnoise_rc_sds ~/.cache/msnoise-mrp || true
+          (cd ~/msnoise_rc_sds && find . -type f | sort > ~/rc_files.txt; wc -l ~/rc_files.txt)
+          (cd ~/.cache/msnoise-mrp && find . -type f -printf '%s %p\n' | sort -k2 > ~/mrp_files.txt; cat ~/mrp_files.txt | head -100)
+      - name: Pack
+        run: |
+          tar -C ~ -cf ~/ridgecrest_sds.tar msnoise_rc_sds
+          tar -C ~/.cache -cf ~/mrp_cache.tar msnoise-mrp
+          ls -la ~/*.tar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ridgecrest-sds
+          path: |
+            ~/ridgecrest_sds.tar
+            ~/rc_files.txt
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mrp-cache
+          path: |
+            ~/mrp_cache.tar
+            ~/mrp_files.txt
+          retention-days: 7
