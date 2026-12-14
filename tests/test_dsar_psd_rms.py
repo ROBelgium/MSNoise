@@ -8,23 +8,25 @@ from msnoise.core.io import xr_save_rms
 from msnoise.results import MSNoiseResult
 
 
-def _result(tmp_path):
+def _result(tmp_path, unit="m"):
     times = pd.date_range("2016-01-01", periods=2 * 144, freq="10min")
     lo = np.full(times.size, 2.0)
     lo[:144] = 4.0                                  # day 1: DSAR 4, day 2: DSAR 2
     ds = xr.DataArray(np.column_stack([lo, np.ones(times.size)]),
                       coords=[times, ["4.5-8.0", "8.0-16.0"]],
                       dims=["times", "bands"], name="RMS").to_dataset()
-    ds.attrs["rms_unit"] = "m"
+    ds.attrs["rms_unit"] = unit
     xr_save_rms(str(tmp_path), ["psd_1"], "psd_rms_1", "OV.CRPO..HHZ", ds)
     return MSNoiseResult._from_folder(["psd_1", "psd_rms_1"], str(tmp_path),
                                       lambda names: None)
 
 
+@pytest.mark.filterwarnings("error")
 def test_dsar_from_psd_rms(tmp_path):
     res = _result(tmp_path)
     dsar = res.get_dsar("OV.CRPO..HHZ")
     assert dsar.name == "DSAR" and dsar.sizes["times"] == 288
+    assert dsar.attrs["unit"] == "m" and dsar.attrs["displacement"] == 1
     daily = dsar.resample(times="1D").median()
     np.testing.assert_allclose(daily.values, [4.0, 2.0])
     # tuple bands, native windows, time cut
@@ -37,3 +39,9 @@ def test_dsar_from_psd_rms(tmp_path):
 def test_dsar_psd_rms_unknown_band(tmp_path):
     with pytest.raises(ValueError, match="not in psd_rms bands"):
         _result(tmp_path).get_dsar("OV.CRPO..HHZ", "1-5", "8-16")
+
+
+def test_dsar_psd_rms_not_displacement(tmp_path):
+    with pytest.warns(UserWarning, match="not displacement"):
+        d = _result(tmp_path, unit="m/s").get_dsar("OV.CRPO..HHZ")
+    assert d.attrs["displacement"] == 0 and d.attrs["unit"] == "m/s"
