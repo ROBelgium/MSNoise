@@ -188,10 +188,11 @@ html[data-theme] .wy-side-nav-search input[type="text"] { border: 2px solid var(
     border: 2px solid var(--acc) !important; box-shadow: none !important; font-weight: 700; }
 
 /* ── part of the page, in words: first crumb (templates/breadcrumbs.html) ──── */
-.wy-breadcrumbs li.part-crumb { display: inline-block; margin-left: .4em; padding: .2em .75em;
-    border-radius: 5px; background: var(--acc); color: var(--acc-on); line-height: 1.3;
+.wy-breadcrumbs li.part-crumb { display: inline-block; margin-left: .4em; padding: .32em .75em .2em;
+    border-radius: 5px; background: var(--acc); color: var(--acc-on); line-height: 1.1;
     font-size: .95em; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
-    vertical-align: baseline; }
+    vertical-align: middle; position: relative; top: .12em; }
+.wy-breadcrumbs > li { vertical-align: middle; }
 .wy-breadcrumbs li.part-crumb::before { content: none; }
 .wy-breadcrumbs li.part-crumb + li { margin-left: .2em; }
 
