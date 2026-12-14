@@ -2,7 +2,7 @@ name,default,definition,type,possible_values,unit,level,depends
 amp_components,Z,"Components to process, comma separated (e.g. 'Z' or 'E,N,Z'): last letter of the channel code.",str,,,essential,
 amp_remove_response,N,"Y: remove the instrument response (output ground velocity, m/s; channels without a usable response are skipped). N: counts. The amplitude thresholds of the corrupt-data classes (NC10, NC11, NC12 clipping) only apply in m/s.",bool,Y/N,,essential,
 amp_response_prefilt,"(0.005, 0.006, 45.0, 50.0)","Pre-filter of the response removal (Hz), see ObsPy Trace.remove_response. Keep its upper corners above the highest band.",eval,,Hz,advanced,amp_remove_response=Y
-amp_compute_envelope,Y,"Y: band envelopes (|analytic signal| of the band-passed data, averaged in blocks of 1/amp_envelope_rate s): RSAM, SSAM, DSAR and SARA are computed from them.",bool,Y/N,,essential,
+amp_compute_envelope,Y,"Y: band envelopes (modulus of the analytic signal of the band-passed data, aggregated in blocks of 1/amp_envelope_rate s): RSAM, SSAM, DSAR and SARA are computed from them.",bool,Y/N,,essential,
 amp_envelope_bands,"[(1.0, 5.0), (4.5, 8.0), (8.0, 16.0), (5.0, 15.0)]","Frequency bands of the envelopes, [(fmin, fmax), ...] in Hz. Bands above the Nyquist frequency of a channel are skipped.",eval,,Hz,essential,amp_compute_envelope=Y
 amp_envelope_rate,1.0,Sampling rate of the envelopes (blocks of 1/rate s).,float,,Hz,essential,amp_compute_envelope=Y
 amp_envelope_integrate,N,"Y: integrate before filtering (velocity → displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019).",bool,Y/N,,advanced,amp_compute_envelope=Y

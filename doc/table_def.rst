@@ -11,7 +11,7 @@ Job
 ---
 
 .. autoclass:: msnoise.msnoise_table_def.Job
-   :members: config_category, config_set_number, lineage, step_name
+   :members: lineage, step_name
 
 Station
 -------

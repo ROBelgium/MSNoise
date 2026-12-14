@@ -1,83 +1,126 @@
-"""Amplitude of each station and day: band envelopes and amplitude distributions.
+r""".. _step_amplitude:
+
+Amplitude: envelopes and noise classes per station
+==================================================
+
+Single-station amplitude of the **raw** data, per station, channel and day,
+next to the PSD (:ref:`step_psd`) and independent of the cross-correlations:
+
+- **band envelopes**, for volcano and tremor monitoring: RSAM
+  :footcite:p:`EndoMurray1991`, SSAM, DSAR :footcite:p:`Caudron2019` and SARA
+  :footcite:p:`Taisne2011` are computed from them when read;
+- **amplitude distributions** per window: percentile intervals (I68, I95,
+  I99), their ratios, symmetry and the noise class of
+  :footcite:t:`GroosRitter2009` (Gaussian, transients, asymmetric, corrupt).
+
+The step is **opt-in**: ``db init`` does not create it.
+
+Run
+---
 
 .. code-block:: sh
 
-    msnoise config create-set amplitude    # opt-in: adds amplitude_1 (global_1 → amplitude_1)
-    msnoise utils create-jobs amplitude --date-range 2024-01-01 2024-12-31   # past data
-    msnoise stats compute-amplitude        # msnoise -t 4 stats compute-amplitude: 4 workers
+    msnoise config create-set amplitude      # adds amplitude_1 (global_1 → amplitude_1)
+    msnoise utils create-jobs amplitude --date-range 2024-01-01 2024-12-31   # past days
+    msnoise stats compute-amplitude          # msnoise -t 4 stats compute-amplitude: 4 workers
 
-New data afterwards: ``msnoise scan-archive`` + ``msnoise new-jobs`` create the
-jobs, like for the PSD.
+One job per station and day. New data: ``msnoise scan-archive`` and
+``msnoise new-jobs`` create the jobs, as for the PSD; ``msnoise utils
+run-workflow`` runs the step.
 
-Reads the **raw** data (native sampling rate, not the preprocessed data: a
-20 Hz preprocessing would remove the bands above 10 Hz), one job per station
-and day. Remote sources fetch the day again: download them first
-(``msnoise utils download``) when the PSD step runs too.
+The native sampling rate is used, not the preprocessed data (a 20 Hz
+preprocessing would remove the bands above 10 Hz). Remote sources are fetched
+again for this step: when the PSD runs too, download the data first
+(``msnoise utils download``).
 
-Per channel and segment (gaps split the day): linear detrend, cosine taper of
-``max(10 s, 2/fmin)``, optional response removal (ground velocity, m/s), then
-per band a zero-phase Butterworth band-pass (``amp_filter_order``, forward and
-backward). Blocks within ``taper + 2/fmin`` seconds of a segment end are NaN.
+Parameters
+----------
 
-Outputs (``<output_folder>/amplitude_N/_output/``), one file per channel-day:
+.. msnoise-params:: amplitude
 
-- ``envelope/<NET.STA.LOC.CHA>/<YYYY-MM-DD>.nc``: ``ENV(band, times)``,
-  ``|hilbert|`` of the band-passed data, ``amp_envelope_agg`` over blocks of
-  ``1/amp_envelope_rate`` s. RSAM / SSAM (one band), DSAR (ratio of two bands
-  of a station) and SARA (ratio of one band at two stations,
-  :meth:`~msnoise.results.MSNoiseResult.get_sara_ratio`) derive from it.
-- ``distribution/<NET.STA.LOC.CHA>/<YYYY-MM-DD>.nc``: per window of
-  ``amp_stats_window`` s and band of ``amp_stats_bands``: I68, I95, I99, I100
-  (percentile intervals), sigma2 = I95/I68, sigma3 = I99/I68, pf = I99/I95
-  (peak factor), P84STD, SI68, SI95 (symmetry) and ``noise_class`` (int8):
-  the decision tree of Groos & Ritter (2009, Table 5) :cite:`GroosRitter2009`.
+Processing
+----------
 
-Times are the block starts (``[t, t + dt)``) on a grid from 00:00 UTC.
+Per channel and segment (gaps split the day; the neighbouring days are read,
+so midnight is not a segment end): linear detrend, cosine taper of
+``max(10 s, 2/fmin)``, response removal if :confval:`amplitude.amp_remove_response`
+(ground velocity, m/s), optional integration to displacement
+(:confval:`amplitude.amp_envelope_integrate`), then per band a zero-phase
+Butterworth band-pass of order :confval:`amplitude.amp_filter_order` (forward
+and backward). Blocks within ``taper + 2/fmin`` seconds of a segment end are
+NaN: the taper and the filter lower the amplitude there.
 
-Noise classes: 1 Gaussian, 2 small deviations, 3/4 positive kurtosis
-(moderate / transients), 5 negative kurtosis or multimodal, 6 asymmetric,
-10–13 corrupt data (zeros, clipping, artefacts; the amplitude tests in m/s
-only), 0 no step matches, -1 no data. The thresholds were derived on 4-h
-windows at 100 Hz: shorter windows have noisier tail percentiles and fewer
-NC1/NC2 windows.
+- **Envelope**: modulus of the analytic signal (Hilbert transform),
+  aggregated (:confval:`amplitude.amp_envelope_agg`) in blocks of
+  ``1/amp_envelope_rate`` s.
+- **Distribution**: per window of :confval:`amplitude.amp_stats_window` s,
+  the 0.135, 2.275, 16, 84, 97.725 and 99.865 percentiles give I68, I95, I99;
+  σ2 = I95/I68, σ3 = I99/I68, peak factor pf = I99/I95, P84STD = P84/σ,
+  SI68 = \|P84/P16\|, SI95 = \|P97.725/P2.275\| (Gaussian: 2, 3, 1.5, 1, 1, 1).
+- **Noise class**: the first matching step of Table 5 of
+  :footcite:t:`GroosRitter2009`: 1 Gaussian, 2 small deviations, 3 and 4
+  positive kurtosis (moderate, transients), 5 negative kurtosis or multimodal,
+  6 asymmetric, 10–13 corrupt data (zeros, extreme values or clipping,
+  artefacts; the tests in nm/s only with the response removed); 0 no step
+  matches, -1 no data. The thresholds were derived on 4-h windows at 100 Hz:
+  shorter windows have noisier tail percentiles and fewer NC1/NC2 windows.
 
-Which amplitude? ``psd_rms`` gives response-corrected band RMS from the PPSD
-(windows of ``psd_ppsd_length``); the envelopes give 1-s band amplitudes for
-volcano and tremor monitoring (RSAM, DSAR, SARA :cite:`Taisne2011`).
+Times are block starts (``[t, t + dt)``) on a grid from 00:00 UTC.
+
+Outputs
+-------
+
+One NetCDF per channel and day, under ``<output_folder>/amplitude_N/_output/``::
+
+    envelope/<NET.STA.LOC.CHAN>/<YYYY-MM-DD>.nc       ENV(band, times)
+    distribution/<NET.STA.LOC.CHAN>/<YYYY-MM-DD>.nc   I68 … SI95, noise_class (band, times)
 
 Reading the results
 -------------------
 
-With ``r = MSNoiseResult.from_ids(db, amplitude=1)``:
+With ``r = MSNoiseResult.from_ids(db, amplitude=1)`` (``window``: a pandas
+offset, ``"1min"``, ``"10min"``, ``"1h"``; windows labelled by their start;
+the ratios are computed when read, nothing more is stored):
 
 .. list-table::
    :header-rows: 1
+   :widths: 45 55
 
    * - Method
      - Returns
    * - ``r.get_envelope(seed, start, end, band)``
-     - stored envelopes ``ENV(band, times)``
+     - the stored envelopes, ``ENV(band, times)``
    * - ``r.get_rsam(seed, "1-5", window="10min")``
-     - RSAM :cite:`EndoMurray1991`: one band, mean per window
+     - RSAM: one band, mean per window
    * - ``r.get_ssam(seed, window="10min")``
      - SSAM: all bands, mean per window
-   * - ``r.get_dsar(seed, "4.5-8", "8-16", window="10min")``
-     - DSAR :cite:`Caudron2019`: low/high band ratio per window; daily
-       medians with ``.resample(times="1D").median()``; displacement with
-       ``amp_envelope_integrate = Y``
+   * - ``r.get_dsar(seed, "4.5-8", "8-16")``
+     - DSAR: low/high band ratio per window (daily medians:
+       ``.resample(times="1D").median()``; displacement with
+       ``amp_envelope_integrate = Y``)
    * - ``r.get_sara_ratio(seed_a, seed_b, "5-15", window="10min")``
-     - SARA :cite:`Taisne2011`: ratio of one band at two stations
-       (median-normalised, or ``site_terms=``)
+     - SARA: one band at two stations (median-normalised, or ``site_terms=``)
    * - ``r.get_amplitude_stats(seed, start, end, band)``
      - I68 … SI95 and ``noise_class`` per window
    * - ``r.get_noise_class_counts(seed, window="1D")``
      - fraction of the windows in each class, per day
 
-Worked example: :doc:`/notebooks/nb_case_amplitude` (Ridgecrest 2019, and the
-classes compared with the SKIENCE 2025 notebook).
+Which amplitude? :ref:`step_psd_rms` gives response-corrected band RMS from
+the PPSD (windows of ``psd_ppsd_length``); the envelopes give band amplitudes
+every second or so, for RSAM, DSAR and SARA.
 
-``window`` is a pandas offset (``"1min"``, ``"10min"``, ``"1h"``); windows are
-labelled by their start. Ratios are computed when read: nothing more is stored.
+Check
+-----
+
+- ``msnoise stats plot-amplitude NET.STA.LOC.CHAN``: envelopes, noise classes
+  and their daily fractions; ``msnoise stats plot-sara A B --band 5-15``
+  (:mod:`msnoise.plots.amplitude`).
+- Worked example: :doc:`/notebooks/nb_case_amplitude` (Ridgecrest 2019, and
+  the classes compared with the SKIENCE 2025 notebook); a reproduced paper:
+  Taisne et al. (2011), SARA of a dike intrusion
+  (``2011_Taisne_PitonDeLaFournaise`` in the MSNoise Reproducible Papers).
+
+.. footbibliography::
 """
 from .core import log as _log
 import traceback
