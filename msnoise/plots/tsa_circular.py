@@ -20,6 +20,7 @@ from ..core import tsa_circular as C
 from .tsa import _cycle_mesh, _finish, _new, _polar_hours
 
 from matplotlib.colors import LinearSegmentedColormap
+from .theme import ink, paper
 
 #: cyclic colormap of hues of moderate lightness (white means low R, not a direction)
 CMAP = LinearSegmentedColormap.from_list(
@@ -110,7 +111,7 @@ def rose(s, period=360.0, weights=None, bins=36, compass=True, split=None, ax=No
     for j in range(rep):
         off = np.deg2rad(e[:-1] + j * period)
         ax.bar(off, h, width=np.deg2rad(period / bins), align="edge",
-               color="0.35" if j == 0 else "0.7", edgecolor="w", lw=0.4)
+               color="0.35" if j == 0 else "0.7", edgecolor=paper(), lw=0.4)
     st = C.circ_stats(v, period, wv)
     hm = h.max() if len(h) and h.max() > 0 else 1
     for j in range(rep):
@@ -149,7 +150,7 @@ def circ_timeseries(s, period=360.0, weights=None, freq="1D", time_zone="UTC", a
                     label=f"{freq} mean ± circ. std" if off == 0 else None)
     for _, g in (segments.iterrows() if segments is not None else []):
         for off in (-period, 0, period):
-            ax.plot([g["start"], g["end"]], [g["mean"] + off] * 2, color="k", lw=2)
+            ax.plot([g["start"], g["end"]], [g["mean"] + off] * 2, color=ink(), lw=2)
     ax.set_ylim(0, period)
     ax.set_yticks(np.linspace(0, period, 5))
     ax.set_ylabel(f"{s.name or 'angle'} [{unit}]")

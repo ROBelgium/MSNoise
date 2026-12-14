@@ -1,0 +1,52 @@
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib as mpl
+import pytest
+from click.testing import CliRunner
+
+
+def test_themes_set_and_restore():
+    from msnoise.plots import set_theme, use_theme
+    from msnoise.plots.theme import ink, paper
+    set_theme("matplotlib")
+    default_fg = mpl.rcParams["text.color"]
+    with use_theme("dark"):
+        assert mpl.rcParams["axes.facecolor"] == "#131A22"
+        assert ink() == "#D3D9E0" and paper() == "#131A22"
+        assert mpl.rcParams["axes.prop_cycle"].by_key()["color"][0] == "#7CC4E0"
+    assert mpl.rcParams["text.color"] == default_fg
+    set_theme("paper")
+    assert mpl.rcParams["savefig.dpi"] == 300 and mpl.rcParams["pdf.fonttype"] == 42
+    set_theme("light")          # starts from the defaults: no paper fonts left
+    assert mpl.rcParams["font.size"] == mpl.rcParamsDefault["font.size"]
+    set_theme("matplotlib")
+    assert mpl.rcParams["axes.facecolor"] == mpl.rcParamsDefault["axes.facecolor"]
+    with pytest.raises(ValueError):
+        set_theme("neon")
+
+
+def test_dark_figure_draws(tmp_path):
+    import matplotlib.pyplot as plt
+    from msnoise.plots import use_theme
+    from msnoise.plots.theme import ink
+    with use_theme("dark"):
+        fig, ax = plt.subplots()
+        ax.plot([0, 1], [0, 1])
+        ax.axhline(0, c=ink())
+        fig.savefig(tmp_path / "d.png")
+        plt.close(fig)
+    assert (tmp_path / "d.png").stat().st_size > 0
+
+
+def test_cli_theme_option(monkeypatch):
+    import msnoise.plots.theme as T
+    from msnoise.scripts.msnoise import cli
+    assert "--theme" in CliRunner().invoke(cli, ["--help"]).output
+    called = []
+    monkeypatch.setattr(T, "set_theme", lambda n: called.append(n))
+    r = CliRunner().invoke(cli, ["--theme", "dark", "plot", "--help"], obj={})
+    assert r.exit_code == 0 and called == ["dark"]
+    r = CliRunner().invoke(cli, ["plot", "--help"], obj={},
+                           env={"MSNOISE_THEME": "paper"})
+    assert called == ["dark", "paper"]
+    assert CliRunner().invoke(cli, ["--theme", "neon", "plot", "--help"]).exit_code != 0

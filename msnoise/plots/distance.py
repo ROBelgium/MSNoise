@@ -33,6 +33,7 @@ from ..results import MSNoiseResult, _station_matches
 from . import finish
 
 import numpy as np
+from .theme import ink
 
 def main(filterid, components, ampli=1, show=True, outfile=None,
          refilter=None, virtual_source=None, loglevel="INFO", **kwargs):
@@ -105,7 +106,7 @@ def main(filterid, components, ampli=1, show=True, outfile=None,
                 ref = ref.data * ampli
                 if flip:
                     ref = ref[::-1]
-                plt.plot(taxis, ref + dist, c='k', lw=0.4)
+                plt.plot(taxis, ref + dist, c=ink(), lw=0.4)
                 dists.append(dist)
                 if virtual_source is not None:
                     plt.annotate(receiver, (taxis[-1], dist), xytext=(3, 0),

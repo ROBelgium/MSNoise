@@ -21,6 +21,7 @@ Options
 .. include:: /clickhelp/msnoise-cc-dtt-plot-mwcs-dtt-day.rst
 """
 
+from .theme import ink
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -142,9 +143,9 @@ def main(sta1, sta2, filterid=1, components="ZZ", day=None,
             ax.plot(xline, M0 * xline,             "r",   label="M0=%.4f" % M0)
             ax.plot(xline, (M0-EM0) * xline,       "r",   alpha=0.3)
             ax.plot(xline, (M0+EM0) * xline,       "r",   alpha=0.3)
-            ax.plot(xline, M * xline + A,           "k",   label="M=%.4f" % M)
-            ax.plot(xline, (M-EM) * xline + A,     "k",   alpha=0.3)
-            ax.plot(xline, (M+EM) * xline + A,     "k",   alpha=0.3)
+            ax.plot(xline, M * xline + A, color=ink(), label="M=%.4f" % M)
+            ax.plot(xline, (M-EM) * xline + A, color=ink(), alpha=0.3)
+            ax.plot(xline, (M+EM) * xline + A, color=ink(), alpha=0.3)
 
     ax.set_xlim(-maxlag, maxlag)
     ax.set_xlabel("Time lag (s)")

@@ -33,6 +33,7 @@ from ..core.db import connect, get_logger
 from ..core.workflow import build_movstack_datelist
 from ..core.signal import prepare_abs_positive_fft
 from . import finish, load_pair_ccf
+from .theme import ink
 
 def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item=1,
          components="ZZ", ampli=5, show=True, outfile=None,  refilter=None,
@@ -80,7 +81,7 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item
         freq, line = prepare_abs_positive_fft(line, params.cc.cc_sampling_rate)
         line /= line.max()
 
-        ax.plot(freq, line * ampli + i, c='k', lw=1)
+        ax.plot(freq, line * ampli + i, c=ink(), lw=1)
 
     low = float(params.filter.freqmin)
     high = float(params.filter.freqmax)
