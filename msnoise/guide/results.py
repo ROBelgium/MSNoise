@@ -107,6 +107,10 @@ Available get_* methods
    * - ``get_amplitude_stats``, ``get_noise_class_counts``
      - ``amplitude``
      - Amplitude distributions and noise classes per window, class fractions
+   * - ``get_hvsr``
+     - ``cc`` (+ filter, ± stack) or ``psd``
+     - H/V (diffuse field) from the autocorrelations or the PSDs: estimators,
+       hours of the day, transient rejection (:mod:`msnoise.core.hvsr`)
 
 Reading raw CC outputs (pre-stack)
 ------------------------------------

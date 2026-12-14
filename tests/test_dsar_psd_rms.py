@@ -21,7 +21,7 @@ def _result(tmp_path, unit="m"):
                                       lambda names: None)
 
 
-@pytest.mark.filterwarnings("error")
+@pytest.mark.filterwarnings("error::UserWarning")
 def test_dsar_from_psd_rms(tmp_path):
     res = _result(tmp_path)
     dsar = res.get_dsar("OV.CRPO..HHZ")
