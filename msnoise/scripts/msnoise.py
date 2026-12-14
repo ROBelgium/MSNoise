@@ -343,10 +343,11 @@ def info_plugins(db):
 @click.option('-q', '--quiet', is_flag=True, default=False,
               callback=validate_verbosity, help='Log warnings and errors only.')
 @click.version_option(__version__)
-@click.option('--theme', type=click.Choice(["light", "dark", "paper", "matplotlib"]),
+@click.option('--theme', type=click.Choice(["msnoise", "light", "dark", "paper", "matplotlib"]),
               default=None, envvar="MSNOISE_THEME", show_envvar=True,
-              help='Look of the plots: light, dark (dark screens), paper '
-                   '(print: small fonts, 300 dpi). Default: Matplotlib\'s.')
+              help='Look of the plots: msnoise (as the documentation diagrams), '
+                   'light, dark (dark screens), paper (print: small fonts, 300 dpi). '
+                   'Default: Matplotlib\'s.')
 @click.pass_context
 def cli(ctx, threads, delay, no_progress, verbose, quiet, theme):
     """MSNoise: ambient seismic noise monitoring (dv/v) and PSD analysis.

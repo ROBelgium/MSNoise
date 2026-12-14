@@ -50,3 +50,25 @@ def test_cli_theme_option(monkeypatch):
                            env={"MSNOISE_THEME": "paper"})
     assert called == ["dark", "paper"]
     assert CliRunner().invoke(cli, ["--theme", "neon", "plot", "--help"]).exit_code != 0
+
+
+def test_msnoise_theme(tmp_path):
+    import matplotlib.pyplot as plt
+    from msnoise.plots import set_theme, use_theme
+    from msnoise.plots.theme import NAVY, ORANGE, TEAL, subtitle
+    with use_theme("msnoise"):
+        assert mpl.rcParams["axes.prop_cycle"].by_key()["color"][:3] == [NAVY, ORANGE, TEAL]
+        assert mpl.rcParams["axes.titlelocation"] == "left"
+        assert mpl.rcParams["xaxis.labellocation"] == "right"
+        assert "msnoise" in mpl.colormaps and "msnoise_div_r" in mpl.colormaps
+        fig, ax = plt.subplots()
+        ax.plot([0, 1], [0, 1])
+        subtitle(ax, "a muted line", title="Title")
+        assert ax.get_title("left") == "Title"
+        assert any(t.get_text() == "a muted line" for t in ax.texts)
+        ax.imshow([[0, 1], [1, 0]], cmap="msnoise_div")
+        fig.savefig(tmp_path / "m.png")
+        plt.close(fig)
+    set_theme("msnoise")
+    set_theme("msnoise")                  # colour maps registered once, no error
+    set_theme("matplotlib")
