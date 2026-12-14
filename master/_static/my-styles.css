@@ -255,25 +255,7 @@ div.highlight {
     transition: background 0.1s;
 }
 
-/* ── API signatures ─────────────────────────────────────────────────────────── */
-dt.sig.sig-object.py {
-    background: var(--blue-ghost);
-    border-left: 3px solid var(--blue-soft);
-    border-radius: 0 4px 4px 0;
-    padding: 7px 12px;
-    margin-bottom: 2px;
-    font-size: 0.93em;
-    box-shadow: none;
-    color: var(--navy);
-}
-dt.sig.sig-object.py:hover { background: var(--blue-pale); }
-
-dl dl > dt.sig.sig-object.py {
-    background: #f9fafb;
-    border-left: 2px solid #9ab3d0;
-    font-size: 0.88em;
-}
-
+/* ── API signatures and config values: see "Readable objects" at the end ── */
 .sig-prename.descclassname { color: #7a95b0; font-weight: 400; }
 .sig-name.descname { color: var(--blue); font-weight: 700; }
 .sig-param { font-style: italic; color: var(--muted); }
@@ -285,13 +267,6 @@ dl.field-list > dt {
     color: var(--muted); text-transform: uppercase;
     letter-spacing: 0.05em; box-shadow: none;
 }
-dl.field-list > dd {
-    margin-left: 12px; padding-left: 10px;
-    border-left: 2px solid var(--blue-pale); margin-bottom: 8px;
-}
-dl .attribute, dl .method, dl .classmethod, dl .staticmethod { margin-left: 40px; }
-.property { font-weight: 100; padding-right: 3px; }
-dd > p { padding-left: 20px; }
 
 /* ── Misc ───────────────────────────────────────────────────────────────────── */
 blockquote p { font-size: 0.88em; }
@@ -328,9 +303,6 @@ div .third_footer { max-width: 33%; float: left; padding-bottom: 40px; text-alig
 .rst-content ul.start-paths > li p { margin: 0 0 0.3rem; }
 .rst-content ul.start-paths > li > p:first-child { color: var(--navy); }
 
-/* configuration values (config reference): name in the heading line */
-.rst-content dl.std.confval > dt { font-family: var(--mono); font-size: 0.95em;
-                                    background: var(--blue-ghost); border-top: 2px solid var(--blue-soft); }
 
 /* diagrams keep a legible size on phones: scroll sideways instead of shrinking */
 .rst-content div.graphviz { overflow-x: auto; }
@@ -471,3 +443,119 @@ html[data-theme="dark"] .rst-content dl[class]:not(.field-list) dl:not(.field-li
 html[data-theme="dark"] .rst-content dt .sig-name, html[data-theme="dark"] .rst-content dt .sig-name .pre,
 html[data-theme="dark"] .rst-content dt .descname { color: var(--navy) !important; background: none; }
 html[data-theme="dark"] .rst-content dt .sig-prename, html[data-theme="dark"] .rst-content dt .sig-param { color: #9fb3c8 !important; }
+
+/* ==========================================================================
+   Readability proposal (redteam_read, 2026-12-14). Append to my-styles.css
+   AFTER the dark block. Uses the PR #772 tokens (--border, --muted, --navy,
+   --text, --mono), so light and dark come for free.
+   Selectors are long on purpose: they must beat the theme's
+   html.writer-html5 .rst-content dl[class]:not(...)x6 > dt rule and the
+   sphinx_rtd_dark_mode !important bars.
+   Also delete from my-styles.css: 'dd > p { padding-left: 20px; }' (a
+   second indent under every dd) and 'dl .attribute, dl .method, ... {
+   margin-left: 40px }', '.property { font-weight: 100 }' (hits dl.py.property),
+   'dl.field-list > dd { border-left ... }', and the old 'dt.sig.sig-object.py'
+   and 'dl.std.confval > dt' box rules (now dead weight).
+   ========================================================================== */
+
+/* 1. Config values: flat on phones, two-column 'table look' on wide screens */
+/* config values (.. confval::) — flat: thin rule, name, quiet meta line */
+html.writer-html5 .rst-content dl.std.confval[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple) { margin: 0; padding: .7rem 0 .3rem; border-top: 1px solid var(--border); }
+html.writer-html5 .rst-content dl.std.confval[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple) > dt {
+    display: block; margin: 0 0 .15rem; padding: 0; font-size: .92em; line-height: 1.4;
+    font-family: var(--mono); background: none !important; border: 0 !important;
+    color: var(--text) !important; overflow-wrap: anywhere; }
+html.writer-html5 .rst-content dl.std.confval[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple) > dt .sig-name { font-weight: 600; color: var(--navy) !important; }
+html.writer-html5 .rst-content dl.std.confval[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple) > dd { margin: 0; }
+html.writer-html5 .rst-content dl.std.confval[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple) > dd > p { padding-left: 0; margin: 0 0 .45rem; }
+html.writer-html5 .rst-content dl.std.confval[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple) > dd > p:first-child { font-size: .88em; color: var(--muted); line-height: 1.45; }
+/* wide screens: two columns that read as a table (name + type/default | definition) */
+@media (min-width: 64em) {
+    html.writer-html5 .rst-content dl.std.confval[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple) { display: grid; grid-template-columns: 17rem minmax(0, 1fr);
+        grid-template-rows: auto 1fr; column-gap: 1.4rem; }
+    html.writer-html5 .rst-content dl.std.confval[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple) > dt { grid-column: 1; grid-row: 1; }
+    html.writer-html5 .rst-content dl.std.confval[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple) > dd { display: contents; }
+    html.writer-html5 .rst-content dl.std.confval[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple) > dd > p:first-child { grid-column: 1; grid-row: 2; }
+    html.writer-html5 .rst-content dl.std.confval[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple) > dd > p:nth-child(2) { grid-column: 2; grid-row: 1 / span 2; }
+    html.writer-html5 .rst-content dl.std.confval[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple) > dd > p:nth-child(n+3) { grid-column: 2; }
+}
+
+/* 2. API objects + field lists */
+/* API objects (autodoc): no box; a thin rule, the name in one font */
+html.writer-html5 .rst-content dl.py[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple) { margin: 0 0 1.6rem; }
+html.writer-html5 .rst-content dl.py[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple) > dt.sig {
+    display: block; margin: 0 0 .5rem; padding: .55rem 0 0; line-height: 1.55;
+    font-family: var(--mono); font-size: .9em; font-weight: 400;
+    background: none !important; border: 0 !important; border-top: 1px solid var(--border) !important;
+    border-radius: 0; color: var(--text) !important; overflow-wrap: anywhere; }
+html.writer-html5 .rst-content dl.py[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple) > dt.sig:hover { background: none !important; }
+html.writer-html5 .rst-content dl.py[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple) > dt .sig-prename { color: var(--muted) !important; font-weight: 400; }
+html.writer-html5 .rst-content dl.py[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple) > dt .sig-name { color: var(--navy) !important; font-weight: 600; font-size: 1.08em; }
+html.writer-html5 .rst-content dl.py[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple) > dt .sig-param, html.writer-html5 .rst-content dl.py[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple) > dt .sig-param * { font-style: normal; font-family: var(--mono); }
+html.writer-html5 .rst-content dl.py[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple) > dt .sig-param { color: var(--text) !important; }
+html.writer-html5 .rst-content dl.py[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple) > dt .sig-param .default_value { color: var(--muted); }
+/* long signatures, one parameter per line (python_maximum_signature_line_length) */
+html.writer-html5 .rst-content dl.py[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple) > dt.sig > dl { margin: 0; padding: 0; }
+html.writer-html5 .rst-content dl.py[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple) > dt.sig > dl > dd { margin: 0 0 0 2em; padding: 0; }
+/* body: one small indent, no extra paragraph padding */
+html.writer-html5 .rst-content dl.py[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple) > dd { margin: 0 0 0 1.25rem; }
+.rst-content dl.py dd > p { padding-left: 0; }
+/* nested members (methods of a class): lighter rule, no extra 40px */
+html.writer-html5 .rst-content dl.py[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple) dl.py { display: block; margin-left: 0; font-weight: 400; }
+html.writer-html5 .rst-content dl.py[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple) dl.py > dt.sig { font-size: .88em; border-top-style: dotted !important; }
+
+/* field lists (Parameters / Returns / Raises): label above, list below */
+html.writer-html5 .rst-content dl.field-list { display: block; margin: .9rem 0 1rem; }
+html.writer-html5 .rst-content dl.field-list > dt {
+    display: block; padding: 0; margin: .7rem 0 .25rem; font-size: .75em; font-weight: 700;
+    letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border: 0; background: none; }
+html.writer-html5 .rst-content dl.field-list > dt > .colon { display: none; }
+html.writer-html5 .rst-content dl.field-list > dd { margin: 0; padding: 0; border: 0; }
+html.writer-html5 .rst-content dl.field-list > dd > p { padding-left: 0; margin: 0 0 .3rem; }
+.rst-content dl.field-list > dd > ul { list-style: none; margin: 0; padding: 0; }
+.rst-content dl.field-list > dd > ul > li { list-style: none; margin: 0 0 .35rem; padding-left: 1.4rem; text-indent: -1.4rem; }
+.rst-content dl.field-list > dd > ul > li > p { margin: 0; }
+.rst-content dl.field-list > dd > ul > li > p > strong:first-child,
+.rst-content dl.field-list > dd > p > strong:first-child { font-family: var(--mono); font-size: .92em; font-weight: 600; color: var(--navy); }
+/* signatures wrap with a hanging indent instead of one parameter per line */
+html.writer-html5 .rst-content dl.py[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple) > dt.sig { padding-left: 2em; text-indent: -2em; }
+html.writer-html5 .rst-content dl.py[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple) > dt.sig .sig-param { white-space: nowrap; }
+html.writer-html5 .rst-content dl.py[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple) > dt.sig * { text-indent: 0; }  /* inline-blocks inherit it */
+
+/* 3. Step-page parameter tables */
+/* step-page parameter tables (msnoise-params): one block per row on phones
+   (names overflowed into the Default column below ~600 px) */
+@media (max-width: 40em) {
+  .rst-content table.docutils.msnoise-params, .rst-content table.docutils.msnoise-params tbody,
+  .rst-content table.docutils.msnoise-params tr, .rst-content table.docutils.msnoise-params td {
+      display: block; width: auto !important; border: 0; }
+  .rst-content table.docutils.msnoise-params colgroup, .rst-content table.docutils.msnoise-params thead { display: none; }
+  .rst-content table.docutils.msnoise-params { border: 0; }
+  .rst-content table.docutils.msnoise-params tbody tr { border-top: 1px solid var(--border); padding: .5rem 0; }
+  .rst-content table.docutils.msnoise-params tbody td { padding: 0 !important; border: 0 !important; background: none !important; }
+  .rst-content table.docutils.msnoise-params td:first-child { display: inline; font-weight: 600; }
+  .rst-content table.docutils.msnoise-params td:nth-child(2) { display: inline; margin-left: .6rem; color: var(--muted); font-size: .9em; }
+  .rst-content table.docutils.msnoise-params td:nth-child(2)::before { content: "default "; }
+  .rst-content table.docutils.msnoise-params td:nth-child(3) { margin-top: .2rem; }
+  .rst-content table.docutils.msnoise-params td:first-child p, .rst-content table.docutils.msnoise-params td:nth-child(2) p { display: inline; }
+  .rst-content table.docutils.msnoise-params caption { display: block; }
+}
+
+/* phones: long inline code and signature parameters wrap instead of
+   pushing the page sideways */
+@media (max-width: 40em) {
+    .rst-content code.literal, .rst-content code.literal .pre,
+    .rst-content code.xref .pre, .rst-content dt .sig-param,
+    .rst-content dt .sig-param .pre { white-space: normal; overflow-wrap: anywhere; }
+}
+/* grouped parameters (":param a, b: …", see conf.py): Sphinx emits the names
+   and the commas as consecutive <strong>s; same mono look, a space after each comma */
+.rst-content dl.field-list > dd > ul > li > p > strong:first-child + strong,
+.rst-content dl.field-list > dd > ul > li > p > strong:first-child + strong + strong,
+.rst-content dl.field-list > dd > ul > li > p > strong:first-child + strong + strong + strong,
+.rst-content dl.field-list > dd > ul > li > p > strong:first-child + strong + strong + strong + strong,
+.rst-content dl.field-list > dd > ul > li > p > strong:first-child + strong + strong + strong + strong + strong {
+    font-family: var(--mono); font-size: .92em; font-weight: 600; color: var(--navy); }
+.rst-content dl.field-list > dd > ul > li > p > strong:first-child + strong,
+.rst-content dl.field-list > dd > ul > li > p > strong:first-child + strong + strong + strong,
+.rst-content dl.field-list > dd > ul > li > p > strong:first-child + strong + strong + strong + strong + strong { margin-right: .35em; }

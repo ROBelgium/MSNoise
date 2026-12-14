@@ -14,7 +14,7 @@
       <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="_static/plot_directive.css" />
       <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=c83e6b79" />
-      <link rel="stylesheet" type="text/css" href="_static/my-styles.css?v=bee4933f" />
+      <link rel="stylesheet" type="text/css" href="_static/my-styles.css?v=8b895a45" />
       <link rel="stylesheet" type="text/css" href="_static/dark_mode_css/general.css?v=c0a7eb24" />
       <link rel="stylesheet" type="text/css" href="_static/dark_mode_css/dark.css?v=70edf1c7" />
 
@@ -120,6 +120,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#module-msnoise.guide.api_rotation">Rotation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#module-msnoise.guide.project_io">Project archive I/O</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#time-series-analysis">Time-series analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#plot-themes">Plot themes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#benchmarks-and-synthetics-msnoise-demo">Benchmarks and synthetics (<code class="docutils literal notranslate"><span class="pre">msnoise.demo</span></code>)</a></li>
 </ul>
 </li>
@@ -1347,7 +1348,7 @@ is a pass-through (no worker, no jobs).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>until_category</strong> (<em>from_category</em><em>,</em>) – first and last category (inclusive).</p></li>
+<li><p><strong>from_category</strong><strong>,</strong><strong>​until_category</strong> – first and last category (inclusive).</p></li>
 <li><p><strong>hpc</strong> – override <code class="docutils literal notranslate"><span class="pre">global.hpc</span></code>.</p></li>
 <li><p><strong>chunk_size</strong> – <code class="docutils literal notranslate"><span class="pre">--chunk-size</span></code> of <code class="docutils literal notranslate"><span class="pre">cc</span> <span class="pre">compute-cc</span></code> and <code class="docutils literal notranslate"><span class="pre">stats</span> <span class="pre">compute-psd</span></code>.</p></li>
 </ul>
@@ -2023,10 +2024,10 @@ weights, errors and tests: <a class="reference internal" href="workflow_dvv/010b
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>delta_t</strong> (<em>WXamp</em><em>, </em><em>Wcoh</em><em>,</em>) – <code class="docutils literal notranslate"><span class="pre">(freqs,</span> <span class="pre">lags)</span></code> amplitude, coherence, delay.</p></li>
+<li><p><strong>WXamp</strong><strong>,</strong><strong>​Wcoh</strong><strong>,</strong><strong>​delta_t</strong> – <code class="docutils literal notranslate"><span class="pre">(freqs,</span> <span class="pre">lags)</span></code> amplitude, coherence, delay.</p></li>
 <li><p><strong>lag_min</strong> – start of the lag window (s); each frequency starts one
 period later.</p></li>
-<li><p><strong>width</strong> (<em>coda_cycles</em><em>,</em>) – lag window: at least <em>coda_cycles</em> periods,
+<li><p><strong>coda_cycles</strong><strong>,</strong><strong>​width</strong> – lag window: at least <em>coda_cycles</em> periods,
 <em>width</em> s (0: <em>coda_cycles</em> periods).</p></li>
 <li><p><strong>kappa</strong> – <code class="xref py py-func docutils literal notranslate"><span class="pre">wct_kappa()</span></code>, the delays are fitted against <code class="docutils literal notranslate"><span class="pre">t/kappa</span></code>.</p></li>
 <li><p><strong>lagmap</strong> – <code class="xref py py-func docutils literal notranslate"><span class="pre">wct_lagmap()</span></code>, lags of the error residuals.</p></li>
@@ -2035,7 +2036,7 @@ rejection for the straight-line fits.</p></li>
 <li><p><strong>fit</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> (phasor where a delay in <em>maxdtt</em> can wrap, Huber
 elsewhere), <code class="docutils literal notranslate"><span class="pre">&quot;phasor&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;huber&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;ls&quot;</span></code>.</p></li>
 <li><p><strong>pmax</strong> – largest p-value of the phase test; 0 or <code class="docutils literal notranslate"><span class="pre">None</span></code>: no test.</p></li>
-<li><p><strong>ns</strong> (<em>nt</em><em>,</em>) – time and scale smoothing of the WCT, for the errors and the test.</p></li>
+<li><p><strong>nt</strong><strong>,</strong><strong>​ns</strong> – time and scale smoothing of the WCT, for the errors and the test.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -2300,7 +2301,7 @@ Schimmel and Gallart<a class="footnote-reference brackets" href="#footcite-schim
 <li><p><strong>pws_timegate</strong> – smoothing of the PWS coherence (s), <code class="docutils literal notranslate"><span class="pre">pws</span></code> only.</p></li>
 <li><p><strong>pws_power</strong> – exponent of the coherence weight (<code class="docutils literal notranslate"><span class="pre">pws</span></code>, <code class="docutils literal notranslate"><span class="pre">tfpws</span></code>).</p></li>
 <li><p><strong>goal_sampling_rate</strong> – sampling rate of <em>data</em> (Hz).</p></li>
-<li><p><strong>tfpws_nscales</strong> (<em>freqmin</em><em>, </em><em>freqmax</em><em>,</em>) – CWT scales, <code class="docutils literal notranslate"><span class="pre">tfpws</span></code> only.</p></li>
+<li><p><strong>freqmin</strong><strong>,</strong><strong>​freqmax</strong><strong>,</strong><strong>​tfpws_nscales</strong> – CWT scales, <code class="docutils literal notranslate"><span class="pre">tfpws</span></code> only.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -2352,7 +2353,7 @@ all-NaN or partly NaN row) are never mixed; such rows are left as they are.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>data</strong> – Dataset with a <code class="docutils literal notranslate"><span class="pre">CCF</span></code> variable (times × taxis).</p></li>
-<li><p><strong>N</strong> (<em>M</em><em>,</em>) – window along time and lag.</p></li>
+<li><p><strong>M</strong><strong>,</strong><strong>​N</strong> – window along time and lag.</p></li>
 <li><p><strong>gap_threshold</strong> – shortest missing span that splits blocks (a
 duration with <em>row_spacing</em>; default half of it). Without
 <em>row_spacing</em>: a number of rows (default 1).</p></li>
@@ -2401,7 +2402,7 @@ pair).</p>
 <li><p><strong>nt</strong> – time smoothing (Gaussian sd <code class="docutils literal notranslate"><span class="pre">sqrt(2·nt)</span></code> × scale).</p></li>
 <li><p><strong>vpo</strong> – voices per octave.</p></li>
 <li><p><strong>wavelet_type</strong> – <code class="docutils literal notranslate"><span class="pre">(name,</span> <span class="pre">param)</span></code> for <a class="reference internal" href="#msnoise.core.signal.get_wavelet_type" title="msnoise.core.signal.get_wavelet_type"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_wavelet_type()</span></code></a>.</p></li>
-<li><p><strong>return_lagmap</strong> (<em>return_kappa</em><em>,</em>) – also return <code class="xref py py-func docutils literal notranslate"><span class="pre">wct_kappa()</span></code>,
+<li><p><strong>return_kappa</strong><strong>,</strong><strong>​return_lagmap</strong> – also return <code class="xref py py-func docutils literal notranslate"><span class="pre">wct_kappa()</span></code>,
 then <code class="xref py py-func docutils literal notranslate"><span class="pre">wct_lagmap()</span></code>.</p></li>
 </ul>
 </dd>
@@ -2511,7 +2512,7 @@ weights and errors: <a class="reference internal" href="workflow_dvv/007_compute
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>df</strong> – sampling rate (Hz).</p></li>
 <li><p><strong>tmin</strong> – lag of the first sample (s).</p></li>
-<li><p><strong>step</strong> (<em>window_length</em><em>,</em>) – moving window and step (s).</p></li>
+<li><p><strong>window_length</strong><strong>,</strong><strong>​step</strong> – moving window and step (s).</p></li>
 <li><p><strong>smoothing_half_win</strong> – Hann half-width (bins) of the phase smoothing.</p></li>
 <li><p><strong>coh_smoothing</strong> – Hann half-width of the coherence smoothing, in
 independent frequencies (<code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">window_length</span></code>); 0: the phase
@@ -2584,7 +2585,7 @@ bounded by 1 and not comparable with CC. Biased estimator (divided by
 <li><p><strong>data</strong> – <code class="docutils literal notranslate"><span class="pre">(n_stations,</span> <span class="pre">N)</span></code> time series (not FFTs: the Hilbert
 transform comes first).</p></li>
 <li><p><strong>maxlag</strong> – half-length of the output (samples).</p></li>
-<li><p><strong>nfft</strong> (<em>energy</em><em>, </em><em>plot</em><em>,</em>) – unused (same signature as <a class="reference internal" href="#msnoise.core.compute.myCorr2" title="msnoise.core.compute.myCorr2"><code class="xref py py-func docutils literal notranslate"><span class="pre">myCorr2()</span></code></a>).</p></li>
+<li><p><strong>energy</strong><strong>,</strong><strong>​plot</strong><strong>,</strong><strong>​nfft</strong> – unused (same signature as <a class="reference internal" href="#msnoise.core.compute.myCorr2" title="msnoise.core.compute.myCorr2"><code class="xref py py-func docutils literal notranslate"><span class="pre">myCorr2()</span></code></a>).</p></li>
 <li><p><strong>normalized</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;MAX&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;ABSMAX&quot;</span></code> or falsy (<code class="docutils literal notranslate"><span class="pre">&quot;POW&quot;</span></code> is ignored).</p></li>
 </ul>
 </dd>
@@ -2618,8 +2619,8 @@ Hermitian symmetry is restored afterwards.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>fft</strong> – <code class="docutils literal notranslate"><span class="pre">(n_traces,</span> <span class="pre">Nfft)</span></code> complex, or the non-negative half
 <code class="docutils literal notranslate"><span class="pre">(n_traces,</span> <span class="pre">Nfft</span> <span class="pre">//</span> <span class="pre">2</span> <span class="pre">+</span> <span class="pre">1)</span></code> (<code class="docutils literal notranslate"><span class="pre">rfft</span></code>; no mirror), modified in place.</p></li>
-<li><p><strong>high</strong> (<em>low</em><em>,</em>) – first and last bin of the tapers.</p></li>
-<li><p><strong>porte2</strong> (<em>porte1</em><em>,</em>) – first and last bin of the flat band.</p></li>
+<li><p><strong>low</strong><strong>,</strong><strong>​high</strong> – first and last bin of the tapers.</p></li>
+<li><p><strong>porte1</strong><strong>,</strong><strong>​porte2</strong> – first and last bin of the flat band.</p></li>
 <li><p><strong>psds</strong> – <code class="docutils literal notranslate"><span class="pre">(n_traces,</span> <span class="pre">Nfft//2+1)</span></code> smoothed amplitude spectra (<code class="docutils literal notranslate"><span class="pre">PSD</span></code> only).</p></li>
 </ul>
 </dd>
@@ -2633,13 +2634,13 @@ Hermitian symmetry is restored afterwards.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>WXdt</strong> (<em>WXamp</em><em>, </em><em>Wcoh</em><em>,</em>) – <code class="docutils literal notranslate"><span class="pre">(freqs,</span> <span class="pre">taxis)</span></code> amplitude, coherence, delay.</p></li>
+<li><p><strong>WXamp</strong><strong>,</strong><strong>​Wcoh</strong><strong>,</strong><strong>​WXdt</strong> – <code class="docutils literal notranslate"><span class="pre">(freqs,</span> <span class="pre">taxis)</span></code> amplitude, coherence, delay.</p></li>
 <li><p><strong>dtt_params</strong> – params with the <code class="docutils literal notranslate"><span class="pre">wavelet_dtt</span></code> layer.</p></li>
 <li><p><strong>dist</strong> – interstation distance (km), for the dynamic lag window.</p></li>
 <li><p><strong>autocorrelation</strong> – <code class="docutils literal notranslate"><span class="pre">wct_sides</span> <span class="pre">=</span> <span class="pre">both</span></code> uses the positive lags only.</p></li>
 <li><p><strong>single_station</strong> – lag window starts at <code class="docutils literal notranslate"><span class="pre">wct_ac_minlag</span></code> (default:
 <em>autocorrelation</em>).</p></li>
-<li><p><strong>lagmap</strong> (<em>kappa</em><em>,</em>) – <code class="docutils literal notranslate"><span class="pre">KAPPA</span></code> and <code class="docutils literal notranslate"><span class="pre">TEFF</span></code> of the WCT file
+<li><p><strong>kappa</strong><strong>,</strong><strong>​lagmap</strong> – <code class="docutils literal notranslate"><span class="pre">KAPPA</span></code> and <code class="docutils literal notranslate"><span class="pre">TEFF</span></code> of the WCT file
 (<code class="xref py py-func docutils literal notranslate"><span class="pre">wct_kappa()</span></code>, <code class="xref py py-func docutils literal notranslate"><span class="pre">wct_lagmap()</span></code>).</p></li>
 </ul>
 </dd>
@@ -2707,7 +2708,7 @@ and dims <code class="docutils literal notranslate"><span class="pre">(times,</s
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>current</strong> – <code class="docutils literal notranslate"><span class="pre">(n_times,</span> <span class="pre">n)</span></code> or <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> current CCFs.</p></li>
 <li><p><strong>reference</strong> – <code class="docutils literal notranslate"><span class="pre">(n,)</span></code>, or <code class="docutils literal notranslate"><span class="pre">(n_times,</span> <span class="pre">n)</span></code> (rolling reference).</p></li>
-<li><p><strong>delay</strong> (<em>smoothing_half_win</em><em>, </em><em>coh_smoothing</em><em>,</em>) – as <a class="reference internal" href="#msnoise.core.compute.mwcs" title="msnoise.core.compute.mwcs"><code class="xref py py-func docutils literal notranslate"><span class="pre">mwcs()</span></code></a>.</p></li>
+<li><p><strong>smoothing_half_win</strong><strong>,</strong><strong>​coh_smoothing</strong><strong>,</strong><strong>​delay</strong> – as <a class="reference internal" href="#msnoise.core.compute.mwcs" title="msnoise.core.compute.mwcs"><code class="xref py py-func docutils literal notranslate"><span class="pre">mwcs()</span></code></a>.</p></li>
 <li><p><strong>effective_time</strong> – return the effective lag of each window instead
 of its centre (step doc, <em>Lag of each window</em>).</p></li>
 <li><p><strong>return_gamma</strong> – also return the dict of the phase test
@@ -2738,9 +2739,9 @@ intercept (<code class="docutils literal notranslate"><span class="pre">m</span>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>MCOH</strong> (<em>M</em><em>, </em><em>EM</em><em>,</em>) – <code class="docutils literal notranslate"><span class="pre">(n_times,</span> <span class="pre">n_windows)</span></code> from <a class="reference internal" href="#msnoise.core.compute.mwcs_windows" title="msnoise.core.compute.mwcs_windows"><code class="xref py py-func docutils literal notranslate"><span class="pre">mwcs_windows()</span></code></a>.</p></li>
+<li><p><strong>M</strong><strong>,</strong><strong>​EM</strong><strong>,</strong><strong>​MCOH</strong> – <code class="docutils literal notranslate"><span class="pre">(n_times,</span> <span class="pre">n_windows)</span></code> from <a class="reference internal" href="#msnoise.core.compute.mwcs_windows" title="msnoise.core.compute.mwcs_windows"><code class="xref py py-func docutils literal notranslate"><span class="pre">mwcs_windows()</span></code></a>.</p></li>
 <li><p><strong>taxis</strong> – window lags (s).</p></li>
-<li><p><strong>pmax</strong> (<em>gamma</em><em>,</em>) – phase test (<a class="reference internal" href="#msnoise.core.compute.mwcs_phase_pvalue" title="msnoise.core.compute.mwcs_phase_pvalue"><code class="xref py py-func docutils literal notranslate"><span class="pre">mwcs_phase_pvalue()</span></code></a>); rows with
+<li><p><strong>gamma</strong><strong>,</strong><strong>​pmax</strong> – phase test (<a class="reference internal" href="#msnoise.core.compute.mwcs_phase_pvalue" title="msnoise.core.compute.mwcs_phase_pvalue"><code class="xref py py-func docutils literal notranslate"><span class="pre">mwcs_phase_pvalue()</span></code></a>); rows with
 p &gt; <em>pmax</em> are NaN; 0 or <code class="docutils literal notranslate"><span class="pre">None</span></code>: no test.</p></li>
 </ul>
 </dd>
@@ -3113,7 +3114,7 @@ channels (empty location: <code class="docutils literal notranslate"><span class
 <code class="docutils literal notranslate"><span class="pre">response_path</span></code> (<code class="docutils literal notranslate"><span class="pre">&lt;NET&gt;.&lt;STA&gt;.xml</span></code>, or <code class="docutils literal notranslate"><span class="pre">inventory_&lt;time&gt;.xml</span></code>
 for several networks), so <code class="docutils literal notranslate"><span class="pre">remove_response</span></code> finds it; a failure
 only warns.</p></li>
-<li><p><strong>channels</strong> (<em>stations</em><em>,</em>) – <code class="docutils literal notranslate"><span class="pre">NET.STA</span></code> and channel wildcards (<code class="docutils literal notranslate"><span class="pre">None</span></code>: all).</p></li>
+<li><p><strong>stations</strong><strong>,</strong><strong>​channels</strong> – <code class="docutils literal notranslate"><span class="pre">NET.STA</span></code> and channel wildcards (<code class="docutils literal notranslate"><span class="pre">None</span></code>: all).</p></li>
 <li><p><strong>only_existing</strong> – only update stations already in the project.</p></li>
 </ul>
 </dd>
@@ -3409,7 +3410,7 @@ an empty Stream that marked the stations’ day Done without data.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>t_end</strong> (<em>t_start</em><em>,</em>) – window (default: the day).</p></li>
+<li><p><strong>t_start</strong><strong>,</strong><strong>​t_end</strong> – window (default: the day).</p></li>
 <li><p><strong>components</strong> – component letters to fetch (<code class="docutils literal notranslate"><span class="pre">&quot;Z&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">[&quot;E&quot;,</span> <span class="pre">&quot;N&quot;,</span> <span class="pre">&quot;Z&quot;]</span></code>);
 <code class="docutils literal notranslate"><span class="pre">None</span></code>: every channel of the station.</p></li>
 </ul>
@@ -4682,6 +4683,58 @@ breaks, grid map.</p>
 </dd></dl>
 
 </section>
+<section id="plot-themes">
+<h2>Plot themes<a class="headerlink" href="#plot-themes" title="Link to this heading"></a></h2>
+<p>Guide: <a class="reference internal" href="plotting.html#plotting"><span class="std std-ref">Plots</span></a>.</p>
+<p id="module-msnoise.plots.theme">Plot themes: Matplotlib settings for light screens, dark screens and print.</p>
+<p><code class="docutils literal notranslate"><span class="pre">set_theme(name)</span></code> changes the Matplotlib settings (<code class="docutils literal notranslate"><span class="pre">rcParams</span></code>) of the
+session, like <code class="docutils literal notranslate"><span class="pre">seaborn.set_theme</span></code>; <code class="docutils literal notranslate"><span class="pre">use_theme(name)</span></code> does it for a <code class="docutils literal notranslate"><span class="pre">with</span></code>
+block only. The <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">plot</span></code> commands take the same names with
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">--theme</span> <span class="pre">NAME</span></code> (or the environment variable <code class="docutils literal notranslate"><span class="pre">MSNOISE_THEME</span></code>).</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">light</span></code>: white background, the MSNoise colour cycle.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dark</span></code>: dark background, light text, lighter colours.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">paper</span></code>: white, small fonts, thin lines, 300 dpi, fonts kept as text in
+PDF/SVG (editable in Illustrator or Inkscape).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">matplotlib</span></code>: Matplotlib’s own defaults (back to the start).</p></li>
+</ul>
+<p>The plots draw their black or white details (zero lines, wiggles, marker
+edges) with <a class="reference internal" href="#msnoise.plots.theme.ink" title="msnoise.plots.theme.ink"><code class="xref py py-func docutils literal notranslate"><span class="pre">ink()</span></code></a> and <a class="reference internal" href="#msnoise.plots.theme.paper" title="msnoise.plots.theme.paper"><code class="xref py py-func docutils literal notranslate"><span class="pre">paper()</span></code></a>, which follow the theme.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.plots.theme.theme_rc">
+<span class="sig-prename descclassname"><span class="pre">msnoise.plots.theme.</span></span><span class="sig-name descname"><span class="pre">theme_rc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.plots.theme.theme_rc" title="Link to this definition"></a></dt>
+<dd><p>The <code class="docutils literal notranslate"><span class="pre">rcParams</span></code> of theme <em>name</em> as a dict (<code class="docutils literal notranslate"><span class="pre">{}</span></code> for <code class="docutils literal notranslate"><span class="pre">matplotlib</span></code>).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.plots.theme.set_theme">
+<span class="sig-prename descclassname"><span class="pre">msnoise.plots.theme.</span></span><span class="sig-name descname"><span class="pre">set_theme</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'light'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.plots.theme.set_theme" title="Link to this definition"></a></dt>
+<dd><p>Apply theme <em>name</em> (<code class="docutils literal notranslate"><span class="pre">light</span></code>, <code class="docutils literal notranslate"><span class="pre">dark</span></code>, <code class="docutils literal notranslate"><span class="pre">paper</span></code> or <code class="docutils literal notranslate"><span class="pre">matplotlib</span></code>)
+to every figure made afterwards in this session. The settings start from
+Matplotlib’s defaults, so themes do not pile up.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.plots.theme.use_theme">
+<span class="sig-prename descclassname"><span class="pre">msnoise.plots.theme.</span></span><span class="sig-name descname"><span class="pre">use_theme</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'light'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.plots.theme.use_theme" title="Link to this definition"></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">with</span> <span class="pre">use_theme(&quot;dark&quot;):</span></code> applies theme <em>name</em> inside the block only.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.plots.theme.ink">
+<span class="sig-prename descclassname"><span class="pre">msnoise.plots.theme.</span></span><span class="sig-name descname"><span class="pre">ink</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.plots.theme.ink" title="Link to this definition"></a></dt>
+<dd><p>Colour for details drawn in black on a light theme (zero lines,
+wiggles, marker edges): the text colour of the current theme.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.plots.theme.paper">
+<span class="sig-prename descclassname"><span class="pre">msnoise.plots.theme.</span></span><span class="sig-name descname"><span class="pre">paper</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.plots.theme.paper" title="Link to this definition"></a></dt>
+<dd><p>Colour for details drawn in white on a light theme (gaps, marker
+faces, grid over images): the background of the current theme.</p>
+</dd></dl>
+
+</section>
 <section id="benchmarks-and-synthetics-msnoise-demo">
 <h2>Benchmarks and synthetics (<code class="docutils literal notranslate"><span class="pre">msnoise.demo</span></code>)<a class="headerlink" href="#benchmarks-and-synthetics-msnoise-demo" title="Link to this heading"></a></h2>
 <p>See <a class="reference internal" href="benchmarks.html#benchmarks"><span class="std std-ref">Benchmarks: what each step does</span></a>.</p>
@@ -4785,7 +4838,7 @@ gives a single-station (auto-correlation-like) function.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>band</strong> – frequency band (Hz).</p></li>
 <li><p><strong>distance</strong> – km; <code class="docutils literal notranslate"><span class="pre">velocity</span></code> km/s.</p></li>
-<li><p><strong>coda</strong> (<em>direct</em><em>,</em>) – amplitudes of the direct pulse and of the coda.</p></li>
+<li><p><strong>direct</strong><strong>,</strong><strong>​coda</strong> – amplitudes of the direct pulse and of the coda.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -5353,7 +5406,7 @@ first of several arguments (<code class="docutils literal notranslate"><span cla
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 11:20.
+      <span class="lastupdated">Last updated on 2026-12-14 11:39.
       </span></p>
   </div>
 

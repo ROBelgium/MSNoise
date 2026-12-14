@@ -126,6 +126,14 @@ Guide: :ref:`tsa`.
 .. automodule:: msnoise.plots.tsa_circular
    :members:
 
+Plot themes
+-----------
+
+Guide: :ref:`plotting`.
+
+.. automodule:: msnoise.plots.theme
+   :members: set_theme, use_theme, theme_rc, ink, paper
+
 Benchmarks and synthetics (``msnoise.demo``)
 --------------------------------------------
 

@@ -14,7 +14,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
       <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
-      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=bee4933f" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=8b895a45" />
       <link rel="stylesheet" type="text/css" href="../_static/dark_mode_css/general.css?v=c0a7eb24" />
       <link rel="stylesheet" type="text/css" href="../_static/dark_mode_css/dark.css?v=70edf1c7" />
 
@@ -380,7 +380,7 @@ as <a class="reference internal" href="../core.html#msnoise.core.workflow.comput
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>row_times</strong> – regular <code class="docutils literal notranslate"><span class="pre">datetime64</span></code> grid.</p></li>
 <li><p><strong>present</strong> – boolean mask, rows that hold a stack.</p></li>
-<li><p><strong>ref_end</strong> (<em>ref_begin</em><em>,</em>) – <code class="docutils literal notranslate"><span class="pre">timedelta64</span></code> offsets (negative).</p></li>
+<li><p><strong>ref_begin</strong><strong>,</strong><strong>​ref_end</strong> – <code class="docutils literal notranslate"><span class="pre">timedelta64</span></code> offsets (negative).</p></li>
 <li><p><strong>dense</strong> – return a dense array (default) or a sparse CSR matrix.</p></li>
 </ul>
 </dd>
@@ -410,7 +410,7 @@ order; all rows of the stack after the first <code class="docutils literal notra
 Rows rejected by quality filtering are kept with <code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">=</span> <span class="pre">NaN</span></code>.</p></li>
 <li><p><strong>m</strong> – Measured dv/v (any unit), NaN = no measurement.</p></li>
 <li><p><strong>err</strong> – Measurement errors (same unit); NaN/0 → median error.</p></li>
-<li><p><strong>ref_end</strong> (<em>ref_begin</em><em>,</em>) – Rolling reference offsets: integers (rows)
+<li><p><strong>ref_begin</strong><strong>,</strong><strong>​ref_end</strong> – Rolling reference offsets: integers (rows)
 or time spans (<code class="docutils literal notranslate"><span class="pre">&quot;-5D&quot;</span></code>…), as <code class="docutils literal notranslate"><span class="pre">refstack.ref_begin</span></code>/<code class="docutils literal notranslate"><span class="pre">ref_end</span></code>.</p></li>
 <li><p><strong>smooth</strong> – Regularisation λ (dimensionless, see module doc).</p></li>
 <li><p><strong>anchor</strong> – <code class="docutils literal notranslate"><span class="pre">None</span></code> (mean of the result over the measured rows = 0)
@@ -476,7 +476,7 @@ day included in full.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 11:20.
+      <span class="lastupdated">Last updated on 2026-12-14 11:39.
       </span></p>
   </div>
 

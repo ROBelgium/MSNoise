@@ -14,7 +14,7 @@
       <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="_static/plot_directive.css" />
       <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=c83e6b79" />
-      <link rel="stylesheet" type="text/css" href="_static/my-styles.css?v=bee4933f" />
+      <link rel="stylesheet" type="text/css" href="_static/my-styles.css?v=8b895a45" />
       <link rel="stylesheet" type="text/css" href="_static/dark_mode_css/general.css?v=c0a7eb24" />
       <link rel="stylesheet" type="text/css" href="_static/dark_mode_css/dark.css?v=70edf1c7" />
 
@@ -612,7 +612,7 @@ the pairs that are).</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>seed_id</strong> – <code class="docutils literal notranslate"><span class="pre">NET.STA.LOC.CHA</span></code>; None: all, as a dict by seed id.</p></li>
-<li><p><strong>end</strong> (<em>start</em><em>,</em>) – first and last day (<code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span></code>, inclusive).</p></li>
+<li><p><strong>start</strong><strong>,</strong><strong>​end</strong> – first and last day (<code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span></code>, inclusive).</p></li>
 <li><p><strong>band</strong> – label (<code class="docutils literal notranslate"><span class="pre">&quot;1-5&quot;</span></code>) or <code class="docutils literal notranslate"><span class="pre">(fmin,</span> <span class="pre">fmax)</span></code>: select one band.</p></li>
 </ul>
 </dd>
@@ -683,7 +683,7 @@ the period, which removes constant site and instrument differences
 None: raw ratio.</p></li>
 <li><p><strong>site_terms</strong> – <code class="docutils literal notranslate"><span class="pre">{seed_id:</span> <span class="pre">factor}</span></code> (e.g. from coda calibration),
 used instead of <em>normalise</em>.</p></li>
-<li><p><strong>agg</strong> (<em>window</em><em>,</em>) – envelopes aggregated first, as <a class="reference internal" href="#msnoise.results.MSNoiseResult.get_rsam" title="msnoise.results.MSNoiseResult.get_rsam"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_rsam()</span></code></a>.</p></li>
+<li><p><strong>window</strong><strong>,</strong><strong>​agg</strong> – envelopes aggregated first, as <a class="reference internal" href="#msnoise.results.MSNoiseResult.get_rsam" title="msnoise.results.MSNoiseResult.get_rsam"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_rsam()</span></code></a>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -739,7 +739,7 @@ attributes <code class="docutils literal notranslate"><span class="pre">lineage<
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>path</strong> – folder (files <code class="docutils literal notranslate"><span class="pre">dvv_&lt;pair_type&gt;_&lt;comp&gt;__&lt;lineage&gt;__m&lt;ms&gt;.nc</span></code>)
 or one <code class="docutils literal notranslate"><span class="pre">.nc</span></code> path (then exactly one combination).</p></li>
-<li><p><strong>mov_stack</strong> (<em>components</em><em>,</em>) – <code class="docutils literal notranslate"><span class="pre">None</span></code>: all found.</p></li>
+<li><p><strong>components</strong><strong>,</strong><strong>​mov_stack</strong> – <code class="docutils literal notranslate"><span class="pre">None</span></code>: all found.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -772,7 +772,7 @@ or one <code class="docutils literal notranslate"><span class="pre">.nc</span></
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 11:20.
+      <span class="lastupdated">Last updated on 2026-12-14 11:39.
       </span></p>
   </div>
 
