@@ -724,10 +724,70 @@ def _huber_loss(r, s, c):
     return float(np.sum(np.where(a <= c, 0.5 * a ** 2, c * a - 0.5 * c ** 2)))
 
 
-def _tau_grid(kind, tau, step_days, span):
+def _tau_grid(kind, tau, lo, hi):
     if kind == "exp":
-        return list(np.geomspace(step_days, 3 * span, 61))
-    return [(tau[0], x) for x in np.geomspace(4 * tau[0], 3 * span, 61)]
+        return list(np.geomspace(lo, hi, 61))
+    return [(tau[0], x) for x in np.geomspace(max(4 * tau[0], lo), hi, 61)]
+
+
+def _tau_bounds(tau_bounds, step_days, span):
+    """(lo, hi) in days; default one *freq* step to the record length."""
+    lo, hi = tau_bounds if tau_bounds is not None else (None, None)
+    days = [None if v is None else (pd.Timedelta(v) / pd.Timedelta("1D") if isinstance(v, str)
+                                    else float(v)) for v in (lo, hi)]
+    lo = days[0] if days[0] is not None else step_days
+    hi = days[1] if days[1] is not None else span
+    if not 0 < lo < hi:
+        raise ValueError(f"robust_trend: tau_bounds must be 0 < lo < hi days, got {(lo, hi)}")
+    return lo, hi
+
+
+def _refit(ctx, recs):
+    """Huber fit and HAC covariance of the design with these recoveries."""
+    d, tday, y, harmonics, steps, slope_changes, c, pos, lags, prewhiten = ctx
+    X, names, _ = _trend_design(d, tday, harmonics, steps, slope_changes, recs)
+    b, sg, r, _ = _huber_irls(X, y, c)
+    return b, _hac_cov(X, r, sg, c, pos, lags, prewhiten)[0], names
+
+
+def _tau_uncertainty(ctx, recs, free, grids, rtab, coef, q, bounds):
+    """``ci_*_tau`` and drop intervals: union over the τ interval when it is
+    closed; conditional on τ, with a warning, when it is open. Returns the
+    sensitivity table (step, recovery, drop at 5 τ across *bounds*)."""
+    rows = []
+    for j in free:
+        st, kind = recs[j][0], recs[j][1]
+        lo, hi = rtab.iloc[j][["tau_lo", "tau_hi"]]
+        keep = recs[j][2]
+        closed = not (np.isnan(lo) or np.isnan(hi))
+        rtab.loc[rtab.index[j], "identified"] = closed
+        if not closed:
+            warnings.warn(f"robust_trend: τ of the recovery at {st.date()} not identified "
+                          f"within tau_bounds {bounds[0]:.3g}–{bounds[1]:.3g} d: intervals "
+                          f"conditional on τ = {rtab.iloc[j]['tau']:.3g} d; see "
+                          "result['tau_sensitivity']", stacklevel=3)
+        for g in grids[j]:
+            v = g if kind == "exp" else g[1]
+            if closed and lo <= v <= hi:
+                recs[j][2] = g
+                bg, cg, names = _refit(ctx, recs)
+                seg = np.sqrt(np.clip(np.diag(cg), 0, None))
+                coef["ci_lo_tau"] = np.minimum(coef["ci_lo_tau"], bg - q * seg)
+                coef["ci_hi_tau"] = np.maximum(coef["ci_hi_tau"], bg + q * seg)
+                _drop_update(rtab, recs, names, bg, cg, q)
+        for v in np.geomspace(*bounds, 5):
+            if kind == "log" and v <= keep[0]:
+                continue
+            recs[j][2] = v if kind == "exp" else (keep[0], v)
+            bg, _, names = _refit(ctx, recs)
+            row = {"recovery": f"recovery {st.date()}", "tau": v,
+                   "amplitude": bg[names.index(f"recovery {st.date()}")]}
+            if f"step {st.date()}" in names:
+                row["step"] = bg[names.index(f"step {st.date()}")]
+                row["drop"] = row["step"] + row["amplitude"]
+            rows.append(row)
+        recs[j][2] = keep
+    return pd.DataFrame(rows).set_index(["recovery", "tau"]) if rows else pd.DataFrame()
 
 
 def _fit_taus(d, tday, y, harmonics, steps, slope_changes, recs, free, grids, c):
@@ -821,8 +881,28 @@ def _tau_table(recs, free, grids, resid, X, r, sig, c, pos, cov, names, span):
     return pd.DataFrame(rows, index=[f"recovery {x[0].date()}" for x in recs])
 
 
+def _drop_update(rtab, recs, names, beta, cov, q, first=False):
+    """Drop at each recovery with a step at the same time: step + recovery
+    amplitude (identified even when τ is not); its interval widened to the
+    union over the fits given."""
+    for k, (st, _, _) in enumerate(recs):
+        sn, rn = f"step {st.date()}", f"recovery {st.date()}"
+        if sn not in names:
+            continue
+        i, j = names.index(sn), names.index(rn)
+        est = beta[i] + beta[j]
+        se = np.sqrt(max(cov[i, i] + cov[j, j] + 2 * cov[i, j], 0.0))
+        row = rtab.index[k]
+        if first:
+            rtab.loc[row, ["drop", "drop_lo", "drop_hi"]] = est, est - q * se, est + q * se
+        else:
+            rtab.loc[row, "drop_lo"] = min(rtab.loc[row, "drop_lo"], est - q * se)
+            rtab.loc[row, "drop_hi"] = max(rtab.loc[row, "drop_hi"], est + q * se)
+
+
 def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, c=1.345,
-                 lags="auto", prewhiten=True, agg="median", slope_changes=(), recoveries=()):
+                 lags="auto", prewhiten=True, agg="median", slope_changes=(), recoveries=(),
+                 tau_bounds=None):
     """Robust linear trend with seasonal terms, known steps, slope changes and
     post-event recoveries (Huber 1964).
 
@@ -843,14 +923,23 @@ def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, c=1.
     ln(τmax/τmin) (Snieder et al. 2017), *tau* = (τmin, τmax). A recovery
     is the transient part of a drop: add the date to *steps* for a permanent
     part (drop = step + recovery amplitude). τ (days) fixed, or searched
-    (None; log: (τmin, None), τmin default one *freq* step) on a log grid from
-    one *freq* step to 3 × the record, by coordinate descent on the Huber loss.
+    (None; log: (τmin, None), τmin default one *freq* step) on a log grid
+    within *tau_bounds* = ``(lo, hi)`` (days or offsets; default one *freq*
+    step to the record length; give the moving-stack length as *lo*: shorter
+    τ are not resolved), by coordinate descent on the Huber loss.
     Interval of a searched τ: robust likelihood ratio 2 ΔL · mean ψ′ / mean ψ²
     (Schrader & Hettmansperger 1980), divided by the HAC/iid variance ratio
     of the recovery amplitude (autocorrelation), below χ²₁(95 %) = 3.84; NaN
     bound: open at the grid end. ``ci_lo``/``ci_hi`` of the other terms are
     conditional on τ (coverage ≈ 80 % for the step and slope in simulations);
-    ``ci_lo_tau``/``ci_hi_tau``: their union over the τ interval (use these).
+    ``ci_lo_tau``/``ci_hi_tau``: their union over the τ interval (use these);
+    when the τ interval is open (τ not identified within *tau_bounds*: warning,
+    ``identified`` False), they stay conditional on the best τ and
+    ``tau_sensitivity`` gives step, amplitude and drop for 5 τ across the
+    bounds.
+    When τ is long or not identified, the step and the recovery amplitude
+    trade off (both intervals wide) but their sum, the drop at the event, does
+    not: ``drop`` (needs the date in *steps*), with its interval over τ.
 
     Standard errors: sandwich covariance of the M-estimator with a long-run
     variance of the scores ψ(r/σ)·x: Bartlett kernel (Newey & West 1987) after
@@ -871,7 +960,11 @@ def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, c=1.
         ``ci_lo_tau``, ``ci_hi_tau`` per term), ``recoveries`` (DataFrame per recovery: ``time``, ``kind``, ``tau``
         (exp τ, log τmax), ``tau_min``, ``tau_lo``, ``tau_hi``, ``at_edge``,
         ``corr_slope``: correlation of the amplitude and slope estimates;
-        warnings at the grid edge, |corr| > 0.9, log τmax ≥ record),
+        ``drop``, ``drop_lo``, ``drop_hi``: step + amplitude, when the
+        date is also a step; ``identified``: τ interval closed; warnings at
+        the grid edge, |corr| > 0.9, log τmax ≥ record),
+        ``tau_sensitivity`` (DataFrame indexed by recovery and τ: ``step``,
+        ``amplitude``, ``drop``),
         ``fit`` (DataFrame: ``observed``, ``trend`` (a + b·t + slope changes),
         ``seasonal``, ``steps``, ``recoveries``, ``fitted``, ``resid``,
         ``weight``: Huber weight, < 1 for downweighted values).
@@ -893,7 +986,8 @@ def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, c=1.
     recs = _parse_recoveries(recoveries, step_days)
     free = [j for j, (_, kind, tau) in enumerate(recs)
             if tau is None or (kind == "log" and tau[1] is None)]
-    grids = {j: _tau_grid(recs[j][1], recs[j][2], step_days, span) for j in free}
+    bounds = _tau_bounds(tau_bounds, step_days, span)
+    grids = {j: _tau_grid(recs[j][1], recs[j][2], *bounds) for j in free}
     X, names, groups = _trend_design(d, tday, harmonics, steps, slope_changes,
                                      [[st, k, (1.0 if tau is None else tau) if k == "exp"
                                        else (tau[0], tau[1] or 2 * tau[0])]
@@ -924,25 +1018,17 @@ def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, c=1.
     rtab = (_tau_table(recs, free, grids, resid, X, r, sig, c, pos, cov, names, span)
             if recs else pd.DataFrame())
     coef["ci_lo_tau"], coef["ci_hi_tau"] = coef["ci_lo"].values, coef["ci_hi"].values
-    for j in free:                     # union of the intervals over the τ interval
-        lo, hi = rtab.iloc[j][["tau_lo", "tau_hi"]]
-        keep = recs[j][2]
-        for g in grids[j]:
-            v = g if recs[j][1] == "exp" else g[1]
-            if (np.isnan(lo) or v >= lo) and (np.isnan(hi) or v <= hi):
-                recs[j][2] = g
-                Xg = _trend_design(d, tday, harmonics, steps, slope_changes, recs)[0]
-                bg, sg, rg, _ = _huber_irls(Xg, y, c)
-                seg = np.sqrt(np.clip(np.diag(_hac_cov(Xg, rg, sg, c, pos, lags,
-                                                       prewhiten)[0]), 0, None))
-                coef["ci_lo_tau"] = np.minimum(coef["ci_lo_tau"], bg - q * seg)
-                coef["ci_hi_tau"] = np.maximum(coef["ci_hi_tau"], bg + q * seg)
-        recs[j][2] = keep
+    if recs:
+        rtab["drop"], rtab["drop_lo"], rtab["drop_hi"] = np.nan, np.nan, np.nan
+        _drop_update(rtab, recs, names, beta, cov, q, first=True)
+    ctx = (d, tday, y, harmonics, steps, slope_changes, c, pos, lags, prewhiten)
+    sens = _tau_uncertainty(ctx, recs, free, grids, rtab, coef, q, bounds) if free \
+        else pd.DataFrame()
     b = coef.loc["slope_per_day"]
     return {"slope_per_day": float(b["estimate"]), "ci95": (float(b["ci_lo"]), float(b["ci_hi"])),
             "se": float(b["se"]), "p": float(b["p"]), "n": n, "lags": int(lags),
-            "rho": float(rho), "scale": sig, "coef": coef, "recoveries": rtab, "fit": fit,
-            "log": bool(log)}
+            "rho": float(rho), "scale": sig, "coef": coef, "recoveries": rtab,
+            "tau_sensitivity": sens, "fit": fit, "log": bool(log)}
 
 # breaks
 

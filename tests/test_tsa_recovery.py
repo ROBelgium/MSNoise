@@ -91,3 +91,36 @@ def test_errors():
         robust_trend(s, recoveries=[(EV, "log", (10, 5))])
     with pytest.raises(ValueError, match="identifiable"):
         robust_trend(s, recoveries=["2030-01-01"])
+
+
+def test_drop_identified():
+    r = robust_trend(_series(), steps=[EV], recoveries=[(EV, "exp")])
+    rec = r["recoveries"].iloc[0]
+    assert rec["drop"] == pytest.approx(-0.6, abs=0.05)
+    assert rec["drop_lo"] < -0.6 < rec["drop_hi"]
+    # long τ: step and amplitude trade off, the drop stays narrow
+    y = _series(tau=3000)
+    r = robust_trend(y, steps=[EV], recoveries=[(EV, "exp")])
+    rec = r["recoveries"].iloc[0]
+    c = r["coef"].loc[f"step {EV.date()}"]
+    assert rec["drop_hi"] - rec["drop_lo"] < 0.5 * (c["ci_hi_tau"] - c["ci_lo_tau"])
+    no_step = robust_trend(_series(), recoveries=[(EV, "exp", 150)])["recoveries"]
+    assert np.isnan(no_step["drop"].iloc[0])                # no step at the event
+
+
+def test_tau_bounds_and_unidentified():
+    s = _series()
+    r = robust_trend(s, steps=[EV], recoveries=[(EV, "exp")], tau_bounds=("10D", 1000))
+    rec = r["recoveries"].iloc[0]
+    assert rec["identified"] and 10 <= rec["tau"] <= 1000
+    sens = r["tau_sensitivity"]
+    assert len(sens) == 5 and np.isclose(sens.index.get_level_values("tau")[0], 10)
+    assert np.allclose(sens["drop"], sens["step"] + sens["amplitude"])
+    with pytest.raises(ValueError, match="tau_bounds"):
+        robust_trend(s, recoveries=[(EV, "exp")], tau_bounds=(100, 10))
+    flat = pd.Series(_ar1(0.9, 0.05, 3), index=T)             # nothing to find
+    with pytest.warns(UserWarning, match="not identified"):
+        r = robust_trend(flat, steps=[EV], recoveries=[(EV, "exp")])
+    c = r["coef"]
+    assert not r["recoveries"]["identified"].iloc[0]
+    assert np.allclose(c["ci_lo_tau"], c["ci_lo"])               # conditional, no union
