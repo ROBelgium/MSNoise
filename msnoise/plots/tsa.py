@@ -484,7 +484,9 @@ def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, scal
     ax.plot(f.index[down], f["observed"][down] * fac, ".", ms=4, color="C3",
             label="weight < 0.5")
     ax.plot(f.index, f["fitted"] * fac, color="C0", lw=0.8, label="fit")
-    ax.plot(f.index, (f["trend"] + f["steps"]) * fac, color=ink(), lw=2, label="trend + steps")
+    base = f["trend"] + f["steps"] + f.get("recoveries", 0.0)
+    lab_b = "trend + steps" + (" + recoveries" if len(r.get("recoveries", ())) else "")
+    ax.plot(f.index, base * fac, color=ink(), lw=2, label=lab_b)
     lab = getattr(s, "name", None) or "value"
     ax.set_ylabel(("log10 " if r["log"] else "") + (f"{lab} [{unit}]" if unit else str(lab)))
     ax.legend(fontsize=8, ncol=4, loc="upper left")
