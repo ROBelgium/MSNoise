@@ -198,9 +198,9 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
     if do_response and responses is not None:
         # flow: Remove the instrument response (response_prefilt)
         try:
-            stream.attach_response(responses)
             stream.remove_response(
-                pre_filt=params.preprocess.response_prefilt, taper=False)
+                inventory=responses, pre_filt=params.preprocess.response_prefilt,
+                taper=False)
         except Exception as exc:  # noqa: BLE001 (logged)
             logger.error(
                 f"No usable instrument response for {stream[0].id} "

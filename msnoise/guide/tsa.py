@@ -185,6 +185,13 @@ slow cycles: daily medians of a series with a 12.42-h tide oscillate with a
 14.8-day period (the tide aliased by the daily sampling). Use breaks as
 candidates, then look.
 
+**Series from moving stacks** (dv/v of 10-day stacks, say) are smooth by
+construction: consecutive values share most of their data, the day-to-day
+correlation is close to 1, and daily medians give many spurious breaks (see
+the calibration table: 12 % false breaks already at φ = 0.8). Use
+``freq`` about the stack length (``freq="10D"`` for 10-day stacks), so that
+consecutive values are nearly independent, and ``min_size`` in those units.
+
 .. plot::
 
     from msnoise.demo.data import synthetic_noise_levels
