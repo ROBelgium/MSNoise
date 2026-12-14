@@ -224,6 +224,31 @@ that changes from year to year stays in the residuals.
     s = pd.Series(dvv, index=t, name="dv/v")
     tp.robust_trend(s, steps=["2019-09-01"], unit="%")
 
+After an earthquake or an eruption, dv/v drops and heals. ``recoveries``
+adds the healing: ``(date, "exp")``, e^{−Δt/τ}, or ``(date, "log")``, the
+superposition of relaxations between τmin and τmax
+:footcite:p:`Snieder2017`; with the date also in ``steps`` the drop splits
+into a permanent step and a transient part. τ is searched (or given) and
+gets its own interval (``result["recoveries"]``). A τ of the order of the
+record, or at the end of its grid, is not identified: it trades off with the
+slope (``corr_slope``, warnings). ``slope_changes`` adds hinges where the
+slope changes (e.g. a pre-event drift).
+
+.. plot::
+
+    import numpy as np, pandas as pd
+    from msnoise.plots import tsa as tp
+    rng = np.random.default_rng(5)
+    t = pd.date_range("2012-01-01", "2016-12-31", freq="1D")
+    td = np.arange(len(t)); t0 = (pd.Timestamp("2013-06-01") - t[0]).days
+    e = np.zeros(len(t))
+    for i in range(1, len(t)):
+        e[i] = 0.8 * e[i - 1] + rng.normal(0, 0.03)
+    dvv = (0.05 * np.sin(2 * np.pi * td / 365.25) + e
+           + np.where(td >= t0, -0.3 - 0.3 * np.exp(-(td - t0) / 150), 0))
+    s = pd.Series(dvv, index=t, name="dv/v")
+    tp.robust_trend(s, steps=["2013-06-01"], recoveries=[("2013-06-01", "exp")], unit="%")
+
 Periodicities
 -------------
 
@@ -313,6 +338,10 @@ or the share of 95 % intervals containing the truth (nominal 95 %).
    * - ``robust_trend`` (Huber, annual sinusoid and a step)
      - false 4.5 / 3.0 / 5.0 % (4.5 % at φ = 0.95; 1.5 / 1.0 % with 30 % gaps at φ = 0.5 / 0.8)
      - 2 years daily, 200 runs
+   * - ``robust_trend`` with an exp recovery (τ = 150 d searched; step, slope)
+     - coverage of the 95 % intervals at φ = 0.5 / 0.8: τ 93 / 95 %; step and slope
+       96 / 98 % with ``ci_*_tau`` (≈ 80 % with ``ci_lo/ci_hi``, conditional on τ)
+     - 5 years daily, 300 runs
    * - ``change_points`` (≥ 1 false break)
      - 3.8 / 8.0 / 11.8 %
      - 1 year daily, 400 runs
