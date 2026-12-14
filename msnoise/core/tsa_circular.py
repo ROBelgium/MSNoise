@@ -22,7 +22,7 @@ from .tsa import (_DAY_LEVEL, _CONTIGUOUS, _ar1_from_diff, _inflation, _r1, _r1_
                   as_series, groups)
 
 __all__ = ["phasor", "angle", "wrap", "local_index", "circ_stats", "rayleigh", "debias_R",
-           "circ_resample", "circ_tf", "circ_cycle_tf", "circ_cycle_table", "circ_day_hour_matrix",
+           "circ_resample", "circ_rolling", "unwrap", "circ_tf", "circ_cycle_tf", "circ_cycle_table", "circ_day_hour_matrix",
            "watson_williams", "circ_group_test", "circ_compare_periods", "circ_trend",
            "circ_change_points", "circ_lin_corr", "circ_circ_corr", "circ_lagged_corr",
            "circ_periodogram"]
@@ -180,6 +180,45 @@ def circ_resample(s, freq="1D", period=360.0, weights=None, min_count=1) -> pd.D
                             "n_eff": ws.values ** 2 / w2.values}, index=zs.index)
     out.loc[(out["n"] < min_count) | ~(out["w"] > 0), ["mean", "R"]] = np.nan
     return out
+
+
+def circ_rolling(s, window, period=360.0, weights=None, min_count=1, center=True) -> pd.DataFrame:
+    """Rolling weighted phasor mean of *s*: ``mean`` (degrees), ``R``, ``n``.
+    *window*: a number of samples or a time span (``"15D"``, time windows are
+    trailing as in pandas). Windows with fewer than *min_count* angles: NaN."""
+    s = _ser(s)
+    w = _weights(s, weights)
+    z = w.values * _units(s.values, period)
+    re = pd.Series(np.real(z), index=s.index)
+    im = pd.Series(np.imag(z), index=s.index)
+    kw = dict(min_periods=1)
+    if not isinstance(window, str):
+        kw["center"] = center
+    n = s.rolling(window, **kw).count()
+    zs = re.rolling(window, **kw).sum() + 1j * im.rolling(window, **kw).sum()
+    ws = w.rolling(window, **kw).sum()
+    with np.errstate(invalid="ignore", divide="ignore"):
+        out = pd.DataFrame({"mean": angle(zs.values, period), "R": np.abs(zs.values) / ws.values,
+                            "n": n.values}, index=s.index)
+    out.loc[(out["n"] < min_count) | ~(ws.values > 0), ["mean", "R"]] = np.nan
+    return out
+
+
+def unwrap(s, period=360.0, start=None):
+    """Phasor walker: the angles *s* as a continuous track (no wrap), the
+    cumulative sum of the wrapped steps. *start*: value of the first angle
+    (default: as given, in [0, *period*)). NaN are skipped (the step is taken
+    over the gap). For plotting a drifting azimuth and fitting trends; take
+    ``% period`` to go back."""
+    s = _ser(s)
+    v = s.dropna()
+    if v.empty:
+        return s.copy()
+    steps = wrap(np.diff(v.values), period)
+    first = float(v.iloc[0] % period) if start is None else float(start)
+    out = pd.Series(first + np.concatenate([[0.0], np.cumsum(steps)]), index=v.index,
+                    name=s.name)
+    return out.reindex(s.index) if s.index.is_unique else out
 
 
 def circ_tf(df, freq="1D", period=360.0, weights=None, debias=False):
