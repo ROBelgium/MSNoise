@@ -527,6 +527,22 @@ def _rule_spectro(p, names, ctx):
                                  f"df/f will be poorly constrained.",
                                  "Widen the band or the quefrency range.", step,
                                  ("spectro.spectro_qmax",)))
+    if cc is not None:
+        altered = []
+        if str(_s(cc, "whitening", "A")).strip().upper() != "N":
+            altered.append(f"whitening={_s(cc, 'whitening', 'A')} (inter-station and "
+                           f"cross-component CCFs)")
+        if str(_s(cc, "cc_type_single_station_AC", "PCC")).strip().upper() == "PCC":
+            altered.append("PCC autocorrelations")
+        if altered:
+            out.append(Issue("info", "spectro.amplitudes",
+                             "Spectroscopy reads the amplitude spectrum of the stacks; "
+                             + " and ".join(altered) + " reshape it (the stacked amplitude "
+                             "then reflects phase coherence, not power). Not validated: "
+                             "compare df/f with stretching or wavelet dv/v.",
+                             "For autocorrelations: cc_type_single_station_AC=CC, no "
+                             "temporal normalisation.", step,
+                             ("cc.whitening", "cc.cc_type_single_station_AC")))
     mx = _f(s, "spectro_max")
     if mx is not None and not (0 < mx <= 0.2):
         out.append(Issue("warning", "spectro.max", f"spectro_max {mx:g} (fraction): typical "

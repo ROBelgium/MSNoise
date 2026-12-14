@@ -10,6 +10,109 @@ moves the spectral fluctuations made by scattering by df/f = dv/v. No lag
 window: the whole CCF (or ±:confval:`spectro.spectro_maxlag`) gives the
 spectrum.
 
+What it is
+----------
+
+A record of a scattering medium contains many echoes. In the frequency
+domain, echoes arriving with delays around :math:`\tau` make the amplitude
+spectrum oscillate, with peaks every :math:`1/\tau` Hz: the longer the coda,
+the finer the wiggles. These wiggles belong to the medium, not to the source:
+moving or changing the source changes which echoes are strong, but not where
+the wiggles sit. When the velocity increases by dv/v, all delays shrink by
+dv/v and every wiggle moves up in frequency by df/f = dv/v
+(:footcite:t:`SensSchoenfelder2026`, eqs 1, 10–11). It is the stretching
+method, done on the spectrum instead of the coda.
+
+The source spectrum is smooth (it varies over hertz, the medium over
+fractions of a hertz). A high-pass filter **along the frequency axis** keeps
+the fast wiggles and removes the source shape. The paper describes it as
+oscillations per hertz (1–5 Hz⁻¹ at Kilauea, 1–12 Hz⁻¹ at Atacama and
+Nepal); MSNoise calls this axis *quefrency*, in seconds (the term of
+cepstral analysis): a fluctuation with quefrency :math:`q` comes from echoes
+at about :math:`q` s.
+
+What the paper claims
+---------------------
+
+- Velocity changes can be read **directly from the noise spectra**,
+  without computing correlation functions (single records, no
+  interferometry; eqs 14–15 relate the stretched spectra of single records
+  to the stretched interferometric spectra).
+- The estimate is **not biased by changes of the source spectrum**, because
+  the fluctuations are normalised by the geometric mean of the smooth parts
+  of the current and reference spectra (eqs 12–13).
+- The fluctuations are **stable when the source moves**: a new source
+  position shifts the echoes in time (and decorrelates time-domain
+  signals) but leaves the spacing of the spectral fluctuations, ~ 1/τ,
+  unchanged. Monitoring may therefore depend less on the source
+  distribution than time-domain correlations.
+- Cheaper storage and computation (spectra only), suited to edge computing
+  and fibre-optic data.
+- Examples: Kilauea (WRM) > 1 % compression in January 2025 between
+  eruptions, a ~1 % drop after a M\ :sub:`L` 2.8, a sharp drop and
+  recovery within hours after the 2013 M\ :sub:`w` 8.3 Okhotsk earthquake;
+  Atacama (PATCX) 0.4 % coseismic drop for a M\ :sub:`w` 6.2 at 150 km;
+  Nepal (NEP10) seasonal changes of several percent, as found before with
+  correlations.
+
+Limitations stated in the paper
+-------------------------------
+
+- **Separation of source and medium** needs a source shorter than the Green's
+  function: "narrow-band resonant sources or unstructured, homogeneous
+  propagation media impede the clear separation". Tremor with spectral
+  lines, or a weakly scattering medium, breaks it.
+- **Outside volcanoes** the method meets the same difficulties as
+  interferometry: weak scattering and low frequencies need longer averaging,
+  hence lower time resolution.
+- **Spatially varying changes** are harder; then the source-averaged
+  cross-spectrum should be used.
+- The fluctuating part is not exactly the amplitude spectrum of the Green's
+  function (it can be negative); the paper argues this does not matter for
+  measuring changes.
+- Open: spatial sensitivity (only discussed by analogy with coda waves),
+  temporal resolution, dependence on source location, and an exact
+  comparison with time-domain results. The conclusion calls them "initial
+  thoughts".
+- The paper gives no error estimate and no bias figure.
+
+In MSNoise: differences from the paper
+--------------------------------------
+
+- MSNoise applies the method to the amplitude spectrum of the **stacked
+  correlations** (autocorrelations and cross-component correlations of one
+  station, or cross-correlations), not to the spectra of single noise
+  records. For an autocorrelation this is the power spectrum of the record,
+  averaged over the stack: the paper's case. For cross-correlations it is
+  the extension allowed by its eqs 14–15. It needs the CCF steps, but
+  reuses the stacks and the dv/v aggregation.
+- The method reads **amplitude spectra**: processing that reshapes them
+  matters. Whitening (``cc.whitening`` A or C: inter-station and
+  cross-component CCFs) and PCC autocorrelations (the default
+  ``cc.cc_type_single_station_AC``) set every window's spectrum to unit
+  amplitude, so the stacked amplitude spectrum measures how coherent the
+  phases are, not power. Fluctuations may survive, but this case is not
+  covered by the paper and not validated here (``msnoise config check``
+  says so). Closest to the paper: autocorrelations with ``CC``, no
+  whitening, no temporal normalisation.
+- The error estimate (below) is ours, adapted from the time-delay case.
+
+Checked here
+------------
+
+- **Synthetic spectra**: a strong change of the source spectrum biases plain
+  stretching of the whole spectrum by 20–100 %; the normalised fluctuations
+  keep the bias at 2–10 % (``tests/test_spectro.py``). The reported error is
+  0.6–1.0 times the scatter, with independent multiplicative noise only.
+- **Not checked yet**: the error on real stacks (noise correlated along
+  frequency, and consecutive moving stacks sharing data).
+- **Poás (CRPO, 0.7–3 Hz, 10-day stacks, whitened cross-component
+  CCFs)**: df/f follows the timing of the coda dv/v (wavelet method), but
+  with a slope of about 2–2.7 (df/f vs dv/v, quefrency bands from 2 to
+  15 s). This factor is not explained: whitening, a non-uniform velocity
+  change sampled differently by the two methods, or a bias of one of them
+  are possible. Compare both before interpreting amplitudes.
+
 Opt-in (``msnoise config create-set spectro`` and ``spectro_dvv``), next to
 :mod:`stretching <msnoise.s10_stretching>`; same outputs, so the
 :ref:`aggregate step <step_dvv>`, ``get_dvv`` and the dv/v plots work as for
@@ -98,8 +201,9 @@ bias to 2–10 % (``tests/test_spectro.py``).
 
 **Choice of** :math:`q`. Too low (< 1 s for 0.7–3 Hz) and the fluctuations
 are the source shape; :math:`q_\text{max}` above :confval:`cc.maxlag` has no
-data. At Poás (CRPO, 0.7–3 Hz), 1–12 s and 5–15 s gave the best agreement
-with the coda dv/v.
+data (no echoes there). The paper used 1–5 s (Kilauea) and 1–12 s
+(Atacama, Nepal). Wider bands give more independent values (smaller error)
+but mix early and late coda, which do not sample the same depths.
 
 .. footbibliography::
 """
