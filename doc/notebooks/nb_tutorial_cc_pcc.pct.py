@@ -110,7 +110,8 @@ for i, (name, y) in enumerate((("band-passed record", x),
     ax[i, 1].set(xlim=(0, 8), ylim=(1e-4, 1.5))
 ax[-1, 0].set_xlabel("time (s), around the start of the earthquake")
 ax[-1, 1].set_xlabel("frequency (Hz)")
-fig.tight_layout(); plt.show()
+fig.tight_layout()
+plt.show()
 
 # %% [markdown]
 r"""
@@ -158,7 +159,8 @@ for a_, (name, c) in zip(ax, res.items()):
     a_.axvline(lag_eq, color="tab:red", ls="--", lw=1)
     a_.set_title(name, loc="left", fontsize=9)
 ax[-1].set_xlabel("lag (s); blue: the noise (+7 s), red: the earthquake (−3 s)")
-fig.tight_layout(); plt.show()
+fig.tight_layout()
+plt.show()
 
 # %% [markdown]
 r"""
@@ -187,9 +189,12 @@ for i, (name, v) in enumerate(W.items()):
     ax.plot(taxis, s / np.abs(s).max() + 2.2 * i, lw=0.8, label=name)
     ip, iq = np.argmin(np.abs(taxis - lag_true)), np.argmin(np.abs(taxis - lag_eq))
     print(f"{name:18s} peak at +7 s / peak at −3 s: {abs(s[ip]) / abs(s[iq]):5.1f}")
-ax.axvline(lag_true, color="tab:blue", ls="--", lw=1); ax.axvline(lag_eq, color="tab:red", ls="--", lw=1)
+ax.axvline(lag_true, color="tab:blue", ls="--", lw=1)
+ax.axvline(lag_eq, color="tab:red", ls="--", lw=1)
 ax.set(yticks=[], xlabel="lag (s)", title="stack of 48 windows, 5 with an earthquake")
-ax.legend(fontsize=8, loc="upper left"); fig.tight_layout(); plt.show()
+ax.legend(fontsize=8, loc="upper left")
+fig.tight_layout()
+plt.show()
 
 # %% [markdown]
 r"""
@@ -269,7 +274,8 @@ for a_, (n_, name) in zip(ax, labels.items()):
             col = "0.4" if pre[j] else ("tab:red" if post[j] else "tab:orange")
             a_.plot(lags, xx / np.abs(xx).max() + 1.2 * j, lw=0.5, color=col)
     a_.set(xlim=(-60, 60), yticks=[], xlabel="lag (s)", title=name)
-fig.tight_layout(); plt.show()
+fig.tight_layout()
+plt.show()
 
 # %% [markdown]
 r"""

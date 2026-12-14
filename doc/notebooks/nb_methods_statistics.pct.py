@@ -137,12 +137,14 @@ tt = np.linspace(-START - pd_.dtt_width, START + pd_.dtt_width, 2)
 for (f, d), c in zip(fits.items(), ("tab:orange", "tab:blue")):
     ax[0].plot(tt, d["m"][0] * tt + d["a"][0], color=c,
                label=f"{'least squares' if f == 'ls' else 'Huber'}: dv/v {-d['m'][0] * 100:+.2f} %")
-ax[0].set(xlabel="lag (s)", ylabel="delay (s)"); ax[0].legend(fontsize=8)
+ax[0].set(xlabel="lag (s)", ylabel="delay (s)")
+ax[0].legend(fontsize=8)
 u = np.linspace(-5, 5, 400)
 ax[1].plot(u, np.minimum(1, 1.345 / np.abs(u)), color="tab:blue")
 ax[1].axvspan(-1.345, 1.345, color="tab:blue", alpha=0.08)
 ax[1].set(xlabel="residual / s", ylabel="Huber weight factor", ylim=(0, 1.05))
-fig.tight_layout(); plt.show()
+fig.tight_layout()
+plt.show()
 
 # %% [markdown]
 r"""
@@ -174,11 +176,15 @@ ax[0].plot(tl, m_line * tl, color="tab:orange", label=f"straight line: {-m_line 
 for k in (-1, 0, 1):
     ax[0].plot(tl, m_ph * tl + k / f0, color="tab:blue", lw=1,
                label=f"phasor: {-m_ph * 100:+.2f} %" if k == 0 else None)
-ax[0].set(xlabel="lag (s)", ylabel="delay (s)", ylim=(-0.7, 0.7)); ax[0].legend(fontsize=8)
+ax[0].set(xlabel="lag (s)", ylabel="delay (s)", ylim=(-0.7, 0.7))
+ax[0].legend(fontsize=8)
 ax[1].plot(-mm * 100, J / J.max(), color="tab:blue")
 ax[1].axvline(-m_true * 100, color="k", ls=":", label="truth")
-ax[1].set(xlabel="trial dv/v (%)", ylabel="J(m) / max"); ax[1].legend(fontsize=8); ax[1].xaxis.set_minor_formatter(NullFormatter())
-fig.tight_layout(); plt.show()
+ax[1].set(xlabel="trial dv/v (%)", ylabel="J(m) / max")
+ax[1].legend(fontsize=8)
+ax[1].xaxis.set_minor_formatter(NullFormatter())
+fig.tight_layout()
+plt.show()
 
 # %% [markdown]
 r"""
@@ -204,8 +210,10 @@ for snr in SNRS:
     s = np.array([stretching_one(c) for c in curs])
     wv = [wct_one(c, pmax=0) for c in curs[:NWCT]]
     i = np.argmin(np.abs(wv[0][2] - 0.5))           # one frequency, 0.5 Hz
-    wd = np.array([x[0][i] for x in wv]); we = np.array([x[1][i] for x in wv])
-    rms = lambda e: np.sqrt(np.nanmean(np.asarray(e) ** 2))
+    wd = np.array([x[0][i] for x in wv])
+    we = np.array([x[1][i] for x in wv])
+    def rms(e):
+        return np.sqrt(np.nanmean(np.asarray(e) ** 2))
     rows.append((snr,
                  rms(d["em"]) / np.nanstd(d["m"]),
                  rms(s[:, 1]) / np.nanstd(s[:, 0]),
@@ -222,11 +230,14 @@ for j, (lab, c) in enumerate((("MWCS", "tab:blue"), ("stretching", "tab:green"),
                               ("WCT, 0.5 Hz", "tab:purple")), 1):
     ax.plot(r[:, 0], r[:, j], "o-", color=c, label=lab)
     ax.plot(r[:, 0], r[:, j + 3], "--", color=c, lw=0.8)
-ax.axhline(1, color="k", lw=0.8); ax.axhspan(0.8, 1.25, color="0.85", alpha=0.5)
+ax.axhline(1, color="k", lw=0.8)
+ax.axhspan(0.8, 1.25, color="0.85", alpha=0.5)
 ax.set(xscale="log", xticks=SNRS, xticklabels=SNRS, xlabel="SNR in the lag window",
-       ylabel="reported / actual error", ylim=(0, 2)); ax.legend(fontsize=8)
+       ylabel="reported / actual error", ylim=(0, 2))
+ax.legend(fontsize=8)
 ax.xaxis.set_minor_formatter(NullFormatter())
-fig.tight_layout(); plt.show()
+fig.tight_layout()
+plt.show()
 
 # %% [markdown]
 r"""
@@ -268,5 +279,7 @@ ax[1].plot(k_[:, 0], k_[:, 1] * 100, "o-", color="tab:blue", label="MWCS, signal
 ax[1].axhline(5, color="k", ls=":", label="pure noise (expected 5 %)")
 ax[1].set(xscale="log", xlabel="SNR in the lag window", ylabel="days kept (%)",
           xticks=[0.25, 0.5, 1, 2], xticklabels=["0.25", "0.5", "1", "2"], ylim=(0, 105))
-ax[1].legend(fontsize=8); ax[1].xaxis.set_minor_formatter(NullFormatter())
-fig.tight_layout(); plt.show()
+ax[1].legend(fontsize=8)
+ax[1].xaxis.set_minor_formatter(NullFormatter())
+fig.tight_layout()
+plt.show()

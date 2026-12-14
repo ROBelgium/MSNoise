@@ -18,10 +18,14 @@ linear axis) or :mod:`msnoise.core.tsa_circular` (angles:
 """
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
 import pandas as pd
 
 __all__ = ["local_maxima", "track_peak"]
+
+_BLOCK = 4096           # rows per block in track_peak
 
 
 def _table(data, dim):
@@ -63,53 +67,78 @@ def _dist(a, b, period):
 
 
 def _vertex(u, v):
-    """Vertex of the parabola through 3 points (u, v), u not evenly spaced."""
-    (u0, u1, u2), (v0, v1, v2) = u, v
-    den = (u0 - u1) * (u0 - u2) * (u1 - u2)
-    a = (u2 * (v1 - v0) + u1 * (v0 - v2) + u0 * (v2 - v1)) / den
-    b = (u2 ** 2 * (v0 - v1) + u1 ** 2 * (v2 - v0) + u0 ** 2 * (v1 - v2)) / den
-    if not a < 0:
-        return u1, v1
-    c = v1 - a * u1 ** 2 - b * u1
-    uc = min(max(-b / (2 * a), min(u0, u2)), max(u0, u2))
-    return uc, a * uc ** 2 + b * uc + c
+    """Vertex of the parabolas through 3 points each: *u*, *v* ``(m, 3)``,
+    *u* not evenly spaced. Returns ``(uc, vc)``: the middle point where the
+    parabola is not concave; the vertex is kept between the outer points."""
+    u0, u1, u2 = u.T
+    v0, v1, v2 = v.T
+    with np.errstate(divide="ignore", invalid="ignore"):
+        den = (u0 - u1) * (u0 - u2) * (u1 - u2)
+        a = (u2 * (v1 - v0) + u1 * (v0 - v2) + u0 * (v2 - v1)) / den
+        b = (u2 ** 2 * (v0 - v1) + u1 ** 2 * (v2 - v0) + u0 ** 2 * (v1 - v2)) / den
+        c = v1 - a * u1 ** 2 - b * u1
+        uc = np.clip(-b / (2 * a), np.minimum(u0, u2), np.maximum(u0, u2))
+        vc = a * uc ** 2 + b * uc + c
+    concave = a < 0
+    return np.where(concave, uc, u1), np.where(concave, vc, v1)
+
+
+def _maxima(A, x, inb, period, log):
+    """Local maxima of every row of *A* (rows × axis) where *inb*:
+    ``(rows, idx, positions, amplitudes)``, flat arrays in row order."""
+    A = np.asarray(A, float)
+    if period:
+        prev, nxt = np.roll(A, 1, axis=1), np.roll(A, -1, axis=1)
+    else:
+        pad = np.full((len(A), 1), np.nan)
+        prev, nxt = np.hstack([pad, A[:, :-1]]), np.hstack([A[:, 1:], pad])
+    with np.errstate(invalid="ignore"):
+        is_max = (A >= prev) & (A > nxt) & inb[None, :]
+    is_max &= np.isfinite(A) & np.isfinite(prev) & np.isfinite(nxt)
+    rows, idx = np.nonzero(is_max)
+    n = A.shape[1]
+    u = _coord(x, log)
+    j = np.stack([(idx - 1) % n, idx, (idx + 1) % n], axis=1)       # (m, 3) neighbours
+    uu = u[j]
+    if period:                                                       # unwrap around the max
+        uu = u[idx][:, None] + ((uu - u[idx][:, None] + period / 2) % period - period / 2)
+    vv = A[rows[:, None], j]
+    finite = np.where(np.isfinite(A), A, np.inf)
+    positive = (finite.min(axis=1) > 0)[rows]                        # log fit on > 0 curves
+    with np.errstate(divide="ignore", invalid="ignore"):
+        vv = np.where(positive[:, None], np.log(vv), vv)
+    uc, vc = _vertex(uu, vv)
+    if period:
+        uc = uc % period
+    pos = 2 ** uc if log else uc
+    amp = np.where(positive, np.exp(vc), vc)
+    return rows, idx, pos, amp
 
 
 def local_maxima(y, x, band=None, period=None, log=False):
     """Local maxima of the curve *y*(*x*) inside *band* (all the axis if None):
-    ``(positions, amplitudes, indices)``, refined by a parabola. A maximum
-    needs a lower neighbour on each side (the axis wraps if *period*); NaN
-    samples are never maxima."""
+    ``(positions, amplitudes, indices)``, refined by a parabola through the
+    maximum and its two neighbours (on ln *y* for positive curves; in log2 *x*
+    if *log*). A maximum needs a lower neighbour on each side (the axis wraps
+    if *period*); NaN samples are never maxima."""
     x = np.asarray(x, float)
-    y = np.asarray(y, float)
-    n = len(y)
-    idx = np.arange(n)
-    if period:
-        prev, nxt = np.roll(y, 1), np.roll(y, -1)
-    else:
-        prev, nxt = np.r_[np.nan, y[:-1]], np.r_[y[1:], np.nan]
-    with np.errstate(invalid="ignore"):
-        is_max = (y >= prev) & (y > nxt)
-    if band is not None:
-        is_max &= _in_band(x, band, period)
-    is_max &= np.isfinite(y) & np.isfinite(prev) & np.isfinite(nxt)
-    pos_ = []
-    amp_ = []
-    u = _coord(x, log)
-    positive = bool(np.all(y[np.isfinite(y)] > 0))
-    for i in idx[is_max]:
-        j = [(i - 1) % n, i, (i + 1) % n]
-        uu = u[j]
-        if period:
-            uu = np.array([u[i] + ((u[j[0]] - u[i] + period / 2) % period - period / 2), u[i],
-                           u[i] + ((u[j[2]] - u[i] + period / 2) % period - period / 2)])
-        vv = np.log(y[j]) if positive else y[j]
-        uc, vc = _vertex(uu, vv)
-        if period:
-            uc %= period
-        pos_.append(2 ** uc if log else uc)
-        amp_.append(np.exp(vc) if positive else vc)
-    return np.array(pos_, float), np.array(amp_, float), idx[is_max]
+    inb = np.ones(len(x), bool) if band is None else _in_band(x, band, period)
+    _, idx, pos, amp = _maxima(np.atleast_2d(y), x, inb, period, log)
+    return pos, amp, idx
+
+
+def _contrast(A, inb, rows, amp):
+    """Contrast of each maximum against its row: ln(amp / median) for
+    positive curves, else (amp − median) / (1.4826 MAD)."""
+    B = np.where(inb[None, :] & np.isfinite(A), A, np.nan)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)               # all-NaN rows
+        med = np.nanmedian(B, axis=1)
+        mad = 1.4826 * np.nanmedian(np.abs(B - med[:, None]), axis=1)
+        positive = np.nanmin(np.where(np.isnan(B), np.inf, B), axis=1) > 0
+    m, s, pz = med[rows], mad[rows], positive[rows] & (amp > 0)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return np.where(pz, np.log(amp / m), (amp - m) / np.where(s > 0, s, 1.0))
 
 
 def track_peak(data, band, dim=None, period=None, log=False, max_jump=None, penalty=1.0):
@@ -146,18 +175,13 @@ def track_peak(data, band, dim=None, period=None, log=False, max_jump=None, pena
     if not inb.any():
         raise ValueError(f"band {band} contains no axis value ({x.min():g}–{x.max():g})")
     cand = []
-    for y in A:
-        pos, amp, _ = local_maxima(y, x, band, period, log)
-        yb = y[inb & np.isfinite(y)]
-        if len(pos) == 0 or len(yb) == 0:
-            cand.append(None)
-            continue
-        if np.all(yb > 0) and np.all(amp > 0):
-            con = np.log(amp / np.median(yb))
-        else:
-            mad = 1.4826 * np.median(np.abs(yb - np.median(yb)))
-            con = (amp - np.median(yb)) / (mad if mad > 0 else 1.0)
-        cand.append((pos, amp, con))
+    for start in range(0, len(A), _BLOCK):          # blocks of rows: bounded memory
+        blk = np.asarray(A[start:start + _BLOCK], float)
+        rows, _, pos, amp = _maxima(blk, x, inb, period, log)
+        con = _contrast(blk, inb, rows, amp)
+        cuts = np.searchsorted(rows, np.arange(1, len(blk)))       # rows are sorted
+        for p_, a_, c_ in zip(np.split(pos, cuts), np.split(amp, cuts), np.split(con, cuts)):
+            cand.append((p_, a_, c_) if len(p_) else None)
 
     n = len(times)
     pick = np.full(n, -1)
@@ -184,12 +208,15 @@ def track_peak(data, band, dim=None, period=None, log=False, max_jump=None, pena
             d = _dist(_coord(cand[b][0][pick[b]], log), _coord(cand[a][0][pick[a]], log),
                       period)
             jump[b] = d > max_jump
-    out = pd.DataFrame({"peak": np.nan, "amp": np.nan, "contrast": np.nan, "jump": jump,
-                        "n_maxima": 0}, index=times)
+    peak = np.full(n, np.nan)
+    amp_out = np.full(n, np.nan)
+    con_out = np.full(n, np.nan)
+    n_max = np.zeros(n, int)
+    for i in valid:                    # plain arrays: filling a DataFrame row by row is slow
+        p_i, a_i, c_i = cand[i]
+        peak[i], amp_out[i], con_out[i] = p_i[pick[i]], a_i[pick[i]], c_i[pick[i]]
+        n_max[i] = len(p_i)
+    out = pd.DataFrame({"peak": peak, "amp": amp_out, "contrast": con_out, "jump": jump,
+                        "n_maxima": n_max}, index=times)
     out.index.name = "times"
-    for i in valid:
-        pos, amp, con = cand[i]
-        k = pick[i]
-        out.iloc[i, :3] = pos[k], amp[k], con[k]
-        out.iloc[i, 4] = len(pos)
     return out

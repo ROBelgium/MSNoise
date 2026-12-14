@@ -112,11 +112,24 @@ r"""
 ## Gather the PSDs
 
 `get_hvsr(station, method="psd")` of a `psd` result gives the H/V of every
-PSD window (`freq=None`): the three components on common windows, dB
-converted to power before the ratio. `gather` below reads the powers
-themselves (`get_psd`: one Dataset per day, dimensions `times` and
-`periods`; unit in the `psd_unit` attribute), for the sensitivity
-correction and the relative levels.
+PSD window (`freq=None`). Under the hood:
+
+1. `get_psd` for the Z, E and N channels: one Dataset per day, dimensions
+   `times` (the windows) and `periods`; the unit is in the `psd_unit`
+   attribute;
+2. keep the windows present on the three channels;
+3. dB → power, $P = 10^{\mathrm{dB}/10}$;
+4. $H/V = \sqrt{(P_E + P_N) / P_Z}$ per window and period (shown against
+   frequency, 1/period).
+
+`gather` below does steps 1–3 by hand: the sensitivity correction and the
+relative levels need the powers themselves, not only their ratio.
+
+Three days fit in memory easily. Over years, keeping every window of three
+channels takes gigabytes (about 2.4 GB for one station and two years of
+600-s windows): reduce day by day instead, e.g. `get_hvsr(freq="1D")`
+(one curve per day, a few tens of MB); see "Large datasets" in the
+results guide.
 """
 
 # %%
@@ -235,9 +248,23 @@ r"""
 ## H/V against time
 
 One ratio per window gives a time-frequency map. Its peak against time:
-`track_peak` (:mod:`msnoise.core.peaks`) follows the local maximum between
-0.5 and 5 Hz from window to window (steps over 0.3 octave penalised), where
-the plain maximum of each window jumps between peaks. During the tremor (evening of June 20 to the
+the plain maximum of each window jumps between peaks of similar height.
+`track_peak` (:mod:`msnoise.core.peaks`) follows one peak instead:
+
+1. in each window, find the local maxima of H/V between 0.5 and 5 Hz (a
+   value higher than its two neighbours), refined by a parabola through the
+   maximum and its neighbours (on ln H/V, in log frequency);
+2. score each maximum by its contrast, ln(H/V at the peak / median H/V in
+   the band);
+3. choose one maximum per window so that the sum of the contrasts minus a
+   penalty on the steps is largest: penalty $(d/0.3)^2$ for a step of $d$
+   octaves, and a fixed 2 beyond 0.3 octave (flagged `jump`). The best path
+   over all windows is found exactly by dynamic programming (Viterbi):
+   for each window and candidate, keep the best score of a path ending
+   there and where it came from, then walk back from the end.
+
+A strong but isolated maximum does not pull the track away, but a peak that
+really moves is followed. During the tremor (evening of June 20 to the
 afternoon of June 21) a strong localised source dominates: the wavefield is
 not diffuse, and H/V there says more about the source than about the site.
 With weeks of data, such windows are removed before taking the median (e.g.
