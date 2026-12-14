@@ -5,13 +5,16 @@ MSNoise
 MSNoise takes a seismic archive and returns dv/v time series: it computes
 cross-correlations, stacks them, builds references and measures the
 velocity changes with three methods (MWCS, stretching, wavelet coherence).
-It also computes PSDs and noise levels from the same archive.
+From the same archive it also computes single-station noise statistics
+(``msnoise stats``): PSDs and noise levels, band envelopes (RSAM, DSAR, SARA)
+and noise classes.
 
 .. graphviz::
    :align: center
    :alt: The MSNoise workflow: archive, preprocessing, cross-correlation,
          stacks and reference, then MWCS, stretching or wavelet coherence
-         to dv/v; and PSD to RMS noise levels. Click a box to open its page.
+         to dv/v; and the single-station statistics: PSD to RMS noise levels,
+         amplitude (envelopes, noise classes). Click a box to open its page.
 
    digraph workflow {
      rankdir=LR; bgcolor="transparent"; nodesep=0.25; ranksep=0.35;
@@ -26,8 +29,13 @@ It also computes PSDs and noise levels from the same archive.
      str  [label="Stretching", URL="workflow_dvv/011_compute_stretching.html"];
      wct  [label="Wavelet\ncoherence", URL="workflow_dvv/010_compute_wct.html"];
      dvv  [label="dv/v", fillcolor="#24467f", fontcolor="white", URL="workflow_dvv/009_compute_dvv.html"];
-     psd  [label="PSD → RMS", URL="workflow_psd/0000_intro.html"];
-     amp  [label="Envelopes,\namplitude classes", URL="workflow_psd/020_compute_amplitude.html"];
+     subgraph cluster_stats {
+       label="single-station statistics (msnoise stats)"; labeljust="l";
+       fontname="Helvetica"; fontsize=10; fontcolor="#4a7ab5";
+       style="rounded,dashed"; color="#4a7ab5"; URL="workflow_psd/0000_intro.html";
+       psd  [label="PSD → RMS\nnoise levels", URL="workflow_psd/009_compute_psd.html"];
+       amp  [label="Amplitude: RSAM, DSAR,\nSARA, noise classes", URL="workflow_psd/020_compute_amplitude.html"];
+     }
      archive -> pre -> cc -> stk;
      stk -> mwcs -> dvv; stk -> str -> dvv; stk -> wct -> dvv;
      archive -> psd; archive -> amp;

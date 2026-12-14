@@ -140,11 +140,14 @@
 MSNoise takes a seismic archive and returns dv/v time series: it computes
 cross-correlations, stacks them, builds references and measures the
 velocity changes with three methods (MWCS, stretching, wavelet coherence).
-It also computes PSDs and noise levels from the same archive.</p>
-<div align="center" class="align-center"><div class="graphviz"><object data="_images/graphviz-2df3d4d94c6d639494f4f8e115b7b3576dc9a24f.svg" type="image/svg+xml" class="graphviz">
+From the same archive it also computes single-station noise statistics
+(<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">stats</span></code>): PSDs and noise levels, band envelopes (RSAM, DSAR, SARA)
+and noise classes.</p>
+<div align="center" class="align-center"><div class="graphviz"><object data="_images/graphviz-0a3213632877a337ac7ba178a8994d8722de3b60.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">The MSNoise workflow: archive, preprocessing, cross-correlation,
 stacks and reference, then MWCS, stretching or wavelet coherence
-to dv/v; and PSD to RMS noise levels. Click a box to open its page.</p></object></div>
+to dv/v; and the single-station statistics: PSD to RMS noise levels,
+amplitude (envelopes, noise classes). Click a box to open its page.</p></object></div>
 </div>
 <section id="start-here">
 <h2>Start here<a class="headerlink" href="#start-here" title="Link to this heading"></a></h2>
@@ -226,7 +229,7 @@ example notebooks.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-13 23:48.
+      <span class="lastupdated">Last updated on 2026-12-14 00:51.
       </span></p>
   </div>
 

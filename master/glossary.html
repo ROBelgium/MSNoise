@@ -168,6 +168,10 @@ preprocessing reads through it.</p>
 <dt id="term-data-source">data source<a class="headerlink" href="#term-data-source" title="Link to this term"></a></dt><dd><p>Where waveforms are read: a local archive (SDS, …) or an FDSN / EIDA
 service (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">datasource</span></code>).</p>
 </dd>
+<dt id="term-DSAR">DSAR<a class="headerlink" href="#term-DSAR" title="Link to this term"></a></dt><dd><p>Displacement seismic amplitude ratio (Caudron et al. 2019): low band
+(4.5–8 Hz) over high band (8–16 Hz) at one station
+(<a class="reference internal" href="results.html#msnoise.results.MSNoiseResult.get_dsar" title="msnoise.results.MSNoiseResult.get_dsar"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_dsar()</span></code></a>).</p>
+</dd>
 <dt id="term-dt-t">dt/t<a class="headerlink" href="#term-dt-t" title="Link to this term"></a></dt><dd><p>Delay divided by lag time, <span class="math notranslate nohighlight">\(-dv/v\)</span>; the slope fitted by
 <a class="reference internal" href="workflow_dvv/008_compute_dtt.html#module-msnoise.s06_compute_mwcs_dtt" title="msnoise.s06_compute_mwcs_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s06_compute_mwcs_dtt</span></code></a> and <a class="reference internal" href="workflow_dvv/010b_compute_wct_dtt.html#module-msnoise.s09_compute_wct_dtt" title="msnoise.s09_compute_wct_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s09_compute_wct_dtt</span></code></a>.</p>
 </dd>
@@ -206,6 +210,11 @@ lags: waves from station 1 to station 2.</p>
 <a class="reference internal" href="#term-REF"><span class="xref std std-term">REF</span></a> in sliding lag windows, from the cross-spectrum phase
 (<a class="reference internal" href="workflow_dvv/007_compute_mwcs.html#module-msnoise.s05_compute_mwcs" title="msnoise.s05_compute_mwcs"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s05_compute_mwcs</span></code></a>).</p>
 </dd>
+<dt id="term-noise-class">noise class<a class="headerlink" href="#term-noise-class" title="Link to this term"></a></dt><dd><p>Character of the amplitude distribution of a window (Groos &amp; Ritter
+2009): Gaussian (NC1, NC2), positive kurtosis or transients (NC3, NC4),
+negative kurtosis (NC5), asymmetric (NC6), corrupt (NC10–NC13)
+(<a class="reference internal" href="workflow_psd/020_compute_amplitude.html#step-amplitude"><span class="std std-ref">Amplitude: envelopes and noise classes per station</span></a>).</p>
+</dd>
 <dt id="term-pair-type">pair type<a class="headerlink" href="#term-pair-type" title="Link to this term"></a></dt><dd><p><code class="docutils literal notranslate"><span class="pre">CC</span></code>: two stations (inter-station); <code class="docutils literal notranslate"><span class="pre">SC</span></code>: two components of one
 station (single-station cross-component); <code class="docutils literal notranslate"><span class="pre">AC</span></code>: a component with itself
 (autocorrelation). Set per <a class="reference internal" href="#term-filter"><span class="xref std std-term">filter</span></a> (<code class="docutils literal notranslate"><span class="pre">filter.CC</span></code>, <code class="docutils literal notranslate"><span class="pre">SC</span></code>,
@@ -224,6 +233,14 @@ spectrum per window, per station and channel (<a class="reference internal" href
 <dt id="term-rolling-reference">rolling reference<a class="headerlink" href="#term-rolling-reference" title="Link to this term"></a></dt><dd><p>Each stack is compared with the mean of earlier stacks (negative
 <code class="docutils literal notranslate"><span class="pre">ref_begin</span></code>/<code class="docutils literal notranslate"><span class="pre">ref_end</span></code>). The measurements are relative changes; the
 aggregate step reconstructs dv/v (<a class="reference internal" href="workflow_dvv/012_rolling_reference.html#rolling-reference"><span class="std std-ref">Rolling references: from relative measurements to dv/v</span></a>).</p>
+</dd>
+<dt id="term-RSAM">RSAM<a class="headerlink" href="#term-RSAM" title="Link to this term"></a></dt><dt id="term-SSAM">SSAM<a class="headerlink" href="#term-SSAM" title="Link to this term"></a></dt><dd><p>Real-time seismic amplitude (Endo &amp; Murray 1991): the mean amplitude of
+the signal over minutes, in one band (RSAM) or several (SSAM); from the
+band envelopes of the amplitude step (<a class="reference internal" href="workflow_psd/020_compute_amplitude.html#step-amplitude"><span class="std std-ref">Amplitude: envelopes and noise classes per station</span></a>).</p>
+</dd>
+<dt id="term-SARA">SARA<a class="headerlink" href="#term-SARA" title="Link to this term"></a></dt><dd><p>Seismic amplitude ratio analysis (Taisne et al. 2011): the ratio of one
+band at two stations; it follows a moving source
+(<a class="reference internal" href="results.html#msnoise.results.MSNoiseResult.get_sara_ratio" title="msnoise.results.MSNoiseResult.get_sara_ratio"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_sara_ratio()</span></code></a>).</p>
 </dd>
 <dt id="term-SC">SC<a class="headerlink" href="#term-SC" title="Link to this term"></a></dt><dd><p>Single-station cross-component correlation: see <a class="reference internal" href="#term-pair-type"><span class="xref std std-term">pair type</span></a>.</p>
 </dd>
@@ -261,7 +278,7 @@ dv/v (<code class="docutils literal notranslate"><span class="pre">mwcs_whiten</
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-13 23:48.
+      <span class="lastupdated">Last updated on 2026-12-14 00:51.
       </span></p>
   </div>
 

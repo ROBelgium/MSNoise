@@ -1747,7 +1747,7 @@ Configuration set category: ``amplitude``
 
    bool · default ``Y`` · one of ``Y/N`` · essential
 
-   Y: band envelopes (|analytic signal| of the band-passed data, averaged in blocks of 1/amp_envelope_rate s): RSAM, SSAM, DSAR and SARA are computed from them.
+   Y: band envelopes (modulus of the analytic signal of the band-passed data, aggregated in blocks of 1/amp_envelope_rate s): RSAM, SSAM, DSAR and SARA are computed from them.
 
 .. _param-amplitude-amp_envelope_bands:
 

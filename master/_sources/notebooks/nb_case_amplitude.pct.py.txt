@@ -155,7 +155,9 @@ for ax in fig.axes:
     for t in EVENTS.values():
         ax.axvline(pd.Timestamp(t), color="tab:red", lw=0.8, alpha=0.7)
 plt.show()
-print(r.get_noise_class_counts(A).round(2).to_string())
+frac = r.get_noise_class_counts(A)
+frac.columns = [c.split()[0] for c in frac.columns]     # NC1, NC2, …
+frac.round(2)
 
 # %% [markdown]
 r"""

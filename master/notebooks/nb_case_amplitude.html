@@ -297,7 +297,9 @@
     <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">EVENTS</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
         <span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">color</span><span class="o">=</span><span class="s2">"tab:red"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">get_noise_class_counts</span><span class="p">(</span><span class="n">A</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
+<span class="n">frac</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_noise_class_counts</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>
+<span class="n">frac</span><span class="o">.</span><span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span><span class="o">.</span><span class="n">split</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">frac</span><span class="o">.</span><span class="n">columns</span><span class="p">]</span>     <span class="c1"># NC1, NC2, …</span>
+<span class="n">frac</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -309,33 +311,229 @@
 </div>
 </div>
 <div class="nboutput nblast docutils container">
-<div class="prompt empty docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
+</pre></div>
 </div>
-<div class="output_area docutils container">
-<div class="highlight"><pre>
-            NC1 Gaussian  NC2 small deviations  NC3 positive kurtosis (moderate)  NC4 positive kurtosis (transients)  NC6 asymmetric  NC12 extreme values / clipping
-2019-06-25          0.14                  0.38                              0.27                                0.20            0.00                            0.01
-2019-06-26          0.07                  0.20                              0.37                                0.33            0.01                            0.01
-2019-06-27          0.08                  0.19                              0.43                                0.28            0.00                            0.01
-2019-06-28          0.13                  0.37                              0.32                                0.17            0.01                            0.01
-2019-06-29          0.15                  0.38                              0.27                                0.19            0.00                            0.01
-2019-06-30          0.17                  0.44                              0.26                                0.12            0.00                            0.01
-2019-07-01          0.19                  0.39                              0.26                                0.16            0.00                            0.00
-2019-07-02          0.19                  0.34                              0.23                                0.20            0.00                            0.04
-2019-07-03          0.19                  0.37                              0.29                                0.15            0.00                            0.00
-2019-07-04          0.06                  0.31                              0.22                                0.25            0.01                            0.15
-2019-07-05          0.00                  0.00                              0.00                                0.57            0.03                            0.40
-2019-07-06          0.00                  0.00                              0.00                                0.54            0.06                            0.40
-2019-07-07          0.00                  0.00                              0.00                                0.47            0.07                            0.47
-2019-07-08          0.00                  0.00                              0.00                                0.47            0.05                            0.48
-2019-07-09          0.00                  0.00                              0.00                                0.44            0.03                            0.53
-2019-07-10          0.00                  0.00                              0.00                                0.42            0.05                            0.53
-2019-07-11          0.00                  0.00                              0.00                                0.33            0.06                            0.60
-2019-07-12          0.00                  0.00                              0.00                                0.44            0.06                            0.49
-2019-07-13          0.00                  0.00                              0.00                                0.40            0.05                            0.56
-2019-07-14          0.00                  0.00                              0.00                                0.44            0.04                            0.52
-2019-07-15          0.00                  0.00                              0.00                                0.38            0.04                            0.58
-</pre></div></div>
+<div class="output_area rendered_html docutils container">
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>NC1</th>
+      <th>NC2</th>
+      <th>NC3</th>
+      <th>NC4</th>
+      <th>NC6</th>
+      <th>NC12</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>2019-06-25</th>
+      <td>0.14</td>
+      <td>0.38</td>
+      <td>0.27</td>
+      <td>0.20</td>
+      <td>0.00</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>2019-06-26</th>
+      <td>0.07</td>
+      <td>0.20</td>
+      <td>0.37</td>
+      <td>0.33</td>
+      <td>0.01</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>2019-06-27</th>
+      <td>0.08</td>
+      <td>0.19</td>
+      <td>0.43</td>
+      <td>0.28</td>
+      <td>0.00</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>2019-06-28</th>
+      <td>0.13</td>
+      <td>0.37</td>
+      <td>0.32</td>
+      <td>0.17</td>
+      <td>0.01</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>2019-06-29</th>
+      <td>0.15</td>
+      <td>0.38</td>
+      <td>0.27</td>
+      <td>0.19</td>
+      <td>0.00</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>2019-06-30</th>
+      <td>0.17</td>
+      <td>0.44</td>
+      <td>0.26</td>
+      <td>0.12</td>
+      <td>0.00</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>2019-07-01</th>
+      <td>0.19</td>
+      <td>0.39</td>
+      <td>0.26</td>
+      <td>0.16</td>
+      <td>0.00</td>
+      <td>0.00</td>
+    </tr>
+    <tr>
+      <th>2019-07-02</th>
+      <td>0.19</td>
+      <td>0.34</td>
+      <td>0.23</td>
+      <td>0.20</td>
+      <td>0.00</td>
+      <td>0.04</td>
+    </tr>
+    <tr>
+      <th>2019-07-03</th>
+      <td>0.19</td>
+      <td>0.37</td>
+      <td>0.29</td>
+      <td>0.15</td>
+      <td>0.00</td>
+      <td>0.00</td>
+    </tr>
+    <tr>
+      <th>2019-07-04</th>
+      <td>0.06</td>
+      <td>0.31</td>
+      <td>0.22</td>
+      <td>0.25</td>
+      <td>0.01</td>
+      <td>0.15</td>
+    </tr>
+    <tr>
+      <th>2019-07-05</th>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.57</td>
+      <td>0.03</td>
+      <td>0.40</td>
+    </tr>
+    <tr>
+      <th>2019-07-06</th>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.54</td>
+      <td>0.06</td>
+      <td>0.40</td>
+    </tr>
+    <tr>
+      <th>2019-07-07</th>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.47</td>
+      <td>0.07</td>
+      <td>0.47</td>
+    </tr>
+    <tr>
+      <th>2019-07-08</th>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.47</td>
+      <td>0.05</td>
+      <td>0.48</td>
+    </tr>
+    <tr>
+      <th>2019-07-09</th>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.44</td>
+      <td>0.03</td>
+      <td>0.53</td>
+    </tr>
+    <tr>
+      <th>2019-07-10</th>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.42</td>
+      <td>0.05</td>
+      <td>0.53</td>
+    </tr>
+    <tr>
+      <th>2019-07-11</th>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.33</td>
+      <td>0.06</td>
+      <td>0.60</td>
+    </tr>
+    <tr>
+      <th>2019-07-12</th>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.44</td>
+      <td>0.06</td>
+      <td>0.49</td>
+    </tr>
+    <tr>
+      <th>2019-07-13</th>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.40</td>
+      <td>0.05</td>
+      <td>0.56</td>
+    </tr>
+    <tr>
+      <th>2019-07-14</th>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.44</td>
+      <td>0.04</td>
+      <td>0.52</td>
+    </tr>
+    <tr>
+      <th>2019-07-15</th>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.38</td>
+      <td>0.04</td>
+      <td>0.58</td>
+    </tr>
+  </tbody>
+</table>
+</div></div>
 </div>
 </section>
 <section id="5-·-Comparison-with-the-SKIENCE-2025-notebook">
@@ -512,7 +710,7 @@ trees differ.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-13 23:48.
+      <span class="lastupdated">Last updated on 2026-12-14 00:51.
       </span></p>
   </div>
 

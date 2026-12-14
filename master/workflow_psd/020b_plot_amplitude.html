@@ -7,7 +7,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Plot: amplitude of one channel (envelopes, noise classes), SARA &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+  <title>Plot: amplitude, noise classes and SARA &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -31,7 +31,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Reading outputs with MSNoiseResult" href="../results.html" />
-    <link rel="prev" title="Reading the results" href="020_compute_amplitude.html" /> 
+    <link rel="prev" title="Amplitude: envelopes and noise classes per station" href="020_compute_amplitude.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -72,8 +72,8 @@
 <li class="toctree-l2"><a class="reference internal" href="010_plot_psd.html">Plot: PSD of one channel</a></li>
 <li class="toctree-l2"><a class="reference internal" href="010_compute_psd_rms.html">PSD RMS: noise level in frequency bands</a></li>
 <li class="toctree-l2"><a class="reference internal" href="010b_plot_psd_rms.html">Plot: PSD RMS (noise levels)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="020_compute_amplitude.html">Reading the results</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">Plot: amplitude of one channel (envelopes, noise classes), SARA</a></li>
+<li class="toctree-l2"><a class="reference internal" href="020_compute_amplitude.html">Amplitude: envelopes and noise classes per station</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Plot: amplitude, noise classes and SARA</a></li>
 </ul>
 </li>
 </ul>
@@ -134,7 +134,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a></li>
-      <li class="breadcrumb-item active">Plot: amplitude of one channel (envelopes, noise classes), SARA</li>
+      <li class="breadcrumb-item active">Plot: amplitude, noise classes and SARA</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/workflow_psd/020b_plot_amplitude.rst.txt" rel="nofollow"> View page source</a>
       </li>
@@ -144,13 +144,14 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="plot-amplitude-of-one-channel-envelopes-noise-classes-sara">
-<span id="module-msnoise.plots.amplitude"></span><h1>Plot: amplitude of one channel (envelopes, noise classes), SARA<a class="headerlink" href="#plot-amplitude-of-one-channel-envelopes-noise-classes-sara" title="Link to this heading"></a></h1>
+  <section id="plot-amplitude-noise-classes-and-sara">
+<span id="module-msnoise.plots.amplitude"></span><h1>Plot: amplitude, noise classes and SARA<a class="headerlink" href="#plot-amplitude-noise-classes-and-sara" title="Link to this heading"></a></h1>
 <p>From the outputs of <a class="reference internal" href="020_compute_amplitude.html#module-msnoise.s22_amplitude_compute" title="msnoise.s22_amplitude_compute"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s22_amplitude_compute</span></code></a>:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">envelope</span></code>: RSAM of each envelope band (mean per <code class="docutils literal notranslate"><span class="pre">--window</span></code>), log scale;</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">classes</span></code>: noise class of each window of the distribution statistics
-(Groos &amp; Ritter 2009), one row per stats band;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">classes</span></code>: peak factor of each window of the distribution statistics
+(Gaussian = 1.5; log scale for a wide range), coloured by its noise class (Groos &amp; Ritter
+2009), for one stats band (<code class="docutils literal notranslate"><span class="pre">--band</span></code>, default the first);</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">fractions</span></code>: fraction of the windows in each class, per day;</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">all</span></code>: the three panels.</p></li>
 </ul>
@@ -178,8 +179,8 @@ Options:
                                   Panel(s): envelopes (RSAM per band), noise
                                   classes, daily class fractions  [default:
                                   all]
-  --band TEXT                     Stats band of the fractions (e.g. 1-50), if
-                                  several
+  --band TEXT                     Stats band of the classes and fractions
+                                  (e.g. 1-50); default: the first
   --start TEXT                    First day YYYY-MM-DD
   --end TEXT                      Last day YYYY-MM-DD
   --window TEXT                   Window of the envelopes (pandas offset:
@@ -220,7 +221,7 @@ Options:
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="020_compute_amplitude.html" class="btn btn-neutral float-left" title="Reading the results" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="020_compute_amplitude.html" class="btn btn-neutral float-left" title="Amplitude: envelopes and noise classes per station" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="../results.html" class="btn btn-neutral float-right" title="Reading outputs with MSNoiseResult" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
@@ -228,7 +229,7 @@ Options:
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-13 23:48.
+      <span class="lastupdated">Last updated on 2026-12-14 00:51.
       </span></p>
   </div>
 

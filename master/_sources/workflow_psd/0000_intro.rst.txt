@@ -13,25 +13,17 @@ run separately from the CCF and dv/v steps (``msnoise cc``).
 
 Which step for what?
 
-.. list-table::
-   :header-rows: 1
-   :widths: 22 40 38
-
-   * - Step
-     - Gives
-     - Use it for
-   * - ``psd`` (``stats compute-psd``)
-     - PPSD per channel and hour-long window (dB, acceleration or counts)
-     - noise levels against the Peterson models, station quality, H/V
-   * - ``psd_rms`` (``stats compute-psd-rms``)
-     - RMS ground motion in frequency bands, from the PSDs
-     - anthropogenic noise cycles (clock plots), long-term noise levels
-   * - ``amplitude`` envelopes (``stats compute-amplitude``)
-     - band envelopes at 1 s (RSAM, SSAM, DSAR, SARA when read)
-     - volcano and tremor monitoring, amplitude ratios between bands or stations
-   * - ``amplitude`` distributions
-     - percentile intervals, peak factor, symmetry, noise class per window
-     - character of the noise (Gaussian, transients, asymmetric), data quality
+- **PSD** (``stats compute-psd``): a probabilistic PSD per channel and
+  hour-long window. Noise levels against the Peterson models, station
+  quality, H/V.
+- **PSD RMS** (``stats compute-psd-rms``): RMS ground motion in frequency
+  bands, from the PSDs. Cultural noise cycles (clock plots), long-term levels.
+- **Amplitude, envelopes** (``stats compute-amplitude``, opt-in): band
+  envelopes every second or so; RSAM, SSAM, DSAR and SARA when read. Volcano
+  and tremor monitoring, ratios between bands or stations.
+- **Amplitude, distributions** (same step): percentile intervals, peak
+  factor, symmetry and the noise class of each window. Character of the noise
+  (Gaussian, transients, asymmetric), data quality.
 
 .. toctree::
    :maxdepth: 1
