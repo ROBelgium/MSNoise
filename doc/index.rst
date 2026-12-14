@@ -52,9 +52,9 @@ Start here
 
 - **New to MSNoise?**
 
-  :doc:`installation`, then :doc:`getting_started`: from an empty folder to
-  a dv/v curve in ten steps. :doc:`workflow_concepts` explains config sets,
-  lineages and jobs.
+  Read :doc:`workflow_concepts` first: config sets, lineages and jobs, the
+  ideas behind every MSNoise 2 project. Then :doc:`installation` and
+  :doc:`getting_started`: from an empty folder to a dv/v curve in ten steps.
 
 - **Processing your data?**
 
@@ -88,8 +88,8 @@ How these pages are organised
 -----------------------------
 
 Start
-    Install, a first project in ten steps, the concepts (config sets,
-    lineages, jobs), coming from 1.x.
+    The concepts (config sets, lineages, jobs), install, a first project in
+    ten steps, coming from 1.x.
 Workflows
     Each workflow step in order (what it does, its parameters, the command
     and the plot that checks it), the web interface and project checks to run
@@ -117,9 +117,9 @@ If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
     :maxdepth: 2
     :caption: Start
 
+    workflow_concepts
     installation
     getting_started
-    workflow_concepts
     migration_1x
 
 
