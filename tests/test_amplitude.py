@@ -210,7 +210,9 @@ def test_end_to_end_and_api(project, tmp_path):
     np.testing.assert_allclose(rsam.values[1], np.nanmean(env1), rtol=1e-5)
     ssam = res.get_ssam("XX.AAA..HHZ", window="1h")
     assert ssam.dims == ("band", "times") and ssam.shape == (2, 48)
-    dsar = res.get_dsar("XX.AAA..HHZ", "1-5", "5-15")
+    assert res.params.amplitude.amp_envelope_integrate is False
+    with pytest.warns(UserWarning, match="not displacement"):   # velocity envelopes
+        dsar = res.get_dsar("XX.AAA..HHZ", "1-5", "5-15")
     assert dsar.name == "DSAR" and 0.5 < float(dsar.median()) < 0.8   # ~sqrt(4/10), white noise
     daily = dsar.resample(times="1D").median()
     assert daily.sizes["times"] == 2

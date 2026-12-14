@@ -1068,7 +1068,7 @@ class MSNoiseResult:
             da.name = "SSAM"
         return da
 
-    @_lineage_method("amplitude")
+    @_lineage_method(["amplitude", "psd_rms"])
     def get_dsar(self, seed_id, band_lo="4.5-8", band_hi="8-16", start=None, end=None,
                  window="10min", agg="mean"):
         """DSAR: low-band over high-band amplitude per window (Caudron et al. 2019).
@@ -1077,17 +1077,40 @@ class MSNoiseResult:
         then takes daily medians: ``.resample(times="1D").median()``. Caudron
         et al. use displacement: set ``amp_envelope_integrate = Y`` (and
         ``amp_remove_response = Y`` for metres); otherwise the ratio is on
-        velocity (or counts). :returns: :class:`xarray.DataArray`, or None.
+        velocity (or counts).
+
+        From ``psd_rms``: ratio of the band RMS of each PSD window (set
+        ``psd_rms_type = DISP``; the response is divided out of the PSD).
+        For Gaussian noise the RMS and the mean absolute amplitude differ by
+        the same factor in both bands, so the ratio is the same; transients
+        weigh more in the RMS. *window* = None keeps the PSD windows.
+
+        :returns: :class:`xarray.DataArray`, or None.
         """
-        lo = self._env_band(seed_id, band_lo, start, end, window, agg)
-        hi = self._env_band(seed_id, band_hi, start, end, window, agg)
+        if "psd_rms" in self._present_categories:
+            lo = self._rms_band(seed_id, band_lo, start, end, window, agg)
+            hi = self._rms_band(seed_id, band_hi, start, end, window, agg)
+            unit = lo.attrs.get("rms_unit") if lo is not None else None
+            disp = unit == "m"
+        else:
+            lo = self._env_band(seed_id, band_lo, start, end, window, agg)
+            hi = self._env_band(seed_id, band_hi, start, end, window, agg)
+            prm = getattr(self.params, "amplitude", None)
+            disp = bool(getattr(prm, "amp_envelope_integrate", False))
+            unit = "displacement" if disp else "velocity or counts"
         if lo is None or hi is None:
             return None
+        if not disp:
+            import warnings
+            warnings.warn(f"get_dsar: amplitudes are not displacement ({unit}); "
+                          "DSAR needs psd_rms_type = DISP or "
+                          "amp_envelope_integrate = Y", stacklevel=2)
         drop = ("band", "fmin", "fmax")
         r = lo.drop_vars(drop, errors="ignore") / hi.drop_vars(drop, errors="ignore")
         r.name = "DSAR"
         r.attrs = {"seed_id": seed_id, "band_lo": str(band_lo), "band_hi": str(band_hi),
-                   "window": str(window), "agg": agg}
+                   "window": str(window), "agg": agg, "unit": str(unit),
+                   "displacement": int(disp)}
         return r
 
     @_lineage_method("amplitude")
@@ -1150,6 +1173,29 @@ class MSNoiseResult:
         tab = tab.div(tab.sum(axis=1), axis=0)
         tab.columns = [CLASS_NAMES[int(k)] for k in tab.columns]
         return tab
+
+    def _rms_band(self, seed_id, band, start, end, window, agg):
+        """PSD RMS of one band (label "4.5-8" or (fmin, fmax)), cut and aggregated."""
+        import numpy as np
+        ds = self.get_psd_rms(seed_id=seed_id)
+        if ds is None:
+            return None
+        f = (tuple(float(x) for x in band.split("-")) if isinstance(band, str)
+             else tuple(float(x) for x in band))
+        labels = [str(b) for b in ds["bands"].values]
+        match = [b for b in labels
+                 if np.allclose([float(x) for x in b.split("-")], f)]
+        if not match:
+            raise ValueError(f"band {band!r} not in psd_rms bands {labels}")
+        da = ds["RMS"].sel(bands=match[0]).sel(times=slice(start, end))
+        if window is not None:
+            if agg not in ("mean", "median", "max"):
+                raise ValueError(f"agg must be mean, median or max, not {agg!r}")
+            r = da.resample(times=window, label="left", closed="left")
+            da = getattr(r, agg)(skipna=True)
+        da = da.drop_vars("bands")
+        da.attrs["rms_unit"] = ds.attrs.get("rms_unit")
+        return da
 
     @_lineage_method("psd_rms")
     def get_psd_rms(self, seed_id=None):
