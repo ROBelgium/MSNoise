@@ -338,6 +338,10 @@ or the share of 95 % intervals containing the truth (nominal 95 %).
    * - ``robust_trend`` (Huber, annual sinusoid and a step)
      - false 4.5 / 3.0 / 5.0 % (4.5 % at φ = 0.95; 1.5 / 1.0 % with 30 % gaps at φ = 0.5 / 0.8)
      - 2 years daily, 200 runs
+   * - ``robust_trend`` with an exp recovery (τ = 150 d searched; step, slope)
+     - coverage of the 95 % intervals at φ = 0.5 / 0.8: τ 93 / 95 %; step and slope
+       96 / 98 % with ``ci_*_tau`` (≈ 80 % with ``ci_lo/ci_hi``, conditional on τ)
+     - 5 years daily, 300 runs
    * - ``change_points`` (≥ 1 false break)
      - 3.8 / 8.0 / 11.8 %
      - 1 year daily, 400 runs
