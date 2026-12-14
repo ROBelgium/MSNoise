@@ -392,3 +392,17 @@ def test_robust_trend_matches_statsmodels():
                          np.sin(2 * np.pi * td / 365.25)])
     ref = sm.RLM(y, X, M=sm.robust.norms.HuberT(1.345)).fit().params
     assert np.allclose(r["coef"]["estimate"].values, ref, rtol=0.05, atol=0.02)
+
+
+def test_welch_anova_and_runs_split_at_gaps():
+    from scipy import stats
+    rng = np.random.default_rng(23)
+    vals = [rng.normal(0, 1, 12), rng.normal(0.5, 3, 20), rng.normal(0, 0.5, 8)]
+    F, p = tsa._welch_anova(vals)
+    ref = stats.f_oneway(*vals, equal_var=False)
+    assert F == pytest.approx(ref.statistic) and p == pytest.approx(ref.pvalue)
+    t = pd.date_range("2019-01-01", "2020-01-31", freq="1D")
+    s = pd.Series(1.0, index=t)
+    s = s[(s.index < "2019-02-01") | (s.index >= "2020-01-01")]   # Feb–Dec 2019 missing
+    rm, lab = tsa._run_means(s, "month", warn=False)
+    assert len(rm) == 2 and list(lab) == [1, 1]                    # two Januaries

@@ -56,14 +56,14 @@ def _ar1_from_diff(y, phi_max=0.8):
 
 
 def _r1_adj(x):
-    """Lag-1 autocorrelation of *x* corrected for its small-sample bias,
-    r1 + (1 + 4 r1)/n (Marriott & Pope 1954), in [0, 0.95]."""
+    """Lag-1 autocorrelation of *x* (:func:`_r1`) corrected for its small-sample
+    bias, r1 + (1 + 3 r1)/n (Kendall 1954), in [0, 0.95]."""
     x = np.asarray(x, float)
     x = x[np.isfinite(x)]
     r = _r1(x)
     if len(x) < 4:
         return max(r, 0.0)
-    return float(min(max(r + (1 + 4 * r) / len(x), 0.0), 0.95)) if r > 0 else max(r, 0.0)
+    return float(min(max(r + (1 + 3 * r) / len(x), 0.0), 0.95)) if r > 0 else max(r, 0.0)
 
 
 def _inflation(r1):
@@ -296,6 +296,16 @@ def _aggregate(s, by, freq, agg):
     return s.dropna()
 
 
+def _run_breaks(index, lab_s):
+    """True where a new run starts after the first value: the group changes,
+    or the time step exceeds 1.5 × the median step (a gap)."""
+    new = lab_s[1:] != lab_s[:-1]
+    if len(index) > 2:
+        dt = np.diff(pd.DatetimeIndex(index).asi8)
+        new = new | (dt > 1.5 * np.median(dt))
+    return new
+
+
 def _run_means(s, by, warn=True):
     """Mean of each run of consecutive values of *s* in the same *by* group
     (one value per month and year, per day or night, per weekend...): values
@@ -307,11 +317,30 @@ def _run_means(s, by, warn=True):
         warnings.warn(f"{by} groups from less than two years: a group effect cannot be "
                       "told apart from the evolution of the series", stacklevel=3)
     lab_s = pd.Series(lab).astype(str).values
-    rid = np.concatenate([[0], np.cumsum(lab_s[1:] != lab_s[:-1])])
+    rid = np.concatenate([[0], np.cumsum(_run_breaks(s.index, lab_s))])
     df = pd.DataFrame({"v": s.values, "rid": rid})
     m = df.groupby("rid")["v"].mean()
     first = pd.Series(np.arange(len(rid))).groupby(rid).first().values
     return pd.Series(m.values, index=s.index[first]), lab[first]
+
+
+def _welch_anova(vals):
+    """Welch (1951) one-way ANOVA for unequal variances: (F, p); NaN when a
+    group has fewer than two values or no spread."""
+    from scipy import stats
+    n = np.array([len(v) for v in vals], float)
+    var = np.array([np.var(v, ddof=1) if len(v) > 1 else np.nan for v in vals])
+    if np.any(n < 2) or not np.all(var > 0):
+        return np.nan, np.nan
+    k = len(vals)
+    w = n / var
+    W = w.sum()
+    m = np.array([np.mean(v) for v in vals])
+    mw = np.sum(w * m) / W
+    lam = np.sum((1 - w / W) ** 2 / (n - 1))
+    F = np.sum(w * (m - mw) ** 2) / (k - 1) / (1 + 2 * (k - 2) / (k ** 2 - 1) * lam)
+    df2 = (k ** 2 - 1) / (3 * lam)
+    return float(F), float(stats.f.sf(F, k - 1, df2))
 
 
 def group_test(s, by="weekday", freq="auto", agg="median"):
@@ -322,13 +351,17 @@ def group_test(s, by="weekday", freq="auto", agg="median"):
     ``None``: the raw values. Then each run of consecutive values in the same
     group is averaged (one value per month and year, per weekend, per day or
     night): consecutive values are correlated, run means much less, so the
-    tests use the run means (``n``: their number). Runs shorter than the
-    correlation time of the series (weeks of a slowly varying series) remain
-    correlated: read p as an indication. Months, weeks or days of the year
-    need several years (warning below two). Returns a dict: ``n``,
-    ``n_groups``, ``F``, ``p_anova``, ``eta2`` (share of the variance between
-    groups), ``H``, ``p_kruskal``, ``epsilon2`` (rank effect size, Kelley 1935;
-    Tomczak & Tomczak 2014), ``medians`` (of the run means).
+    tests use the run means (``n``: their number; a gap starts a new run).
+    Runs shorter than the correlation time of the series (weeks of a slowly
+    varying series) remain correlated: read p as an indication. Months, weeks
+    or days of the year need several years (warning below two). Runs of
+    unequal length (weekend 2 days, weekdays 5) give run means of unequal
+    variance: ANOVA and Kruskal–Wallis are then somewhat liberal; Welch's
+    ANOVA (``p_welch``, Welch 1951) is not. Returns a dict: ``n``,
+    ``n_groups``, ``F``, ``p_anova``, ``F_welch``, ``p_welch``, ``eta2`` (share
+    of the variance between groups), ``H``, ``p_kruskal``, ``epsilon2`` (rank
+    effect size, Tomczak & Tomczak 2014 after Kelley 1935), all on the run
+    means, ``medians`` (of the run means).
     """
     from scipy import stats
     s = _aggregate(as_series(s), by, freq, agg)
@@ -341,10 +374,12 @@ def group_test(s, by="weekday", freq="auto", agg="median"):
     F, pF = stats.f_oneway(*vals)
     H, pH = stats.kruskal(*vals)
     eps2 = float(H * (n + 1) / (n ** 2 - 1))
+    Fw, pw = _welch_anova(vals)
     allv = np.concatenate(vals)
     ssb = sum(len(v) * (v.mean() - allv.mean()) ** 2 for v in vals)
     sst = ((allv - allv.mean()) ** 2).sum()
     return {"n": n, "n_groups": len(vals), "F": float(F), "p_anova": float(pF),
+            "F_welch": Fw, "p_welch": pw,
             "eta2": float(ssb / sst) if sst > 0 else np.nan,
             "H": float(H), "p_kruskal": float(pH),
             "epsilon2": eps2,
@@ -419,7 +454,7 @@ def compare_periods(s, a, b, freq="1D", n_boot=2000, block="auto", seed=0):
     ``"auto"``: at least n^(1/3) and 2 (1 + r1)/(1 − r1)) and a normal
     approximation of the medians' standard errors (1.2533 σ/√n_eff, σ from the
     MAD, n_eff = n (1 − r1)/(1 + r1) with r1 corrected for its small-sample
-    bias, Marriott & Pope 1954). Cliff's δ (positive: *b* higher) and a
+    bias, Kendall 1954). Cliff's δ (positive: *b* higher) and a
     Mann–Whitney p with the variance inflated for the lag-1 autocorrelation
     (normal approximation without tie or continuity correction). At most n/3
     values per block: when the periods are too short for their
@@ -474,8 +509,9 @@ def trend(s, freq="1D", method="theilsen", **kw):
     known steps, *kw* passed on); default ``"theilsen"``:
 
     Theil–Sen slope per day (Sen 1968) and the Mann–Kendall test (Mann 1945),
-    both corrected for the lag-1 autocorrelation r1 of the residuals with an
-    effective sample size n (1 − r1)/(1 + r1) (as Yue & Wang 2004; Hamed & Rao
+    both corrected for the lag-1 autocorrelation r1 of the residuals
+    (small-sample bias corrected, Kendall 1954) with an effective sample size
+    n (1 − r1)/(1 + r1) (as Yue & Wang 2004; Hamed & Rao
     1998 use the whole autocorrelation function): the Kendall variance is
     multiplied by f = (1 + r1)/(1 − r1) and the Theil–Sen 95 % interval
     widened by √f. A step is not a trend: look for breaks first. Returns a
@@ -504,7 +540,7 @@ def trend(s, freq="1D", method="theilsen", **kw):
     n2 = float((t * (t - 1) / 2).sum())
     S = tau_b * np.sqrt(n0 * (n0 - n2)) if np.isfinite(tau_b) else 0.0
     var = (n * (n - 1) * (2 * n + 5) - (t * (t - 1) * (2 * t + 5)).sum()) / 18.0
-    r1 = _r1(y - (icpt + slope * x))
+    r1 = _r1_adj(y - (icpt + slope * x))
     f = _inflation(r1)
     var *= f
     lo, hi = slope - (slope - lo) * np.sqrt(f), slope + (hi - slope) * np.sqrt(f)

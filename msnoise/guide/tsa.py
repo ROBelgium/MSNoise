@@ -253,10 +253,14 @@ Statistics: is the difference real?
 - :func:`~msnoise.core.tsa.group_test`: one-way ANOVA and Kruskal–Wallis
   :footcite:p:`KruskalWallis1952` (ranks: robust to outliers and skew), with
   the effect sizes η² (share of the variance between groups) and ε²
-  :footcite:p:`Kelley1935,TomczakTomczak2014`. The tests use one value per
-  run of consecutive samples in the same group (per month and year, per
-  weekend, per day or night): values within a run share the persistence of
-  the series, run means much less. Months, weeks or days of the year need
+  (:footcite:t:`TomczakTomczak2014`, after :footcite:t:`Kelley1935`). The
+  tests use one value per run of consecutive samples in the same group (per
+  month and year, per weekend, per day or night; a gap starts a new run):
+  values within a run share the persistence of the series, run means much
+  less. Runs of unequal length (weekends of 2 days, weekdays of 5) have
+  unequal variances: Welch's ANOVA :footcite:p:`Welch1951` (``p_welch``) is
+  then the safer test. Month groups of a few years hold few values each:
+  Kruskal–Wallis is then conservative. Months, weeks or days of the year need
   several years (warning below two): a seasonal effect is only convincing
   when it repeats from year to year. Days of the year (366 groups of a few
   values) are liberal for slowly varying series: prefer weeks or months.
@@ -267,7 +271,7 @@ Statistics: is the difference real?
   :footcite:p:`Kunsch1989,PolitisRomano1992` (blocks of consecutive days keep
   their correlation) and a normal approximation with an effective sample
   size (lag-1 autocorrelation corrected for its small-sample bias
-  :footcite:p:`MarriottPope1954`); Cliff's δ :footcite:p:`Cliff1993` (−1 to 1:
+  :footcite:p:`Kendall1954`); Cliff's δ :footcite:p:`Cliff1993` (−1 to 1:
   how often one period is above the other) and a Mann–Whitney p corrected for
   the day-to-day correlation.
 
@@ -326,8 +330,8 @@ or the share of 95 % intervals containing the truth (nominal 95 %).
      - 1 year daily
 
 Interleaved groups (weekdays, weekends, day and night) are conservative for
-persistent series: slow changes cancel in their contrasts. Very persistent
-series (φ > 0.8) give extra breaks and, for Theil–Sen, too many trends.
+persistent series: slow changes cancel in their contrasts. Persistent series
+(φ ≳ 0.8) give extra breaks and, for Theil–Sen, somewhat too many trends.
 Relative changes (%) need positive values: for dB or dv/v use differences
 (``relative=False``).
 

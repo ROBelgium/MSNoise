@@ -17,7 +17,8 @@ import warnings
 import numpy as np
 import pandas as pd
 
-from .tsa import (_DAY_LEVEL, _CONTIGUOUS, _ar1_from_diff, _inflation, _r1, _r1_adj, _segment,
+from .tsa import (_DAY_LEVEL, _CONTIGUOUS, _ar1_from_diff, _inflation, _r1, _r1_adj,
+                  _run_breaks, _segment,
                   as_series, groups)
 
 __all__ = ["phasor", "angle", "wrap", "local_index", "circ_stats", "rayleigh", "debias_R",
@@ -335,7 +336,7 @@ def circ_group_test(s, by="month", period=360.0, weights=None, freq="auto"):
         warnings.warn(f"{by} groups from less than two years: a group effect cannot be "
                       "told apart from the evolution of the series", stacklevel=2)
     lab_s = pd.Series(lab).astype(str).values
-    rid = np.concatenate([[0], np.cumsum(lab_s[1:] != lab_s[:-1])])
+    rid = np.concatenate([[0], np.cumsum(_run_breaks(u.index, lab_s))])
     zm = pd.Series(u.values).groupby(rid).mean()
     first = pd.Series(np.arange(len(rid))).groupby(rid).first().values
     um = pd.Series(zm.values / np.where(np.abs(zm.values) > 0, np.abs(zm.values), 1),
@@ -504,27 +505,24 @@ def circ_trend(s, period=360.0, weights=None, freq="1D", max_rate=None, n_boot=5
     n = len(uv)
     if block == "auto":                       # persistence of the detrended phasors
         block, _ = _auto_block([uv * np.exp(-1j * om * k)], n)
-    lo = hi = np.nan
+    # linearised SE: the estimating equation Σ t sin δ = 0, δ the residual angles
+    res = uv * np.exp(-1j * om * k) * np.conj(zr / abs(zr)) if abs(zr) > 0 else uv
+    dl = np.angle(res)
+    tc = k - k.mean()
+    f = _inflation(max(_r1_adj(res.real), _r1_adj(res.imag), _r1_adj(dl)))
+    den = np.sum(np.cos(dl) * tc ** 2)
+    half = 1.96 * abs(to_rate(np.sqrt(f * np.sum(tc ** 2 * np.sin(dl) ** 2)) / den)) \
+        if den > 0 else np.nan
+    lo, hi = rate - half, rate + half
     if block <= n // 3:
         rng = np.random.default_rng(seed)
         idx = _block_idx(n, n_boot, block, rng)
         rates = np.array([to_rate(_best_rate(k[i], uv[i], max_w)) for i in idx])
-        dev = rates - rate
-        lo, hi = rate + np.percentile(dev, [2.5, 97.5])
-        # linearised SE: the estimating equation Σ t sin δ = 0, δ the residual angles
-        res = uv * np.exp(-1j * om * k) * np.conj(zr / abs(zr)) if abs(zr) > 0 else uv
-        dl = np.angle(res)
-        tc = k - k.mean()
-        rr = max(_r1(res.real - res.real.mean()), _r1(dl), 0.0)
-        f = _inflation(min(rr, 0.95))
-        den = np.sum(np.cos(dl) * tc ** 2)
-        if den > 0:
-            se_w = np.sqrt(f * np.sum(tc ** 2 * np.sin(dl) ** 2)) / den
-            half = 1.96 * abs(to_rate(se_w))
-            lo, hi = min(lo, rate - half), max(hi, rate + half)
+        blo, bhi = rate + np.percentile(rates - rate, [2.5, 97.5])
+        lo, hi = (blo, bhi) if not np.isfinite(half) else (min(lo, blo), max(hi, bhi))
     else:
-        warnings.warn("circ_trend: series too short for its autocorrelation: no interval",
-                      stacklevel=2)
+        warnings.warn("circ_trend: series short for its autocorrelation: linearised "
+                      "interval only", stacklevel=2)
     return {"rate_per_day": rate, "ci95": (float(lo), float(hi)),
             "start": angle(zr, period), "R": float(abs(zr) / n),
             "R0": float(abs(uv.sum()) / n), "n": n, "block": block}
