@@ -308,6 +308,12 @@ otherwise look like many small breaks; very persistent series still give some). 
 slow cycles: daily medians of a series with a 12.42-h tide oscillate with a
 14.8-day period (the tide aliased by the daily sampling). Use breaks as
 candidates, then look.</p>
+<p><strong>Series from moving stacks</strong> (dv/v of 10-day stacks, say) are smooth by
+construction: consecutive values share most of their data, the day-to-day
+correlation is close to 1, and daily medians give many spurious breaks (see
+the calibration table: 12 % false breaks already at φ = 0.8). Use
+<code class="docutils literal notranslate"><span class="pre">freq</span></code> about the stack length (<code class="docutils literal notranslate"><span class="pre">freq=&quot;10D&quot;</span></code> for 10-day stacks), so that
+consecutive values are nearly independent, and <code class="docutils literal notranslate"><span class="pre">min_size</span></code> in those units.</p>
 <figure class="align-default">
 <img alt="_images/tsa-9.png" class="plot-directive" src="_images/tsa-9.png" />
 </figure>
@@ -758,7 +764,7 @@ everything with everything. Remove the seasonal part first
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 18:13.
+      <span class="lastupdated">Last updated on 2026-12-14 18:40.
       </span></p>
   </div>
 

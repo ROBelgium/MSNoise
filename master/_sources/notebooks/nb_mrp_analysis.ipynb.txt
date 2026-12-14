@@ -2,7 +2,7 @@
  "cells": [
   {
    "cell_type": "markdown",
-   "id": "bb88a712",
+   "id": "ceefa6c7",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -26,7 +26,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "5c639c34",
+   "id": "c946c0d5",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -43,13 +43,13 @@
   {
    "cell_type": "code",
    "execution_count": 1,
-   "id": "53aaec4a",
+   "id": "4e92c18e",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T10:42:32.668998Z",
-     "iopub.status.busy": "2026-12-14T10:42:32.668747Z",
-     "iopub.status.idle": "2026-12-14T10:42:34.518022Z",
-     "shell.execute_reply": "2026-12-14T10:42:34.516783Z"
+     "iopub.execute_input": "2026-12-14T18:39:32.211742Z",
+     "iopub.status.busy": "2026-12-14T18:39:32.211612Z",
+     "iopub.status.idle": "2026-12-14T18:39:33.325692Z",
+     "shell.execute_reply": "2026-12-14T18:39:33.325098Z"
     }
    },
    "outputs": [
@@ -100,7 +100,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "d99b411c",
+   "id": "7d0b6895",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -114,13 +114,13 @@
   {
    "cell_type": "code",
    "execution_count": 2,
-   "id": "782138b8",
+   "id": "0e2fc70d",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T10:42:34.521076Z",
-     "iopub.status.busy": "2026-12-14T10:42:34.520751Z",
-     "iopub.status.idle": "2026-12-14T10:42:35.298213Z",
-     "shell.execute_reply": "2026-12-14T10:42:35.296638Z"
+     "iopub.execute_input": "2026-12-14T18:39:33.330475Z",
+     "iopub.status.busy": "2026-12-14T18:39:33.329914Z",
+     "iopub.status.idle": "2026-12-14T18:39:33.963578Z",
+     "shell.execute_reply": "2026-12-14T18:39:33.963097Z"
     }
    },
    "outputs": [
@@ -151,7 +151,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "0066a4c0",
+   "id": "bb595232",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -165,13 +165,13 @@
   {
    "cell_type": "code",
    "execution_count": 3,
-   "id": "cc49d73b",
+   "id": "8dbb6c3b",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T10:42:35.300898Z",
-     "iopub.status.busy": "2026-12-14T10:42:35.300576Z",
-     "iopub.status.idle": "2026-12-14T10:42:36.110476Z",
-     "shell.execute_reply": "2026-12-14T10:42:36.109124Z"
+     "iopub.execute_input": "2026-12-14T18:39:33.966481Z",
+     "iopub.status.busy": "2026-12-14T18:39:33.966036Z",
+     "iopub.status.idle": "2026-12-14T18:39:34.527657Z",
+     "shell.execute_reply": "2026-12-14T18:39:34.526816Z"
     }
    },
    "outputs": [
@@ -196,12 +196,13 @@
     "    ax.plot(da.taxis, da / np.abs(da).max() + i, lw=0.6, color=\"0.2\")\n",
     "ax.set_yticks(range(len(keys)), [f\"{k[0]} {k[1]}\" for k in keys], fontsize=7)\n",
     "ax.set(xlabel=\"lag (s)\", xlim=(-60, 60), title=\"/\".join(ref_result.lineage_names))\n",
-    "fig.tight_layout(); plt.show()"
+    "fig.tight_layout()\n",
+    "plt.show()"
    ]
   },
   {
    "cell_type": "markdown",
-   "id": "9ceea74f",
+   "id": "804838d5",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -215,13 +216,13 @@
   {
    "cell_type": "code",
    "execution_count": 4,
-   "id": "508a636e",
+   "id": "a9e2d6eb",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T10:42:36.113226Z",
-     "iopub.status.busy": "2026-12-14T10:42:36.112364Z",
-     "iopub.status.idle": "2026-12-14T10:42:37.292424Z",
-     "shell.execute_reply": "2026-12-14T10:42:37.291449Z"
+     "iopub.execute_input": "2026-12-14T18:39:34.529838Z",
+     "iopub.status.busy": "2026-12-14T18:39:34.529612Z",
+     "iopub.status.idle": "2026-12-14T18:39:35.360321Z",
+     "shell.execute_reply": "2026-12-14T18:39:35.359107Z"
     }
    },
    "outputs": [
@@ -245,12 +246,13 @@
     "fig, ax = plt.subplots(figsize=(10, 4))\n",
     "ax.pcolormesh(da.taxis, da.times, X, cmap=\"RdBu_r\", vmin=-1, vmax=1, shading=\"auto\")\n",
     "ax.set(xlim=(-60, 60), xlabel=\"lag (s)\", title=f\"{key[0]} {key[1]}, moving stack {key[2]}\")\n",
-    "fig.tight_layout(); plt.show()"
+    "fig.tight_layout()\n",
+    "plt.show()"
    ]
   },
   {
    "cell_type": "markdown",
-   "id": "bc079f3f",
+   "id": "4b07abbd",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -265,13 +267,13 @@
   {
    "cell_type": "code",
    "execution_count": 5,
-   "id": "2ef59c4b",
+   "id": "73b57b34",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T10:42:37.295052Z",
-     "iopub.status.busy": "2026-12-14T10:42:37.294780Z",
-     "iopub.status.idle": "2026-12-14T10:42:38.729077Z",
-     "shell.execute_reply": "2026-12-14T10:42:38.728449Z"
+     "iopub.execute_input": "2026-12-14T18:39:35.362723Z",
+     "iopub.status.busy": "2026-12-14T18:39:35.361979Z",
+     "iopub.status.idle": "2026-12-14T18:39:36.288813Z",
+     "shell.execute_reply": "2026-12-14T18:39:36.287938Z"
     }
    },
    "outputs": [
@@ -302,12 +304,13 @@
     "    ax.set_ylabel(\"dv/v (%)\")\n",
     "    ax.set_title(f\"{res.lineage_names[2]}, moving stack {first_ms[0]}\", loc=\"left\", fontsize=9)\n",
     "    ax.legend(fontsize=7, ncol=6)\n",
-    "fig.tight_layout(); plt.show()"
+    "fig.tight_layout()\n",
+    "plt.show()"
    ]
   },
   {
    "cell_type": "markdown",
-   "id": "05c5bd98",
+   "id": "de403aa1",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -330,13 +333,13 @@
   {
    "cell_type": "code",
    "execution_count": 6,
-   "id": "36a68863",
+   "id": "689b7d52",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T10:42:38.733663Z",
-     "iopub.status.busy": "2026-12-14T10:42:38.732701Z",
-     "iopub.status.idle": "2026-12-14T10:42:40.047219Z",
-     "shell.execute_reply": "2026-12-14T10:42:40.046674Z"
+     "iopub.execute_input": "2026-12-14T18:39:36.290609Z",
+     "iopub.status.busy": "2026-12-14T18:39:36.289942Z",
+     "iopub.status.idle": "2026-12-14T18:39:36.998957Z",
+     "shell.execute_reply": "2026-12-14T18:39:36.997924Z"
     }
    },
    "outputs": [
@@ -378,12 +381,13 @@
     "ax[0].legend(title=\"moving stack\", ncol=len(keys), fontsize=8)\n",
     "ax[1].set(ylabel=\"pairs\")\n",
     "ax[1].xaxis.set_major_formatter(mdates.DateFormatter(\"%Y-%m\"))\n",
-    "fig.tight_layout(); plt.show()"
+    "fig.tight_layout()\n",
+    "plt.show()"
    ]
   },
   {
    "cell_type": "markdown",
-   "id": "f81e8789",
+   "id": "86d72e26",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -425,9 +429,9 @@
   },
   "msnoise_doc": {
    "errors": 0,
-   "executed": "2026-12-14T10:42:40+00:00",
-   "key": "f402b08afda3d2167f976ce3185faf3b63cb18d3447078cb65cb7f3e3df0cacd",
-   "seconds": 8.9
+   "executed": "2026-12-14T18:39:37+00:00",
+   "key": "4a700bbce3740a641c1cbd51c0501f0aa239f65188cf6a371c9a2e17f61b926d",
+   "seconds": 5.8
   }
  },
  "nbformat": 4,

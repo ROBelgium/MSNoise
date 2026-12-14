@@ -378,8 +378,16 @@ Attributes:
 </section>
 <section id="4-·-Removing-the-seasonal-signal,-pair-by-pair">
 <h2>4 · Removing the seasonal signal, pair by pair<a class="headerlink" href="#4-·-Removing-the-seasonal-signal,-pair-by-pair" title="Link to this heading"></a></h2>
-<p>For each pair, <code class="docutils literal notranslate"><span class="pre">robust_trend</span></code> (:mod:<code class="docutils literal notranslate"><span class="pre">msnoise.core.tsa</span></code>) fits a trend and an annual sine, <span class="math notranslate nohighlight">\(dv/v(t) = a + b\,t + c \cos(2\pi t / 1\,\mathrm{yr}) + d \sin(2\pi t / 1\,\mathrm{yr})\)</span>, with a Huber estimator (outliers downweighted) and intervals robust to autocorrelation (30-day stacks are strongly autocorrelated: an ordinary least-squares interval would be far too narrow). The amplitude <span class="math notranslate nohighlight">\(\sqrt{c^2+d^2}\)</span> and the phase of each pair show whether the seasonal signal is the same
-everywhere; the residual is what the model leaves.</p>
+<p>For each pair, <code class="docutils literal notranslate"><span class="pre">robust_trend</span></code> (:mod:<code class="docutils literal notranslate"><span class="pre">msnoise.core.tsa</span></code>) fits a trend and an annual sine, <span class="math notranslate nohighlight">\(dv/v(t) = a + b\,t + c \cos(2\pi t / 1\,\mathrm{yr}) + d \sin(2\pi t / 1\,\mathrm{yr})\)</span>, Under the hood:</p>
+<ul class="simple">
+<li><p><strong>The fit</strong> is linear in <span class="math notranslate nohighlight">\(a, b, c, d\)</span>. Least squares minimises <span class="math notranslate nohighlight">\(\sum r_i^2\)</span> (residuals <span class="math notranslate nohighlight">\(r_i\)</span>); a few bad days then pull the whole fit. The Huber estimator minimises <span class="math notranslate nohighlight">\(\sum \rho(r_i/\sigma)\)</span> with <span class="math notranslate nohighlight">\(\rho(u) =
+u^2/2\)</span> for <span class="math notranslate nohighlight">\(|u| \le 1.345\)</span> and linear beyond: small residuals count as in least squares, large ones only linearly. It is solved by iteratively reweighted least squares (weight 1 inside, <span class="math notranslate nohighlight">\(1.345/|u|\)</span> outside), with the scale <span class="math notranslate nohighlight">\(\sigma\)</span> from the median absolute residual.</p></li>
+<li><p><strong>The interval of the trend.</strong> Consecutive values of a 30-day moving stack share 29 days of data: the residuals are strongly autocorrelated, and the usual formula, which assumes independent residuals, gives an interval several times too narrow. The variance is computed instead with a sandwich estimator and a Newey–West long-run variance of the residual terms: their autocovariances up to a lag chosen from the data (Andrews 1991), down-weighted linearly with the lag.</p></li>
+<li><p><strong>Amplitude and phase</strong>: <span class="math notranslate nohighlight">\(c \cos\omega t + d \sin\omega t =
+A \cos(\omega t - \varphi)\)</span> with <span class="math notranslate nohighlight">\(A = \sqrt{c^2+d^2}\)</span> and <span class="math notranslate nohighlight">\(\varphi =
+\arctan2(d, c)\)</span>: the peak comes <span class="math notranslate nohighlight">\(\varphi / 2\pi\)</span> of a year after the first sample of the fit (a 30-day stack, labelled at the end of its window, peaks about 15 days after the dv/v itself).</p></li>
+</ul>
+<p>The residual is what the model leaves.</p>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
 </pre></div>
@@ -531,15 +539,23 @@ everywhere; the residual is what the model leaves.</p>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.plots.virtual_source</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot_virtual_source</span><span class="p">,</span> <span class="n">plot_virtual_sources</span>
 
-<span class="n">plot_virtual_sources</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"30D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">));</span>
+<span class="n">plot_virtual_sources</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"30D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">))</span>
 </pre></div>
 </div>
 </div>
-<div class="nboutput nblast docutils container">
+<div class="nboutput docutils container">
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
 <img alt="../_images/notebooks_nb_dvv_pairs_13_0.png" src="../_images/notebooks_nb_dvv_pairs_13_0.png" />
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
+</pre></div>
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_dvv_pairs_13_1.png" src="../_images/notebooks_nb_dvv_pairs_13_1.png" />
 </div>
 </div>
 <p>A change in mid-2013 stands out on some panels. The step of each pair (mean of August–September 2013 minus April–May 2013), and its median over the pairs of each station, show which pairs carry it:</p>
@@ -584,15 +600,23 @@ LRR   -0.093
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[9]:
 </pre></div>
 </div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">plot_virtual_source</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="s2">"LRR"</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"30D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">),</span> <span class="n">period</span><span class="o">=</span><span class="p">(</span><span class="s2">"2013-08-01"</span><span class="p">,</span> <span class="s2">"2013-12-31"</span><span class="p">));</span>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">plot_virtual_source</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="s2">"LRR"</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"30D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">),</span> <span class="n">period</span><span class="o">=</span><span class="p">(</span><span class="s2">"2013-08-01"</span><span class="p">,</span> <span class="s2">"2013-12-31"</span><span class="p">))</span>
 </pre></div>
 </div>
 </div>
-<div class="nboutput nblast docutils container">
+<div class="nboutput docutils container">
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
 <img alt="../_images/notebooks_nb_dvv_pairs_17_0.png" src="../_images/notebooks_nb_dvv_pairs_17_0.png" />
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[9]:
+</pre></div>
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_dvv_pairs_17_1.png" src="../_images/notebooks_nb_dvv_pairs_17_1.png" />
 </div>
 </div>
 <p>The network median with and without the pairs of one station. Without LRR the step is still there (LDH–LEL carries it); without LME it is larger: the pairs that do not drop are those with LME. Either the paths away from LME changed, or LME itself changed in the other direction. The station metadata and the waveforms decide, not the dv/v alone.</p>
@@ -646,7 +670,7 @@ LRR   -0.093
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 18:13.
+      <span class="lastupdated">Last updated on 2026-12-14 18:40.
       </span></p>
   </div>
 

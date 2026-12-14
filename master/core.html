@@ -120,6 +120,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#module-msnoise.guide.api_rotation">Rotation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#h-v-spectral-ratio">H/V spectral ratio</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#module-msnoise.core.peaks">Peak tracking</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#window-quality-control">Window quality control</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#module-msnoise.guide.project_io">Project archive I/O</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#time-series-analysis">Time-series analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#plot-themes">Plot themes</a></li>
@@ -3775,9 +3776,10 @@ linear axis) or <a class="reference internal" href="#module-msnoise.core.tsa_cir
 <dt class="sig sig-object py" id="msnoise.core.peaks.local_maxima">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.peaks.</span></span><span class="sig-name descname"><span class="pre">local_maxima</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">band</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.peaks.local_maxima" title="Link to this definition"></a></dt>
 <dd><p>Local maxima of the curve <em>y*(*x</em>) inside <em>band</em> (all the axis if None):
-<code class="docutils literal notranslate"><span class="pre">(positions,</span> <span class="pre">amplitudes,</span> <span class="pre">indices)</span></code>, refined by a parabola. A maximum
-needs a lower neighbour on each side (the axis wraps if <em>period</em>); NaN
-samples are never maxima.</p>
+<code class="docutils literal notranslate"><span class="pre">(positions,</span> <span class="pre">amplitudes,</span> <span class="pre">indices)</span></code>, refined by a parabola through the
+maximum and its two neighbours (on ln <em>y</em> for positive curves; in log2 <em>x</em>
+if <em>log</em>). A maximum needs a lower neighbour on each side (the axis wraps
+if <em>period</em>); NaN samples are never maxima.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -3811,6 +3813,83 @@ e (2.7) times more prominent).</p></li>
 median in robust standard deviations for curves with values ≤ 0),
 <code class="docutils literal notranslate"><span class="pre">jump</span></code> (step &gt; <em>max_jump</em>), <code class="docutils literal notranslate"><span class="pre">n_maxima</span></code> (local maxima in band).
 Times without a maximum in band: NaN.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="window-quality-control">
+<h2>Window quality control<a class="headerlink" href="#window-quality-control" title="Link to this heading"></a></h2>
+<p>Reader: <a class="reference internal" href="results.html#msnoise.results.MSNoiseResult.get_window_power" title="msnoise.results.MSNoiseResult.get_window_power"><code class="xref py py-meth docutils literal notranslate"><span class="pre">msnoise.results.MSNoiseResult.get_window_power()</span></code></a>.</p>
+<p id="module-msnoise.core.qc">Window quality control: windows much louder (or quieter) than usual.</p>
+<p>One power per window and component (the zero lag of a windowed
+autocorrelation, or the mean PSD power in a band), compared with two
+references:</p>
+<ul class="simple">
+<li><p>the median of the same component <strong>that day</strong>: transients (earthquakes,
+spikes, a passing truck), <code class="docutils literal notranslate"><span class="pre">ratio_day</span></code>;</p></li>
+<li><p>the median of the same component <strong>over the whole period</strong>: days or weeks
+that are wrong as a whole (gain change, clipping, a channel swap, a dead
+channel), which a daily median does not see, <code class="docutils literal notranslate"><span class="pre">ratio_all</span></code>.</p></li>
+</ul>
+<p>A window is flagged when <code class="docutils literal notranslate"><span class="pre">ratio_day</span> <span class="pre">&gt;</span> <span class="pre">k_day</span></code> or <code class="docutils literal notranslate"><span class="pre">ratio_all</span> <span class="pre">&gt;</span> <span class="pre">k_all</span></code> or
+<code class="docutils literal notranslate"><span class="pre">ratio_all</span> <span class="pre">&lt;</span> <span class="pre">1</span> <span class="pre">/</span> <span class="pre">k_all</span></code> (on any component). Use the list to look at the raw
+data before excluding anything: <a class="reference internal" href="#msnoise.core.qc.daily_summary" title="msnoise.core.qc.daily_summary"><code class="xref py py-func docutils literal notranslate"><span class="pre">daily_summary()</span></code></a> gives the days to check.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.qc.ac_power_day">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.qc.</span></span><span class="sig-name descname"><span class="pre">ac_power_day</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">args</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.qc.ac_power_day" title="Link to this definition"></a></dt>
+<dd><p>Zero lag of the windowed autocorrelations of one day, per component.</p>
+<p><em>args</em>: <code class="docutils literal notranslate"><span class="pre">(root,</span> <span class="pre">cc_lineage,</span> <span class="pre">filter_step,</span> <span class="pre">station,</span> <span class="pre">comps,</span> <span class="pre">day)</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>DataFrame (window times × components) or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.qc.psd_power_day">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.qc.</span></span><span class="sig-name descname"><span class="pre">psd_power_day</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">args</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.qc.psd_power_day" title="Link to this definition"></a></dt>
+<dd><p>Mean linear power of the PSD windows of one day in a band, per channel.</p>
+<p><em>args</em>: <code class="docutils literal notranslate"><span class="pre">(root,</span> <span class="pre">lineage,</span> <span class="pre">step_name,</span> <span class="pre">seeds,</span> <span class="pre">day,</span> <span class="pre">(fmin,</span> <span class="pre">fmax))</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>DataFrame (window times × seed ids) or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.qc.flag_windows">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.qc.</span></span><span class="sig-name descname"><span class="pre">flag_windows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">power</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_day</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_all</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">100.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.qc.flag_windows" title="Link to this definition"></a></dt>
+<dd><p>Windows whose power is far from the usual level.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>power</strong> – DataFrame (window times × components) of window powers.</p></li>
+<li><p><strong>k_day</strong> – flag above <em>k_day</em> × the component’s median of that day.</p></li>
+<li><p><strong>k_all</strong> – flag above <em>k_all</em> × or below 1 / <em>k_all</em> × the component’s
+median over the whole period.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>DataFrame, one row per flagged window and component:
+<code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">component</span></code>, <code class="docutils literal notranslate"><span class="pre">power</span></code>, <code class="docutils literal notranslate"><span class="pre">ratio_day</span></code>, <code class="docutils literal notranslate"><span class="pre">ratio_all</span></code>,
+<code class="docutils literal notranslate"><span class="pre">reason</span></code> (<code class="docutils literal notranslate"><span class="pre">transient</span></code>, <code class="docutils literal notranslate"><span class="pre">loud</span> <span class="pre">period</span></code>, <code class="docutils literal notranslate"><span class="pre">quiet</span> <span class="pre">period</span></code>).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.qc.daily_summary">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.qc.</span></span><span class="sig-name descname"><span class="pre">daily_summary</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">power</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flags</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.qc.daily_summary" title="Link to this definition"></a></dt>
+<dd><p>Per day: windows, flagged windows (any component), and how far the
+flagged windows are from the period median (<code class="docutils literal notranslate"><span class="pre">max_ratio_all</span></code>,
+<code class="docutils literal notranslate"><span class="pre">min_ratio_all</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>DataFrame indexed by day, days with at least one flag only,
+farthest from normal (either way, in decades) first.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -4319,7 +4398,12 @@ change), <code class="docutils literal notranslate"><span class="pre">ci95</span
 date is also a step; <code class="docutils literal notranslate"><span class="pre">identified</span></code>: τ interval closed; warnings at
 the grid edge, <a href="#id25"><span class="problematic" id="id26">|corr|</span></a> &gt; 0.9, log τmax ≥ record),
 <code class="docutils literal notranslate"><span class="pre">tau_sensitivity</span></code> (DataFrame indexed by recovery and τ: <code class="docutils literal notranslate"><span class="pre">step</span></code>,
-<code class="docutils literal notranslate"><span class="pre">amplitude</span></code>, <code class="docutils literal notranslate"><span class="pre">drop</span></code>),
+<code class="docutils literal notranslate"><span class="pre">amplitude</span></code>, <code class="docutils literal notranslate"><span class="pre">drop</span></code>), <code class="docutils literal notranslate"><span class="pre">harmonics</span></code> (DataFrame per period:
+<code class="docutils literal notranslate"><span class="pre">amplitude</span></code> with <code class="docutils literal notranslate"><span class="pre">amp_lo</span></code>/<code class="docutils literal notranslate"><span class="pre">amp_hi</span></code>, <code class="docutils literal notranslate"><span class="pre">phase_deg</span></code> and
+<code class="docutils literal notranslate"><span class="pre">phase_se_deg</span></code>, <code class="docutils literal notranslate"><span class="pre">first_peak</span></code> (date of the first maximum),
+<code class="docutils literal notranslate"><span class="pre">peak_days_se</span></code>, <code class="docutils literal notranslate"><span class="pre">peak_day_of_year</span></code> for the annual term; delta
+method on the HAC covariance; the amplitude is biased up when it is
+close to its standard error),
 <code class="docutils literal notranslate"><span class="pre">fit</span></code> (DataFrame: <code class="docutils literal notranslate"><span class="pre">observed</span></code>, <code class="docutils literal notranslate"><span class="pre">trend</span></code> (a + b·t + slope changes),
 <code class="docutils literal notranslate"><span class="pre">seasonal</span></code>, <code class="docutils literal notranslate"><span class="pre">steps</span></code>, <code class="docutils literal notranslate"><span class="pre">recoveries</span></code>, <code class="docutils literal notranslate"><span class="pre">fitted</span></code>, <code class="docutils literal notranslate"><span class="pre">resid</span></code>,
 <code class="docutils literal notranslate"><span class="pre">weight</span></code>: Huber weight, &lt; 1 for downweighted values).</p>
@@ -5658,7 +5742,7 @@ first of several arguments (<code class="docutils literal notranslate"><span cla
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 18:13.
+      <span class="lastupdated">Last updated on 2026-12-14 18:40.
       </span></p>
   </div>
 

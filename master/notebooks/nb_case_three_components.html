@@ -323,9 +323,9 @@ Downloading file &#39;3C/resp/PF.FOR.xml&#39; from &#39;https://github.com/ROBel
 ⚠ Single-station autocorrelations ZZ, EE, NN are in components_to_compute_single_station but filter.AC = N: they are not computed, and the stack and reference steps report them missing. [filter_1, cc_1]
     → Set filter.AC = Y, or remove ZZ, EE, NN from components_to_compute_single_station.
 
-2026-12-14 17:58:15 INFO    [cc_rotate 3147] PF.CSS.00:PF.FJS.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
-2026-12-14 17:58:15 INFO    [cc_rotate 3147] PF.CSS.00:PF.FOR.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
-2026-12-14 17:58:16 INFO    [cc_rotate 3147] PF.FJS.00:PF.FOR.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
+2026-12-14 18:40:34 INFO    [cc_rotate 3578] PF.CSS.00:PF.FJS.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
+2026-12-14 18:40:34 INFO    [cc_rotate 3578] PF.CSS.00:PF.FOR.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
+2026-12-14 18:40:34 INFO    [cc_rotate 3578] PF.FJS.00:PF.FOR.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
 </pre></div></div>
 </div>
 </section>
@@ -592,7 +592,13 @@ bands: [np.str_(&#39;0.1-1.0&#39;), np.str_(&#39;1.0-4.0&#39;), np.str_(&#39;4.0
 <p>The H/V spectral ratio compares the horizontal and vertical noise power. Following the diffuse-field definition (Sanchez-Sesma et al., 2011, <a class="reference external" href="https://doi.org/10.1111/j.1365-246X.2011.05064.x">https://doi.org/10.1111/j.1365-246X.2011.05064.x</a>), the horizontal powers are summed, without the factor 1/2 of the quadratic mean:</p>
 <div class="math notranslate nohighlight">
 \[H/V(f) = \sqrt{\frac{P_E(f) + P_N(f)}{P_Z(f)}}\]</div>
-<p><code class="docutils literal notranslate"><span class="pre">get_hvsr</span></code> of the <code class="docutils literal notranslate"><span class="pre">psd</span></code> result converts the PSDs (dB) to power before the ratio; the unit (acceleration) is the same on the three components and cancels. <code class="docutils literal notranslate"><span class="pre">freq=None</span></code> gives one ratio per one-hour segment (a time-frequency map); <code class="docutils literal notranslate"><span class="pre">freq=&quot;1D&quot;</span></code> the daily ratio of the mean powers.</p>
+<p><code class="docutils literal notranslate"><span class="pre">get_hvsr</span></code> of the <code class="docutils literal notranslate"><span class="pre">psd</span></code> result does, for each station:</p>
+<ol class="arabic simple">
+<li><p>read the PSDs of Z, E and N (dB, one row per one-hour segment) and keep the segments present on the three components;</p></li>
+<li><p>convert to power, <span class="math notranslate nohighlight">\(P = 10^{\mathrm{dB}/10}\)</span>: averages and ratios are taken on power, not on dB (a mean of dB is a geometric mean of power);</p></li>
+<li><p>take the ratio above for each segment (<code class="docutils literal notranslate"><span class="pre">freq=None</span></code>: a time-frequency map), or per group of segments (<code class="docutils literal notranslate"><span class="pre">freq=&quot;1D&quot;</span></code>: one curve per day) with an <code class="docutils literal notranslate"><span class="pre">estimator</span></code>: <code class="docutils literal notranslate"><span class="pre">mean</span></code> (ratio of the mean powers, the default), <code class="docutils literal notranslate"><span class="pre">median</span></code> or <code class="docutils literal notranslate"><span class="pre">geometric</span></code> (of the segment ratios).</p></li>
+</ol>
+<p>The unit (acceleration here) is the same on the three components and cancels in the ratio.</p>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[8]:
 </pre></div>
@@ -617,7 +623,7 @@ bands: [np.str_(&#39;0.1-1.0&#39;), np.str_(&#39;1.0-4.0&#39;), np.str_(&#39;4.0
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-&lt;matplotlib.colorbar.Colorbar at 0x713bc2671be0&gt;
+&lt;matplotlib.colorbar.Colorbar at 0x7cb853d49e80&gt;
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -631,9 +637,16 @@ bands: [np.str_(&#39;0.1-1.0&#39;), np.str_(&#39;1.0-4.0&#39;), np.str_(&#39;4.0
 <section id="H/V-from-the-autocorrelations">
 <h2>H/V from the autocorrelations<a class="headerlink" href="#H/V-from-the-autocorrelations" title="Link to this heading"></a></h2>
 <p>Under the same diffuse-field assumption, the power spectrum of the autocorrelation of a component is proportional to the imaginary part of the Green’s function at the station, for that component. The H/V ratio is then computed from the autocorrelations EE, NN and ZZ, with the same formula.</p>
-<p><code class="docutils literal notranslate"><span class="pre">get_hvsr(method=&quot;ac&quot;)</span></code> takes the power spectra of the autocorrelation stacks (real FFT with lag 0 first, Bartlett window over the lags: a Blackman-Tukey estimate, :mod:<code class="docutils literal notranslate"><span class="pre">msnoise.core.hvsr</span></code>); <code class="docutils literal notranslate"><span class="pre">maxlag</span></code> = 120 s sets the frequency resolution to about 1/120 Hz.</p>
+<p>What <code class="docutils literal notranslate"><span class="pre">get_hvsr(method=&quot;ac&quot;)</span></code> does with each stack of ZZ, EE and NN (:mod:<code class="docutils literal notranslate"><span class="pre">msnoise.core.hvsr</span></code>):</p>
+<ol class="arabic simple">
+<li><p>An autocorrelation <span class="math notranslate nohighlight">\(c(\tau)\)</span> is real and even, <span class="math notranslate nohighlight">\(c(-\tau) = c(\tau)\)</span>, so its Fourier transform is real: the power spectrum <span class="math notranslate nohighlight">\(P(f) = \sum_\tau w(\tau)\, c(\tau)\, e^{-2\pi i f \tau}\)</span>.</p></li>
+<li><p>MSNoise stores lags from −<code class="docutils literal notranslate"><span class="pre">maxlag</span></code> to +<code class="docutils literal notranslate"><span class="pre">maxlag</span></code>, lag 0 in the middle. The FFT expects lag 0 first: the positive lags go to the start of the buffer, the negative lags wrap to its end. The real part of the FFT is <span class="math notranslate nohighlight">\(P(f)\)</span> (the imaginary part is zero, up to rounding).</p></li>
+<li><p><span class="math notranslate nohighlight">\(w(\tau) = 1 - |\tau| / \mathrm{maxlag}\)</span> (Bartlett window) keeps <span class="math notranslate nohighlight">\(P(f) \ge 0\)</span>: this is the Blackman–Tukey estimate of the power spectrum. <code class="docutils literal notranslate"><span class="pre">maxlag</span></code> = 120 s sets the frequency resolution to about 1/120 Hz.</p></li>
+<li><p><span class="math notranslate nohighlight">\(H/V = \sqrt{(P_E + P_N) / P_Z}\)</span>, at each frequency.</p></li>
+</ol>
+<p>The FFT is linear: the spectrum of a linear stack is the mean of the spectra of its windows, so <code class="docutils literal notranslate"><span class="pre">estimator=&quot;mean&quot;</span></code> on windows and the H/V of a linear stack are the same thing. The next cell does steps 1–4 by hand for one stack and compares with <code class="docutils literal notranslate"><span class="pre">get_hvsr</span></code>.</p>
 <p>This only holds if the relative amplitudes of Z, E and N survive the processing: no whitening, no temporal normalisation, CC (not PCC), linear stacks, response removed (the project above). The autocorrelations are read from filter 2 (0.2 to 8.0 Hz); outside that band the ratio is noise.</p>
-<div class="nbinput docutils container">
+<div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[9]:
 </pre></div>
 </div>
@@ -643,9 +656,48 @@ bands: [np.str_(&#39;0.1-1.0&#39;), np.str_(&#39;1.0-4.0&#39;), np.str_(&#39;4.0
 <span class="k">def</span><span class="w"> </span><span class="nf">hv_ac</span><span class="p">(</span><span class="n">sta</span><span class="p">,</span> <span class="n">mov_stack</span><span class="p">):</span>
     <span class="k">return</span> <span class="n">ac</span><span class="o">.</span><span class="n">get_hvsr</span><span class="p">(</span><span class="n">sta</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"ac"</span><span class="p">,</span> <span class="n">mov_stack</span><span class="o">=</span><span class="n">mov_stack</span><span class="p">,</span> <span class="n">fmin</span><span class="o">=</span><span class="n">FMIN</span><span class="p">,</span>
                        <span class="n">fmax</span><span class="o">=</span><span class="n">FMAX</span><span class="p">)</span><span class="o">.</span><span class="n">to_pandas</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[10]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">sta</span> <span class="o">=</span> <span class="n">STATIONS</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">fs</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">ac</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">cc</span><span class="o">.</span><span class="n">cc_sampling_rate</span><span class="p">)</span>
+<span class="n">nfft</span> <span class="o">=</span> <span class="mi">32</span> <span class="o">*</span> <span class="mi">1024</span>
+<span class="n">power</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">comp</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"ZZ"</span><span class="p">,</span> <span class="s2">"EE"</span><span class="p">,</span> <span class="s2">"NN"</span><span class="p">):</span>
+    <span class="n">stacks</span> <span class="o">=</span> <span class="n">ac</span><span class="o">.</span><span class="n">get_ccf</span><span class="p">(</span><span class="n">pair</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">sta</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">sta</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">components</span><span class="o">=</span><span class="n">comp</span><span class="p">,</span> <span class="n">mov_stack</span><span class="o">=</span><span class="p">(</span><span class="s2">"1D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">))</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="n">stacks</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">times</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">values</span>                   <span class="c1"># lags −maxlag … +maxlag</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="n">c</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">bartlett</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">c</span><span class="p">))</span>                       <span class="c1"># step 3</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>                                   <span class="c1"># index of lag 0</span>
+    <span class="n">buf</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">nfft</span><span class="p">)</span>
+    <span class="n">buf</span><span class="p">[:</span><span class="n">m</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">c</span><span class="p">[</span><span class="n">m</span><span class="p">:]</span>                               <span class="c1"># lags 0 … +maxlag</span>
+    <span class="n">buf</span><span class="p">[</span><span class="n">nfft</span> <span class="o">-</span> <span class="n">m</span><span class="p">:]</span> <span class="o">=</span> <span class="n">c</span><span class="p">[:</span><span class="n">m</span><span class="p">]</span>                            <span class="c1"># lags −maxlag … −dt, at the end</span>
+    <span class="n">power</span><span class="p">[</span><span class="n">comp</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">rfft</span><span class="p">(</span><span class="n">buf</span><span class="p">)</span><span class="o">.</span><span class="n">real</span>               <span class="c1"># steps 1–2</span>
+<span class="n">freqs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">rfftfreq</span><span class="p">(</span><span class="n">nfft</span><span class="p">,</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">fs</span><span class="p">)</span>
+<span class="n">by_hand</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">((</span><span class="n">power</span><span class="p">[</span><span class="s2">"EE"</span><span class="p">]</span> <span class="o">+</span> <span class="n">power</span><span class="p">[</span><span class="s2">"NN"</span><span class="p">])</span> <span class="o">/</span> <span class="n">power</span><span class="p">[</span><span class="s2">"ZZ"</span><span class="p">])</span>      <span class="c1"># step 4</span>
 
-
-<span class="n">hv_2h</span> <span class="o">=</span> <span class="p">{</span><span class="n">sta</span><span class="p">:</span> <span class="n">hv_ac</span><span class="p">(</span><span class="n">sta</span><span class="p">,</span> <span class="p">(</span><span class="s2">"2h"</span><span class="p">,</span> <span class="s2">"2h"</span><span class="p">))</span> <span class="k">for</span> <span class="n">sta</span> <span class="ow">in</span> <span class="n">STATIONS</span><span class="p">}</span>
+<span class="n">helper</span> <span class="o">=</span> <span class="n">ac</span><span class="o">.</span><span class="n">get_hvsr</span><span class="p">(</span><span class="n">sta</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"ac"</span><span class="p">,</span> <span class="n">mov_stack</span><span class="o">=</span><span class="p">(</span><span class="s2">"1D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">),</span> <span class="n">nfft</span><span class="o">=</span><span class="n">nfft</span><span class="p">)</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">times</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">by_hand</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span><span class="n">helper</span><span class="o">.</span><span class="n">frequency</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">freqs</span><span class="p">,</span> <span class="n">by_hand</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"largest relative difference:"</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">helper</span><span class="o">.</span><span class="n">values</span> <span class="o">/</span> <span class="n">by_hand</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))))</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+largest relative difference: 5.9461184198639216e-08
+</pre></div></div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[11]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">hv_2h</span> <span class="o">=</span> <span class="p">{</span><span class="n">sta</span><span class="p">:</span> <span class="n">hv_ac</span><span class="p">(</span><span class="n">sta</span><span class="p">,</span> <span class="p">(</span><span class="s2">"2h"</span><span class="p">,</span> <span class="s2">"2h"</span><span class="p">))</span> <span class="k">for</span> <span class="n">sta</span> <span class="ow">in</span> <span class="n">STATIONS</span><span class="p">}</span>
 <span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">13</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="n">sta</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="n">STATIONS</span><span class="p">):</span>
     <span class="n">X</span> <span class="o">=</span> <span class="n">hv_2h</span><span class="p">[</span><span class="n">sta</span><span class="p">]</span>
@@ -660,19 +712,19 @@ bands: [np.str_(&#39;0.1-1.0&#39;), np.str_(&#39;1.0-4.0&#39;), np.str_(&#39;4.0
 </div>
 </div>
 <div class="nboutput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[9]:
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[11]:
 </pre></div>
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-&lt;matplotlib.colorbar.Colorbar at 0x713bc2235550&gt;
+&lt;matplotlib.colorbar.Colorbar at 0x7cb85391d7f0&gt;
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_case_three_components_19_1.png" src="../_images/notebooks_nb_case_three_components_19_1.png" />
+<img alt="../_images/notebooks_nb_case_three_components_21_1.png" src="../_images/notebooks_nb_case_three_components_21_1.png" />
 </div>
 </div>
 <p>The two maps show the same pattern. H/V is stable outside the tremor, and changes during it, above 1 Hz: the tremor comes from one direction and one source, and the wavefield is no longer diffuse. The diffuse-field definition of H/V does not hold there, whatever the method. On a longer dataset, such periods are excluded before averaging.</p>
@@ -681,7 +733,7 @@ bands: [np.str_(&#39;0.1-1.0&#39;), np.str_(&#39;1.0-4.0&#39;), np.str_(&#39;4.0
 <h2>The two estimates side by side<a class="headerlink" href="#The-two-estimates-side-by-side" title="Link to this heading"></a></h2>
 <p>The mean H/V of each station over the three days, tremor included: the mean of the daily curves, from the 1-day autocorrelation stacks and from the PSDs.</p>
 <div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[10]:
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[12]:
 </pre></div>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">13</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -705,7 +757,7 @@ bands: [np.str_(&#39;0.1-1.0&#39;), np.str_(&#39;1.0-4.0&#39;), np.str_(&#39;4.0
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_case_three_components_22_0.png" src="../_images/notebooks_nb_case_three_components_22_0.png" />
+<img alt="../_images/notebooks_nb_case_three_components_24_0.png" src="../_images/notebooks_nb_case_three_components_24_0.png" />
 </div>
 </div>
 </section>
@@ -714,7 +766,7 @@ bands: [np.str_(&#39;0.1-1.0&#39;), np.str_(&#39;1.0-4.0&#39;), np.str_(&#39;4.0
 <p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">rotate</span></code> combines the nine Z/E/N correlations of a pair into the radial (R, along the line between the stations) and transverse (T) directions, with the azimuths from the station coordinates. It writes the components listed in <code class="docutils literal notranslate"><span class="pre">cc.rotation_components</span></code> next to the others, for the moving stacks and for the references. The dv/v steps then read them like any other component.</p>
 <p>The references of the pair FJS-FOR (3.6 km), 0.1 to 1.0 Hz: the base tensor (Z, E, N) and the rotated one (Z, R, T), on the same amplitude scale.</p>
 <div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[11]:
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[13]:
 </pre></div>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">ref</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">from_ids</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="n">preprocess</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">cc</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="nb">filter</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">stack</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
@@ -753,7 +805,7 @@ PF.FJS.00:PF.FOR.00: 3.6 km
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_case_three_components_24_1.png" src="../_images/notebooks_nb_case_three_components_24_1.png" />
+<img alt="../_images/notebooks_nb_case_three_components_26_1.png" src="../_images/notebooks_nb_case_three_components_26_1.png" />
 </div>
 </div>
 </section>
@@ -761,7 +813,7 @@ PF.FJS.00:PF.FOR.00: 3.6 km
 <h2>Particle motion<a class="headerlink" href="#Particle-motion" title="Link to this heading"></a></h2>
 <p>In the Z-R plane, the curve <span class="math notranslate nohighlight">\((C_{ZZ}(t), C_{ZR}(t))\)</span> over the direct wave traces the motion of a Rayleigh wave, an ellipse. In the R-T plane, <span class="math notranslate nohighlight">\((C_{RR}(t), C_{RT}(t))\)</span> shows where the horizontal energy is: along R for Rayleigh waves, along T for Love waves. The window covers the causal direct wave: lags from 1 to 8 s, apparent velocities of 3.6 to 0.45 km/s at 3.6 km.</p>
 <div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[12]:
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[14]:
 </pre></div>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">win</span> <span class="o">=</span> <span class="p">(</span><span class="n">taxis</span> <span class="o">&gt;=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">taxis</span> <span class="o">&lt;=</span> <span class="mi">8</span><span class="p">)</span>
@@ -792,7 +844,7 @@ PF.FJS.00:PF.FOR.00: 3.6 km
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_case_three_components_26_0.png" src="../_images/notebooks_nb_case_three_components_26_0.png" />
+<img alt="../_images/notebooks_nb_case_three_components_28_0.png" src="../_images/notebooks_nb_case_three_components_28_0.png" />
 </div>
 </div>
 </section>
@@ -828,7 +880,7 @@ PF.FJS.00:PF.FOR.00: 3.6 km
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 18:13.
+      <span class="lastupdated">Last updated on 2026-12-14 18:40.
       </span></p>
   </div>
 

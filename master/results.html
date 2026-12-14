@@ -92,6 +92,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#per-pair-dv-v">Per-pair dv/v</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#navigating-branches">Navigating branches</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#iterating-over-all-completed-results">Iterating over all completed results</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#large-datasets">Large datasets</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#exporting-dv-v-with-provenance">Exporting dv/v with provenance</a></li>
 </ul>
 </li>
@@ -285,6 +286,12 @@ DSAR and SARA computed from them (<a class="reference internal" href="workflow_p
 <td><p>H/V (diffuse field) from the autocorrelations or the PSDs: estimators,
 hours of the day, transient rejection (<a class="reference internal" href="core.html#module-msnoise.core.hvsr" title="msnoise.core.hvsr"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.hvsr</span></code></a>)</p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">get_window_power</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cc</span></code> (+ filter, <code class="docutils literal notranslate"><span class="pre">keep_all</span></code>) or <code class="docutils literal notranslate"><span class="pre">psd</span></code></p></td>
+<td><p>Power of every window per component (AC zero lag, PSD band power), for
+quality control: <a class="reference internal" href="core.html#msnoise.core.qc.flag_windows" title="msnoise.core.qc.flag_windows"><code class="xref py py-func docutils literal notranslate"><span class="pre">flag_windows()</span></code></a>,
+<a class="reference internal" href="core.html#msnoise.core.qc.daily_summary" title="msnoise.core.qc.daily_summary"><code class="xref py py-func docutils literal notranslate"><span class="pre">daily_summary()</span></code></a> (<a class="reference internal" href="core.html#module-msnoise.core.qc" title="msnoise.core.qc"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.qc</span></code></a>)</p></td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -347,6 +354,65 @@ exists in the given category:</p>
     <span class="n">ds</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_mwcs_dtt</span><span class="p">(</span><span class="s2">"BE.UCC.--:BE.MEM.--"</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"1D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">))</span>
 </pre></div>
 </div>
+</section>
+<section id="large-datasets">
+<h2>Large datasets<a class="headerlink" href="#large-datasets" title="Link to this heading"></a></h2>
+<p>Results are stored one file per day (CCF windows, PSD windows) or one file
+per pair and moving stack. The readers return <code class="xref py py-mod docutils literal notranslate"><span class="pre">xarray</span></code> objects in memory;
+what fits depends on how much you read at once. Orders of magnitude for one
+station, 2 years (measured on 600-s PSD windows, 664 periods, and 2-hour AC
+stacks; scale linearly with years and stations):</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 46.0%" />
+<col style="width: 18.0%" />
+<col style="width: 36.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>read</p></th>
+<th class="head"><p>memory</p></th>
+<th class="head"><p>comment</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">get_hvsr(...,</span> <span class="pre">freq=&quot;1D&quot;)</span></code> (windows reduced day by day)</p></td>
+<td><p>~40 MB</p></td>
+<td><p>grows with the number of days only</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">get_hvsr(...,</span> <span class="pre">freq=None)</span></code> (every window)</p></td>
+<td><p>~0.6 GB</p></td>
+<td><p>105 000 windows; float32</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">get_hvsr(method=&quot;ac&quot;)</span></code> on 2-hour stacks</p></td>
+<td><p>~0.4 GB</p></td>
+<td><p>FFT in blocks of 256 stacks</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">get_psd</span></code> → <code class="docutils literal notranslate"><span class="pre">pd.concat</span></code> of all days, 3 channels</p></td>
+<td><p>~2.4 GB</p></td>
+<td><p>avoid over years: reduce per day instead</p></td>
+</tr>
+</tbody>
+</table>
+<p>Rules of thumb:</p>
+<ul class="simple">
+<li><p><strong>Reduce early, per day.</strong> Aggregate windows to what you will plot or
+test (daily curves, band means, percentiles) inside a loop over days, or
+let the reader do it (<code class="docutils literal notranslate"><span class="pre">freq=</span></code>, <code class="docutils literal notranslate"><span class="pre">window=</span></code> arguments). The reduced
+result is small: converting it to pandas (<code class="docutils literal notranslate"><span class="pre">.to_pandas()</span></code>,
+<code class="docutils literal notranslate"><span class="pre">.to_series()</span></code>) is fine and convenient for time-series work.</p></li>
+<li><p><strong>Keep every window only for short periods</strong> (a few weeks), e.g. to look
+at a transient: <code class="docutils literal notranslate"><span class="pre">get_hvsr(freq=None)</span></code> then <code class="docutils literal notranslate"><span class="pre">.sel(times=slice(a,</span> <span class="pre">b))</span></code>.</p></li>
+<li><p><strong>xarray, not pandas, for 3-D or large 2-D data</strong> (windows × frequency
+over months): pandas copies on most operations, xarray keeps float32 and
+labelled dimensions. Use <code class="docutils literal notranslate"><span class="pre">.sel</span></code>, <code class="docutils literal notranslate"><span class="pre">.resample(times=&quot;1D&quot;)</span></code>,
+<code class="docutils literal notranslate"><span class="pre">.quantile(...,</span> <span class="pre">dim=&quot;times&quot;)</span></code> before converting.</p></li>
+<li><p><strong>dask is optional.</strong> The per-day files can be opened lazily with
+<code class="docutils literal notranslate"><span class="pre">xr.open_mfdataset(files,</span> <span class="pre">combine=&quot;nested&quot;,</span> <span class="pre">concat_dim=&quot;times&quot;,</span>
+<span class="pre">chunks={&quot;times&quot;:</span> <span class="pre">1440})</span></code> (install dask) and reduced with <code class="docutils literal notranslate"><span class="pre">.compute()</span></code>;
+MSNoise’s own readers do the same reduction day by day without it.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">n_jobs</span></code> on the windowed <code class="docutils literal notranslate"><span class="pre">get_hvsr</span></code> routes reads days in parallel
+processes (each returns its reduced day).</p></li>
+</ul>
 </section>
 <section id="exporting-dv-v-with-provenance">
 <h2>Exporting dv/v with provenance<a class="headerlink" href="#exporting-dv-v-with-provenance" title="Link to this heading"></a></h2>
@@ -430,6 +496,9 @@ to confirm they were actually computed.</p>
 <dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.get_ccf">
 <span class="sig-name descname"><span class="pre">get_ccf</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pair</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.MSNoiseResult.get_ccf" title="Link to this definition"></a></dt>
 <dd><p>Load CCFs from the stack step. Requires ‘stack’ in lineage.</p>
+<p>Times are the <strong>end</strong> of each moving-stack window (a 1-day stack of
+day D is labelled D + 1 at 00:00), as the dv/v outputs; the
+<code class="docutils literal notranslate"><span class="pre">time_label</span></code> attribute says so.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.DataArray</span></code> (single pair/comp/ms) or dict of
@@ -740,6 +809,26 @@ in 0–1 of the windows with data), or None.</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.get_window_power">
+<span class="sig-name descname"><span class="pre">get_window_power</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">station</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">channel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_jobs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.MSNoiseResult.get_window_power" title="Link to this definition"></a></dt>
+<dd><p>Power of every window of <em>station</em>, per component, for quality control.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">method=&quot;ac&quot;</span></code>: the zero lag of the windowed ZZ, EE, NN
+autocorrelations (<code class="docutils literal notranslate"><span class="pre">keep_all</span> <span class="pre">=</span> <span class="pre">Y</span></code>; their power after the filter);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">method=&quot;psd&quot;</span></code>: the mean linear power of the PSD windows between
+<em>fmin</em> and <em>fmax</em> (Hz; default all), per channel.</p></li>
+</ul>
+<p>One value per window and component: small even over years. Flag the
+unusual windows with <a class="reference internal" href="core.html#msnoise.core.qc.flag_windows" title="msnoise.core.qc.flag_windows"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.qc.flag_windows()</span></code></a> and list the
+days to check with <a class="reference internal" href="core.html#msnoise.core.qc.daily_summary" title="msnoise.core.qc.daily_summary"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.qc.daily_summary()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>DataFrame (window times × components or seed ids).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.get_hvsr">
 <span class="sig-name descname"><span class="pre">get_hvsr</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">station</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">estimator</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'mean'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'1D'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_of_weekday</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_zone</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'UTC'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reject</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smooth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('1D',</span> <span class="pre">'1D')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">channel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nfft</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_jobs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.MSNoiseResult.get_hvsr" title="Link to this definition"></a></dt>
 <dd><p>H/V spectral ratio (diffuse field) of <em>station</em> against time.</p>
@@ -854,7 +943,7 @@ or one <code class="docutils literal notranslate"><span class="pre">.nc</span></
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 18:13.
+      <span class="lastupdated">Last updated on 2026-12-14 18:40.
       </span></p>
   </div>
 
