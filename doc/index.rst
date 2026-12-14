@@ -2,9 +2,10 @@ MSNoise
 =======
 
 **Ambient seismic noise, end to end: velocity changes (dv/v), noise characterisation and time-series analysis of the results.**
-MSNoise takes a seismic archive and returns dv/v time series: it computes
-cross-correlations, stacks them, builds references and measures the
-velocity changes with three methods (MWCS, stretching, wavelet coherence).
+MSNoise takes a seismic archive and returns dv/v time series
+(``msnoise cc``): it computes cross-correlations, stacks them, builds
+references and measures the velocity changes with three methods (MWCS,
+stretching, wavelet coherence).
 From the same archive it also computes single-station noise statistics
 (``msnoise stats``): PSDs and noise levels, band envelopes (RSAM, DSAR, SARA)
 and noise classes. All these results are time series: :doc:`tsa` finds their
@@ -24,13 +25,18 @@ for directions alike.
            fontname="Helvetica", fontsize=11, target="_top"];
      edge [color="#4a7ab5", arrowsize=0.6];
      archive [label="Seismic\narchive", fillcolor="#ffffff", URL="workflow_000/0000_intro.html"];
-     pre  [label="Preprocess", URL="workflow_ccf/004b_preprocess.html"];
-     cc   [label="Cross-\ncorrelate", URL="workflow_ccf/005_compute_cc.html"];
-     stk  [label="Moving stacks\n+ reference", URL="workflow_ccf/006_stack.html"];
-     mwcs [label="MWCS → dt/t", URL="workflow_dvv/007_compute_mwcs.html"];
-     str  [label="Stretching", URL="workflow_dvv/011_compute_stretching.html"];
-     wct  [label="Wavelet\ncoherence", URL="workflow_dvv/010_compute_wct.html"];
-     dvv  [label="dv/v", fillcolor="#24467f", fontcolor="white", URL="workflow_dvv/009_compute_dvv.html"];
+     subgraph cluster_cc {
+       label="cross-correlations and dv/v (msnoise cc)"; labeljust="l";
+       fontname="Helvetica"; fontsize=10; fontcolor="#4a7ab5";
+       style="rounded,dashed"; color="#4a7ab5"; URL="workflow_ccf/0000_intro.html";
+       pre  [label="Preprocess", URL="workflow_ccf/004b_preprocess.html"];
+       cc   [label="Cross-\ncorrelate", URL="workflow_ccf/005_compute_cc.html"];
+       stk  [label="Moving stacks\n+ reference", URL="workflow_ccf/006_stack.html"];
+       mwcs [label="MWCS → dt/t", URL="workflow_dvv/007_compute_mwcs.html"];
+       str  [label="Stretching", URL="workflow_dvv/011_compute_stretching.html"];
+       wct  [label="Wavelet\ncoherence", URL="workflow_dvv/010_compute_wct.html"];
+       dvv  [label="dv/v", fillcolor="#24467f", fontcolor="white", URL="workflow_dvv/009_compute_dvv.html"];
+     }
      subgraph cluster_stats {
        label="single-station statistics (msnoise stats)"; labeljust="l";
        fontname="Helvetica"; fontsize=10; fontcolor="#4a7ab5";
