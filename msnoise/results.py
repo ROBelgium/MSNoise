@@ -1226,6 +1226,60 @@ class MSNoiseResult:
         da.attrs["rms_unit"] = ds.attrs.get("rms_unit")
         return da
 
+    def _psd_source(self, station, channel=None):
+        """Where the PSDs of *station* are: ``(lineage, step_name, (Z, H1, H2)
+        seed ids, days present on the three)``."""
+        if "psd" not in self._present_categories:
+            raise ValueError("method='psd' needs a psd step in the lineage")
+        net, sta, loc = (station.split(".") + ["", ""])[:3]
+        step_name = self._step_name_for("psd")
+        lineage = self._lineage_upstream_of("psd")
+        base = os.path.join(self.output_folder, *lineage, step_name, "_output", "daily")
+        prefix = f"{net}.{sta}.{'' if loc == '--' else loc}."
+        seeds = _zhh([os.path.basename(p) for p in
+                      self._discover(os.path.join(base, prefix + "*"))], channel)
+        days = sorted(set.intersection(*[
+            {os.path.splitext(os.path.basename(p))[0]
+             for p in self._discover(os.path.join(base, s, "*.nc"))} for s in seeds]))
+        return lineage, step_name, seeds, days
+
+    @_lineage_method(["cc", "psd"])
+    def get_window_power(self, station, method=None, fmin=None, fmax=None, channel=None,
+                         n_jobs=1):
+        """Power of every window of *station*, per component, for quality control.
+
+        - ``method="ac"``: the zero lag of the windowed ZZ, EE, NN
+          autocorrelations (``keep_all = Y``; their power after the filter);
+        - ``method="psd"``: the mean linear power of the PSD windows between
+          *fmin* and *fmax* (Hz; default all), per channel.
+
+        One value per window and component: small even over years. Flag the
+        unusual windows with :func:`msnoise.core.qc.flag_windows` and list the
+        days to check with :func:`msnoise.core.qc.daily_summary`.
+
+        :returns: DataFrame (window times × components or seed ids).
+        """
+        import pandas as pd
+        from .core import qc
+        if method is None:
+            method = "psd" if "psd" in self._present_categories else "ac"
+        if method == "ac":
+            cc_lineage, filter_step, comps, days = self._ac_window_source(station)
+            jobs = [(self.output_folder, cc_lineage, filter_step, station, comps, d)
+                    for d in days]
+            worker = qc.ac_power_day
+        elif method == "psd":
+            lineage, step_name, seeds, days = self._psd_source(station, channel)
+            band = (fmin or 0.0, fmax or np.inf)
+            jobs = [(self.output_folder, lineage, step_name, seeds, d, band) for d in days]
+            worker = qc.psd_power_day
+        else:
+            raise ValueError(f"method must be 'ac' or 'psd', not {method!r}")
+        parts = [p for p in _hv_map(worker, jobs, n_jobs, None) if p is not None]
+        if not parts:
+            return pd.DataFrame()
+        return pd.concat(parts).sort_index()
+
     @_lineage_method(["cc", "psd"])
     def get_hvsr(self, station, method=None, estimator="mean", freq="1D",
                  time_of_weekday=None, time_zone="UTC", reject=None, fmin=None,
@@ -1305,18 +1359,7 @@ class MSNoiseResult:
 
     def _hvsr_psd(self, station, sel, fmin, fmax, channel, n_jobs, attrs):
         from .core import hvsr as H
-        if "psd" not in self._present_categories:
-            raise ValueError("method='psd' needs a psd step in the lineage")
-        net, sta, loc = (station.split(".") + ["", ""])[:3]
-        step_name = self._step_name_for("psd")
-        lineage = self._lineage_upstream_of("psd")
-        base = os.path.join(self.output_folder, *lineage, step_name, "_output", "daily")
-        prefix = f"{net}.{sta}.{'' if loc == '--' else loc}."
-        seeds = _zhh([os.path.basename(p) for p in
-                      self._discover(os.path.join(base, prefix + "*"))], channel)
-        days = sorted(set.intersection(*[
-            {os.path.splitext(os.path.basename(p))[0]
-             for p in self._discover(os.path.join(base, s, "*.nc"))} for s in seeds]))
+        lineage, step_name, seeds, days = self._psd_source(station, channel)
         band = (fmin or 0.0, fmax or np.inf)
         jobs = [(self.output_folder, lineage, step_name, seeds, d, *sel, band) for d in days]
         attrs["seed_ids"] = ",".join(seeds)
@@ -1347,6 +1390,15 @@ class MSNoiseResult:
 
     def _hvsr_ac_windows(self, station, sel, fs, nfft, cen, smooth, band, n_jobs, attrs):
         from .core import hvsr as H
+        cc_lineage, filter_step, comps, days = self._ac_window_source(station)
+        sm = (cen, smooth) if cen is not None else None
+        jobs = [(self.output_folder, cc_lineage, filter_step, station, comps, d, fs, nfft,
+                 *sel, sm) for d in days]
+        return _hv_assemble(_hv_map(H.ac_day, jobs, n_jobs, band), band, attrs)
+
+    def _ac_window_source(self, station):
+        """Where the windowed autocorrelations of *station* are:
+        ``(cc_lineage, filter_step, (Z, H1, H2) components, days)``."""
         from .core.io import tile_blocks, tile_inventory
         names = self.lineage_names
         cc_idx = next(i for i, n in enumerate(names) if n.startswith("cc_"))
@@ -1366,10 +1418,7 @@ class MSNoiseResult:
                     os.path.splitext(os.path.basename(p))[0] for p in files}
         comps = _ac_comps([c for c, v in days_by_comp.items() if v])
         days = sorted(set.intersection(*[days_by_comp[c] for c in comps]))
-        sm = (cen, smooth) if cen is not None else None
-        jobs = [(self.output_folder, cc_lineage, filter_step, station, comps, d, fs, nfft,
-                 *sel, sm) for d in days]
-        return _hv_assemble(_hv_map(H.ac_day, jobs, n_jobs, band), band, attrs)
+        return cc_lineage, filter_step, comps, days
 
     @_lineage_method("psd_rms")
     def get_psd_rms(self, seed_id=None):
@@ -1687,12 +1736,15 @@ def _hv_crop(o, band):
 
 
 def _hv_map(worker, jobs, n_jobs, band=(-np.inf, np.inf)):
-    """*worker* over *jobs*, in *n_jobs* processes if > 1; outputs cropped to *band*."""
+    """*worker* over *jobs*, in *n_jobs* processes if > 1; outputs cropped to
+    *band* (``None``: returned as they are)."""
+    def keep(o):
+        return o if band is None else _hv_crop(o, band)
     if n_jobs and n_jobs > 1:
         from concurrent.futures import ProcessPoolExecutor
         with ProcessPoolExecutor(n_jobs) as ex:
-            return [_hv_crop(o, band) for o in ex.map(worker, jobs, chunksize=4)]
-    return [_hv_crop(worker(j), band) for j in jobs]
+            return [keep(o) for o in ex.map(worker, jobs, chunksize=4)]
+    return [keep(worker(j)) for j in jobs]
 
 
 _HV_BLOCK = 256          # stacks per FFT block in get_hvsr (memory ~ block × nfft)
