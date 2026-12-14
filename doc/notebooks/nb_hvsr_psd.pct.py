@@ -111,10 +111,12 @@ os.chdir(p.project_dir)
 r"""
 ## Gather the PSDs
 
-`get_psd` of a `psd` result returns one Dataset per day (dimensions `times`,
-the PSD windows, and `periods`). The unit is in its attributes
-(`psd_unit`: `acceleration` or `counts`). For H/V, the three components of
-a station are put on the same windows and converted from dB to power.
+`get_hvsr(station, method="psd")` of a `psd` result gives the H/V of every
+PSD window (`freq=None`): the three components on common windows, dB
+converted to power before the ratio. `gather` below reads the powers
+themselves (`get_psd`: one Dataset per day, dimensions `times` and
+`periods`; unit in the `psd_unit` attribute), for the sensitivity
+correction and the relative levels.
 """
 
 # %%
@@ -153,10 +155,10 @@ psd_acc = MSNoiseResult.from_ids(db, psd=1)
 psd_cnt = MSNoiseResult.from_ids(db, psd=2)
 HV = {}
 for sta in STATIONS:
-    Pa, ua = gather(psd_acc, sta)
-    Pc, uc = gather(psd_cnt, sta)
-    HV[sta] = {ua: hv(Pa), uc: hv(Pc)}
-    print(sta, ua, uc, len(Pa["Z"]), "windows")
+    HV[sta] = {unit: res.get_hvsr(sta, method="psd", freq=None, fmin=FMIN,
+                                  fmax=FMAX).to_pandas()
+               for unit, res in (("acceleration", psd_acc), ("counts", psd_cnt))}
+    print(sta, len(HV[sta]["counts"]), "windows")
 
 # %% [markdown]
 r"""
@@ -232,8 +234,10 @@ axes[0].legend(loc="upper left", fontsize=8)
 r"""
 ## H/V against time
 
-One ratio per window gives a time-frequency map, and the peak of each window
-a time series of $f_0$. During the tremor (evening of June 20 to the
+One ratio per window gives a time-frequency map. Its peak against time:
+`track_peak` (:mod:`msnoise.core.peaks`) follows the local maximum between
+0.5 and 5 Hz from window to window (steps over 0.3 octave penalised), where
+the plain maximum of each window jumps between peaks. During the tremor (evening of June 20 to the
 afternoon of June 21) a strong localised source dominates: the wavefield is
 not diffuse, and H/V there says more about the source than about the site.
 With weeks of data, such windows are removed before taking the median (e.g.
@@ -241,6 +245,8 @@ by their PSD level, or by the spread of H/V).
 """
 
 # %%
+from msnoise.core.peaks import track_peak
+
 fig, axes = plt.subplots(2, 3, figsize=(13, 6.5), sharex="col",
                          gridspec_kw={"height_ratios": [3, 1]})
 for k, sta in enumerate(STATIONS):
@@ -250,11 +256,14 @@ for k, sta in enumerate(STATIONS):
     log_freq_axis(axes[0, k])
     axes[0, k].set_title(sta, loc="left")
     peak = r.columns.values[np.argmax(r.values, axis=1)]
-    axes[1, k].plot(peak, r.index, ".", ms=3)
+    tr = track_peak(r, (0.5, 5.0), log=True, max_jump=0.3)
+    axes[1, k].plot(peak, r.index, ".", ms=3, color="0.6", label="maximum")
+    axes[1, k].plot(tr["peak"], tr.index, ".", ms=3, color="C0", label="track_peak")
     axes[1, k].set_xlabel("frequency (Hz)")
     log_freq_axis(axes[1, k])
 axes[0, 0].set_ylabel("time (UTC)")
 axes[1, 0].set_ylabel("time of the\nwindow peak")
+axes[1, 0].legend(fontsize=7, markerscale=3)
 fig.colorbar(im, ax=axes[0], pad=0.01, label="H/V")
 
 # %% [markdown]
