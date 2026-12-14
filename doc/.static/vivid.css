@@ -2,7 +2,7 @@
    MSNoise documentation — vivid colours (loaded after my-styles.css)
    Each part of the docs has its own colour (conf.py _page_part sets
    html[data-part] at build time); notes, tips and warnings have fixed colours.
-   Rainbow in sidebar order: fuchsia, purple, indigo, sky, teal, green, lime, yellow.
+   Rainbow in sidebar order: fuchsia, purple, indigo, sky, green, yellow.
    --acc: the bright colour (bars, rules, fills); --acc-on: text on it;
    --acc-ink: the hue as text on the page (>= 4.5:1 on white).
    ============================================================================= */
@@ -10,14 +10,12 @@
 :root {
     /* rainbow, in sidebar order: bright fill / text on white (>= 4.5:1) / text on the fill */
     /* fuchsia, purple, indigo: just deep enough for white text (>= 4.6:1) */
-    --c-start: #DF0E80; --c-start-ink: #D1006F; --c-start-on: #FFFFFF;   /* fuchsia */
-    --c-ex:    #9E42F6; --c-ex-ink:    #9333EA; --c-ex-on:    #FFFFFF;   /* purple  */
-    --c-work:  #5E61F1; --c-work-ink:  #4F46E5; --c-work-on:  #FFFFFF;   /* indigo  */
-    --c-res:   #0EA5E9; --c-res-ink:   #0277B6; --c-res-on:   #0B1220;   /* sky     */
-    --c-meth:  #14B8A6; --c-meth-ink:  #0B7F74; --c-meth-on:  #0B1220;   /* teal    */
-    --c-rec:   #22C55E; --c-rec-ink:   #12833B; --c-rec-on:   #0B1220;   /* green   */
-    --c-ref:   #84CC16; --c-ref-ink:   #4D7C0F; --c-ref-on:   #0B1220;   /* lime    */
-    --c-dev:   #FACC15; --c-dev-ink:   #866300; --c-dev-on:   #0B1220;   /* yellow  */
+    --c-start: #DF0E80; --c-start-ink: #D1006F; --c-start-on: #FFFFFF;   /* fuchsia: Start */
+    --c-work:  #9E42F6; --c-work-ink:  #9333EA; --c-work-on:  #FFFFFF;   /* purple: Workflows */
+    --c-res:   #5E61F1; --c-res-ink:   #4F46E5; --c-res-on:   #FFFFFF;   /* indigo: Results & examples */
+    --c-meth:  #0EA5E9; --c-meth-ink:  #0277B6; --c-meth-on:  #0B1220;   /* sky: Understand the methods */
+    --c-ref:   #22C55E; --c-ref-ink:   #12833B; --c-ref-on:   #0B1220;   /* green: Reference */
+    --c-about: #FACC15; --c-about-ink: #866300; --c-about-on: #0B1220;   /* yellow: About & contribute */
     /* notes / tips / warnings / important */
     --c-note: #2563EB; --c-note-on: #FFFFFF; --c-tip: #22C55E; --c-tip-on: #0B1220;
     --c-warn: #EF4444; --c-warn-on: #0B1220; --c-imp: #DF0E80; --c-imp-on: #FFFFFF;
@@ -27,18 +25,16 @@
     --hl: color-mix(in srgb, var(--acc) 22%, transparent);   /* search matches, jump targets */
 }
 html[data-part="start"]       { --acc: var(--c-start); --acc-ink: var(--c-start-ink); --acc-on: var(--c-start-on); }
-html[data-part="examples"]    { --acc: var(--c-ex);    --acc-ink: var(--c-ex-ink);    --acc-on: var(--c-ex-on); }
-html[data-part="workflows"]   { --acc: var(--c-work);  --acc-ink: var(--c-work-ink);  --acc-on: var(--c-work-on); }
-html[data-part="results"]     { --acc: var(--c-res);   --acc-ink: var(--c-res-ink);   --acc-on: var(--c-res-on); }
-html[data-part="methods"]     { --acc: var(--c-meth);  --acc-ink: var(--c-meth-ink);  --acc-on: var(--c-meth-on); }
-html[data-part="recipes"]     { --acc: var(--c-rec);   --acc-ink: var(--c-rec-ink);   --acc-on: var(--c-rec-on); }
-html[data-part="reference"]   { --acc: var(--c-ref);   --acc-ink: var(--c-ref-ink);   --acc-on: var(--c-ref-on); }
-html[data-part="development"] { --acc: var(--c-dev);   --acc-ink: var(--c-dev-ink);   --acc-on: var(--c-dev-on); }
+html[data-part="workflows"]   { --acc: var(--c-work); --acc-ink: var(--c-work-ink); --acc-on: var(--c-work-on); }
+html[data-part="results"]     { --acc: var(--c-res); --acc-ink: var(--c-res-ink); --acc-on: var(--c-res-on); }
+html[data-part="methods"]     { --acc: var(--c-meth); --acc-ink: var(--c-meth-ink); --acc-on: var(--c-meth-on); }
+html[data-part="reference"]   { --acc: var(--c-ref); --acc-ink: var(--c-ref-ink); --acc-on: var(--c-ref-on); }
+html[data-part="about"]       { --acc: var(--c-about); --acc-ink: var(--c-about-ink); --acc-on: var(--c-about-on); }
 
 /* dark: same bright fills; text colours become light tints */
 html[data-theme="dark"] {
-    --c-start-ink: #FF5CB3; --c-ex-ink: #C084FC; --c-work-ink: #A5B4FC; --c-res-ink: #38BDF8;
-    --c-meth-ink: #2DD4BF;  --c-rec-ink: #4ADE80; --c-ref-ink: #A3E635; --c-dev-ink: #FDE047;
+    --c-start-ink: #FF5CB3; --c-work-ink: #C084FC; --c-res-ink: #A5B4FC;
+    --c-meth-ink: #38BDF8;  --c-ref-ink: #4ADE80;  --c-about-ink: #FDE047;
     --ink: #E6EBF1; --link: #7DB3FF; --rule: #2C3846; --code-bg: #0B0F16;
     --field: #66778A;
 }
@@ -149,9 +145,8 @@ html[data-theme="dark"] {
 .rst-content ul.start-paths > li:nth-child(2) { border-top-color: var(--c-work) !important; }
 .rst-content ul.start-paths > li:nth-child(3) { border-top-color: var(--c-res) !important; }
 .rst-content ul.start-paths > li:nth-child(4) { border-top-color: var(--c-meth) !important; }
-.rst-content ul.start-paths > li:nth-child(5) { border-top-color: var(--c-rec) !important; }
-.rst-content ul.start-paths > li:nth-child(6) { border-top-color: var(--c-ref) !important; }
-.rst-content ul.start-paths > li:nth-child(7) { border-top-color: var(--c-dev) !important; }
+.rst-content ul.start-paths > li:nth-child(5) { border-top-color: var(--c-ref) !important; }
+.rst-content ul.start-paths > li:nth-child(6) { border-top-color: var(--c-start) !important; }
 .rst-content ul.start-paths > li > p:first-child { color: var(--ink) !important; font-weight: 800; }
 
 /* ── sidebar: each part caption in its colour ──────────────────────────────── */
@@ -161,13 +156,11 @@ html[data-theme="dark"] {
 html[data-theme] .wy-menu-vertical p.caption, html[data-theme] .wy-menu-vertical p.caption > span {
     color: var(--cap-on) !important; font-weight: 800; letter-spacing: .07em; }
 .wy-menu-vertical p.caption:nth-of-type(1) { --cap: var(--c-start); --cap-on: var(--c-start-on); }
-.wy-menu-vertical p.caption:nth-of-type(2) { --cap: var(--c-ex); --cap-on: var(--c-ex-on); }
-.wy-menu-vertical p.caption:nth-of-type(3) { --cap: var(--c-work); --cap-on: var(--c-work-on); }
-.wy-menu-vertical p.caption:nth-of-type(4) { --cap: var(--c-res); --cap-on: var(--c-res-on); }
-.wy-menu-vertical p.caption:nth-of-type(5) { --cap: var(--c-meth); --cap-on: var(--c-meth-on); }
-.wy-menu-vertical p.caption:nth-of-type(6) { --cap: var(--c-rec); --cap-on: var(--c-rec-on); }
-.wy-menu-vertical p.caption:nth-of-type(7) { --cap: var(--c-ref); --cap-on: var(--c-ref-on); }
-.wy-menu-vertical p.caption:nth-of-type(8) { --cap: var(--c-dev); --cap-on: var(--c-dev-on); }
+.wy-menu-vertical p.caption:nth-of-type(2) { --cap: var(--c-work); --cap-on: var(--c-work-on); }
+.wy-menu-vertical p.caption:nth-of-type(3) { --cap: var(--c-res); --cap-on: var(--c-res-on); }
+.wy-menu-vertical p.caption:nth-of-type(4) { --cap: var(--c-meth); --cap-on: var(--c-meth-on); }
+.wy-menu-vertical p.caption:nth-of-type(5) { --cap: var(--c-ref); --cap-on: var(--c-ref-on); }
+.wy-menu-vertical p.caption:nth-of-type(6) { --cap: var(--c-about); --cap-on: var(--c-about-on); }
 .wy-menu-vertical a { color: var(--ink) !important; }
 .wy-menu-vertical a:hover { background: color-mix(in srgb, var(--acc) 10%, transparent) !important; }
 .wy-menu-vertical li.current { background: transparent !important; }
@@ -293,8 +286,8 @@ html.writer-html5 .rst-content dl.confval[class]:not(.option-list):not(.field-li
     /* a page printed in dark mode is printed light */
     html[data-theme="dark"] { color-scheme: light;
         --ink: #141B24; --link: #1D5FE0; --rule: #D5DCE4; --code-bg: #FFF;
-        --c-start-ink: #D1006F; --c-ex-ink: #9333EA; --c-work-ink: #4F46E5; --c-res-ink: #0277B6;
-        --c-meth-ink: #0B7F74; --c-rec-ink: #12833B; --c-ref-ink: #4D7C0F; --c-dev-ink: #866300;
+        --c-start-ink: #D1006F; --c-work-ink: #9333EA; --c-res-ink: #4F46E5;
+        --c-meth-ink: #0277B6; --c-ref-ink: #12833B; --c-about-ink: #866300;
         --text: #1c2733; --navy: #24467f; --muted: #555e6d; --border: #dde4ed;
         --blue: #2563a8; --blue-ghost: #fff; --blue-pale: #fff; }
     html, body, .wy-body-for-nav, .wy-nav-content-wrap, .wy-nav-content,

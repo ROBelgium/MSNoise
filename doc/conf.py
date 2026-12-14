@@ -768,8 +768,7 @@ def _group_params(app, what, name, obj, options, lines):
 # belongs to the part whose toctree includes it (directly or below). Written
 # at build time into the breadcrumbs and into <html data-part> (a one-line
 # script in <head>, before the first paint: no flash of the default colour).
-_PARTS = ["start", "examples", "workflows", "results", "methods", "recipes",
-          "reference", "development"]
+_PARTS = ["start", "workflows", "results", "methods", "reference", "about"]
 
 
 def _part_map(env, root):
