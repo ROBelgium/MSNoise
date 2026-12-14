@@ -49,6 +49,7 @@ alike.
      stk -> hv [label="autocorr.", fontname="Helvetica", fontsize=9, fontcolor="#4a7ab5"];
      psd -> hv [label="PSD", fontname="Helvetica", fontsize=9, fontcolor="#4a7ab5"];
      {rank=same; pre; psd; amp}
+     {rank=same; stk; hv}
    }
 
 Start here
