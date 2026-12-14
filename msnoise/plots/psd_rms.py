@@ -1,10 +1,12 @@
 """Plot: PSD RMS (noise levels)
 ----------------------------
 
-Plots derived from the ``psd_rms`` workflow step: time-series, clock plots,
-hour-maps, grid-maps, and daily stacks.  Ported and adapted from the
-SeismoRMS / SeismoSocialDistancing project
-(https://github.com/ThomasLecocq/SeismoRMS).
+Plots of the noise level of the ``psd_rms`` step, built on the generic
+time-series plots of :mod:`msnoise.plots.tsa` (any series: RSAM, SARA,
+dv/v…; how to read each one: :doc:`/tsa`). The clock plot, hour map, grid
+map and daily plot come from SeismoRMS / SeismoSocialDistancing
+(https://github.com/ThomasLecocq/SeismoRMS), used for the 2020 lockdown study
+of Lecocq et al. (2020, Science).
 
 CLI usage::
 
@@ -13,6 +15,18 @@ CLI usage::
     msnoise stats plot-psd-rms BE.UCC..HHZ --type hourmap
     msnoise stats plot-psd-rms BE.UCC..HHZ --type gridmap
     msnoise stats plot-psd-rms BE.UCC..HHZ --type dailyplot
+    msnoise stats plot-psd-rms BE.UCC..HHZ --type seasonal --split-date 2020-03-18
+    msnoise stats plot-psd-rms BE.UCC..HHZ --type overview   # one page
+
+Example, on a synthetic urban noise level (lockdown on 16 March 2020):
+
+.. plot::
+
+    from msnoise.demo.data import synthetic_noise_levels
+    from msnoise.plots.psd_rms import plot_clockplot, plot_gridmap
+    data = {"XX.SYN..HHZ": synthetic_noise_levels().to_frame("1.0-20.0")}
+    plot_clockplot(data, split_date="2020-03-16", show=False)
+    plot_gridmap(data, annotations={"2020-03-16": "lockdown"}, show=False)
 
 Notebook usage::
 
@@ -43,15 +57,10 @@ Arguments shared by the plot functions:
 
 from __future__ import annotations
 
-import datetime
-import textwrap
-from dataclasses import dataclass
 from typing import Callable, Optional, Union
 
 import matplotlib
-import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
-import matplotlib.ticker as ticker
 import numpy as np
 import pandas as pd
 
@@ -77,142 +86,12 @@ __all__ = [
 # Constants
 
 _DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
-_WRAPPER = textwrap.TextWrapper(width=15, break_long_words=False)
 
 
 
 
-# Day / Night window
-
-@dataclass
-class DayNightWindow:
-    """Local daytime hours and the day/night shading of every plot.
-
-    *day_start*–*day_end* in decimal hours, may wrap midnight (22–6); the
-    colours and alphas of the shading. ``DayNightWindow(0, 24)``: no shading.
-    """
-
-    day_start: float = 7.0
-    day_end: float = 19.0
-    day_color: str = "#fffacd"    # lemon chiffon
-    night_color: str = "#cce5ff"  # pale blue
-    day_alpha: float = 0.15
-    night_alpha: float = 0.12
-
-    def __post_init__(self) -> None:
-        if not (0.0 <= self.day_start < 24.0):
-            raise ValueError(
-                f"day_start must be in [0, 24), got {self.day_start}"
-            )
-        if not (0.0 < self.day_end <= 24.0):
-            raise ValueError(
-                f"day_end must be in (0, 24], got {self.day_end}"
-            )
-
-    @property
-    def day_label(self) -> str:
-        """Human-readable label, e.g. '7-19 h'."""
-        return f"{self.day_start:.4g}–{self.day_end:.4g} h"
-
-    def shade_cartesian_hour(self, ax) -> None:
-        """Shade day / night horizontal bands on a Cartesian hour-of-day y-axis.
-
-        Assumes the y-axis represents hours 0-24 (gridmap).
-        """
-        if self.day_start < self.day_end:
-            if self.day_start > 0:
-                ax.axhspan(0, self.day_start,
-                           color=self.night_color, alpha=self.night_alpha,
-                           zorder=-10, linewidth=0)
-            if self.day_end < 24:
-                ax.axhspan(self.day_end, 24,
-                           color=self.night_color, alpha=self.night_alpha,
-                           zorder=-10, linewidth=0)
-            ax.axhspan(self.day_start, self.day_end,
-                       color=self.day_color, alpha=self.day_alpha,
-                       zorder=-10, linewidth=0)
-        else:
-            # Wraps midnight: e.g. day_start=22, day_end=6
-            ax.axhspan(0, self.day_end,
-                       color=self.day_color, alpha=self.day_alpha,
-                       zorder=-10, linewidth=0)
-            ax.axhspan(self.day_end, self.day_start,
-                       color=self.night_color, alpha=self.night_alpha,
-                       zorder=-10, linewidth=0)
-            ax.axhspan(self.day_start, 24,
-                       color=self.day_color, alpha=self.day_alpha,
-                       zorder=-10, linewidth=0)
-
-    def shade_cartesian_time(
-        self,
-        ax,
-        x_min: datetime.datetime,
-        x_max: datetime.datetime,
-    ) -> None:
-        """Shade night windows as vertical spans on a calendar time x-axis.
-
-        Used by plot_timeseries to shade each nightly period.
-        """
-        day = x_min.date()
-        while day <= x_max.date():
-            midnight = datetime.datetime.combine(day, datetime.time(0))
-            if self.day_start < self.day_end:
-                # Two night blocks per calendar day
-                if self.day_start > 0:
-                    ax.axvspan(midnight,
-                               midnight + datetime.timedelta(hours=self.day_start),
-                               color=self.night_color, alpha=self.night_alpha,
-                               zorder=-10, linewidth=0)
-                if self.day_end < 24:
-                    ax.axvspan(
-                               midnight + datetime.timedelta(hours=self.day_end),
-                               midnight + datetime.timedelta(hours=24),
-                               color=self.night_color, alpha=self.night_alpha,
-                               zorder=-10, linewidth=0)
-            else:
-                # Wraps midnight: night = [day_end, day_start] within the day
-                ax.axvspan(midnight,
-                           midnight + datetime.timedelta(hours=self.day_end),
-                           color=self.night_color, alpha=self.night_alpha,
-                           zorder=-10, linewidth=0)
-                ax.axvspan(midnight + datetime.timedelta(hours=self.day_start),
-                           midnight + datetime.timedelta(hours=24),
-                           color=self.night_color, alpha=self.night_alpha,
-                           zorder=-10, linewidth=0)
-            day += datetime.timedelta(days=1)
-
-    def shade_polar(self, ax, rmin: float, rmax: float) -> None:
-        """Shade night sectors on a polar (clockplot / hourmap) axis.
-
-        Parameters
-        ----------
-        ax:
-            Polar Axes with clockwise direction and North at top
-            (as set by clock24_plot_commons).
-        rmin, rmax:
-            Radial extent of the shaded wedge.
-        """
-        def _wedge(h_start: float, h_end: float, color: str, alpha: float) -> None:
-            a0 = 2 * np.pi * h_start / 24.0
-            a1 = 2 * np.pi * h_end / 24.0
-            theta = np.linspace(a0, a1, 60)
-            ax.fill_between(theta,
-                            np.full_like(theta, rmin),
-                            np.full_like(theta, rmax),
-                            color=color, alpha=alpha, zorder=-5, linewidth=0)
-
-        if self.day_start < self.day_end:
-            if self.day_start > 0:
-                _wedge(0, self.day_start, self.night_color, self.night_alpha)
-            if self.day_end < 24:
-                _wedge(self.day_end, 24, self.night_color, self.night_alpha)
-        else:
-            # Wraps midnight
-            _wedge(self.day_end, self.day_start, self.night_color, self.night_alpha)
-
-
-#: Default window: 07:00-19:00 daytime (mid-latitude urban stations)
-DEFAULT_DAY_NIGHT = DayNightWindow()
+# Day / Night window: shared with msnoise.plots.tsa
+from .tsa import DayNightWindow, DEFAULT_DAY_NIGHT  # noqa: E402,F401
 
 # Public helper functions (importable for custom notebooks)
 
@@ -312,67 +191,6 @@ def clock24_plot_commons(ax, unit: str = "nm") -> None:
     plt.grid(True)
 
 
-# Private drawing helpers
-
-def _draw_timeseries_annotations(ax, annotations: dict) -> None:
-    """Draw vertical lines + legend entries for event annotations."""
-    from obspy import UTCDateTime
-    for i, (date_str, label) in enumerate(annotations.items()):
-        ax.axvline(
-            UTCDateTime(date_str).datetime,
-            color=f"C{i}",
-            linewidth=2,
-            linestyle=["-", "--", "-.", ":"][i % 4],
-            path_effects=[pe.withStroke(linewidth=4, foreground="k")],
-            zorder=-9,
-            label="\n".join(_WRAPPER.wrap(label)),
-        )
-
-
-def _draw_polar_annotations(
-    ax, annotations: dict, origin: datetime.datetime
-) -> None:
-    """Draw radial spokes + markers on a polar hour-map for event annotations."""
-    from obspy import UTCDateTime
-    rticks = []
-    for i, (date_str, label) in enumerate(annotations.items()):
-        t = UTCDateTime(date_str).datetime
-        r = (t - origin).days
-        if r <= 0:
-            continue
-        angle = (t.hour / 24.0 + t.minute / 60.0 / 24.0) * 2 * np.pi
-        rticks.append(r)
-        ax.plot(
-            angle, r, "o",
-            label="\n".join(_WRAPPER.wrap(label)),
-            color=f"C{i}",
-            path_effects=[
-                pe.withStroke(linewidth=5, foreground="w"),
-                pe.withStroke(linewidth=3, foreground="k"),
-            ],
-        )
-    if rticks:
-        ax.set_rticks(rticks)
-
-
-def _clockpanel(
-    ax, s_rms: pd.DataFrame, rmax: float, unit: str, title: str
-) -> None:
-    """Draw one polar clock panel from a single-column 'rms' DataFrame.
-
-    Builds the weekday/hour median stack, closes the polygon, and plots it.
-    """
-    stacked = stack_wday_time(s_rms, scale=1.0)
-    # Close the polygon: append first row at the end with a new numeric index
-    closed = pd.concat([stacked, stacked.iloc[[0]]], ignore_index=True)
-    closed.index = radial_hours(len(closed))
-    closed.plot(ax=ax)
-    ax.set_title(title, fontsize=12)
-    clock24_plot_commons(ax, unit=unit)
-    ax.set_rmax(rmax)
-    ax.set_rmin(0)
-
-
 # Data loading
 
 
@@ -420,7 +238,17 @@ def load_rms(
     return {sid: _rms_ds_to_df(ds) for sid, ds in raw.items() if ds is not None}
 
 
-# Plot functions
+# Plot functions: the generic ones of msnoise.plots.tsa on one band
+
+def _series(data, band, first_only=True):
+    if not data:
+        raise ValueError("data dict is empty")
+    sid = next(iter(data))
+    df = data[sid]
+    b = band or df.columns[0]
+    s = df[b].rename(f"{sid} RMS [{b}] Hz")
+    return sid, b, s
+
 
 def plot_timeseries(
     data: dict[str, pd.DataFrame],
@@ -437,69 +265,28 @@ def plot_timeseries(
     outfile: Optional[str] = None,
 ) -> plt.Figure:
     """RMS against time, one curve per station, with the daytime median and
-    night shading (shared arguments: module doc).
-    """
+    night shading (:func:`msnoise.plots.tsa.timeseries`; shared arguments:
+    module doc)."""
+    from . import tsa as tp
     if not data:
         raise ValueError("data dict is empty")
-
-    dnw = day_night if day_night is not None else DEFAULT_DAY_NIGHT
-    # Build "HH:MM" strings for between_time
-    h0 = int(dnw.day_start)
-    m0 = int(round((dnw.day_start - h0) * 60))
-    h1 = int(dnw.day_end) % 24
-    m1 = int(round((dnw.day_end - int(dnw.day_end)) * 60))
-    t_day_start = f"{h0:02d}:{m0:02d}"
-    t_day_end   = f"{h1:02d}:{m1:02d}" if h1 > 0 else "23:59"
-
     fig, ax = plt.subplots(figsize=(12, 5))
     if logo is not None:
         try:
-            img = plt.imread(logo)
-            fig.figimage(img, 40, 40, alpha=0.4, zorder=1)
+            fig.figimage(plt.imread(logo), 40, 40, alpha=0.4, zorder=1)
         except Exception:  # noqa: S110 (best effort)
             pass
-
-    all_series: list[pd.DataFrame] = []
-    for sid, df in data.items():
+    b0 = None
+    for k, (sid, df) in enumerate(data.items()):
         b = band or df.columns[0]
-        s = localize_tz_and_reindex(df[[b]], resample_freq, time_zone, agg_func) * scale
-        all_series.append(s)
-        ax.plot(s.index, s.iloc[:, 0], label=sid)
-        # Daytime median overlay (user-defined window)
-        daytime = s.between_time(t_day_start, t_day_end).resample("1D").median()
-        midday = (dnw.day_start + dnw.day_end) / 2.0
-        daytime.index = daytime.index + pd.Timedelta(hours=midday)
-        ax.plot(daytime.index, daytime.iloc[:, 0], "--",
-                label=f"{sid} ({dnw.day_label} median)", linewidth=1.2)
-
-    # Night shading (vertical spans)
-    all_idx = pd.concat(all_series).index
-    if len(all_idx):
-        dnw.shade_cartesian_time(ax, all_idx.min().to_pydatetime(),
-                                 all_idx.max().to_pydatetime())
-
-    if annotations:
-        _draw_timeseries_annotations(ax, annotations)
-
-    all_vals = pd.concat(all_series).iloc[:, 0].dropna()
-    if len(all_vals):
-        ax.set_ylim(0, float(all_vals.quantile(0.95)) * 1.5)
-
-    ax.yaxis.set_major_formatter(ticker.FuncFormatter(lambda x, _: f"{x:.3g}"))
+        b0 = b0 or b
+        tp.timeseries(df[b], time_zone=time_zone, freq=resample_freq, agg=agg_func,
+                      scale=scale, unit=unit, day_night=day_night, ax=ax, label=sid,
+                      annotations=annotations if k == len(data) - 1 else None)
     ax.set_ylabel(f"Amplitude ({unit})")
-    b_label = band or next(iter(data.values())).columns[0]
-    ax.set_title(f"Seismic Noise RMS -- band [{b_label}] Hz")
-    ax.grid(True, zorder=-1)
-    ax.set_axisbelow(True)
-    fig.autofmt_xdate()
-    ax.legend(loc="center left", bbox_to_anchor=(1, 0.5))
-    plt.tight_layout()
-
-    if outfile:
-        fig.savefig(outfile, bbox_inches="tight", facecolor="w")
-    if show:
-        plt.show()
-    return fig
+    ax.set_title(f"Seismic noise RMS — band [{b0}] Hz ({time_zone})")
+    ax.legend(loc="center left", bbox_to_anchor=(1, 0.5), fontsize=8)
+    return tp._finish(fig, None, show, outfile)
 
 
 def plot_clockplot(
@@ -516,52 +303,14 @@ def plot_clockplot(
     outfile: Optional[str] = None,
 ) -> plt.Figure:
     """Polar 24-hour plot of the median RMS per weekday and hour (first
-    station); two panels with *split_date*.
+    station); two panels with *split_date* (:func:`msnoise.plots.tsa.clockplot`).
     """
-    if not data:
-        raise ValueError("data dict is empty")
-
-    sid = next(iter(data))
-    df = data[sid]
-    b = band or df.columns[0]
-
-    # Localise, resample, scale into a single-column 'rms' DataFrame
-    s_full = localize_tz_and_reindex(df[[b]], resample_freq, time_zone, agg_func) * scale
-    s_full.columns = ["rms"]
-
-    # Derive rmax from the full series so both panels share the same scale
-    rmax = float(s_full["rms"].quantile(0.95)) * 1.5
-
-    dnw = day_night if day_night is not None else DEFAULT_DAY_NIGHT
-    n_panels = 2 if split_date else 1
-    fig = plt.figure(figsize=(6 * n_panels, 6))
-
-    if split_date:
-        ax1 = fig.add_subplot(121, polar=True)
-        _clockpanel(ax1, s_full.loc[:split_date], rmax, unit,
-                    f"Before {split_date}")
-        dnw.shade_polar(ax1, rmin=0, rmax=rmax)
-
-        ax2 = fig.add_subplot(122, polar=True, sharey=ax1)
-        post = s_full.loc[split_date:]
-        if len(post):
-            _clockpanel(ax2, post, rmax, unit, f"After {split_date}")
-        else:
-            ax2.set_title(f"After {split_date} -- no data", fontsize=12)
-        dnw.shade_polar(ax2, rmin=0, rmax=rmax)
-    else:
-        ax1 = fig.add_subplot(111, polar=True)
-        _clockpanel(ax1, s_full, rmax, unit, f"{sid}  [{b}] Hz")
-        dnw.shade_polar(ax1, rmin=0, rmax=rmax)
-
-    plt.suptitle(f"Day/Hour Median Noise -- {sid}  [{b}] Hz", fontsize=14)
-    plt.subplots_adjust(top=0.85)
-
-    if outfile:
-        fig.savefig(outfile, bbox_inches="tight", facecolor="w")
-    if show:
-        plt.show()
-    return fig
+    from . import tsa as tp
+    sid, b, s = _series(data, band)
+    return tp.clockplot(s, time_zone=time_zone, freq=resample_freq, agg=agg_func, scale=scale,
+                        unit=unit, split=split_date, day_night=day_night, show=show,
+                        outfile=outfile,
+                        title=f"Median noise per weekday and hour — {sid} [{b}] Hz ({time_zone})")
 
 
 def plot_hourmap(
@@ -577,59 +326,13 @@ def plot_hourmap(
     show: bool = True,
     outfile: Optional[str] = None,
 ) -> plt.Figure:
-    """Polar map: radius = days, angle = hour of day (SeismoRMS ``hourmap``;
-    up to 1–2 years, else :func:`plot_gridmap`).
-    """
-    if not data:
-        raise ValueError("data dict is empty")
-
-    sid = next(iter(data))
-    df = data[sid]
-    b = band or df.columns[0]
-    s = localize_tz_and_reindex(df[[b]], resample_freq, time_zone, agg_func) * scale
-    origin_time = s.index[0]
-    origin_text = origin_time.strftime("%Y-%m-%d")
-
-    vmin = float(s.iloc[:, 0].quantile(0.01))
-    vmax = float(s.iloc[:, 0].quantile(0.95))
-    pivoted = pivot_for_hourmap(s, columns="angles")
-
-    fig = plt.figure(figsize=(7, 9))
-    ax = fig.add_subplot(111, projection="polar")
-    ax.set_xticks(np.linspace(0, np.pi * 2 * 23 / 24, 24))
-    ax.set_xticklabels([f"{h:d} h" for h in range(24)])
-    ax.set_theta_zero_location("N")
-    ax.set_theta_direction(-1)
-
-    X = np.append(pivoted.columns.values, 2 * np.pi)
-    Y = np.append(pivoted.index.values, pivoted.index.values[-1] + 1)
-    pm = ax.pcolormesh(X, Y, pivoted.values,
-                       vmin=vmin, vmax=vmax, rasterized=True, antialiased=True)
-    cb = plt.colorbar(pm, ax=ax, orientation="horizontal", shrink=0.8)
-    cb.ax.set_xlabel(f"Amplitude ({unit})")
-    ax.set_rorigin(max(Y) / -4)
-    ax.text(np.pi, max(Y) / -4, origin_text, ha="center", va="center")
-    ax.set_rmax(max(Y))
-    ax.grid(color="w")
-
-    # Night sector shading on the polar axes
-    dnw = day_night if day_night is not None else DEFAULT_DAY_NIGHT
-    dnw.shade_polar(ax, rmin=0, rmax=max(Y))
-
-    if annotations:
-        _draw_polar_annotations(ax, annotations, origin_time.to_pydatetime())
-        plt.legend(loc="lower left", bbox_to_anchor=(0.0, -0.2),
-                   ncol=2, borderaxespad=0, frameon=False)
-
-    ax.set_title(
-        f"Seismic Noise Hour-Map -- {sid}  [{b}] Hz\n{origin_text}", pad=15
-    )
-
-    if outfile:
-        fig.savefig(outfile, bbox_inches="tight", facecolor="w")
-    if show:
-        plt.show()
-    return fig
+    """Polar map: radius = days, angle = hour of day (first station; up to
+    1–2 years, else :func:`plot_gridmap`; :func:`msnoise.plots.tsa.hourmap`)."""
+    from . import tsa as tp
+    sid, b, s = _series(data, band)
+    return tp.hourmap(s, time_zone=time_zone, freq=resample_freq, agg=agg_func, scale=scale,
+                      unit=unit, annotations=annotations, day_night=day_night, show=show,
+                      outfile=outfile, title=f"Hour map — {sid} [{b}] Hz ({time_zone})")
 
 
 def plot_gridmap(
@@ -645,60 +348,13 @@ def plot_gridmap(
     show: bool = True,
     outfile: Optional[str] = None,
 ) -> plt.Figure:
-    """Grid map: x = date, y = hour of day (SeismoRMS ``gridmap``; long series)."""
-    if not data:
-        raise ValueError("data dict is empty")
-
-    sid = next(iter(data))
-    df = data[sid]
-    b = band or df.columns[0]
-    s = localize_tz_and_reindex(df[[b]], resample_freq, time_zone, agg_func) * scale
-    origin_text = s.index[0].strftime("%Y-%m-%d")
-
-    vmin = float(s.iloc[:, 0].quantile(0.01))
-    vmax = float(s.iloc[:, 0].quantile(0.95))
-    pivoted = pivot_for_hourmap(s, columns="hours")
-
-    fig, ax = plt.subplots(figsize=(16, 5))
-    X = pd.date_range(origin_text, periods=len(pivoted) + 1).to_pydatetime()
-    Y = np.append(pivoted.columns.values, 24.0)
-    pm = ax.pcolormesh(X, Y, pivoted.values.T,
-                       vmin=vmin, vmax=vmax, rasterized=True, antialiased=True)
-    plt.colorbar(pm, ax=ax, shrink=0.7, pad=0.01).set_label(f"Amplitude ({unit})")
-    span = (X[-1] - X[0]).days
-    tick = "D" if span <= 21 else ("W-MON" if span <= 120 else "MS")
-    ax.set_xticks(pd.date_range(X[0], X[-1], freq=tick).to_pydatetime())
-    ax.set_yticks(np.arange(25))
-    ax.set_yticklabels([f"{h:d} h" for h in range(25)])
-    ax.grid(True, which="both", c="k")
-
-    # Night band shading (horizontal bands on the hour-of-day y-axis)
-    dnw = day_night if day_night is not None else DEFAULT_DAY_NIGHT
-    dnw.shade_cartesian_hour(ax)
-
-    if annotations:
-        from obspy import UTCDateTime
-        for i, (date_str, label) in enumerate(annotations.items()):
-            t = UTCDateTime(date_str).datetime
-            ax.plot(t, t.hour + t.minute / 60.0, "o",
-                    label="\n".join(_WRAPPER.wrap(label)),
-                    color=f"C{i}",
-                    path_effects=[
-                        pe.withStroke(linewidth=5, foreground="w"),
-                        pe.withStroke(linewidth=3, foreground="k"),
-                    ])
-        plt.legend(loc="lower left", bbox_to_anchor=(0.0, -0.25),
-                   ncol=2, borderaxespad=0, frameon=False)
-
-    ax.set_title(f"Seismic Noise Grid-Map -- {sid}  [{b}] Hz")
-    fig.autofmt_xdate()
-    plt.tight_layout()
-
-    if outfile:
-        fig.savefig(outfile, bbox_inches="tight", facecolor="w")
-    if show:
-        plt.show()
-    return fig
+    """Grid map: x = date, y = hour of day (first station; long series;
+    :func:`msnoise.plots.tsa.gridmap`)."""
+    from . import tsa as tp
+    sid, b, s = _series(data, band)
+    return tp.gridmap(s, time_zone=time_zone, freq=resample_freq, agg=agg_func, scale=scale,
+                      unit=unit, annotations=annotations, day_night=day_night, show=show,
+                      outfile=outfile, title=f"Grid map — {sid} [{b}] Hz")
 
 
 def plot_dailyplot(
@@ -714,68 +370,43 @@ def plot_dailyplot(
     show: bool = True,
     outfile: Optional[str] = None,
 ) -> plt.Figure:
-    """RMS against hour of day, one curve per weekday; dashed after *split_date*."""
-    if not data:
-        raise ValueError("data dict is empty")
+    """RMS against hour of day, one curve per weekday; dashed after *split_date*
+    (first station; :func:`msnoise.plots.tsa.dailyplot`)."""
+    from . import tsa as tp
+    sid, b, s = _series(data, band)
+    return tp.dailyplot(s, time_zone=time_zone, freq=resample_freq, agg=agg_func, scale=scale,
+                        unit=unit, split=split_date, day_night=day_night, show=show,
+                        outfile=outfile, title=f"Daily noise levels — {sid} [{b}] Hz")
 
-    sid = next(iter(data))
-    df = data[sid]
-    b = band or df.columns[0]
 
-    s = localize_tz_and_reindex(df[[b]], resample_freq, time_zone, agg_func) * scale
-    s.columns = ["rms"]
-
-    fig, ax = plt.subplots(figsize=(14, 6))
-    cmap = plt.get_cmap("tab20")
-
-    pre = s if split_date is None else s.loc[:split_date]
-    stack_wday_time(pre).plot(ax=ax, cmap=cmap, linewidth=1.5)
-
-    if split_date:
-        post = s.loc[split_date:]
-        if len(post):
-            stack_wday_time(post).plot(ax=ax, ls="--", cmap=cmap,
-                                       legend=False, linewidth=1.5)
-
-    # Night band shading (vertical spans on the hour x-axis)
-    dnw = day_night if day_night is not None else DEFAULT_DAY_NIGHT
-    if dnw.day_start < dnw.day_end:
-        if dnw.day_start > 0:
-            ax.axvspan(0, dnw.day_start,
-                       color=dnw.night_color, alpha=dnw.night_alpha,
-                       zorder=-10, linewidth=0)
-        if dnw.day_end < 24:
-            ax.axvspan(dnw.day_end, 24,
-                       color=dnw.night_color, alpha=dnw.night_alpha,
-                       zorder=-10, linewidth=0)
-        ax.axvspan(dnw.day_start, dnw.day_end,
-                   color=dnw.day_color, alpha=dnw.day_alpha,
-                   zorder=-10, linewidth=0)
-    else:
-        # Wraps midnight
-        ax.axvspan(0, dnw.day_end,
-                   color=dnw.day_color, alpha=dnw.day_alpha,
-                   zorder=-10, linewidth=0)
-        ax.axvspan(dnw.day_end, dnw.day_start,
-                   color=dnw.night_color, alpha=dnw.night_alpha,
-                   zorder=-10, linewidth=0)
-        ax.axvspan(dnw.day_start, 24,
-                   color=dnw.day_color, alpha=dnw.day_alpha,
-                   zorder=-10, linewidth=0)
-
-    ax.set_title(f"Daily Noise Levels -- {sid}  [{b}] Hz")
-    ax.set_xlabel("Hour of day (local time)")
-    ax.set_ylabel(f"Amplitude ({unit})")
-    ax.set_xlim(0, 24)
-    ax.set_ylim(0, float(s["rms"].quantile(0.95)) * 1.5)
-    ax.grid(True)
-    plt.tight_layout()
-
-    if outfile:
-        fig.savefig(outfile, bbox_inches="tight", facecolor="w")
-    if show:
-        plt.show()
-    return fig
+def _plot_generic(kind, data, band=None, scale=1e9, unit="nm", split_date=None,
+                  time_zone="UTC", resample_freq="auto", agg_func="mean", show=True,
+                  outfile=None, **_):
+    """The other plots of :mod:`msnoise.plots.tsa` on the first station."""
+    from . import tsa as tp
+    sid, b, s = _series(data, band)
+    title = f"{sid} [{b}] Hz"
+    if kind == "seasonal":
+        fig, axes = plt.subplots(1, 2, figsize=(16, 4.5), gridspec_kw={"width_ratios": [2, 1]})
+        for ax, by in zip(axes, ("hour", "weekday")):
+            tp.seasonal(s, by=by, split=split_date, time_zone=time_zone, freq=resample_freq,
+                        agg=agg_func, scale=scale, unit=unit, ax=ax)
+        return tp._finish(fig, title, show, outfile)
+    if kind == "calendar":
+        return tp.calendar(s, scale=scale, unit=unit, time_zone=time_zone, title=title,
+                           show=show, outfile=outfile)
+    if kind == "decomposition":
+        return tp.decomposition(s, log=True, time_zone=time_zone, freq=resample_freq,
+                                agg=agg_func, scale=scale, unit=unit, title=title, show=show,
+                                outfile=outfile)
+    if kind == "breaks":
+        return tp.breaks(s, log=True, scale=scale, unit=unit, show=show, outfile=outfile)
+    if kind == "periodogram":
+        return tp.periodogram(s, title=title, show=show, outfile=outfile)
+    if kind == "overview":
+        return tp.overview(s, time_zone=time_zone, scale=scale, unit=unit, split=split_date,
+                           title=title, show=show, outfile=outfile)
+    raise ValueError(f"unknown plot type {kind!r}")
 
 
 # Unified entry point (CLI + script)
@@ -801,7 +432,9 @@ def main(
 ) -> None:
     """``msnoise stats plot-psd-rms``: load the RMS of ``psd_<psd_id>/psd_rms_<psd_rms_id>``
     (*seed_ids* empty: all stations) and draw *plot_type* (``timeseries``,
-    ``clockplot``, ``hourmap``, ``gridmap``, ``dailyplot`` or ``all``: one
+    ``clockplot``, ``hourmap``, ``gridmap``, ``dailyplot``, ``seasonal``,
+    ``calendar``, ``decomposition``, ``breaks``, ``periodogram``, ``overview``
+    or ``all``: one
     file per type, ``_<type>`` added to *outfile*). *day_start*/*day_end*
     build the :class:`DayNightWindow`; other arguments as the plot functions.
     """
@@ -867,6 +500,11 @@ def main(
             show=show, outfile=_outfile("dailyplot"),
         ),
     }
+    for _k in ("seasonal", "calendar", "decomposition", "breaks", "periodogram", "overview"):
+        _dispatch[_k] = (lambda k=_k: _plot_generic(
+            k, data, band=band, scale=scale, unit=unit, split_date=split_date,
+            time_zone=time_zone, resample_freq=resample_freq, agg_func=agg_func,
+            show=show, outfile=_outfile(k)))
 
     types = (
         list(_dispatch.keys())

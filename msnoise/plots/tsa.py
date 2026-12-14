@@ -1,0 +1,549 @@
+r"""Plot: time-series analysis of one series (noise level, RSAM, ratio, dv/v)
+--------------------------------------------------------------------------
+
+Generic plots of :doc:`/tsa`, for any :class:`pandas.Series` with a
+DatetimeIndex (or a 1-D xarray DataArray along ``times``): PSD RMS of a band,
+RSAM, DSAR, SARA, an envelope, dv/v… The SeismoRMS plots of
+:footcite:t:`Lecocq2020` (clock plot, hour map, grid map, daily curves) and
+seasonal distributions, calendar, decomposition, breaks, periodogram,
+change from a baseline, hysteresis and lagged correlation.
+
+.. code-block:: python
+
+    from msnoise.plots import tsa as tp
+    s = r.get_rsam("CI.JRC2..BHZ", "1-5", window="10min").to_series()
+    tp.clockplot(s, time_zone="America/Los_Angeles")
+    tp.seasonal(s, by="hour", split="2019-07-06")
+
+Shared arguments: *time_zone* (hours in local time; the data are UTC),
+*freq* / *agg* (binning, ``"auto"``: the data spacing), *scale* and *unit*
+(``1e9``, ``"nm"``), *log* (log scale), *day_night* (:class:`DayNightWindow`,
+``None``: 07–19 h, ``DayNightWindow(0, 24)``: no shading), *title*, *ax*
+(draw into an existing axis where the plot has one), *show*, *outfile*. Each
+returns the figure.
+
+.. footbibliography::
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+from ..core import tsa as T
+
+__all__ = ["DayNightWindow", "timeseries", "clockplot", "hourmap", "gridmap", "dailyplot",
+           "seasonal", "calendar", "decomposition", "breaks", "periodogram", "baseline",
+           "hysteresis", "lagcorr", "overview"]
+
+
+@dataclass
+class DayNightWindow:
+    """Local daytime hours and the day/night shading of the plots.
+
+    *day_start*–*day_end* in decimal hours, may wrap midnight (22–6).
+    ``DayNightWindow(0, 24)``: no shading.
+    """
+
+    day_start: float = 7.0
+    day_end: float = 19.0
+    day_color: str = "#fffacd"
+    night_color: str = "#cce5ff"
+    day_alpha: float = 0.15
+    night_alpha: float = 0.12
+
+    def __post_init__(self) -> None:
+        if not 0.0 <= self.day_start < 24.0:
+            raise ValueError(f"day_start must be in [0, 24), got {self.day_start}")
+        if not 0.0 < self.day_end <= 24.0:
+            raise ValueError(f"day_end must be in (0, 24], got {self.day_end}")
+
+    @property
+    def day_label(self) -> str:
+        """``'7–19 h'``."""
+        return f"{self.day_start:.4g}–{self.day_end:.4g} h"
+
+    @property
+    def off(self) -> bool:
+        return self.day_start == 0 and self.day_end == 24
+
+    def _spans(self):
+        """``[(h0, h1, is_day)]`` covering 0–24 h."""
+        a, b = self.day_start, self.day_end
+        if a < b:
+            return [(0, a, False), (a, b, True), (b, 24, False)]
+        return [(0, b, True), (b, a, False), (a, 24, True)]
+
+    def _shade(self, fn):
+        if self.off:
+            return
+        for h0, h1, day in self._spans():
+            if h1 > h0:
+                fn(h0, h1, self.day_color if day else self.night_color,
+                   self.day_alpha if day else self.night_alpha)
+
+    def shade_hour_axis(self, ax, axis="x") -> None:
+        """Shade day and night on an hour-of-day axis (0–24)."""
+        span = ax.axvspan if axis == "x" else ax.axhspan
+        self._shade(lambda h0, h1, c, a: span(h0, h1, color=c, alpha=a, zorder=-10, lw=0))
+
+    # names of the previous API (msnoise.plots.psd_rms)
+    def shade_cartesian_hour(self, ax) -> None:
+        self.shade_hour_axis(ax, "y")
+
+    def shade_cartesian_time(self, ax, x_min, x_max) -> None:
+        """Shade the nights on a calendar time axis."""
+        if self.off:
+            return
+        day = pd.Timestamp(x_min).normalize()
+        while day <= pd.Timestamp(x_max):
+            for h0, h1, isday in self._spans():
+                if not isday and h1 > h0:
+                    ax.axvspan(day + pd.Timedelta(hours=h0), day + pd.Timedelta(hours=h1),
+                               color=self.night_color, alpha=self.night_alpha, zorder=-10, lw=0)
+            day += pd.Timedelta("1D")
+
+    def shade_polar(self, ax, rmin: float, rmax: float) -> None:
+        """Shade the night sectors of a 24-h polar axis."""
+        if self.off:
+            return
+        for h0, h1, isday in self._spans():
+            if not isday and h1 > h0:
+                th = np.linspace(2 * np.pi * h0 / 24, 2 * np.pi * h1 / 24, 60)
+                ax.fill_between(th, rmin, rmax, color=self.night_color,
+                                alpha=self.night_alpha, zorder=-5, lw=0)
+
+
+DEFAULT_DAY_NIGHT = DayNightWindow()
+
+
+# helpers
+
+def _prep(s, time_zone="UTC", freq="auto", agg="mean", scale=1.0):
+    return T.to_local(s, time_zone, freq, agg) * scale
+
+
+def _label(s, unit):
+    n = getattr(s, "name", None) or "value"
+    return f"{n} [{unit}]" if unit else str(n)
+
+
+def _finish(fig, title, show, outfile):
+    if title:
+        fig.suptitle(title)
+    if outfile:
+        fig.savefig(outfile, bbox_inches="tight", facecolor="w")
+    if show:
+        plt.show()
+    return fig
+
+
+def _new(ax, **kw):
+    if ax is not None:
+        return ax.figure, ax
+    return plt.subplots(**kw)
+
+
+def _dnw(day_night):
+    return DEFAULT_DAY_NIGHT if day_night is None else day_night
+
+
+def _polar_hours(ax):
+    ax.set_theta_zero_location("N")
+    ax.set_theta_direction(-1)
+    ax.set_xticks(np.linspace(0, 2 * np.pi, 24, endpoint=False))
+    ax.set_xticklabels([f"{h}" for h in range(24)], fontsize=8)
+
+
+def _annotate(ax, annotations):
+    for i, (t, lab) in enumerate((annotations or {}).items()):
+        ax.axvline(pd.Timestamp(t), color=f"C{i + 3}", lw=1.5, ls="--", label=lab)
+
+
+# plots
+
+def timeseries(s, time_zone="UTC", freq="auto", agg="mean", scale=1.0, unit="", log=False,
+               day_night=None, daily_median=True, annotations=None, ax=None, title=None,
+               show=False, outfile=None, label=None):
+    """The series against local time, night shading, the daytime median per day."""
+    v = _prep(s, time_zone, freq, agg, scale)
+    fig, ax = _new(ax, figsize=(12, 4))
+    ax.plot(v.index, v.values, lw=0.6, label=label or (v.name or "series"))
+    dnw = _dnw(day_night)
+    if daily_median and len(v.dropna()):
+        g = T.groups(v.index, "daynight", (dnw.day_start, dnw.day_end)) if not dnw.off else None
+        dd = (v[g.values == "day"] if g is not None else v).resample("1D").median()
+        dd.index = dd.index + pd.Timedelta(hours=(dnw.day_start + dnw.day_end) / 2)
+        ax.plot(dd.index, dd.values, "k--", lw=1.2,
+                label=f"daytime median ({dnw.day_label})" if not dnw.off else "daily median")
+    if len(v) and len(v) < 24 * 400:
+        dnw.shade_cartesian_time(ax, v.index.min(), v.index.max())
+    _annotate(ax, annotations)
+    if log:
+        ax.set_yscale("log")
+    ax.set_ylabel(_label(s, unit))
+    ax.legend(fontsize=8, loc="upper left")
+    fig.autofmt_xdate()
+    return _finish(fig, title, show, outfile)
+
+
+def clockplot(s, time_zone="UTC", freq="auto", agg="mean", scale=1.0, unit="", split=None,
+              day_night=None, title=None, show=False, outfile=None):
+    """24-hour polar plot of the median per weekday and time of day
+    :footcite:p:`Lecocq2020`; two panels before / after *split*."""
+    v = _prep(s, time_zone, freq, agg, scale)
+    parts = [("", v)] if split is None else [(f"before {split}", v.loc[:split]),
+                                            (f"from {split}", v.loc[split:])]
+    rmax = float(np.nanpercentile(v.dropna(), 95)) * 1.3 if v.notna().any() else 1
+    fig = plt.figure(figsize=(6 * len(parts), 6.2))
+    cmap = plt.get_cmap("tab10")
+    for k, (lab, p) in enumerate(parts):
+        ax = fig.add_subplot(1, len(parts), k + 1, projection="polar")
+        tab = T.cycle_table(p, "halfhour", "weekday")
+        for j, d in enumerate(tab.columns):
+            y = tab[d].values
+            th = 2 * np.pi * tab.index.values / 24
+            ax.plot(np.append(th, th[0]), np.append(y, y[0]), color=cmap(j), lw=1.4,
+                    label=str(d)[:3], ls="-" if j < 5 else "--")
+        _polar_hours(ax)
+        ax.set_rmin(0)
+        ax.set_rmax(rmax)
+        _dnw(day_night).shade_polar(ax, 0, rmax)
+        ax.set_title(lab, pad=18)
+        if k == len(parts) - 1:
+            ax.legend(loc="upper left", bbox_to_anchor=(1.05, 1.0), fontsize=8)
+    return _finish(fig, title or f"Median per weekday and hour ({time_zone}) — {_label(s, unit)}",
+                   show, outfile)
+
+
+def hourmap(s, time_zone="UTC", freq="auto", agg="mean", scale=1.0, unit="", log=False,
+            annotations=None, day_night=None, title=None, show=False, outfile=None):
+    """Polar map: radius = days, angle = time of day :footcite:p:`Lecocq2020`;
+    up to a year or two (longer: :func:`gridmap`)."""
+    from matplotlib.colors import LogNorm
+    v = _prep(s, time_zone, freq, agg, scale)
+    m = T.day_hour_matrix(v)
+    fig = plt.figure(figsize=(7, 8))
+    ax = fig.add_subplot(111, projection="polar")
+    th = 2 * np.pi * np.append(m.columns.values, 24.0) / 24
+    r = np.arange(len(m) + 1)
+    vals = m.values
+    fin = vals[np.isfinite(vals)]
+    lo, hi = (np.percentile(fin, [1, 95]) if fin.size else (0, 1))
+    norm = LogNorm(max(lo, fin[fin > 0].min()) if log and (fin > 0).any() else lo, hi) if log else None
+    pm = ax.pcolormesh(th, r, vals, rasterized=True, norm=norm,
+                       **({} if log else {"vmin": lo, "vmax": hi}))
+    _polar_hours(ax)
+    ax.set_rorigin(-len(m) / 4)
+    ax.set_rmax(len(m))
+    ax.grid(color="w", alpha=0.5)
+    ax.text(np.pi, -len(m) / 4, m.index[0].strftime("%Y-%m-%d"), ha="center", va="center",
+            fontsize=8)
+    _dnw(day_night).shade_polar(ax, 0, len(m))
+    for i, (t, lab) in enumerate((annotations or {}).items()):
+        t = pd.Timestamp(t)
+        ax.plot(2 * np.pi * (t.hour + t.minute / 60) / 24, (t.normalize() - m.index[0]).days + 0.5,
+                "o", color=f"C{i + 3}", mec="k", label=lab)
+    if annotations:
+        ax.legend(loc="lower left", bbox_to_anchor=(0, -0.25), fontsize=8)
+    fig.colorbar(pm, ax=ax, orientation="horizontal", shrink=0.8, pad=0.08,
+                 label=_label(s, unit))
+    return _finish(fig, title or f"Hour map ({time_zone}): radius = days from the centre",
+                   show, outfile)
+
+
+def gridmap(s, time_zone="UTC", freq="auto", agg="mean", scale=1.0, unit="", log=False,
+            annotations=None, day_night=None, ax=None, title=None, show=False, outfile=None,
+            cmap="viridis", center=None):
+    """Grid map: x = date, y = time of day :footcite:p:`Lecocq2020`; any length.
+    *center*: diverging colours around this value (e.g. 0 for a change in %)."""
+    from matplotlib.colors import LogNorm, TwoSlopeNorm
+    v = _prep(s, time_zone, freq, agg, scale)
+    m = T.day_hour_matrix(v)
+    fig, ax = _new(ax, figsize=(14, 4.5))
+    x = np.append(m.index.values, (m.index[-1] + pd.Timedelta("1D")).to_datetime64())
+    y = np.append(m.columns.values, 24.0)
+    vals = m.values.T
+    fin = vals[np.isfinite(vals)]
+    lo, hi = (np.percentile(fin, [1, 99]) if fin.size else (0, 1))
+    if center is not None:
+        a = max(abs(lo - center), abs(hi - center))
+        kw = {"norm": TwoSlopeNorm(center, center - a, center + a)}
+        cmap = "RdBu_r" if cmap == "viridis" else cmap
+    elif log and (fin > 0).any():
+        kw = {"norm": LogNorm(max(lo, fin[fin > 0].min()), hi)}
+    else:
+        kw = {"vmin": lo, "vmax": hi}
+    pm = ax.pcolormesh(x, y, vals, rasterized=True, cmap=cmap, **kw)
+    ax.set_yticks(range(0, 25, 3))
+    ax.set_ylabel(f"time of day ({time_zone})")
+    fig.colorbar(pm, ax=ax, pad=0.01, label=_label(s, unit))
+    for i, (t, lab) in enumerate((annotations or {}).items()):
+        t = pd.Timestamp(t)
+        ax.plot(t, t.hour + t.minute / 60, "o", color=f"C{i + 3}", mec="w", label=lab)
+    if annotations:
+        ax.legend(fontsize=8, loc="upper right")
+    fig.autofmt_xdate()
+    return _finish(fig, title, show, outfile)
+
+
+def dailyplot(s, time_zone="UTC", freq="auto", agg="mean", scale=1.0, unit="", split=None,
+              log=False, day_night=None, ax=None, title=None, show=False, outfile=None):
+    """Median against time of day, one curve per weekday :footcite:p:`Lecocq2020`;
+    dashed from *split*."""
+    v = _prep(s, time_zone, freq, agg, scale)
+    fig, ax = _new(ax, figsize=(11, 4.5))
+    cmap = plt.get_cmap("tab10")
+    for part, ls, leg in ((v if split is None else v.loc[:split], "-", True),
+                          (None if split is None else v.loc[split:], "--", False)):
+        if part is None or part.dropna().empty:
+            continue
+        tab = T.cycle_table(part, "halfhour", "weekday")
+        for j, d in enumerate(tab.columns):
+            ax.plot(tab.index, tab[d], ls=ls, color=cmap(j), lw=1.4,
+                    label=(str(d) if leg else None))
+    _dnw(day_night).shade_hour_axis(ax, "x")
+    ax.set_xlim(0, 24)
+    ax.set_xticks(range(0, 25, 3))
+    ax.set_xlabel(f"time of day ({time_zone})" + ("" if split is None else f"; dashed: from {split}"))
+    ax.set_ylabel(_label(s, unit))
+    if log:
+        ax.set_yscale("log")
+    ax.legend(fontsize=8, ncol=4)
+    return _finish(fig, title, show, outfile)
+
+
+_ORDER = {"weekday": T.WEEKDAYS, "month": list(range(1, 13)), "hour": list(range(24)),
+          "daynight": ["day", "night"], "weekend": ["weekday", "weekend"]}
+_XLABEL = {"hour": "hour of day", "weekday": "", "month": "month", "doy": "day of year",
+           "hour_of_week": "hour of the week (Monday 0 h = 0)", "daynight": "", "weekend": ""}
+
+
+def seasonal(s, by="hour", kind="violin", split=None, time_zone="UTC", freq="auto",
+             agg="mean", scale=1.0, unit="", log=False, ax=None, title=None, show=False,
+             outfile=None):
+    """Distribution of the values per *by* group (``hour``, ``weekday``,
+    ``month``, ``hour_of_week``, ``daynight``, ``weekend``): violins with the
+    median and quartiles (*kind* ``"violin"``), boxes (``"box"``) or median and
+    5–95 % band (``"band"``). *split*: before (left, blue) / from (right,
+    orange) a date, side by side."""
+    v = _prep(s, time_zone, freq, agg, scale).dropna()
+    if log:
+        v = v[v > 0]
+    fig, ax = _new(ax, figsize=(12 if by in ("hour", "hour_of_week") else 8, 4.2))
+    parts = [(None, v, "C0")] if split is None else [(f"before {split}", v.loc[:split], "C0"),
+                                                    (f"from {split}", v.loc[split:], "C1")]
+    keys = _ORDER.get(by) or sorted(T.groups(v.index, by).unique())
+    pos = np.arange(len(keys))
+    w = 0.8 / len(parts)
+    for k, (lab, p, col) in enumerate(parts):
+        g = T.groups(p.index, by)
+        data = [np.log10(p.values[(g == key).values]) if log else p.values[(g == key).values]
+                for key in keys]
+        x = pos + (k - (len(parts) - 1) / 2) * w
+        ok = [i for i, d in enumerate(data) if len(d) > 1]
+        if kind == "violin":
+            vp = ax.violinplot([data[i] for i in ok], positions=x[ok], widths=w * 0.95,
+                               showextrema=False, showmedians=False)
+            for b in vp["bodies"]:
+                b.set_facecolor(col)
+                b.set_alpha(0.45)
+            q = np.array([np.percentile(data[i], [25, 50, 75]) for i in ok])
+            ax.vlines(x[ok], q[:, 0], q[:, 2], color=col, lw=3)
+            ax.scatter(x[ok], q[:, 1], color="w", edgecolor=col, zorder=3, s=14, label=lab)
+        elif kind == "box":
+            bp = ax.boxplot([data[i] for i in ok], positions=x[ok], widths=w * 0.8,
+                            patch_artist=True, showfliers=False)
+            for b in bp["boxes"]:
+                b.set_facecolor(col)
+                b.set_alpha(0.5)
+            ax.plot([], [], color=col, lw=6, alpha=0.5, label=lab)
+        elif kind == "band":
+            q = np.array([np.percentile(data[i], [5, 50, 95]) for i in ok])
+            ax.fill_between(x[ok], q[:, 0], q[:, 2], color=col, alpha=0.25)
+            ax.plot(x[ok], q[:, 1], color=col, lw=1.8, label=lab)
+        else:
+            raise ValueError(f"seasonal: kind must be violin, box or band, not {kind!r}")
+    step = 1 if len(keys) <= 24 else 24
+    ax.set_xticks(pos[::step], [str(k)[:3] if by == "weekday" else str(k) for k in keys][::step])
+    ax.set_xlabel(_XLABEL.get(by, by) + (f" ({time_zone})" if by in ("hour", "hour_of_week") else ""))
+    ax.set_ylabel(("log10 " if log else "") + _label(s, unit))
+    if split is not None:
+        ax.legend(fontsize=8)
+    return _finish(fig, title, show, outfile)
+
+
+def calendar(s, agg="median", scale=1.0, unit="", log=False, time_zone="UTC", cmap="viridis",
+             title=None, show=False, outfile=None):
+    """Calendar of the daily *agg*: weeks × weekdays, one row per year (holidays,
+    outages, campaigns stand out)."""
+    from matplotlib.colors import LogNorm
+    v = T.to_local(s, time_zone) * scale
+    d = v.resample("1D").agg(agg)
+    d = d.loc[d.first_valid_index():d.last_valid_index()]
+    years = sorted(set(d.index.year))
+    fig, axes = plt.subplots(len(years), 1, figsize=(14, 2.1 * len(years) + 0.6), squeeze=False)
+    fin = d.dropna().values
+    lo, hi = (np.percentile(fin, [2, 98]) if fin.size else (0, 1))
+    kw = {"norm": LogNorm(max(lo, fin[fin > 0].min()), hi)} if log and (fin > 0).any() \
+        else {"vmin": lo, "vmax": hi}
+    for ax, yr in zip(axes[:, 0], years):
+        dy = d[d.index.year == yr]
+        grid = np.full((7, 54), np.nan)
+        for t, val in dy.items():
+            wk = int(t.strftime("%W"))
+            grid[t.day_of_week, wk] = val
+        pm = ax.pcolormesh(np.arange(55), np.arange(8), grid, cmap=cmap, edgecolors="w",
+                           linewidth=0.5, **kw)
+        ax.set_yticks(np.arange(7) + 0.5, [w[:3] for w in T.WEEKDAYS], fontsize=7)
+        ax.invert_yaxis()
+        months = pd.date_range(f"{yr}-01-01", f"{yr}-12-31", freq="MS")
+        ax.set_xticks([int(m.strftime("%W")) + 0.5 for m in months], [m.strftime("%b") for m in months],
+                      fontsize=8)
+        w0, w1 = int(dy.index[0].strftime("%W")), int(dy.index[-1].strftime("%W"))
+        ax.set_xlim(max(w0 - 1, 0), min(w1 + 2, 54))
+        ax.set_ylabel(str(yr))
+        ax.set_aspect("equal")
+    fig.colorbar(pm, ax=axes[:, 0].tolist(), shrink=0.8, pad=0.01,
+                 label=f"daily {agg}, " + _label(s, unit))
+    return _finish(fig, title, show, outfile)
+
+
+def decomposition(s, trend="7D", seasonal="hour_of_week", log=False, method="median",
+                  time_zone="UTC", freq="auto", agg="mean", scale=1.0, unit="", title=None,
+                  show=False, outfile=None):
+    """Observed, trend, seasonal and residual panels (:func:`msnoise.core.tsa.decompose`)."""
+    v = _prep(s, time_zone, freq, agg, scale)
+    d = T.decompose(v, trend=trend, seasonal=seasonal, log=log, method=method)
+    fig, axes = plt.subplots(4, 1, figsize=(12, 8), sharex=True)
+    lab = ("log10 " if log else "") + _label(s, unit)
+    for ax, c, txt in zip(axes, ["observed", "trend", "seasonal", "resid"],
+                          [lab, f"trend ({trend})", f"seasonal ({seasonal})", "residual"]):
+        ax.plot(d.index, d[c], lw=0.6 if c != "trend" else 1.5, color="k" if c == "trend" else "C0")
+        ax.set_ylabel(txt, fontsize=8)
+    axes[-1].axhline(0, color="0.5", lw=0.8)
+    fig.autofmt_xdate()
+    return _finish(fig, title, show, outfile)
+
+
+def breaks(s, segments=None, freq="1D", log=False, scale=1.0, unit="", ax=None, title=None,
+           show=False, outfile=None, **kw):
+    """Daily medians with the segments of :func:`msnoise.core.tsa.change_points`."""
+    v = T.as_series(s) * scale
+    seg = segments if segments is not None else T.change_points(v, freq=freq, log=log, **kw)
+    d = v.resample(freq).median()
+    fig, ax = _new(ax, figsize=(12, 3.8))
+    ax.plot(d.index, d.values, ".", color="0.4", ms=4, label=f"{freq} median")
+    for i, r in seg.iterrows():
+        ax.plot([r["start"], r["end"]], [r["level"]] * 2, color="C3", lw=2.5,
+                label="segment level" if i == 0 else None)
+        if i:
+            ax.axvline(r["start"], color="C3", lw=0.8, ls=":")
+    if log:
+        ax.set_yscale("log")
+    ax.set_ylabel(_label(s, unit))
+    ax.legend(fontsize=8)
+    fig.autofmt_xdate()
+    return _finish(fig, title or f"{len(seg) - 1} break(s): "
+                   + ", ".join(str(t.date()) for t in seg["start"].iloc[1:]), show, outfile)
+
+
+def periodogram(s, min_period="2h", max_period="30D", marks=True, ax=None, title=None,
+                show=False, outfile=None):
+    """Lomb–Scargle periodogram, with the 7 d, 1 d, 12 h and tidal (M2, O1, K1) periods."""
+    p = T.periodogram(s, min_period, max_period)
+    fig, ax = _new(ax, figsize=(10, 3.8))
+    ax.semilogx(p.index, p.values, color="k", lw=0.8)
+    if marks:
+        lo, hi = p.index.min(), p.index.max()
+        for k, per in T.KNOWN_PERIODS.items():
+            if lo <= per <= hi:
+                tide = not k[0].isdigit()
+                ax.axvline(per, color="C2" if tide else "C1", lw=0.8, ls=":" if tide else "--")
+                if k in ("7 d", "1 d", "12 h", "M2"):
+                    ax.text(per * (1.04 if k == "M2" else 0.96), ax.get_ylim()[1] * 0.97, k,
+                            rotation=90, fontsize=7, va="top", ha="left" if k == "M2" else "right")
+    ax.set_xlabel("period [h]")
+    ax.set_ylabel("normalised power")
+    return _finish(fig, title, show, outfile)
+
+
+def baseline(s, ref, by="hour_of_week", time_zone="UTC", freq="auto", agg="mean",
+             annotations=None, title=None, show=False, outfile=None):
+    """Change (%) from the median of the same *by* group in the reference period
+    *ref* :footcite:p:`Lecocq2020`: daily median of the change, and its grid map."""
+    v = _prep(s, time_zone, freq, agg)
+    ch = T.baseline_change(v, ref, by=by)
+    fig, axes = plt.subplots(2, 1, figsize=(14, 7), sharex=True,
+                             gridspec_kw={"height_ratios": [1, 1.3]})
+    d = ch.resample("1D").median()
+    axes[0].axhline(0, color="0.5", lw=0.8)
+    axes[0].axvspan(pd.Timestamp(ref[0]), pd.Timestamp(ref[1]), color="0.9", zorder=-5,
+                    label="reference")
+    axes[0].plot(d.index + pd.Timedelta("12h"), d.values, "o-", ms=3, color="k",
+                 label="daily median change")
+    _annotate(axes[0], annotations)
+    axes[0].set_ylabel("change [%]")
+    axes[0].legend(fontsize=8)
+    gridmap(ch, center=0.0, ax=axes[1], unit="%", day_night=DayNightWindow(0, 24))
+    axes[1].set_ylabel(f"time of day ({time_zone})")
+    return _finish(fig, title or f"Change from the same {by.replace('_', ' ')} in {ref[0]} – {ref[1]}",
+                   show, outfile)
+
+
+def hysteresis(x, y, by="week", freq="1D", xlabel="x", ylabel="y", title=None, show=False,
+               outfile=None):
+    """*y* against *x* coloured by time, and the mean *by* cycle as a loop
+    (``week`` or ``month``: annual, ``hour``: daily); the loop area and lag in the title."""
+    df = T.align(x, y, freq).dropna()
+    cyc, area, lag = T.hysteresis(x, y, by=by, freq=freq)
+    fig, ax = plt.subplots(figsize=(6.5, 5.5))
+    sc = ax.scatter(df["x"], df["y"], c=(df.index - df.index[0]) / pd.Timedelta("1D"), s=6,
+                    cmap="viridis", alpha=0.6)
+    ax.plot(np.append(cyc["x"], cyc["x"].iloc[0]), np.append(cyc["y"], cyc["y"].iloc[0]),
+            color="C3", lw=2, label=f"mean {by} cycle")
+    ax.annotate("", xy=(cyc["x"].iloc[1], cyc["y"].iloc[1]),
+                xytext=(cyc["x"].iloc[0], cyc["y"].iloc[0]),
+                arrowprops=dict(arrowstyle="->", color="C3", lw=2))
+    fig.colorbar(sc, ax=ax, label="days")
+    ax.set(xlabel=xlabel, ylabel=ylabel)
+    ax.legend(fontsize=8)
+    return _finish(fig, title or f"loop area {area:.3g}, y lags x by {lag} {by} step(s)",
+                   show, outfile)
+
+
+def lagcorr(x, y, max_lag="7D", freq="1h", ax=None, title=None, show=False, outfile=None):
+    """Correlation of *y*(t) with *x*(t − lag); the best lag marked."""
+    lc = T.lagged_correlation(x, y, max_lag, freq)
+    fig, ax = _new(ax, figsize=(9, 3.6))
+    h = np.array([t / pd.Timedelta("1h") for t in lc.index])
+    ax.plot(h, lc.values, color="k")
+    best = lc.abs().idxmax()
+    ax.axvline(best / pd.Timedelta("1h"), color="C3", ls="--",
+               label=f"best lag {best} (r = {lc[best]:.2f})")
+    ax.axhline(0, color="0.5", lw=0.8)
+    ax.set(xlabel="lag of y behind x [h]", ylabel="r")
+    ax.legend(fontsize=8)
+    return _finish(fig, title, show, outfile)
+
+
+def overview(s, time_zone="UTC", scale=1.0, unit="", log=False, split=None, title=None,
+             show=False, outfile=None):
+    """One-page summary: series, grid map, daily curves, seasonal violins by hour
+    and weekday, periodogram."""
+    fig = plt.figure(figsize=(14, 12), layout="constrained")
+    gs = fig.add_gridspec(4, 2)
+    timeseries(s, time_zone=time_zone, scale=scale, unit=unit, log=log,
+               ax=fig.add_subplot(gs[0, :]))
+    gridmap(s, time_zone=time_zone, scale=scale, unit=unit, log=log, ax=fig.add_subplot(gs[1, :]))
+    dailyplot(s, time_zone=time_zone, scale=scale, unit=unit, split=split, log=log,
+              ax=fig.add_subplot(gs[2, 0]))
+    seasonal(s, by="weekday", time_zone=time_zone, scale=scale, unit=unit, split=split, log=log,
+             ax=fig.add_subplot(gs[2, 1]))
+    seasonal(s, by="hour", time_zone=time_zone, scale=scale, unit=unit, split=split, log=log,
+             kind="band", ax=fig.add_subplot(gs[3, 0]))
+    periodogram(s, ax=fig.add_subplot(gs[3, 1]))
+    return _finish(fig, title, show, outfile)
+

@@ -54,6 +54,12 @@ documentation, "Migrating from 1.x", for the command map and pitfalls).
   points msnoise.plugins.*).
 * Command groups: cc (station pairs) and stats (single stations: PSD, PSD
   RMS; was qc in 1.x: msnoise qc compute_psd -> msnoise stats compute-psd).
+* Time-series analysis of single-station results (msnoise.core.tsa,
+  msnoise.plots.tsa; guide "Time-series analysis of results"): clock plot,
+  hour map, grid map, daily curves for any series (PSD RMS, RSAM, SARA,
+  dv/v), seasonal violins, calendar, change from a baseline, decomposition,
+  breaks (PELT), trends, periodogram, group tests, lagged correlation,
+  Granger, hysteresis. plot-psd-rms and plot-amplitude get the new types.
 * PSD outputs per set and per day: PPSD figures in psd_N/_output/png/ (was
   OUTPUT/PSD/PNG, shared by all sets); PSD RMS one file per channel-day
   (<seed>/<YYYY-MM-DD>.nc, was one RMS.nc per channel rewritten by every

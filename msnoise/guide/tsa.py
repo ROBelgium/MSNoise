@@ -1,0 +1,262 @@
+# Documentation module: the text below is the page "Time-series analysis of
+# results" of the MSNoise documentation (rendered by Sphinx automodule). Edit it here.
+r'''.. _tsa:
+
+Time-series analysis of results
+===============================
+
+Noise levels (PSD RMS), RSAM, SSAM, DSAR, SARA, envelopes and dv/v are time
+series. MSNoise gives them the same analysis tools, for any
+:class:`pandas.Series` with a time index:
+
+- :mod:`msnoise.core.tsa`: computations (cycles, baseline change,
+  decomposition, tests, trends, breaks, periodogram, relations between two
+  series);
+- :mod:`msnoise.plots.tsa`: the plots, from the clock plots of the 2020
+  lockdown study :footcite:p:`Lecocq2020` to seasonal violins, calendars and
+  hysteresis loops.
+
+From the command line, ``msnoise stats plot-psd-rms … --type TYPE`` and
+``msnoise stats plot-amplitude … --type TYPE`` draw them for the PSD RMS and
+the RSAM (``--timezone``, ``--split-date``). The figures of this page use a
+synthetic urban noise level with known cycles
+(:func:`msnoise.demo.data.synthetic_noise_levels`: busier on weekdays, a
+lockdown from 16 March 2020 that lowers the daytime noise, a Monday holiday on
+13 April, a gap in February, a small semi-diurnal tide). Worked examples:
+:doc:`/notebooks/nb_tsa_noise_levels`.
+
+.. contents::
+   :local:
+   :depth: 1
+
+Getting a series
+----------------
+
+.. code-block:: python
+
+    from msnoise.core import tsa
+    from msnoise.plots import tsa as tp
+    from msnoise.plots.psd_rms import load_rms
+
+    rms = load_rms(MSNoiseResult.from_ids(db, psd=1, psd_rms=1), ["BE.UCC..HHZ"])
+    s = rms["BE.UCC..HHZ"]["1.0-20.0"]                       # PSD RMS of a band (m)
+    s = r.get_rsam("CI.JRC2..BHZ", "1-5", window="10min")    # RSAM (DataArray: fine too)
+    s = r.get_sara_ratio(A, B, "5-15", window="10min")       # SARA
+    # dv/v: a column of the DataFrame of r.get_dvv(...)
+
+The times of MSNoise outputs are UTC. Human activity follows local time: pass
+``time_zone="Europe/Brussels"`` (an IANA name) to every function that groups
+by hour or weekday. Daylight-saving days have one hour more or less.
+
+Daily and weekly cycles
+-----------------------
+
+**Clock plot** — the median of each half hour, one curve per weekday, around
+a 24-hour clock: weekdays and weekends separate, rush hours stand out; with
+``split=`` the two panels compare before and after a date (here the
+lockdown). Night (07–19 h by default, :class:`~msnoise.plots.tsa.DayNightWindow`)
+is shaded.
+
+.. plot::
+
+    from msnoise.demo.data import synthetic_noise_levels
+    from msnoise.plots import tsa as tp
+    s = synthetic_noise_levels()
+    tp.clockplot(s, scale=1e9, unit="nm", split="2020-03-16")
+
+**Daily plot** — the same medians on a straight time-of-day axis, solid before
+and dashed from ``split``: easier to read values off.
+
+.. plot::
+
+    from msnoise.demo.data import synthetic_noise_levels
+    from msnoise.plots import tsa as tp
+    tp.dailyplot(synthetic_noise_levels(), scale=1e9, unit="nm", split="2020-03-16")
+
+**Grid map** — every day (x) and time of day (y): the whole record at once.
+Weekends are the darker columns, the gap is white, the lockdown starts mid-March.
+For records of any length.
+
+.. plot::
+
+    from msnoise.demo.data import synthetic_noise_levels
+    from msnoise.plots import tsa as tp
+    tp.gridmap(synthetic_noise_levels(), scale=1e9, unit="nm",
+               annotations={"2020-03-16": "lockdown"})
+
+**Hour map** — the same on a clock: radius = days from the centre (date
+printed there), angle = time of day. Best for a few months to a year.
+
+.. plot::
+
+    from msnoise.demo.data import synthetic_noise_levels
+    from msnoise.plots import tsa as tp
+    tp.hourmap(synthetic_noise_levels(), scale=1e9, unit="nm")
+
+Seasonal distributions
+----------------------
+
+The cycle plots show medians; **violins** show the whole distribution per
+group (``by="hour"``, ``"weekday"``, ``"month"``, ``"hour_of_week"``,
+``"daynight"``, ``"weekend"``): the white dot is the median, the bar the
+interquartile range. Side by side with ``split``; ``kind="box"`` or
+``"band"`` (median and 5–95 %) for many groups.
+
+.. plot::
+
+    import matplotlib.pyplot as plt
+    from msnoise.demo.data import synthetic_noise_levels
+    from msnoise.plots import tsa as tp
+    s = synthetic_noise_levels()
+    fig, axes = plt.subplots(1, 2, figsize=(14, 4), gridspec_kw={"width_ratios": [2, 1]})
+    tp.seasonal(s, by="hour", split="2020-03-16", scale=1e9, unit="nm", ax=axes[0])
+    tp.seasonal(s, by="weekday", split="2020-03-16", scale=1e9, unit="nm", ax=axes[1])
+    fig.tight_layout()
+
+**Calendar** — the daily median on a week × weekday grid: holidays (the dark
+Monday in April), outages and campaigns show up.
+
+.. plot::
+
+    from msnoise.demo.data import synthetic_noise_levels
+    from msnoise.plots import tsa as tp
+    tp.calendar(synthetic_noise_levels(), scale=1e9, unit="nm")
+
+Change from a baseline
+----------------------
+
+The question of :footcite:t:`Lecocq2020`: how much lower is the noise than
+usual, *for that hour of that weekday*? :func:`~msnoise.core.tsa.baseline_change`
+divides each value by the median of the same hour of the week in a
+reference period (here before the lockdown), so the daily and weekly cycles
+cancel and only the change remains (in %).
+
+.. plot::
+
+    from msnoise.demo.data import synthetic_noise_levels
+    from msnoise.plots import tsa as tp
+    tp.baseline(synthetic_noise_levels(), ref=("2020-01-06", "2020-03-15"),
+                annotations={"2020-03-16": "lockdown"})
+
+Decomposition
+-------------
+
+:func:`~msnoise.core.tsa.decompose` splits the series into a trend (rolling
+median, here 7 days), a seasonal part (median per hour of the week: daily and
+weekly cycles together) and a residual. ``log=True`` for amplitudes (the
+cycles multiply). ``method="mstl"`` uses MSTL :footcite:p:`Bandara2021` (the
+multi-period STL of :footcite:t:`Cleveland1990`) when statsmodels is
+installed. A large residual is what the cycles do not explain: events,
+outages, weather.
+
+.. plot::
+
+    from msnoise.demo.data import synthetic_noise_levels
+    from msnoise.plots import tsa as tp
+    tp.decomposition(synthetic_noise_levels(), log=True, scale=1e9, unit="nm")
+
+Breaks and trends
+-----------------
+
+:func:`~msnoise.core.tsa.change_points` finds changes of the mean level of
+the daily medians: PELT :footcite:p:`Killick2012` with a penalty set from the
+day-to-day scatter (ruptures :footcite:p:`Truong2020` if you prefer and have
+it). The weekly cycle is removed first, or every weekend would be a break.
+Breaks also follow slow cycles: here the second break is the spring–neap
+modulation of the synthetic tide in the daily medians. Use them as
+candidates, then look.
+
+.. plot::
+
+    from msnoise.demo.data import synthetic_noise_levels
+    from msnoise.plots import tsa as tp
+    tp.breaks(synthetic_noise_levels(), log=True, scale=1e9, unit="nm")
+
+:func:`~msnoise.core.tsa.trend` gives the Theil–Sen slope :footcite:p:`Sen1968`
+of the daily medians with its 95 % interval, and the Mann–Kendall test
+:footcite:p:`Mann1945` with its variance inflated for the day-to-day
+correlation (after :footcite:t:`HamedRao1998`). A step (the lockdown) is not a
+trend: test for breaks first.
+
+Periodicities
+-------------
+
+The Lomb–Scargle periodogram :footcite:p:`Lomb1976,Scargle1982,VanderPlas2018`
+works with gaps. Peaks at 7 days, 24 h and 12 h are human activity (and
+wind, temperature); tides sit next to them (M2 12.42 h, K1 23.93 h, O1
+25.82 h): resolving them needs weeks of data.
+
+.. plot::
+
+    from msnoise.demo.data import synthetic_noise_levels
+    from msnoise.plots import tsa as tp
+    tp.periodogram(synthetic_noise_levels(), min_period="10h", max_period="10D")
+
+Statistics: is the difference real?
+-----------------------------------
+
+.. code-block:: python
+
+    tsa.group_test(s, by="weekday", freq="1D")    # ANOVA F and Kruskal–Wallis H, effect sizes
+    tsa.pairwise(s, by="weekday", freq="1D")      # Mann–Whitney per pair, Holm-corrected
+    tsa.compare_periods(s, ("2020-01-06", "2020-03-15"), ("2020-03-16", "2020-06-27"))
+    tsa.trend(s)
+
+- :func:`~msnoise.core.tsa.group_test`: one-way ANOVA and Kruskal–Wallis
+  :footcite:p:`KruskalWallis1952` (ranks: robust to outliers and skew), with
+  the effect sizes η² (share of the variance between groups) and ε².
+- :func:`~msnoise.core.tsa.pairwise`: which groups differ, Mann–Whitney with
+  the Holm correction :footcite:p:`Holm1979` for multiple tests.
+- :func:`~msnoise.core.tsa.compare_periods`: change of the median between two
+  periods, its bootstrap 95 % interval, Mann–Whitney p and Cliff's δ
+  :footcite:p:`Cliff1993` (−1 to 1: how often one period is above the other).
+
+Consecutive values of a time series are not independent: tests on raw
+10-min values give p-values far too small. The functions work on daily
+values (``freq="1D"``) by default, or say how they correct; read p-values as
+indications, and look at the effect sizes and intervals.
+
+Two series: lags, causality, hysteresis
+---------------------------------------
+
+dv/v against temperature, rain or groundwater; RSAM against DSAR; two stations:
+
+- :func:`~msnoise.core.tsa.lagged_correlation` and :func:`~msnoise.plots.tsa.lagcorr`:
+  correlation of *y* with *x* shifted by each lag; the best lag is the delay
+  of the response.
+- :func:`~msnoise.core.tsa.lag_regression`: the linear fit at that lag (slope,
+  r², p) — e.g. dv/v per degree, after the thermal delay.
+- :func:`~msnoise.core.tsa.granger`: does the past of *x* improve the
+  prediction of *y* beyond its own past :footcite:p:`Granger1969`? On
+  differenced series (stationarity). Predictive, not physical causality: a
+  shared season gives the same answer.
+- :func:`~msnoise.plots.tsa.hysteresis`: *y* against *x*; a lag makes a loop.
+  The mean annual (or daily) cycle is drawn with its area and lag.
+
+.. plot::
+
+    import numpy as np, pandas as pd
+    from msnoise.plots import tsa as tp
+    t = pd.date_range("2018-01-01", periods=1100, freq="1D")
+    rng = np.random.default_rng(1)
+    temp = pd.Series(10 + 8 * np.sin(2 * np.pi * (t.day_of_year - 110) / 365.25), index=t) \
+        + rng.normal(0, 1.5, len(t))
+    dvv = pd.Series(0.05 * np.sin(2 * np.pi * (t.day_of_year - 150) / 365.25), index=t) \
+        + rng.normal(0, 0.01, len(t))
+    tp.hysteresis(temp, dvv, by="week", xlabel="temperature [°C]", ylabel="dv/v [%]")
+
+Cautions
+--------
+
+- **Local time.** Group by hour in the time zone of the people, not UTC.
+- **Gaps and units.** Medians per group ignore gaps; check the number of
+  values per group (``cycle_table(..., agg="count")``). Keep amplitudes in
+  log (``log=True``) when comparing levels that differ by factors.
+- **Few weeks.** A clock plot of three weeks has three values per curve
+  point; violins of small groups are noisy.
+- **Correlation is not causation**; and a common season correlates
+  everything with everything. Remove the seasonal part first
+  (:func:`~msnoise.core.tsa.decompose`), then relate the residuals.
+
+.. footbibliography::
+'''

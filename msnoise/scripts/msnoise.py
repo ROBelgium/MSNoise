@@ -2800,9 +2800,17 @@ def stats_compute_amplitude(ctx, chunk_size):
 @click.option('--amplitude-id', default=1, show_default=True, type=int,
               help='amplitude config set number')
 @click.option('--type', '-t', 'plot_type', default='all', show_default=True,
-              type=click.Choice(['envelope', 'classes', 'fractions', 'all']),
-              help='Panel(s): envelopes (RSAM per band), noise classes, daily class fractions')
-@click.option('--band', default=None, help='Stats band of the classes and fractions (e.g. 1-50); default: the first')
+              type=click.Choice(['envelope', 'classes', 'fractions', 'all', 'timeseries',
+                                 'clockplot', 'hourmap', 'gridmap', 'dailyplot', 'seasonal',
+                                 'calendar', 'decomposition', 'breaks', 'periodogram',
+                                 'overview']),
+              help='Panel(s): envelopes (RSAM per band), noise classes, daily class fractions; '
+                   'or a time-series plot of the RSAM of --band (clockplot, gridmap, seasonal, …)')
+@click.option('--band', default=None, help='Stats band of the classes and fractions, or envelope '
+              'band of the time-series plots (e.g. 1-5); default: the first')
+@click.option('--timezone', '-z', default='UTC', show_default=True,
+              help='Local time of the time-series plots (e.g. Europe/Brussels)')
+@click.option('--split-date', default=None, help='Before/after date of the time-series plots')
 @click.option('--start', default=None, help='First day YYYY-MM-DD')
 @click.option('--end', default=None, help='Last day YYYY-MM-DD')
 @click.option('--window', default='10min', show_default=True,
@@ -2810,8 +2818,8 @@ def stats_compute_amplitude(ctx, chunk_size):
 @click.option('-o', '--outfile', default=None, help='Save the figure to this file')
 @show_option
 @click.pass_context
-def stats_plot_amplitude(ctx, seed_id, amplitude_id, plot_type, band, start, end,
-                         window, outfile, show):
+def stats_plot_amplitude(ctx, seed_id, amplitude_id, plot_type, band, timezone, split_date,
+                         start, end, window, outfile, show):
     """Plot the envelopes, noise classes and class fractions of SEED_ID.
 
     SEED_ID: NET.STA.LOC.CHAN, from the amplitude_N outputs.
@@ -2820,6 +2828,7 @@ def stats_plot_amplitude(ctx, seed_id, amplitude_id, plot_type, band, start, end
     from ..plots.amplitude import main
     main(seed_id, amplitude_id=amplitude_id, plot_type=plot_type, band=band,
          start=start, end=end, window=window, show=show, outfile=outfile,
+         time_zone=timezone, split=split_date,
          loglevel=ctx.obj.get('MSNOISE_verbosity', 'INFO'))
 
 
@@ -2860,9 +2869,11 @@ def stats_plot_sara(ctx, seed_a, seed_b, band, amplitude_id, start, end, window,
               help='Config-set number for the psd_rms step (matches psd_rms_N in workflow)')
 @click.option('--type', '-t', 'plot_type', default='timeseries', show_default=True,
               type=click.Choice(['timeseries', 'clockplot', 'hourmap',
-                                  'gridmap', 'dailyplot', 'all'],
+                                  'gridmap', 'dailyplot', 'seasonal', 'calendar',
+                                  'decomposition', 'breaks', 'periodogram', 'overview',
+                                  'all'],
                                 case_sensitive=False),
-              help='Plot type to produce')
+              help='Plot type (how to read them: the time-series guide)')
 @click.option('--band', '-b', default=None,
               help='Frequency band label, e.g. "1.0-10.0" (default: first available)')
 @click.option('--scale', default=1e9, show_default=True, type=float,

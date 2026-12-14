@@ -120,6 +120,7 @@ If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
     :caption: Results
 
     results
+    tsa
     plotting
     project
     papers
