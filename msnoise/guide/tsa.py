@@ -282,6 +282,114 @@ dv/v against temperature, rain or groundwater; RSAM against DSAR; two stations:
         + rng.normal(0, 0.01, len(t))
     tp.hysteresis(temp, dvv, by="week", xlabel="temperature [°C]", ylabel="dv/v [%]")
 
+Circular spectrograms
+---------------------
+
+A time × frequency table (PSD in dB, SSAM) summarised over a cycle: angle =
+time of day (or weekday, hour of week, month, day of year), radius =
+frequency, colour = the median :footcite:p:`Bowman2025`. Cultural noise is a
+daytime sector at high frequency; the microseism, at low frequency, has no
+daily cycle. :func:`~msnoise.core.tsa.cycle_spectrum` computes the table.
+
+.. plot::
+
+    import numpy as np, pandas as pd
+    from msnoise.demo.data import synthetic_noise_levels
+    from msnoise.plots import tsa as tp
+    s = synthetic_noise_levels()
+    f = np.geomspace(0.05, 40, 30)
+    x = np.clip(np.log10(f) / np.log10(4), 0, 1)       # cultural share: 0 below 1 Hz
+    psd = pd.DataFrame({fi: -150 + 10 * np.log10(1 + (0.2 / fi) ** 2)
+                        + 20 * xi * np.log10(s.values / s.median())
+                        for fi, xi in zip(f, x)}, index=s.index)
+    tp.cycle_spectrogram(psd, "hour", time_zone="Europe/Brussels", unit="dB")
+
+Angles: directions and axes
+---------------------------
+
+Azimuths, polarisation, sensor orientation, the direction of the H/V
+maximum: the average of 359° and 1° is 0°, not 180°, and a wrap from 359° to
+1° is not a step. The functions above are wrong on angles. Their circular
+counterparts (:mod:`msnoise.core.tsa_circular`, also in ``msnoise.core.tsa``;
+plots in :mod:`msnoise.plots.tsa_circular`) work on unit vectors
+:math:`e^{ik\theta}` (phasors) :footcite:p:`Fisher1993,MardiaJupp2000`:
+
+- ``period=360``: directions (back-azimuth, sensor orientation, source
+  direction). ``period=180``: axes, defined modulo 180° (linear particle
+  motion, polarisation, H/V maximum, anisotropy); they are doubled (k = 2),
+  averaged, then halved. Degrees; the plots draw compass azimuths (0° up,
+  clockwise; ``compass=False`` otherwise).
+- **Mean direction and R.** The mean resultant length R (0: no preferred
+  direction, 1: all equal) is the circular counterpart of the spread; the
+  circular standard deviation is :math:`\sqrt{-2\ln R}/k`. Optional
+  ``weights`` (rectilinearity, coherence, H/V ratio): weighted phasor means.
+  :func:`~msnoise.core.tsa.circ_stats` adds the Rayleigh test (is there a
+  preferred direction?) :footcite:p:`Zar2010`.
+- **Tests.** :func:`~msnoise.core.tsa.circ_group_test` (Watson–Williams
+  :footcite:p:`WatsonWilliams1956`, for concentrated samples: R ≳ 0.45; with
+  the persistence correction of month, week, doy groups),
+  :func:`~msnoise.core.tsa.circ_compare_periods` (change of the mean
+  direction, block-bootstrap interval).
+- **Rotation and breaks.** :func:`~msnoise.core.tsa.circ_trend` fits a steady
+  rotation (degrees per day, through any number of turns);
+  :func:`~msnoise.core.tsa.circ_change_points` finds changes of the mean
+  direction (a re-installed sensor), across 0°.
+- **Relations.** :func:`~msnoise.core.tsa.circ_lin_corr` (direction against
+  a value, e.g. wind speed :footcite:p:`Mardia1976`),
+  :func:`~msnoise.core.tsa.circ_circ_corr` (two directions, e.g. polarisation
+  and wind direction :footcite:p:`JammalamadakaSenGupta2001`),
+  :func:`~msnoise.core.tsa.circ_lagged_corr`.
+- **Time and frequency.** For a table of angles per frequency (H/V or
+  polarisation azimuth): :func:`~msnoise.plots.tsa_circular.circ_tf` (time ×
+  frequency), :func:`~msnoise.plots.tsa_circular.circ_rose_freq` (direction ×
+  frequency) and :func:`~msnoise.plots.tsa_circular.circ_cycle_spectrogram`
+  (time of day × frequency).
+
+Colours are a cyclic map (the wheel inset) faded to white where the
+directions of a cell disagree (low R). Convert to local time with
+:func:`~msnoise.core.tsa.local_index` (index only:
+:func:`~msnoise.core.tsa.to_local` averages linearly).
+
+The synthetic polarisation below (:func:`~msnoise.demo.data.synthetic_azimuths`):
+the microseism axis swings with the season, a road (20°) dominates on
+weekdays 07–19 h, and the sensor is re-installed 25° rotated on 2022-03-01.
+
+.. plot::
+
+    from msnoise.demo.data import synthetic_azimuths
+    from msnoise.plots import tsa_circular as tc
+    d = synthetic_azimuths()
+    tc.circ_overview(d["azimuth"], 180, d["rectilinearity"], "Europe/Brussels")
+
+.. plot::
+
+    from msnoise.demo.data import synthetic_azimuths
+    from msnoise.plots import tsa_circular as tc
+    d = synthetic_azimuths()
+    tc.circ_clockplot(d["azimuth"], 180, d["rectilinearity"], "Europe/Brussels")
+
+H/V maximum direction per frequency
+(:func:`~msnoise.demo.data.synthetic_hv_azimuths`): the microseism below
+1 Hz, the road above 2 Hz in the daytime.
+
+.. plot::
+
+    from msnoise.demo.data import synthetic_hv_azimuths
+    from msnoise.plots import tsa_circular as tc
+    az, w = synthetic_hv_azimuths()
+    tc.circ_cycle_spectrogram(az, 180, w, "hour", "Europe/Brussels")
+
+.. plot::
+
+    from msnoise.demo.data import synthetic_hv_azimuths
+    from msnoise.plots import tsa_circular as tc
+    az, w = synthetic_hv_azimuths()
+    tc.circ_rose_freq(az, 180, w)
+
+Seasonal and daily mixtures of sources lower R; a single "mean direction"
+of all data can point between the sources (the first rose above): split by
+time of day or frequency first.
+
 Cautions
 --------
 
@@ -291,6 +399,8 @@ Cautions
   log (``log=True``) when comparing levels that differ by factors.
 - **Few weeks.** A clock plot of three weeks has three values per curve
   point; violins of small groups are noisy.
+- **Angles** need the circular functions (above); tilt or dip angles that
+  do not wrap are ordinary values.
 - **Correlation is not causation**; and a common season correlates
   everything with everything. Remove the seasonal part first
   (:func:`~msnoise.core.tsa.decompose`), then relate the residuals.

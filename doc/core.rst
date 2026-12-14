@@ -109,6 +109,23 @@ Project archive I/O
 .. automodule:: msnoise.core.project_io
    :members:
 
+Time-series analysis
+--------------------
+
+Guide: :ref:`tsa`.
+
+.. automodule:: msnoise.core.tsa
+   :members:
+
+.. automodule:: msnoise.core.tsa_circular
+   :members:
+
+.. automodule:: msnoise.plots.tsa
+   :members:
+
+.. automodule:: msnoise.plots.tsa_circular
+   :members:
+
 Benchmarks and synthetics (``msnoise.demo``)
 --------------------------------------------
 
@@ -132,7 +149,8 @@ See :ref:`benchmarks`.
 .. automodule:: msnoise.guide.api_demo_data
 
 .. automodule:: msnoise.demo.data
-   :members: fetch_testdata, reference_ccf, build_reference_ccf
+   :members: fetch_testdata, reference_ccf, build_reference_ccf, synthetic_noise_levels,
+              synthetic_azimuths, synthetic_hv_azimuths
 
 .. automodule:: msnoise.project
    :members:

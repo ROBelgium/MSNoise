@@ -183,6 +183,17 @@ def cycle_table(s, rows="halfhour", cols="weekday", agg="median") -> pd.DataFram
     return df.groupby(["r", "c"], observed=True)["v"].agg(agg).unstack("c")
 
 
+def cycle_spectrum(df, by="hour", agg="median") -> pd.DataFrame:
+    """*agg* of a time × frequency table *df* (columns: frequencies, e.g. PSD
+    or SSAM) per *by* group: groups (rows) × frequencies (columns), the
+    circular spectrogram of Bowman et al. (SSA 2025). Convert to local time
+    first (index only)."""
+    df = df.copy()
+    df.index = pd.DatetimeIndex(df.index)
+    g = groups(df.index, by).values
+    return df.groupby(g, observed=True).agg(agg)
+
+
 def day_hour_matrix(s) -> pd.DataFrame:
     """Days (rows, midnight timestamps) × time of day in hours (columns) of *s*
     (regular bins, e.g. after :func:`to_local`)."""
@@ -472,11 +483,14 @@ def _segment(y, pen, min_size):
     """Optimal partitioning of *y* for changes of the mean (L2 cost, penalty
     *pen* per segment, segments of at least *min_size*), exact: the result PELT
     (Killick et al. 2012) prunes its way to, without pruning (O(n²), vectorised;
-    fine for daily series of decades). Returns the indices where new segments
+    fine for daily series of decades). *y* may be (n, d): changes of a
+    d-dimensional mean, cost summed over d. Returns the indices where new segments
     start."""
-    n = len(y)
-    c1 = np.concatenate([[0.0], np.cumsum(y)])
-    c2 = np.concatenate([[0.0], np.cumsum(y * y)])
+    y = np.asarray(y, float)
+    y2 = y.reshape(len(y), -1)                    # (n, d): d-dimensional means
+    n = len(y2)
+    c1 = np.vstack([np.zeros((1, y2.shape[1])), np.cumsum(y2, axis=0)])
+    c2 = np.concatenate([[0.0], np.cumsum((y2 * y2).sum(axis=1))])
     F = np.full(n + 1, np.inf)
     F[0] = -pen
     last = np.zeros(n + 1, int)
@@ -487,7 +501,7 @@ def _segment(y, pen, min_size):
             continue
         s_ = s_[ok]
         m = t - s_
-        cost = c2[t] - c2[s_] - (c1[t] - c1[s_]) ** 2 / m
+        cost = c2[t] - c2[s_] - ((c1[t] - c1[s_]) ** 2).sum(axis=1) / m
         v = F[s_] + cost + pen
         k = int(np.argmin(v))
         F[t], last[t] = v[k], s_[k]
@@ -749,3 +763,7 @@ def hysteresis(x, y, by="month", freq="auto"):
     lag = lag - n if lag > n // 2 else lag
     return cyc, area, lag
 
+
+
+# angles (directions, axes): msnoise.core.tsa_circular
+from .tsa_circular import *  # noqa: E402,F401,F403
