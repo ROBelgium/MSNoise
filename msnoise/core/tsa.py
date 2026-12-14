@@ -821,6 +821,25 @@ def _tau_table(recs, free, grids, resid, X, r, sig, c, pos, cov, names, span):
     return pd.DataFrame(rows, index=[f"recovery {x[0].date()}" for x in recs])
 
 
+def _drop_update(rtab, recs, names, beta, cov, q, first=False):
+    """Drop at each recovery with a step at the same time: step + recovery
+    amplitude (identified even when τ is not); its interval widened to the
+    union over the fits given."""
+    for k, (st, _, _) in enumerate(recs):
+        sn, rn = f"step {st.date()}", f"recovery {st.date()}"
+        if sn not in names:
+            continue
+        i, j = names.index(sn), names.index(rn)
+        est = beta[i] + beta[j]
+        se = np.sqrt(max(cov[i, i] + cov[j, j] + 2 * cov[i, j], 0.0))
+        row = rtab.index[k]
+        if first:
+            rtab.loc[row, ["drop", "drop_lo", "drop_hi"]] = est, est - q * se, est + q * se
+        else:
+            rtab.loc[row, "drop_lo"] = min(rtab.loc[row, "drop_lo"], est - q * se)
+            rtab.loc[row, "drop_hi"] = max(rtab.loc[row, "drop_hi"], est + q * se)
+
+
 def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, c=1.345,
                  lags="auto", prewhiten=True, agg="median", slope_changes=(), recoveries=()):
     """Robust linear trend with seasonal terms, known steps, slope changes and
@@ -851,6 +870,9 @@ def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, c=1.
     bound: open at the grid end. ``ci_lo``/``ci_hi`` of the other terms are
     conditional on τ (coverage ≈ 80 % for the step and slope in simulations);
     ``ci_lo_tau``/``ci_hi_tau``: their union over the τ interval (use these).
+    When τ is long or not identified, the step and the recovery amplitude
+    trade off (both intervals wide) but their sum, the drop at the event, does
+    not: ``drop`` (needs the date in *steps*), with its interval over τ.
 
     Standard errors: sandwich covariance of the M-estimator with a long-run
     variance of the scores ψ(r/σ)·x: Bartlett kernel (Newey & West 1987) after
@@ -871,6 +893,8 @@ def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, c=1.
         ``ci_lo_tau``, ``ci_hi_tau`` per term), ``recoveries`` (DataFrame per recovery: ``time``, ``kind``, ``tau``
         (exp τ, log τmax), ``tau_min``, ``tau_lo``, ``tau_hi``, ``at_edge``,
         ``corr_slope``: correlation of the amplitude and slope estimates;
+        ``drop``, ``drop_lo``, ``drop_hi``: step + amplitude, when the
+        date is also a step;
         warnings at the grid edge, |corr| > 0.9, log τmax ≥ record),
         ``fit`` (DataFrame: ``observed``, ``trend`` (a + b·t + slope changes),
         ``seasonal``, ``steps``, ``recoveries``, ``fitted``, ``resid``,
@@ -924,6 +948,9 @@ def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, c=1.
     rtab = (_tau_table(recs, free, grids, resid, X, r, sig, c, pos, cov, names, span)
             if recs else pd.DataFrame())
     coef["ci_lo_tau"], coef["ci_hi_tau"] = coef["ci_lo"].values, coef["ci_hi"].values
+    if recs:
+        rtab["drop"], rtab["drop_lo"], rtab["drop_hi"] = np.nan, np.nan, np.nan
+        _drop_update(rtab, recs, names, beta, cov, q, first=True)
     for j in free:                     # union of the intervals over the τ interval
         lo, hi = rtab.iloc[j][["tau_lo", "tau_hi"]]
         keep = recs[j][2]
@@ -933,10 +960,11 @@ def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, c=1.
                 recs[j][2] = g
                 Xg = _trend_design(d, tday, harmonics, steps, slope_changes, recs)[0]
                 bg, sg, rg, _ = _huber_irls(Xg, y, c)
-                seg = np.sqrt(np.clip(np.diag(_hac_cov(Xg, rg, sg, c, pos, lags,
-                                                       prewhiten)[0]), 0, None))
+                cg = _hac_cov(Xg, rg, sg, c, pos, lags, prewhiten)[0]
+                seg = np.sqrt(np.clip(np.diag(cg), 0, None))
                 coef["ci_lo_tau"] = np.minimum(coef["ci_lo_tau"], bg - q * seg)
                 coef["ci_hi_tau"] = np.maximum(coef["ci_hi_tau"], bg + q * seg)
+                _drop_update(rtab, recs, names, bg, cg, q)
         recs[j][2] = keep
     b = coef.loc["slope_per_day"]
     return {"slope_per_day": float(b["estimate"]), "ci95": (float(b["ci_lo"]), float(b["ci_hi"])),

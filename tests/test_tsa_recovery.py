@@ -91,3 +91,18 @@ def test_errors():
         robust_trend(s, recoveries=[(EV, "log", (10, 5))])
     with pytest.raises(ValueError, match="identifiable"):
         robust_trend(s, recoveries=["2030-01-01"])
+
+
+def test_drop_identified():
+    r = robust_trend(_series(), steps=[EV], recoveries=[(EV, "exp")])
+    rec = r["recoveries"].iloc[0]
+    assert rec["drop"] == pytest.approx(-0.6, abs=0.05)
+    assert rec["drop_lo"] < -0.6 < rec["drop_hi"]
+    # long τ: step and amplitude trade off, the drop stays narrow
+    y = _series(tau=3000)
+    r = robust_trend(y, steps=[EV], recoveries=[(EV, "exp")])
+    rec = r["recoveries"].iloc[0]
+    c = r["coef"].loc[f"step {EV.date()}"]
+    assert rec["drop_hi"] - rec["drop_lo"] < 0.5 * (c["ci_hi_tau"] - c["ci_lo_tau"])
+    no_step = robust_trend(_series(), recoveries=[(EV, "exp", 150)])["recoveries"]
+    assert np.isnan(no_step["drop"].iloc[0])                # no step at the event
