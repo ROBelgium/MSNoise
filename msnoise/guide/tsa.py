@@ -321,19 +321,25 @@ plots in :mod:`msnoise.plots.tsa_circular`) work on unit vectors
   clockwise; ``compass=False`` otherwise).
 - **Mean direction and R.** The mean resultant length R (0: no preferred
   direction, 1: all equal) is the circular counterpart of the spread; the
-  circular standard deviation is :math:`\sqrt{-2\ln R}/k`. Optional
+  circular standard deviation is :math:`\sqrt{-2\ln R}/k` (radians,
+  returned in degrees). R of a few random directions is not 0 (about
+  :math:`1/\sqrt{n}`): the plots fade colours by R corrected for the number
+  of samples (:func:`~msnoise.core.tsa.debias_R`). Optional
   ``weights`` (rectilinearity, coherence, H/V ratio): weighted phasor means.
   :func:`~msnoise.core.tsa.circ_stats` adds the Rayleigh test (is there a
   preferred direction?) :footcite:p:`Zar2010`.
 - **Tests.** :func:`~msnoise.core.tsa.circ_group_test` (Watson–Williams
   :footcite:p:`WatsonWilliams1956`, for concentrated samples: R ≳ 0.45; with
-  the persistence correction of month, week, doy groups),
+  the persistence correction of groups whose samples come in runs: month,
+  week, doy, day/night, weekend),
   :func:`~msnoise.core.tsa.circ_compare_periods` (change of the mean
   direction, block-bootstrap interval).
 - **Rotation and breaks.** :func:`~msnoise.core.tsa.circ_trend` fits a steady
   rotation (degrees per day, through any number of turns);
   :func:`~msnoise.core.tsa.circ_change_points` finds changes of the mean
-  direction (a re-installed sensor), across 0°.
+  direction (a re-installed sensor), across 0°. As for levels, persistent
+  series and slow swings give extra breaks, and the intervals are somewhat
+  too narrow for persistent series.
 - **Relations.** :func:`~msnoise.core.tsa.circ_lin_corr` (direction against
   a value, e.g. wind speed :footcite:p:`Mardia1976`),
   :func:`~msnoise.core.tsa.circ_circ_corr` (two directions, e.g. polarisation

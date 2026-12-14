@@ -572,9 +572,13 @@ def _cycle_mesh(ax, table, by, log_freq=True):
     order = np.argsort(f)
     table = table.iloc[:, order]
     f = f[order]
-    rf = np.log10(f) if log_freq else f
-    re = np.concatenate([[rf[0] - (rf[1] - rf[0]) / 2], (rf[1:] + rf[:-1]) / 2,
-                         [rf[-1] + (rf[-1] - rf[-2]) / 2]])
+    if len(f) == 1:
+        re = np.array([f[0] / 1.25, f[0] * 1.25]) if log_freq else np.array([0.75, 1.25]) * f[0]
+    else:
+        mid = (f[1:] * f[:-1]) ** 0.5 if log_freq else (f[1:] + f[:-1]) / 2
+        re = np.concatenate([[f[0] ** 2 / mid[0] if log_freq else 2 * f[0] - mid[0]], mid,
+                             [f[-1] ** 2 / mid[-1] if log_freq else 2 * f[-1] - mid[-1]]])
+    re = np.log10(re) if log_freq else re
     ax.set_theta_zero_location("N")
     ax.set_theta_direction(-1)
     if by in ("hour", "halfhour"):

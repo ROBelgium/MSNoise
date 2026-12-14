@@ -17,10 +17,10 @@ import warnings
 import numpy as np
 import pandas as pd
 
-from .tsa import (_CONTIGUOUS, _DAY_LEVEL, _ar1_from_diff, _inflation, _r1, _segment,
+from .tsa import (_CONTIGUOUS, _DAY_LEVEL, _RUNS, _run_inflation, _ar1_from_diff, _inflation, _r1, _segment,
                   as_series, groups)
 
-__all__ = ["phasor", "angle", "wrap", "local_index", "circ_stats", "rayleigh",
+__all__ = ["phasor", "angle", "wrap", "local_index", "circ_stats", "rayleigh", "debias_R",
            "circ_resample", "circ_tf", "circ_cycle_tf", "circ_cycle_table", "circ_day_hour_matrix",
            "watson_williams", "circ_group_test", "circ_compare_periods", "circ_trend",
            "circ_change_points", "circ_lin_corr", "circ_circ_corr", "circ_lagged_corr",
@@ -31,9 +31,10 @@ __all__ = ["phasor", "angle", "wrap", "local_index", "circ_stats", "rayleigh",
 
 def _k(period):
     period = float(period)
-    if not period > 0:
-        raise ValueError(f"period must be > 0, not {period}")
-    return 360.0 / period
+    k = 360.0 / period if period > 0 else np.nan
+    if not (k >= 1 and abs(k - round(k)) < 1e-9):
+        raise ValueError(f"period must divide 360 (360: directions, 180: axes), not {period}")
+    return float(round(k))
 
 
 def _units(theta, period):
@@ -71,6 +72,10 @@ def _weights(s, weights):
     w = _ser(weights)
     if not w.index.equals(s.index):
         w = w[~w.index.duplicated()].reindex(s.index)
+        ok = (w.notna() | s.isna()).mean() if len(s) else 1.0
+        if ok < 0.9:
+            warnings.warn(f"weights: only {ok:.0%} of the angles have a weight at their "
+                          "time (local time vs UTC?)", stacklevel=3)
     if (w < 0).any():
         raise ValueError("weights must be ≥ 0")
     return w.where(s.notna())
@@ -106,6 +111,17 @@ def _a1inv(R):
     return 1 / d if R < 1 and d > 0 else np.inf
 
 
+def debias_R(R, n_eff):
+    """R corrected for its upward bias with few samples: √max(0, (n R² − 1)/(n − 1))
+    (n R² − 1 is unbiased for (n − 1) R²_true; 0 for n ≤ 1). R of n random
+    directions is about 1/√n, not 0."""
+    R, n = np.asarray(R, float), np.asarray(n_eff, float)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        v = np.where(n > 1, (n * R ** 2 - 1) / (n - 1), 0.0)
+    out = np.sqrt(np.clip(v, 0, 1))
+    return np.where(np.isfinite(R), out, np.nan)
+
+
 def rayleigh(n, R):
     """p of the Rayleigh test of uniformity (no preferred direction) for *n*
     independent angles with mean resultant length *R* (Zar 2010 approximation)."""
@@ -125,6 +141,8 @@ def circ_stats(theta, period=360.0, weights=None) -> dict:
     w = np.ones_like(th) if weights is None else np.asarray(weights, float)
     m = np.isfinite(th) & np.isfinite(w)
     th, w = th[m], w[m]
+    if (w < 0).any():
+        raise ValueError("weights must be ≥ 0")
     n = len(th)
     if n == 0 or w.sum() <= 0:
         return {"mean": np.nan, "R": np.nan, "std": np.nan, "kappa": np.nan, "n": n,
@@ -132,7 +150,8 @@ def circ_stats(theta, period=360.0, weights=None) -> dict:
     z = np.sum(w * _units(th, period)) / w.sum()
     R = float(abs(z))
     n_eff = float(w.sum() ** 2 / (w ** 2).sum())
-    std = float(np.rad2deg(np.sqrt(-2 * np.log(R))) / _k(period)) if R > 0 else np.inf
+    std = float(np.rad2deg(np.sqrt(max(-2 * np.log(min(R, 1.0)), 0.0))) / _k(period)) \
+        if R > 0 else np.inf
     return {"mean": angle(z, period), "R": R, "std": std, "kappa": _a1inv(R), "n": n,
             "n_eff": n_eff, "p_rayleigh": rayleigh(n_eff, R)}
 
@@ -141,73 +160,85 @@ def circ_stats(theta, period=360.0, weights=None) -> dict:
 
 def circ_resample(s, freq="1D", period=360.0, weights=None, min_count=1) -> pd.DataFrame:
     """Weighted phasor mean of *s* per *freq* bin: ``mean`` (degrees), ``R``
-    (mean resultant length of the bin), ``n`` (samples), ``w`` (sum of weights).
+    (mean resultant length of the bin), ``n`` (samples), ``w`` (sum of weights),
+    ``n_eff`` (effective number of weighted samples, for :func:`debias_R`).
     Bins with fewer than *min_count* samples: NaN."""
     s = _ser(s)
     w = _weights(s, weights)
     z = pd.Series(w.values * _units(s.values, period), index=s.index)
     zs = z.resample(freq).sum(min_count=1)
     ws = w.resample(freq).sum(min_count=1)
+    w2 = (w ** 2).resample(freq).sum(min_count=1)
     n = s.resample(freq).count()
-    out = pd.DataFrame({"mean": angle(zs.values, period),
-                        "R": np.abs(zs.values) / ws.values, "n": n.values, "w": ws.values},
-                       index=zs.index)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        out = pd.DataFrame({"mean": angle(zs.values, period),
+                            "R": np.abs(zs.values) / ws.values, "n": n.values, "w": ws.values,
+                            "n_eff": ws.values ** 2 / w2.values}, index=zs.index)
     out.loc[(out["n"] < min_count) | ~(out["w"] > 0), ["mean", "R"]] = np.nan
     return out
 
 
-def circ_tf(df, freq="1D", period=360.0, weights=None):
+def circ_tf(df, freq="1D", period=360.0, weights=None, debias=False):
     """Time × frequency angles *df* (columns: frequencies) → ``(mean, R)``
-    DataFrames per *freq* bin and column (*weights*: same shape or None)."""
+    DataFrames per *freq* bin and column (*weights*: same shape or None;
+    *debias*: R corrected for few samples, :func:`debias_R`)."""
     means, Rs = {}, {}
     for c in df.columns:
         w = None if weights is None else weights[c]
         r = circ_resample(df[c], freq, period, w)
-        means[c], Rs[c] = r["mean"], r["R"]
+        means[c] = r["mean"]
+        Rs[c] = pd.Series(debias_R(r["R"], r["n_eff"]), index=r.index) if debias else r["R"]
     return pd.DataFrame(means), pd.DataFrame(Rs)
 
 
-def circ_cycle_tf(df, by="hour", period=360.0, weights=None):
+def circ_cycle_tf(df, by="hour", period=360.0, weights=None, debias=False):
     """``(mean, R)`` of a time × frequency table of angles *df* per *by* group:
     groups (rows) × frequencies (columns); convert to local time first."""
     means, Rs = {}, {}
     for c in df.columns:
         m, R = circ_cycle_table(df[c], by, None, period,
-                                None if weights is None else weights[c])
+                                None if weights is None else weights[c], debias)
         means[c], Rs[c] = m["mean"], R["R"]
     return pd.DataFrame(means), pd.DataFrame(Rs)
 
 
-def _grouped(s, keys, period, weights):
+def _grouped(s, keys, period, weights, debias=False):
     s = _ser(s)
     w = _weights(s, weights)
     z = w.values * _units(s.values, period)
-    df = pd.DataFrame({"zr": z.real, "zi": z.imag, "w": w.values}, index=s.index)
+    df = pd.DataFrame({"zr": z.real, "zi": z.imag, "w": w.values, "w2": w.values ** 2},
+                      index=s.index)
     for name, g in keys.items():
         df[name] = groups(s.index, g).values
     df = df.dropna(subset=["w"])
-    g = df.groupby(list(keys), observed=True)[["zr", "zi", "w"]].sum()
+    g = df.groupby(list(keys), observed=True)[["zr", "zi", "w", "w2"]].sum()
     zz = g["zr"].values + 1j * g["zi"].values
-    mean = pd.Series(angle(zz, period), index=g.index)
-    R = pd.Series(np.abs(zz) / g["w"].values, index=g.index)
+    ok = g["w"].values > 0
+    with np.errstate(invalid="ignore", divide="ignore"):
+        mean = pd.Series(np.where(ok, angle(zz, period), np.nan), index=g.index)
+        R = pd.Series(np.where(ok, np.abs(zz) / g["w"].values, np.nan), index=g.index)
+        ne = pd.Series(np.where(ok, g["w"].values ** 2 / g["w2"].values, 0.0), index=g.index)
+    if debias:
+        R = pd.Series(debias_R(R.values, ne.values), index=g.index)
     return mean, R
 
 
-def circ_cycle_table(s, rows="halfhour", cols="weekday", period=360.0, weights=None):
+def circ_cycle_table(s, rows="halfhour", cols="weekday", period=360.0, weights=None,
+                     debias=False):
     """``(mean, R)`` tables of *rows* × *cols* groups (the circular clock plot);
-    *cols* ``None``: one column. Convert to local time first with
-    :func:`local_index`."""
+    *cols* ``None``: one column; *debias*: R corrected for few samples
+    (:func:`debias_R`). Convert to local time first with :func:`local_index`."""
     keys = {"r": rows} if cols is None else {"r": rows, "c": cols}
-    mean, R = _grouped(s, keys, period, weights)
+    mean, R = _grouped(s, keys, period, weights, debias)
     if cols is None:
         return mean.to_frame("mean"), R.to_frame("R")
     return mean.unstack("c"), R.unstack("c")
 
 
-def circ_day_hour_matrix(s, freq="1h", period=360.0, weights=None, smooth=1):
+def circ_day_hour_matrix(s, freq="1h", period=360.0, weights=None, smooth=1, debias=False):
     """``(mean, R)``: days (rows) × time of day in hours (columns) of *freq*
     bins (the circular grid map); *smooth*: phasors summed over that many
-    days (centred), per time of day."""
+    days (centred), per time of day; *debias*: R corrected for few samples."""
     s = _ser(s)
     w = _weights(s, weights)
     z = pd.Series(w.values * _units(s.values, period), index=s.index)
@@ -216,7 +247,8 @@ def circ_day_hour_matrix(s, freq="1h", period=360.0, weights=None, smooth=1):
     tod = zs.index.hour + zs.index.minute / 60.0
     full = pd.date_range(days.min(), days.max(), freq="1D")
     tabs = []
-    for v in (zs.values.real, zs.values.imag, ws.values):
+    w2 = (w ** 2).resample(freq).sum(min_count=1)
+    for v in (zs.values.real, zs.values.imag, ws.values, w2.values):
         m = pd.DataFrame({"v": v, "day": days, "t": tod}).pivot_table(
             index="day", columns="t", values="v", aggfunc="sum", dropna=False).reindex(full)
         if smooth and smooth > 1:
@@ -227,6 +259,9 @@ def circ_day_hour_matrix(s, freq="1h", period=360.0, weights=None, smooth=1):
         R = np.abs(zz) / tabs[2].values
     mean = pd.DataFrame(angle(zz, period), index=full, columns=tabs[0].columns)
     mean = mean.where(np.isfinite(R) & (tabs[2].values > 0))
+    if debias:
+        with np.errstate(invalid="ignore", divide="ignore"):
+            R = debias_R(R, tabs[2].values ** 2 / tabs[3].values)
     return mean, pd.DataFrame(R, index=full, columns=tabs[0].columns).where(mean.notna())
 
 
@@ -258,7 +293,8 @@ def watson_williams(samples, period=360.0):
 
 
 def _bin_units(s, freq, period, weights):
-    """Unit vectors (k-space) of the *freq* phasor means of *s* (bins with data)."""
+    """Unit vectors (k-space) of the *freq* phasor means of *s* (bins with data;
+    *freq* None: the raw angles, *weights* not used)."""
     if freq:
         r = circ_resample(s, freq, period, weights).dropna(subset=["mean"])
         return pd.Series(_units(r["mean"].values, period), index=r.index)
@@ -276,9 +312,11 @@ def _persistence(u, phi_max=0.95):
 def circ_group_test(s, by="month", period=360.0, weights=None, freq="auto"):
     """Are the mean directions of the *by* groups different? Watson–Williams
     on the *freq* phasor means (``"auto"``: daily for day-level groups, hourly
-    otherwise). Groups that are stretches of time (month, week, doy): F is
-    divided by the AR(1) variance inflation of the series (``inflation``) and a
-    warning is issued below two years, as :func:`msnoise.core.tsa.group_test`.
+    otherwise). Groups whose samples come in runs (month, week, doy;
+    daynight, weekend): F is divided by the AR(1) variance inflation of the
+    series (``inflation``); for month, week, doy a warning is issued below two
+    years, as :func:`msnoise.core.tsa.group_test`. Still somewhat liberal for
+    strongly persistent series.
 
     :returns: dict ``F``, ``p``, ``kappa``, ``n``, ``n_groups``, ``inflation``,
         ``groups`` (DataFrame: ``mean``, ``R``, ``n``, ``p_rayleigh`` per group).
@@ -294,11 +332,12 @@ def circ_group_test(s, by="month", period=360.0, weights=None, freq="auto"):
     ang = {k: angle(v, period) for k, v in parts.items()}
     F, p, kappa = watson_williams(list(ang.values()), period)
     f = 1.0
-    if by in _CONTIGUOUS:
-        if u.index[-1] - u.index[0] < pd.Timedelta("730D"):
+    if by in _RUNS:
+        if by in _CONTIGUOUS and u.index[-1] - u.index[0] < pd.Timedelta("730D"):
             warnings.warn(f"{by} groups from less than two years: a group effect cannot be "
                           "told apart from the evolution of the series", stacklevel=2)
-        f = _inflation(_persistence(u))
+        phi = _persistence(u)
+        f = _inflation(phi) if by in _CONTIGUOUS else _run_inflation(phi, g)
         if f > 1:
             kg, N = len(parts), sum(len(v) for v in parts.values())
             F = F / f
@@ -313,15 +352,33 @@ def circ_group_test(s, by="month", period=360.0, weights=None, freq="auto"):
             "groups": pd.DataFrame(rows).T}
 
 
+def _se_mean_dir(u, f=1.0):
+    """Standard error (radians, k-space) of the mean direction of unit vectors
+    *u*: √((1 − R₂) / (2 n R²)) (Fisher 1993), with n divided by *f*."""
+    n = len(u) / f
+    z = u.mean()
+    R = abs(z)
+    if R == 0 or n <= 1:
+        return np.inf
+    R2 = np.mean(np.cos(2 * np.angle(u * np.conj(z))))
+    return float(np.sqrt(max(1 - R2, 0.0) / (2 * n * R ** 2)))
+
+
 def _block_idx(n, n_boot, block, rng):
+    """Circular block bootstrap indices (Politis & Romano 1992): blocks may wrap
+    around the end, so every value is drawn equally often."""
     nb = int(np.ceil(n / block))
-    starts = rng.integers(0, n - block + 1, size=(n_boot, nb))
-    return (starts[:, :, None] + np.arange(block)[None, None, :]).reshape(n_boot, -1)[:, :n]
+    starts = rng.integers(0, n, size=(n_boot, nb))
+    idx = (starts[:, :, None] + np.arange(block)[None, None, :]) % n
+    return idx.reshape(n_boot, -1)[:, :n]
 
 
 def _auto_block(parts, n):
+    """Block length: at least n^(1/3) and 2 (1 + r1)/(1 − r1) (twice the
+    decorrelation length of an AR(1) series)."""
     r1 = max(max(_r1(u.real), _r1(u.imag)) for u in parts)
-    b = int(max(round(n ** (1 / 3)), round(2 * r1 / (1 - min(r1, 0.95))) if r1 > 0 else 1))
+    r = min(max(r1, 0.0), 0.95)
+    b = int(np.ceil(max(n ** (1 / 3), 2 * (1 + r) / (1 - r) if r1 > 0 else 1)))
     return b, r1
 
 
@@ -329,9 +386,10 @@ def circ_compare_periods(s, a, b, period=360.0, weights=None, freq="1D", n_boot=
                          block="auto", seed=0):
     """Mean direction of period *b* against period *a* (each ``(start, end)``),
     on *freq* phasor means: ``change`` (signed, in [−period/2, period/2)) with a
-    95 % interval from a moving-block bootstrap (as
-    :func:`msnoise.core.tsa.compare_periods`: blocks of at most n/3, NaN and a
-    warning when too short, too narrow for very persistent series), the mean
+    95 % interval, the wider of a circular block bootstrap (blocks of at most
+    n/3; NaN and a warning when too short) and the analytic standard error of
+    the mean directions (Fisher 1993) with n reduced for the lag-1
+    autocorrelation; somewhat narrow for very persistent series; the mean
     resultant lengths, and a Watson–Williams p with the variance inflated for
     the lag-1 autocorrelation (approximate).
     """
@@ -359,6 +417,11 @@ def circ_compare_periods(s, a, b, period=360.0, weights=None, freq="1D", n_boot=
         bb = ub[_block_idx(len(ub), n_boot, block, rng)].mean(axis=1)
         dev = wrap(wrap(angle(bb, period) - angle(ba, period), period) - change, period)
         lo, hi = change + np.percentile(dev, [2.5, 97.5])
+        # analytic: standard error of each mean direction (Fisher 1993), n / f
+        f = _inflation(min(max(r1, 0.0), 0.95))
+        se = np.sqrt(sum(_se_mean_dir(x, f) ** 2 for x in (ua, ub)))
+        half = 1.96 * np.rad2deg(se) / _k(period)
+        lo, hi = min(lo, change - half), max(hi, change + half)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         F, _, _ = watson_williams([angle(ua, period), angle(ub, period)], period)
@@ -419,7 +482,10 @@ def circ_trend(s, period=360.0, weights=None, freq="1D", max_rate=None, n_boot=5
     u = _bin_units(s, freq, period, weights)
     if len(u) < 4:
         raise ValueError("circ_trend: fewer than four values")
-    step = pd.Timedelta(freq) if freq else u.index.to_series().diff().median()
+    try:
+        step = pd.Timedelta(freq) if freq else u.index.to_series().diff().median()
+    except ValueError:
+        raise ValueError(f"circ_trend: freq must be a fixed duration ('1D', '6h'), not {freq!r}")
     k = _grid(u, step)
     per_day = pd.Timedelta("1D") / step                       # steps per day
     max_w = None if max_rate is None else np.deg2rad(max_rate * kk) / per_day
@@ -450,7 +516,9 @@ def circ_change_points(s, period=360.0, weights=None, freq="1D", min_size=7, pen
     """Changes of the mean direction: changes of the mean of the unit vectors
     (cos kθ, sin kθ) of the *freq* phasor means, exact optimal partitioning
     (as :func:`msnoise.core.tsa.change_points`; penalty summed over the two
-    components, each with its AR(1) noise from the first differences).
+    components, each with its AR(1) noise from the first differences). Series
+    more persistent than φ ≈ 0.8 still give spurious breaks; seasonal swings
+    of the direction are approximated by steps: breaks remain candidates.
 
     :returns: DataFrame of segments (``start``, ``end``, ``mean``, ``R``, ``n``).
     """
@@ -478,8 +546,9 @@ def circ_change_points(s, period=360.0, weights=None, freq="1D", min_size=7, pen
 # relations
 
 def _n_eff(n, r1a, r1b):
-    f = (1 + r1a * r1b) / (1 - r1a * r1b) if r1a * r1b < 1 else np.inf
-    return max(n / f, 3.0) if f > 0 else float(n)
+    rr = max(r1a * r1b, 0.0)
+    f = (1 + rr) / (1 - rr) if rr < 1 else np.inf
+    return float(min(max(n / f, 3.0), n))
 
 
 def _lin_r2(c, s_, x):

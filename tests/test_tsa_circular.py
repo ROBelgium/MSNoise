@@ -151,3 +151,43 @@ def test_local_time_keeps_repeated_hour_and_weights():
     assert list(ww.values) == list(w.values)
     r = tsa.circ_resample(ls, "1h", 360, lw)
     assert r["n"].sum() == 8 and r["n"].max() == 2
+
+
+def test_redteam_regressions(tmp_path):
+    import matplotlib.pyplot as plt
+    from msnoise.core import tsa_circular as C
+    from msnoise.plots import tsa as tp, tsa_circular as tc
+    rng = np.random.default_rng(9)
+    t = pd.date_range("2021-01-04", periods=24 * 14, freq="1h")
+    s = pd.Series(rng.uniform(0, 180, len(t)), index=t)
+    _, R = tsa.circ_cycle_table(s, "hour", "weekday", 180, debias=True)
+    assert np.nanmedian(R.values) < 0.2                      # noise does not look directional
+    assert tsa.debias_R(1.0, 1) == 0 and tsa.debias_R(1.0, 10) == pytest.approx(1)
+    with pytest.raises(ValueError):
+        tsa.circ_stats([1, 2], 7.0)                            # period must divide 360
+    with pytest.raises(ValueError):
+        tsa.circ_stats([1, 2], weights=[1, -1])
+    with pytest.warns(UserWarning):                            # weights in another time base
+        tsa.circ_resample(s, "1D", 180, s.shift(freq="30min"))
+    m, _ = tsa.circ_cycle_table(s, "hour", None, 180, s * 0)  # all weights zero → NaN
+    assert m["mean"].isna().all()
+    with pytest.raises(ValueError):
+        tsa.circ_trend(s, 180, freq="MS")
+    assert C._n_eff(30, -0.5, 0.5) <= 30
+    one = pd.DataFrame({5.0: s.values}, index=t)
+    tc.circ_tf(one, 180, freq="1D")
+    tc.circ_rose_freq(one, 180)
+    tp.cycle_spectrogram(one, "hour")
+    tc.circ_overview(s, 180, s.iloc[:100] * 0 + 1, outfile=str(tmp_path / "o.png"))
+    plt.close("all")
+
+
+def test_compare_periods_coverage_persistent():
+    rng = np.random.default_rng(12)
+    t = pd.date_range("2020-01-01", periods=140, freq="1D")
+    cov = 0
+    for _ in range(40):
+        s = pd.Series((350 + 30 * _ar1(140, 0.7, rng)) % 360, index=t)
+        c = tsa.circ_compare_periods(s, (t[0], t[69]), (t[70], t[139]), n_boot=300)
+        cov += c["ci95"][0] <= 0 <= c["ci95"][1]
+    assert cov >= 33                                           # nominal 38 of 40

@@ -271,6 +271,8 @@ def decompose(s, trend="7D", seasonal="hour_of_week", log=False, method="median"
 _DAY_LEVEL = ("weekday", "weekend", "month", "week", "doy")
 #: groupings made of contiguous runs of samples (a group is a stretch of time)
 _CONTIGUOUS = ("month", "week", "doy")
+#: groupings whose samples come in runs (corrected for persistence)
+_RUNS = _CONTIGUOUS + ("daynight", "weekend")
 
 
 def _aggregate(s, by, freq, agg):
@@ -282,16 +284,33 @@ def _aggregate(s, by, freq, agg):
 
 
 def _group_inflation(s, by):
-    """Variance inflation for *by* groups that are contiguous stretches of time
-    (month, week, doy): their means share the slow changes of the series, so
-    the tests would read any persistence as a group effect. 1 otherwise."""
-    if by not in _CONTIGUOUS:
+    """Variance inflation for *by* groups whose samples come in runs (month,
+    week, doy; daynight, weekend): their means share the slow changes of the
+    series, so the tests would read any persistence as a group effect. 1
+    otherwise."""
+    if by not in _RUNS:
         return 1.0
-    if s.index[-1] - s.index[0] < pd.Timedelta("730D"):
+    if by in _CONTIGUOUS and s.index[-1] - s.index[0] < pd.Timedelta("730D"):
         warnings.warn(f"{by} groups from less than two years: a group effect cannot be "
                       "told apart from the evolution of the series", stacklevel=3)
     _, phi = _ar1_from_diff(s.values, phi_max=0.95)
-    return _inflation(phi)
+    if by in _CONTIGUOUS:
+        return _inflation(phi)
+    return _run_inflation(phi, groups(s.index, by).values)
+
+
+def _run_inflation(phi, labels):
+    """Variance inflation of the mean of a run of L consecutive AR(1) values,
+    1 + 2 Σ_{j<L} (1 − j/L) φ^j, for the median run length L of *labels*
+    (short runs: day/night, weekend)."""
+    lab = np.asarray(labels)
+    if len(lab) < 2:
+        return 1.0
+    edges = np.flatnonzero(lab[1:] != lab[:-1])
+    runs = np.diff(np.concatenate([[0], edges + 1, [len(lab)]]))
+    L = int(np.median(runs))
+    j = np.arange(1, L)
+    return float(1 + 2 * np.sum((1 - j / L) * phi ** j)) if L > 1 else 1.0
 
 
 def group_test(s, by="weekday", freq="auto", agg="median"):
@@ -301,13 +320,14 @@ def group_test(s, by="weekday", freq="auto", agg="median"):
     (weekday, weekend, month, week, doy), hourly for hour-level groups;
     ``None``: the raw values (consecutive values are correlated: p far too
     small). Even daily values are correlated (weather, campaigns): read p as an
-    indication. Groups that are stretches of time (month, week, doy) share the
-    persistence of the series: F and H are divided by its AR(1) variance
-    inflation f (``inflation``, from the day-to-day differences; approximate)
-    and a warning is issued for less than two years of data. Returns a dict:
+    indication. Groups whose samples come in runs (month, week, doy; daynight,
+    weekend) share the persistence of the series: F and H are divided by its
+    AR(1) variance inflation f (``inflation``, from the differences of
+    consecutive values; approximate); for month, week, doy a warning is issued
+    for less than two years of data. Returns a dict:
     ``n``, ``n_groups``, ``F``, ``p_anova``, ``eta2`` (share of the variance
-    between groups), ``H``, ``p_kruskal``, ``epsilon2`` (rank effect size),
-    ``medians``, ``inflation``.
+    between groups), ``H``, ``p_kruskal`` (F, H corrected), ``epsilon2`` (rank
+    effect size, from the uncorrected H), ``medians``, ``inflation``.
     """
     from scipy import stats
     s = _aggregate(as_series(s), by, freq, agg)
@@ -319,6 +339,7 @@ def group_test(s, by="weekday", freq="auto", agg="median"):
     n = sum(len(v) for v in vals)
     F, pF = stats.f_oneway(*vals)
     H, pH = stats.kruskal(*vals)
+    eps2 = float(H * (n + 1) / (n ** 2 - 1))          # effect size: uncorrected H
     f = _group_inflation(s, by)
     if f > 1:
         k = len(vals)
@@ -332,7 +353,7 @@ def group_test(s, by="weekday", freq="auto", agg="median"):
     return {"n": n, "n_groups": len(vals), "F": float(F), "p_anova": float(pF),
             "eta2": float(ssb / sst) if sst > 0 else np.nan,
             "H": float(H), "p_kruskal": float(pH),
-            "epsilon2": float(H * (n + 1) / (n ** 2 - 1)),
+            "epsilon2": eps2,
             "medians": pd.Series({k: float(np.median(v)) for k, v in parts.items()}),
             "inflation": float(f)}
 

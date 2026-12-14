@@ -1,8 +1,10 @@
 """Plots of angle time series (directions, axes): :mod:`msnoise.core.tsa_circular`.
 
-Colours: a cyclic colormap of hues of similar lightness for the direction
-(no white in it), faded to white when the directions of a cell disagree (low
-mean resultant length R). With
+Colours: a cyclic colormap of hues of moderate lightness for the direction
+(no white in it), faded to white when the directions of a cell disagree: by
+the mean resultant length R corrected for the number of samples
+(:func:`~msnoise.core.tsa_circular.debias_R`; R of a few random directions is
+not 0). Cells without data are grey. With
 ``compass=True`` (default) polar axes are compass azimuths: 0° up (North),
 clockwise. Axes (period 180°) are drawn at both ends.
 """
@@ -19,10 +21,25 @@ from .tsa import _cycle_mesh, _finish, _new, _polar_hours
 
 from matplotlib.colors import LinearSegmentedColormap
 
-#: cyclic colormap of hues of similar lightness (white means low R, not a direction)
+#: cyclic colormap of hues of moderate lightness (white means low R, not a direction)
 CMAP = LinearSegmentedColormap.from_list(
     "msnoise_cyclic", ["#c4452c", "#b58a1c", "#5f9a2e", "#1f9a8a", "#2f6fb8",
                        "#7a52b3", "#b83f8f", "#c4452c"])
+
+
+def _freq_edges(f, log=True):
+    """Cell edges around the frequencies *f* (sorted; one frequency: ±25 %)."""
+    f = np.asarray(f, float)
+    if len(f) == 1:
+        return np.array([f[0] / 1.25, f[0] * 1.25]) if log else np.array([f[0] * 0.75,
+                                                                          f[0] * 1.25])
+    if log:
+        lf = np.log10(f)
+        mid = (lf[1:] + lf[:-1]) / 2
+        return 10 ** np.concatenate([[lf[0] - (mid[0] - lf[0])], mid,
+                                     [lf[-1] + (lf[-1] - mid[-1])]])
+    mid = (f[1:] + f[:-1]) / 2
+    return np.concatenate([[2 * f[0] - mid[0]], mid, [2 * f[-1] - mid[-1]]])
 
 
 def _colors(mean, R, period, cmap=CMAP):
@@ -32,7 +49,7 @@ def _colors(mean, R, period, cmap=CMAP):
     rgb = cm(np.nan_to_num(mean % period, nan=0.0) / period)[..., :3]
     R = np.clip(np.nan_to_num(R, nan=0.0), 0, 1)[..., None]
     out = R * rgb + (1 - R) * 1.0
-    out[~np.isfinite(mean)] = 0.9
+    out[~np.isfinite(mean)] = 0.7
     return out
 
 
@@ -89,7 +106,7 @@ def rose(s, period=360.0, weights=None, bins=36, compass=True, split=None, ax=No
     v, wv = s[m].values % period, w[m].values
     h, e = np.histogram(v, bins=bins, range=(0, period), weights=wv)
     h = h / h.sum() if h.sum() > 0 else h
-    rep = int(round(360 / period))
+    rep = int(C._k(period))
     for j in range(rep):
         off = np.deg2rad(e[:-1] + j * period)
         ax.bar(off, h, width=np.deg2rad(period / bins), align="edge",
@@ -151,7 +168,7 @@ def circ_clockplot(s, period=360.0, weights=None, time_zone="UTC", rows="auto",
     if rows == "auto":
         step = s.dropna().index.to_series().diff().median()
         rows = "halfhour" if pd.notna(step) and step <= pd.Timedelta("30min") else "hour"
-    mean, R = C.circ_cycle_table(s, rows, "weekday", period, weights)
+    mean, R = C.circ_cycle_table(s, rows, "weekday", period, weights, debias=True)
     mean = mean.reindex(columns=T.WEEKDAYS)
     R = R.reindex(columns=T.WEEKDAYS)
     dh = 0.5 if rows == "halfhour" else 1.0
@@ -182,7 +199,7 @@ def circ_gridmap(s, period=360.0, weights=None, time_zone="UTC", freq="1h", smoo
     1 − R), phasors summed over *smooth* days (one sample per bin has R = 1)."""
     s = C.local_index(C._ser(s), time_zone)
     weights = None if weights is None else C.local_index(C._ser(weights), time_zone)
-    mean, R = C.circ_day_hour_matrix(s, freq, period, weights, smooth)
+    mean, R = C.circ_day_hour_matrix(s, freq, period, weights, smooth, debias=True)
     fig, ax = _new(ax, figsize=(11, 4.2), layout="constrained")
     x0, x1 = mdates.date2num(mean.index[0]), mdates.date2num(mean.index[-1] + pd.Timedelta("1D"))
     ax.imshow(_colors(mean.values.T, R.values.T, period), aspect="auto", origin="lower",
@@ -199,13 +216,11 @@ def circ_tf(df, period=360.0, weights=None, freq="1D", compass=True, ax=None, ti
             show=False, outfile=None, ylabel="frequency [Hz]", log=True):
     """Time (x) × frequency (y, the columns of *df*), colour = *freq* mean
     direction per frequency (faded by 1 − R): e.g. H/V or polarisation azimuth."""
-    mean, R = C.circ_tf(df, freq, period, weights)
+    mean, R = C.circ_tf(df, freq, period, weights, debias=True)
     f = np.asarray(mean.columns, float)
     order = np.argsort(f)
     f, mean, R = f[order], mean.iloc[:, order], R.iloc[:, order]
-    fe = np.sqrt(f[1:] * f[:-1]) if log else (f[1:] + f[:-1]) / 2
-    fe = np.concatenate([[f[0] ** 2 / fe[0] if log else 2 * f[0] - fe[0]], fe,
-                         [f[-1] ** 2 / fe[-1] if log else 2 * f[-1] - fe[-1]]])
+    fe = _freq_edges(f, log)
     t = mdates.date2num(mean.index)
     dt = np.median(np.diff(t)) if len(t) > 1 else 1.0
     te = np.concatenate([t, [t[-1] + dt]])
@@ -239,12 +254,11 @@ def circ_rose_freq(df, period=360.0, weights=None, bins=36, compass=True, title=
                             weights=w[m].values)
         H.append(h / h.sum() if h.sum() > 0 else h * np.nan)
     H = np.array(H)
-    rep = int(round(360 / period))
+    rep = int(C._k(period))
     H = np.tile(H, (1, rep))
     th = np.deg2rad(np.linspace(0, 360, bins * rep + 1))
-    rf = np.log10(f) if log else f
-    re = np.concatenate([[rf[0] - (rf[1] - rf[0]) / 2], (rf[1:] + rf[:-1]) / 2,
-                         [rf[-1] + (rf[-1] - rf[-2]) / 2]])
+    re = _freq_edges(f, log)
+    re = np.log10(re) if log else re
     fig = plt.figure(figsize=(6.5, 6))
     ax = fig.add_subplot(projection="polar")
     m = ax.pcolormesh(th, re - re[0], H, cmap="magma_r", shading="flat")
@@ -267,7 +281,7 @@ def circ_cycle_spectrogram(df, period=360.0, weights=None, by="hour", time_zone=
     if time_zone not in (None, "UTC"):
         df = C.local_index(df, time_zone)
         w = None if w is None else C.local_index(w, time_zone)
-    mean, R = C.circ_cycle_tf(df, by, period, w)
+    mean, R = C.circ_cycle_tf(df, by, period, w, debias=True)
     fig = plt.figure(figsize=(6.8, 6))
     ax = fig.add_subplot(projection="polar")
     th, re, mean = _cycle_mesh(ax, mean, by, log_freq)
@@ -291,7 +305,8 @@ def circ_overview(s, period=360.0, weights=None, time_zone="UTC", freq="1D", com
     rose(s, period, weights, compass=compass, ax=fig.add_subplot(gs[0, 0], projection="polar"),
          label="all")
     loc = C.local_index(s, time_zone)
-    wl = None if weights is None else C.local_index(C._ser(weights), time_zone)
+    wl = None if weights is None else C._weights(C._ser(s), weights)
+    wl = None if wl is None else C.local_index(wl, time_zone)
     dn = T.groups(loc.index, "daynight").values
     for j, part in enumerate(("day", "night")):
         rose(loc[dn == part], period, None if wl is None else wl[dn == part], compass=compass,
