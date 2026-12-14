@@ -848,7 +848,9 @@ def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, c=1.
     Interval of a searched τ: robust likelihood ratio 2 ΔL · mean ψ′ / mean ψ²
     (Schrader & Hettmansperger 1980), divided by the HAC/iid variance ratio
     of the recovery amplitude (autocorrelation), below χ²₁(95 %) = 3.84; NaN
-    bound: open at the grid end. The other intervals are conditional on τ.
+    bound: open at the grid end. ``ci_lo``/``ci_hi`` of the other terms are
+    conditional on τ (coverage ≈ 80 % for the step and slope in simulations);
+    ``ci_lo_tau``/``ci_hi_tau``: their union over the τ interval (use these).
 
     Standard errors: sandwich covariance of the M-estimator with a long-run
     variance of the scores ψ(r/σ)·x: Bartlett kernel (Newey & West 1987) after
@@ -865,8 +867,8 @@ def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, c=1.
     :returns: dict ``slope_per_day`` (per year: ``× 365.25``; before any slope
         change), ``ci95``, ``se``, ``p`` (slope = 0), ``n``, ``lags``, ``rho``
         (prewhitening coefficient), ``scale``, ``coef``
-        (DataFrame: ``estimate``, ``se``, ``ci_lo``, ``ci_hi``, ``p`` per term),
-        ``recoveries`` (DataFrame per recovery: ``time``, ``kind``, ``tau``
+        (DataFrame: ``estimate``, ``se``, ``ci_lo``, ``ci_hi``, ``p``,
+        ``ci_lo_tau``, ``ci_hi_tau`` per term), ``recoveries`` (DataFrame per recovery: ``time``, ``kind``, ``tau``
         (exp τ, log τmax), ``tau_min``, ``tau_lo``, ``tau_hi``, ``at_edge``,
         ``corr_slope``: correlation of the amplitude and slope estimates;
         warnings at the grid edge, |corr| > 0.9, log τmax ≥ record),
@@ -921,6 +923,21 @@ def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, c=1.
                        index=d.index)
     rtab = (_tau_table(recs, free, grids, resid, X, r, sig, c, pos, cov, names, span)
             if recs else pd.DataFrame())
+    coef["ci_lo_tau"], coef["ci_hi_tau"] = coef["ci_lo"].values, coef["ci_hi"].values
+    for j in free:                     # union of the intervals over the τ interval
+        lo, hi = rtab.iloc[j][["tau_lo", "tau_hi"]]
+        keep = recs[j][2]
+        for g in grids[j]:
+            v = g if recs[j][1] == "exp" else g[1]
+            if (np.isnan(lo) or v >= lo) and (np.isnan(hi) or v <= hi):
+                recs[j][2] = g
+                Xg = _trend_design(d, tday, harmonics, steps, slope_changes, recs)[0]
+                bg, sg, rg, _ = _huber_irls(Xg, y, c)
+                seg = np.sqrt(np.clip(np.diag(_hac_cov(Xg, rg, sg, c, pos, lags,
+                                                       prewhiten)[0]), 0, None))
+                coef["ci_lo_tau"] = np.minimum(coef["ci_lo_tau"], bg - q * seg)
+                coef["ci_hi_tau"] = np.maximum(coef["ci_hi_tau"], bg + q * seg)
+        recs[j][2] = keep
     b = coef.loc["slope_per_day"]
     return {"slope_per_day": float(b["estimate"]), "ci95": (float(b["ci_lo"]), float(b["ci_hi"])),
             "se": float(b["se"]), "p": float(b["p"]), "n": n, "lags": int(lags),
