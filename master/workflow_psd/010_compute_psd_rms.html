@@ -203,6 +203,9 @@ against time (traffic, wind, lockdowns…).</p>
 band).</p>
 <p>In Python, with <code class="docutils literal notranslate"><span class="pre">r</span></code> an <a class="reference internal" href="../results.html#msnoise-result"><span class="std std-ref">MSNoiseResult</span></a>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ds</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_psd_rms</span><span class="p">(</span><span class="n">seed_id</span><span class="o">=</span><span class="s2">"BE.UCC..HHZ"</span><span class="p">)</span>
+<span class="c1"># DSAR (Caudron et al. 2019), with psd_rms_type = DISP and the bands</span>
+<span class="c1"># (4.5, 8) and (8, 16) in psd_rms_frequency_ranges:</span>
+<span class="n">dsar</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_dsar</span><span class="p">(</span><span class="s2">"BE.UCC..HHZ"</span><span class="p">,</span> <span class="s2">"4.5-8"</span><span class="p">,</span> <span class="s2">"8-16"</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>
@@ -217,7 +220,7 @@ hour maps (<a class="reference internal" href="010b_plot_psd_rms.html#module-msn
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id3">
-<div class="graphviz"><object data="../_images/graphviz-3c3345261c6bdd340b79de1bb748cbe7e5f84ea1.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-e13b38fbc7b96a4a2fef98f3b94b487bb8c42040.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s21_psd_compute_rms.main: next batch To do (one station, some days); Claim the batch, mark it In progress; each channel; Read the daily PSDs of all the station's days; Note the bands cut at the Nyquist frequency; RMS in each band of psd_rms_frequency_ranges (psd_rms_type); Write RMS (times × bands); Mark Done (Failed after an error)</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -266,7 +269,7 @@ log say so.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 12:56.
+      <span class="lastupdated">Last updated on 2026-12-14 13:22.
       </span></p>
   </div>
 

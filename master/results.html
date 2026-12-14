@@ -669,7 +669,17 @@ the stored envelope (<code class="docutils literal notranslate"><span class="pre
 then takes daily medians: <code class="docutils literal notranslate"><span class="pre">.resample(times=&quot;1D&quot;).median()</span></code>. Caudron
 et al. use displacement: set <code class="docutils literal notranslate"><span class="pre">amp_envelope_integrate</span> <span class="pre">=</span> <span class="pre">Y</span></code> (and
 <code class="docutils literal notranslate"><span class="pre">amp_remove_response</span> <span class="pre">=</span> <span class="pre">Y</span></code> for metres); otherwise the ratio is on
-velocity (or counts). :returns: <code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.DataArray</span></code>, or None.</p>
+velocity (or counts).</p>
+<p>From <code class="docutils literal notranslate"><span class="pre">psd_rms</span></code>: ratio of the band RMS of each PSD window (set
+<code class="docutils literal notranslate"><span class="pre">psd_rms_type</span> <span class="pre">=</span> <span class="pre">DISP</span></code>; the response is divided out of the PSD).
+For Gaussian noise the RMS and the mean absolute amplitude differ by
+the same factor in both bands, so the ratio is the same; transients
+weigh more in the RMS. <em>window</em> = None keeps the PSD windows.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.DataArray</span></code>, or None.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
@@ -774,7 +784,7 @@ or one <code class="docutils literal notranslate"><span class="pre">.nc</span></
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 12:56.
+      <span class="lastupdated">Last updated on 2026-12-14 13:22.
       </span></p>
   </div>
 
