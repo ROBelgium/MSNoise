@@ -79,6 +79,9 @@ Available get_* methods
    * - ``get_stretching``
      - ``stretching``
      - Stretching results written by ``compute-stretching``
+   * - ``get_spectro``
+     - ``spectro``
+     - df/f (spectroscopy) written by ``compute-spectro``, same layout as stretching
    * - ``get_wct``
      - ``wavelet``
      - Wavelet coherence results written by ``compute-wct``

@@ -177,6 +177,7 @@ PARENT_CATEGORY = {
     "mwcs_dtt_dvv":   "mwcs_dtt",
     "stretching_dvv": "stretching",
     "wavelet_dtt_dvv":    "wavelet_dtt",
+    "spectro_dvv":    "spectro",
 }
 
 

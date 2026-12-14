@@ -14,6 +14,7 @@ GROUPS = [
     ("mwcs", "dv/v · MWCS"),
     ("stretching", "dv/v · Stretching"),
     ("wavelet", "dv/v · Wavelet"),
+    ("spectro", "df/f · Spectroscopy"),
     ("psd", "Single-station statistics"),
 ]
 
@@ -84,6 +85,13 @@ STEPS = {
                             title="Wavelet dv/v",
                             what="Network dv/v from the wavelet method, averaged over "
                                  "dvv_freqmin–dvv_freqmax."),
+    "spectro": dict(group="spectro", order=65, icon="soundwave", title="Spectroscopy",
+                    what="Splits the amplitude spectrum of each moving stack into a "
+                         "smooth part (source) and fluctuations (scattering), and "
+                         "finds the frequency stretch of the reference fluctuations "
+                         "that best matches: df/f = dv/v. Opt-in."),
+    "spectro_dvv": dict(group="spectro", order=66, icon="activity", title="Spectroscopy dv/v",
+                        what="Network df/f from the spectroscopy of every pair."),
     "psd": dict(group="psd", order=70, icon="bar-chart-steps", title="PSD",
                 what="Power spectral density of every station and hour "
                      "(McNamara & Buland method), to follow noise levels."),
@@ -99,7 +107,7 @@ STEPS = {
 DEPTH = {"global": 0, "preprocess": 1, "psd": 1, "psd_rms": 2, "amplitude": 1, "cc": 2, "filter": 3,
          "stack": 4, "refstack": 4, "mwcs": 5, "mwcs_dtt": 6, "mwcs_dtt_dvv": 7,
          "stretching": 5, "stretching_dvv": 6, "wavelet": 5, "wavelet_dtt": 6,
-         "wavelet_dtt_dvv": 7}
+         "wavelet_dtt_dvv": 7, "spectro": 5, "spectro_dvv": 6}
 
 def unit(category, name):
     """Unit of a parameter (from the config CSV)."""

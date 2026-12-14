@@ -134,7 +134,7 @@ _BUILTIN_WORKFLOW_CHAINS = {
         # Lineage convention A1: mwcs jobs use  …/stack_N/refstack_M/mwcs_1
         # so that lineage_names_mov (strip refstack) resolves the CCF path.
         # If stack links directly to mwcs (no refstack), lineage is …/stack_N/mwcs_1.
-        "next_steps": ["mwcs", "stretching", "wavelet"],
+        "next_steps": ["mwcs", "stretching", "wavelet", "spectro"],
         "is_entry_point": False, "is_terminal": False,
         "abbrev": "ref", "display_name": "Reference Stacks", "level": 4,
         "cli": ["cc", "refstack"],
@@ -168,6 +168,18 @@ _BUILTIN_WORKFLOW_CHAINS = {
         "is_entry_point": False, "is_terminal": True,
         "abbrev": "sdvv", "display_name": "Stretching dv/v Aggregate", "level": 6,
         "cli": ["cc", "dtt", "dvv", "compute-stretching-dvv"],
+    },
+    "spectro": {
+        "next_steps": ["spectro_dvv"],
+        "is_entry_point": False, "is_terminal": False,
+        "abbrev": "spe", "display_name": "Spectroscopy (df/f)", "level": 5,
+        "cli": ["cc", "dtt", "compute-spectro"],
+    },
+    "spectro_dvv": {
+        "next_steps": [],
+        "is_entry_point": False, "is_terminal": True,
+        "abbrev": "spdvv", "display_name": "Spectroscopy dv/v Aggregate", "level": 6,
+        "cli": ["cc", "dtt", "dvv", "compute-spectro-dvv"],
     },
     "wavelet": {
         "next_steps": ["wavelet_dtt"],
@@ -211,7 +223,7 @@ _BUILTIN_WORKFLOW_CHAINS = {
 }
 
 #: Categories that ``db init`` does not create (``msnoise config create-set <cat>``).
-OPT_IN_CATEGORIES = ("amplitude",)
+OPT_IN_CATEGORIES = ("amplitude", "spectro", "spectro_dvv")
 
 # Canonical display order for UI sorting and config-set creation.
 _BUILTIN_WORKFLOW_ORDER = [
@@ -220,6 +232,7 @@ _BUILTIN_WORKFLOW_ORDER = [
     "mwcs", "mwcs_dtt", "mwcs_dtt_dvv",
     "stretching", "stretching_dvv",
     "wavelet", "wavelet_dtt", "wavelet_dtt_dvv",
+    "spectro", "spectro_dvv",
 ]
 
 def get_workflow_chains():
@@ -494,6 +507,7 @@ def get_category_display_info():
         "mwcs", "mwcs_dtt", "mwcs_dtt_dvv",
         "stretching", "stretching_dvv",
         "wavelet", "wavelet_dtt", "wavelet_dtt_dvv",
+        "spectro", "spectro_dvv",
         "psd", "psd_rms", "amplitude",
     ]
     return [{
@@ -1384,7 +1398,7 @@ def propagate_downstream(session, batch: dict) -> int:
         _pairs = list({j.pair for j in batch["jobs"]}) or None
         return propagate_mwcs_jobs_from_refstack_done(session, pairs=_pairs)
 
-    if category in ("mwcs_dtt", "stretching", "wavelet_dtt"):
+    if category in ("mwcs_dtt", "stretching", "wavelet_dtt", "spectro"):
         # DVV sentinel: day="DVV", pair="ALL"
         from ..s02_new_jobs import propagate_dvv_jobs_from_dtt_done
         _lin = batch.get("lineage_str")

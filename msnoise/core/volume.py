@@ -248,7 +248,7 @@ def _step_volume(cat, p, D, stas, N):
         m = p.mwcs
         nwin = max(1, int((2 * float(cc.maxlag) - float(m.mwcs_wlen)) / float(m.mwcs_step)) + 1)
         return nser * T * nwin * 17 * _F32, npair_jobs * D, P   # MWCS 3 + phase test GRE, GIM 7 each
-    if cat in ("mwcs_dtt", "stretching"):
+    if cat in ("mwcs_dtt", "stretching", "spectro"):
         return nser * T * 10 * _F32, npair_jobs * D, P
     if cat in ("wavelet", "wavelet_dtt"):
         w = p.wavelet

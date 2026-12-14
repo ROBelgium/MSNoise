@@ -98,7 +98,8 @@ LEVEL_CATEGORIES: dict[str, list[str]] = {
     "mwcs":       ["mwcs", "mwcs_dtt"],
     "stretching": ["stretching"],
     "wavelet":    ["wavelet", "wavelet_dtt"],
-    "dvv":        ["mwcs_dtt_dvv", "stretching_dvv", "wavelet_dtt_dvv"],
+    "spectro":    ["spectro"],
+    "dvv":        ["mwcs_dtt_dvv", "stretching_dvv", "wavelet_dtt_dvv", "spectro_dvv"],
 }
 
 _STEP_RE = re.compile(r"^[a-z][a-z0-9_]*_\d+$")
@@ -524,7 +525,7 @@ def reconstruct_jobs_from_filesystem(session, schema, level: str,
 LEVEL_NEXT: dict[str, "str | None"] = {
     "preprocess": "preprocess", "psd": None, "amplitude": None, "cc": "cc",
     "stack": "refstack", "mwcs": "mwcs_dtt", "stretching": "stretching",
-    "wavelet": "wavelet_dtt", "dvv": None,
+    "wavelet": "wavelet_dtt", "spectro": "spectro", "dvv": None,
 }
 
 

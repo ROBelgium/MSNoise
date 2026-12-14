@@ -95,7 +95,8 @@ class MSNoiseResult:
                  filter=None, stack=None, refstack=None, mwcs=None,
                  mwcs_dtt=None, mwcs_dtt_dvv=None, stretching=None,
                  stretching_dvv=None, wavelet=None, wavelet_dtt=None,
-                 wavelet_dtt_dvv=None, amplitude=None) -> "MSNoiseResult":
+                 wavelet_dtt_dvv=None, amplitude=None, spectro=None,
+                 spectro_dvv=None) -> "MSNoiseResult":
         """Build from integer configset IDs in canonical workflow order."""
         kwargs = dict(preprocess=preprocess, cc=cc, psd=psd, psd_rms=psd_rms,
                       amplitude=amplitude,
@@ -103,7 +104,8 @@ class MSNoiseResult:
                       mwcs_dtt=mwcs_dtt, mwcs_dtt_dvv=mwcs_dtt_dvv,
                       stretching=stretching, stretching_dvv=stretching_dvv,
                       wavelet=wavelet, wavelet_dtt=wavelet_dtt,
-                      wavelet_dtt_dvv=wavelet_dtt_dvv)
+                      wavelet_dtt_dvv=wavelet_dtt_dvv, spectro=spectro,
+                      spectro_dvv=spectro_dvv)
         parts = [f"{p}_{v}" for p in _get_step_prefixes() if (v := kwargs.get(p)) is not None]
         if not parts:
             raise ValueError("At least one step ID must be provided.")
@@ -271,7 +273,7 @@ class MSNoiseResult:
         # We look up the sibling stack step(s) via WorkflowLinks from the same
         # filter parent, then enumerate all (stack_N, dvv_step) combinations.
         terminal_cat = terminal_step.category
-        _dvv_cats = {"mwcs", "stretching", "wavelet"}
+        _dvv_cats = {"mwcs", "stretching", "wavelet", "spectro"}
 
         results = []
         for link in links:
@@ -778,6 +780,24 @@ class MSNoiseResult:
         return self._load_pair_comp_movstack(root, lineage, xr_get_dtt,
                                               pair, components, mov_stack)
 
+    @_lineage_method("spectro")
+    def get_spectro(self, pair=None, components=None, mov_stack=None):
+        """Load spectroscopy (df/f) results. Requires 'spectro' in lineage.
+
+        Same layout as :meth:`get_stretching`: ``STR (times, keys)``, keys
+        ``Delta`` (1 + df/f), ``Coeff``, ``Error``.
+
+        :returns: :class:`xarray.Dataset` or dict of Datasets.
+        """
+        from .core.io import _xr_get_stretching
+        lineage = self._lineage_through("spectro")
+        root = self.output_folder
+        if pair is not None and components is not None and mov_stack is not None:
+            sta1, sta2 = pair.split(":")
+            return _xr_get_stretching(root, lineage, sta1, sta2, components, mov_stack)
+        return self._load_pair_comp_movstack(root, lineage, _xr_get_stretching,
+                                              pair, components, mov_stack)
+
     @_lineage_method("stretching")
     def get_stretching(self, pair=None, components=None, mov_stack=None):
         """Load stretching results. Requires 'stretching' in lineage.
@@ -793,7 +813,7 @@ class MSNoiseResult:
         return self._load_pair_comp_movstack(root, lineage, _xr_get_stretching,
                                               pair, components, mov_stack)
 
-    @_lineage_method(["mwcs_dtt_dvv", "stretching_dvv", "wavelet_dtt_dvv"])
+    @_lineage_method(["mwcs_dtt_dvv", "stretching_dvv", "wavelet_dtt_dvv", "spectro_dvv"])
     def get_dvv(self, pair_type=None, components=None, mov_stack=None):
         """Load DVV aggregate results. Requires a DVV step in lineage.
 
@@ -806,7 +826,7 @@ class MSNoiseResult:
         """
         return self._load_dvv("dvv", pair_type, components, mov_stack)
 
-    @_lineage_method(["mwcs_dtt_dvv", "stretching_dvv", "wavelet_dtt_dvv"])
+    @_lineage_method(["mwcs_dtt_dvv", "stretching_dvv", "wavelet_dtt_dvv", "spectro_dvv"])
     def get_dvv_pairs(self, pair_type=None, components=None, mov_stack=None,
                       pairs=None, stations=None):
         """dv/v of every pair in the aggregate.
@@ -837,7 +857,7 @@ class MSNoiseResult:
             return {k: select_pairs(v, pairs, stations) for k, v in out.items()}
         return None if out is None else select_pairs(out, pairs, stations)
 
-    @_lineage_method(["mwcs_dtt_dvv", "stretching_dvv", "wavelet_dtt_dvv"])
+    @_lineage_method(["mwcs_dtt_dvv", "stretching_dvv", "wavelet_dtt_dvv", "spectro_dvv"])
     def get_dvv_pair(self, pair, components, mov_stack, pair_type=None):
         """dv/v of one pair: Dataset ``(times)`` with ``dvv`` and ``err``.
 
@@ -1268,7 +1288,7 @@ class MSNoiseResult:
 
     # export
 
-    @_lineage_method(["mwcs_dtt_dvv", "stretching_dvv", "wavelet_dtt_dvv"])
+    @_lineage_method(["mwcs_dtt_dvv", "stretching_dvv", "wavelet_dtt_dvv", "spectro_dvv"])
     def export_dvv(
         self,
         path: str,
