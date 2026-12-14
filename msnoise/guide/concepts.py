@@ -1,10 +1,10 @@
-# Documentation module: the text below is the page "Workflow concepts" of the
+# Documentation module: the text below is the page "MSNoise 2 workflow concepts" of the
 # MSNoise documentation (rendered by Sphinx automodule). Edit it here.
 r'''.. _workflow_concepts:
 
-*****************
-Workflow concepts
-*****************
+***************************
+MSNoise 2 workflow concepts
+***************************
 
 This page explains the four ideas behind an MSNoise project: config sets,
 workflow steps, lineages and jobs. The rest of the documentation uses them
