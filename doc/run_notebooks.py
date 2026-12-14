@@ -4,8 +4,8 @@ The notebooks (``doc/notebooks/nb_*.pct.py``) take most of the doc build. This
 script executes them outside Sphinx, in parallel, and keeps the executed
 ``.ipynb`` in a store folder (the ``doc-outputs`` branch on CI). A notebook is
 executed again only when its key changed: its source, the doc-data version
-(:data:`msnoise.demo.data.DOC_DATA_VERSION`) and the runner settings below; or
-with ``--force`` (nightly). The executed notebooks are then copied next to the
+(:data:`msnoise.demo.data.DOC_DATA_VERSION`), the runner settings below and the
+plot theme (``msnoise/plots/theme.py``); or with ``--force`` (nightly). The executed notebooks are then copied next to the
 sources, and Sphinx renders them without executing (``MSNOISE_DOC_PREEXECUTED=1``,
 see ``conf.py``).
 
@@ -34,9 +34,14 @@ HERE = Path(__file__).resolve().parent
 NB_DIR = HERE / "notebooks"
 #: change to force a re-execution of every notebook
 RUNNER_VERSION = "1"
-#: same kernel settings as ``nbsphinx_execute_arguments`` in conf.py
+#: same kernel settings as ``nbsphinx_execute_arguments`` in conf.py: PNG
+#: figures at 110 dpi, in the MSNoise plot theme
 KERNEL_ARGS = ["--InlineBackend.figure_formats={'png'}",
-               "--InlineBackend.rc={'figure.dpi': 110}"]
+               "--InlineBackend.rc={'figure.dpi': 110}",
+               "--IPKernelApp.exec_lines=['from msnoise.plots import set_theme', "
+               "\"set_theme('msnoise')\"]"]
+#: the theme sets the look of every figure: a change re-executes every notebook
+THEME_FILE = HERE.parent / "msnoise" / "plots" / "theme.py"
 CELL_TIMEOUT = 900
 
 
@@ -62,6 +67,8 @@ def key_of(src: Path) -> str:
     h = hashlib.sha256()
     h.update(src.read_bytes())
     h.update(f"|data={_data_version()}|runner={RUNNER_VERSION}|{KERNEL_ARGS}".encode())
+    if THEME_FILE.exists():
+        h.update(THEME_FILE.read_bytes())
     return h.hexdigest()
 
 
