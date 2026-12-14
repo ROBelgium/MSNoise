@@ -54,11 +54,12 @@ html[data-theme="dark"] {
     letter-spacing: .05em; font-size: .95em; }
 .rst-content a, .rst-content a:visited { color: var(--link); }
 .rst-content a:hover, html[data-theme] .wy-nav-content a:hover { color: var(--acc-ink); }
-/* underline in the part colour (the text colour of the hue: visible on white) */
+/* links: thin underline in the link colour; the part colour only on hover */
 .rst-content p a.reference, .rst-content li a.reference, .rst-content dd a.reference {
-    text-decoration-color: var(--acc-ink); text-decoration-thickness: 2px; }
+    text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+    text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .rst-content p a.reference:hover, .rst-content li a.reference:hover, .rst-content dd a.reference:hover {
-    text-decoration-thickness: 3px; }
+    text-decoration-color: var(--acc); text-decoration-thickness: 2px; }
 /* footnote and citation back-links: underlined too (grey label text around them) */
 .rst-content aside.footnote a, .rst-content .citation a { text-decoration: underline; }
 /* page contents lists: no heavy underline, coloured bullets */
@@ -188,9 +189,11 @@ html[data-theme] .wy-side-nav-search input[type="text"] { border: 2px solid var(
     border: 2px solid var(--acc) !important; box-shadow: none !important; font-weight: 700; }
 
 /* ── part of the page, in words: first crumb (templates/breadcrumbs.html) ──── */
-.wy-breadcrumbs li.part-crumb { display: inline-block; margin-left: .35em; padding: .05em .6em;
-    border-radius: 4px; background: var(--acc); color: var(--acc-on);
-    font-size: .78em; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.wy-breadcrumbs li.part-crumb { display: inline-block; margin-left: .4em; padding: .32em .75em .2em;
+    border-radius: 5px; background: var(--acc); color: var(--acc-on); line-height: 1.1;
+    font-size: .95em; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+    vertical-align: middle; position: relative; top: .12em; }
+.wy-breadcrumbs > li { vertical-align: middle; }
 .wy-breadcrumbs li.part-crumb::before { content: none; }
 .wy-breadcrumbs li.part-crumb + li { margin-left: .2em; }
 

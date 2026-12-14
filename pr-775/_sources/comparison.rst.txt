@@ -5,6 +5,15 @@ Comparison with MSNoise 1.x
 
 The same data were run through three versions of MSNoise:
 
+.. admonition:: Run it yourself: example notebooks
+   :class: seealso
+
+   - :doc:`/notebooks/nb_case_three_components`
+   - :doc:`/notebooks/nb_case_large_earthquake`
+   - :doc:`/notebooks/nb_results_plots`
+
+   All the notebooks: :doc:`/notebooks/index`.
+
 - **1.6.5**: the version most users run today (MWCS and stretching).
 - **pre-2.0**: the 1.x code base on its way to 2.0 (branch
   ``pre-alec-version``, January 2025); it adds the wavelet method (WCT).
