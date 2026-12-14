@@ -747,7 +747,23 @@ class _ChecksDirective(_Directive):
                                 self.content_offset, node)
         return node.children
 
+# ":param a, b, c: text" (one description for several parameters, used in
+# the MSNoise docstrings) is read by Sphinx as type "a, b," for a parameter
+# "c": glue the names with zero-width spaces (Sphinx splits on any space,
+# no-break ones included) so they stay one name.
+import re as _re
+_GROUPED_PARAM = _re.compile(r"^(\s*:param )([A-Za-z_][\w]*(?:, [A-Za-z_][\w]*)+):")
+
+
+def _group_params(app, what, name, obj, options, lines):
+    for i, line in enumerate(lines):
+        m = _GROUPED_PARAM.match(line)
+        if m:
+            lines[i] = m.group(1) + m.group(2).replace(", ", ",\u200b") + line[m.end(2):]
+
+
 def setup(app):
     app.add_directive("msnoise-params", _ParamsDirective)
     app.add_directive("msnoise-flow", _FlowDirective)
     app.add_directive("msnoise-checks", _ChecksDirective)
+    app.connect("autodoc-process-docstring", _group_params, priority=400)
