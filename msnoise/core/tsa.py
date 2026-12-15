@@ -900,30 +900,83 @@ def _drop_update(rtab, recs, names, beta, cov, q, first=False):
             rtab.loc[row, "drop_hi"] = max(rtab.loc[row, "drop_hi"], est + q * se)
 
 
+def _amp_ci(W, sbar, alpha=0.05):
+    """Interval of the amplitude A from the Wald statistic *W* ~ χ'²₂(A²/σ̄²)
+    (Rice): equal-tailed inversion of the noncentral χ² in λ; lower end 0
+    when W is not significant at α/2."""
+    from scipy import optimize, stats
+
+    def lam(target):
+        f = lambda la: stats.ncx2.cdf(W, 2, la) - target if la > 0 else stats.chi2.cdf(W, 2) - target
+        hi = max(4 * W, 10.0)
+        while f(hi) > 0:
+            hi *= 2
+        return optimize.brentq(f, 0.0, hi) if f(0.0) > 0 else 0.0
+    lo = 0.0 if stats.chi2.cdf(W, 2) <= 1 - alpha / 2 else lam(1 - alpha / 2)
+    return sbar * np.sqrt(lo), sbar * np.sqrt(lam(alpha / 2))
+
+
+def _phase_arc(beta, S, z):
+    """Arc of phases φ not rejected by |u⊥(φ)ᵀβ̂| ≤ z √(u⊥ᵀ S u⊥),
+    u⊥ = (−sin φ, cos φ), that contains φ̂ (radians; Fieller-type test
+    inversion, Bingham et al. 1982). NaN, NaN when it is the whole circle."""
+    phi_hat = np.arctan2(beta[1], beta[0])
+    g = phi_hat + np.radians(np.arange(-1800, 1801) / 10.0)        # φ̂ ± 180°, 0.1°
+    u = np.stack([-np.sin(g), np.cos(g)], axis=1)
+    ok = np.abs(u @ beta) <= z * np.sqrt(np.einsum("ij,jk,ik->i", u, S, u))
+    mid = 1800
+    if ok.all():
+        return np.nan, np.nan
+    hi = mid + np.argmin(ok[mid:]) - 1 if not ok[mid:].all() else len(ok) - 1
+    lo = mid - np.argmin(ok[mid::-1]) + 1 if not ok[mid::-1].all() else 0
+    return g[lo], g[hi]
+
+
 def _harmonics_table(coef, cov, names, harmonics, t0, q):
     """Amplitude and phase of each sinusoid from its cos/sin terms.
 
     c cos ωt + d sin ωt = A cos(ω(t − t_peak)), A = √(c² + d²), phase
-    φ = atan2(d, c), t_peak = φ/ω after *t0* (mod the period). Standard
-    errors by the delta method from the (HAC) covariance of (c, d).
+    φ = atan2(d, c), t_peak = φ/ω after *t0* (mod the period). With S the
+    (HAC) covariance of (c, d): ``p`` of the zero-amplitude Wald test
+    W = (c, d) S⁻¹ (c, d)ᵀ ~ χ²₂ (the cosinor test, Bingham et al. 1982);
+    ``amp_lo``–``amp_hi`` by inverting W ~ χ'²₂(A²/σ̄²), σ̄ = det(S)^¼
+    (never below 0; the delta method fails near A = 0); the phase interval
+    by test inversion (Fieller-type), NaN when every phase is compatible
+    (amplitude not distinguishable from 0). ``phase_se_deg`` and
+    ``peak_days_se`` are half that interval / the quantile *q*.
     """
+    from scipy import stats
+    alpha = 2 * stats.norm.sf(q)
     rows = {}
     for P in harmonics:
         i, j = names.index(f"cos {P}"), names.index(f"sin {P}")
         c, d = coef["estimate"].iloc[i], coef["estimate"].iloc[j]
+        beta = np.array([c, d], float)
         A = float(np.hypot(c, d))
         S = cov[np.ix_([i, j], [i, j])]
-        g_a = np.array([c, d]) / A                     # ∂A/∂(c, d)
-        g_p = np.array([-d, c]) / A ** 2               # ∂φ/∂(c, d), radians
-        se_a = float(np.sqrt(max(g_a @ S @ g_a, 0.0)))
-        se_p = float(np.sqrt(max(g_p @ S @ g_p, 0.0)))
         Pd = pd.Timedelta(P) / pd.Timedelta("1D")
-        phi = float(np.arctan2(d, c))
-        peak = t0 + pd.Timedelta(days=(phi / (2 * np.pi) % 1.0) * Pd)
-        rows[P] = {"amplitude": A, "amp_lo": A - q * se_a, "amp_hi": A + q * se_a,
-                   "phase_deg": np.degrees(phi), "phase_se_deg": np.degrees(se_p),
-                   "peak_days_se": se_p / (2 * np.pi) * Pd, "first_peak": peak,
-                   "peak_day_of_year": peak.dayofyear if abs(Pd - 365.25) < 1 else np.nan}
+        try:
+            W = float(beta @ np.linalg.solve(S, beta))
+            sbar = float(np.linalg.det(S)) ** 0.25
+        except np.linalg.LinAlgError:
+            W, sbar = np.nan, np.nan
+        if np.isfinite(W) and sbar > 0:
+            a_lo, a_hi = _amp_ci(W, sbar, alpha)
+            p_lo, p_hi = _phase_arc(beta, S, q) if A > 0 else (np.nan, np.nan)
+        else:
+            a_lo = a_hi = p_lo = p_hi = np.nan
+        phi = float(np.arctan2(d, c)) if A > 0 else np.nan
+        half = (p_hi - p_lo) / 2 if np.isfinite(p_lo) else np.nan
+        peak = (t0 + pd.Timedelta(days=(phi / (2 * np.pi) % 1.0) * Pd)
+                if np.isfinite(phi) else pd.NaT)
+        rows[P] = {"amplitude": A, "amp_lo": a_lo, "amp_hi": a_hi,
+                   "wald_chi2": W, "p": float(stats.chi2.sf(W, 2)) if np.isfinite(W) else np.nan,
+                   "phase_deg": np.degrees(phi),
+                   "phase_lo_deg": np.degrees(p_lo), "phase_hi_deg": np.degrees(p_hi),
+                   "phase_se_deg": np.degrees(half) / q,
+                   "peak_days_se": half / q / (2 * np.pi) * Pd, "first_peak": peak,
+                   "peak_day_of_year": (peak.dayofyear if abs(Pd - 365.25) < 1
+                                        and peak is not pd.NaT else np.nan)}
     return pd.DataFrame(rows).T
 
 
