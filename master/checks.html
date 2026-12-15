@@ -234,6 +234,10 @@ at run time.</p>
 <li><p><strong>info</strong> — amp_response_prefilt upper corners (…, … Hz) reach the Nyquist frequency of the … Hz raw data: they are lowered to … and … Hz. <em>Fix:</em> Set them below … Hz.</p></li>
 </ul>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">amplitude.stats_neff</span></code></dt><dd><ul class="simple">
+<li><p><strong>warning</strong> — amp_stats_bands … with …-s windows: fewer than 5000 independent samples (2 × bandwidth × window), so even Gaussian noise is often classified NC6 (asymmetric) or NC2–NC5 instead of NC1 (27 % NC6 at 0.1–1 Hz, 600 s). <em>Fix:</em> Lengthen amp_stats_window or widen the band; read NC1 and NC2 together.</p></li>
+</ul>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">amplitude.window</span></code></dt><dd><ul class="simple">
 <li><p><strong>info</strong> — amp_stats_window = … s does not divide a day: the last … s of each day are not used. <em>Fix:</em> Use a divisor of 86400 s (600, 1800, 3600, 14400).</p></li>
 </ul>
@@ -703,7 +707,7 @@ disk space (counts the jobs: not for live checks); a dict from
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-15 07:45.
+      <span class="lastupdated">Last updated on 2026-12-15 07:57.
       </span></p>
   </div>
 

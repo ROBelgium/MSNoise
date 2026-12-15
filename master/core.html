@@ -3841,7 +3841,12 @@ if <em>period</em>); NaN samples are never maxima.</p>
 None: the highest local maximum at each time, no continuity.</p></li>
 <li><p><strong>penalty</strong> – weight of the step cost against the contrast (nats for
 positive curves: <code class="docutils literal notranslate"><span class="pre">penalty=1</span></code> trades a step of <em>max_jump</em> for a peak
-e (2.7) times more prominent).</p></li>
+e (2.7) times more prominent). Beyond <em>max_jump</em> the cost is constant
+(2 × <em>penalty</em>, so real jumps can be followed): a persistently
+stronger peak further away can capture the track (31 % of the days in
+a synthetic test with <code class="docutils literal notranslate"><span class="pre">penalty=1</span></code>, 7 % with 3, 3 % with 10; the
+<code class="docutils literal notranslate"><span class="pre">jump</span></code> column marks the switches). Raise <em>penalty</em> when a stronger
+neighbour is present.</p></li>
 </ul>
 </dd>
 </dl>
@@ -4661,7 +4666,12 @@ linearly).</p>
 <dd><p>Mean direction, mean resultant length R (0: uniform … 1: all equal),
 circular standard deviation √(−2 ln R)/k in degrees (unbounded as R → 0), κ,
 and the
-Rayleigh p (with the effective number of weights; assumes independence).</p>
+Rayleigh p (with the effective number of weights; assumes independence;
+conservative for few, very unequal weights).</p>
+<p>The mean direction is NaN when R &lt; 1e-8 (no direction: e.g. 0° and 180°).
+For axial data (<em>period</em> 180) κ is that of the doubled angles. κ is the
+maximum-likelihood value without the small-sample correction of Fisher
+(1993, eq. 4.41): biased high for n &lt; 15.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -4694,7 +4704,7 @@ Bins with fewer than <em>min_count</em> samples: NaN.</p>
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa_circular.</span></span><span class="sig-name descname"><span class="pre">circ_rolling</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">360.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_count</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">center</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><span class="pre">DataFrame</span></a></span></span><a class="headerlink" href="#msnoise.core.tsa_circular.circ_rolling" title="Link to this definition"></a></dt>
 <dd><p>Rolling weighted phasor mean of <em>s</em>: <code class="docutils literal notranslate"><span class="pre">mean</span></code> (degrees), <code class="docutils literal notranslate"><span class="pre">R</span></code>, <code class="docutils literal notranslate"><span class="pre">n</span></code>.
 <em>window</em>: a number of samples or a time span (<code class="docutils literal notranslate"><span class="pre">&quot;15D&quot;</span></code>, time windows are
-trailing as in pandas). Windows with fewer than <em>min_count</em> angles: NaN.</p>
+trailing as in pandas: <em>center</em> applies to sample windows only). Windows with fewer than <em>min_count</em> angles: NaN.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -5891,7 +5901,7 @@ first of several arguments (<code class="docutils literal notranslate"><span cla
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-15 07:45.
+      <span class="lastupdated">Last updated on 2026-12-15 07:57.
       </span></p>
   </div>
 
