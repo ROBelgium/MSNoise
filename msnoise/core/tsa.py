@@ -344,8 +344,50 @@ def _welch_anova(vals):
     return float(F), float(stats.f.sf(F, k - 1, df2))
 
 
+#: cyclic groupings and the block (cycle) holding one of each group
+_CYCLE_BLOCK = {"weekday": "W", "weekend": "W", "hour_of_week": "W",
+                "hour": "D", "halfhour": "D", "daynight": "D"}
+
+
+def _blocks(s, by, freq, agg):
+    """Aggregated *s* as a table blocks × groups (mean per cell; incomplete
+    blocks dropped, with a warning above 20 %)."""
+    s = _aggregate(as_series(s), by, freq, agg).dropna()
+    lab = groups(s.index, by).astype(str).values
+    blk = s.index.to_period(_CYCLE_BLOCK[by]).astype(str).values
+    tab = pd.DataFrame({"v": s.values, "g": lab, "b": blk}).pivot_table(
+        index="b", columns="g", values="v", aggfunc="mean")
+    full = tab.dropna()
+    if len(tab) and len(full) < 0.8 * len(tab):
+        warnings.warn(f"{by}: {len(tab) - len(full)} of {len(tab)} blocks lack a group and "
+                      "are left out", stacklevel=3)
+    if len(full) < 5:
+        raise ValueError(f"group_test: fewer than 5 complete blocks for {by}")
+    return full
+
+
 def group_test(s, by="weekday", freq="auto", agg="median"):
-    """Are the groups different? One-way ANOVA and Kruskal–Wallis, with effect sizes.
+    """Are the groups different?
+
+    **Cyclic groupings** (``weekday``, ``hour``, ``halfhour``,
+    ``hour_of_week``; and the two-group ``weekend``, ``daynight``): tests
+    blocked by the cycle (the ISO week for weekday, weekend, hour_of_week;
+    the calendar day of the index for hour, halfhour, daynight): blocks ×
+    groups of the aggregated values, complete blocks only. Three or more
+    groups: Friedman's test (Friedman 1937) with Kendall's W; two groups:
+    Wilcoxon signed-rank of the per-block difference (A − B) with its
+    Hodges–Lehmann estimate. Blocking removes the slow evolution shared by a
+    week or a day, so persistent series keep their power (the run-mean
+    tests below had none at φ ≥ 0.9: a weekend effect found 0 % of the
+    time, against 40–47 % blocked). Size ≤ 8 % in simulations up to
+    φ = 0.99 and for moving stacks (mildly liberal when the smoothing is not
+    a multiple of the block). Returns ``test``, ``n_blocks``, ``n_groups``,
+    ``p``, and ``chi2``, ``kendall_w``, ``medians`` (of the block-centred
+    values), ``levels`` (raw medians) for Friedman; ``statistic``,
+    ``median_diff``, ``hodges_lehmann`` for Wilcoxon.
+
+    **Contiguous groupings** (month, week, doy): one-way ANOVA and
+    Kruskal–Wallis, with effect sizes, on run means:
 
     *freq*: aggregate first; ``"auto"``: daily values for day-level groups
     (weekday, weekend, month, week, doy), hourly for hour-level groups;
@@ -366,6 +408,29 @@ def group_test(s, by="weekday", freq="auto", agg="median"):
     means, ``medians`` (of the run means).
     """
     from scipy import stats
+    if by in _CYCLE_BLOCK:
+        tab = _blocks(s, by, freq, agg)
+        if tab.shape[1] < 2:
+            raise ValueError("group_test: fewer than two groups")
+        if tab.shape[1] == 2:
+            a, b = tab.columns
+            if by == "weekend":
+                a, b = "weekend", "weekday"
+            elif by == "daynight":
+                a, b = "day", "night"
+            d = (tab[a] - tab[b]).values
+            w = stats.wilcoxon(d)
+            walsh = (d[:, None] + d[None, :]) / 2
+            return {"test": "wilcoxon", "a": a, "b": b, "n_blocks": len(d), "n_groups": 2,
+                    "statistic": float(w.statistic), "p": float(w.pvalue),
+                    "median_diff": float(np.median(d)),
+                    "hodges_lehmann": float(np.median(walsh[np.triu_indices(len(d))]))}
+        chi2, p = stats.friedmanchisquare(*[tab[c].values for c in tab.columns])
+        nb, k = tab.shape
+        centred = tab.sub(tab.median(axis=1), axis=0)
+        return {"test": "friedman", "n_blocks": nb, "n_groups": k, "chi2": float(chi2),
+                "p": float(p), "kendall_w": float(chi2 / (nb * (k - 1))),
+                "medians": centred.median(), "levels": tab.median()}
     s = _aggregate(as_series(s), by, freq, agg)
     rm, lab = _run_means(s, by)
     parts = {k: v.values for k, v in rm.groupby(lab, observed=True) if len(v) >= 2}
@@ -389,17 +454,33 @@ def group_test(s, by="weekday", freq="auto", agg="median"):
 
 
 def pairwise(s, by="weekday", freq="auto", agg="median") -> pd.DataFrame:
-    """Mann–Whitney U of every pair of groups, Holm-corrected (Holm 1979), on
-    the run means as :func:`group_test`."""
+    """Every pair of groups, Holm-corrected (Holm 1979): Wilcoxon signed-rank
+    of the block-paired values for cyclic groupings (blocks as in
+    :func:`group_test`; ``U`` holds the signed-rank statistic), Mann–Whitney U
+    on the run means for contiguous ones. With few run means per group
+    (months of a few years) Holm cannot reach significance: warning."""
     from scipy import stats
-    s = _aggregate(as_series(s), by, freq, agg)
-    rm, lab = _run_means(s, by)
-    parts = {k: v.values for k, v in rm.groupby(lab, observed=True) if len(v) >= 2}
     rows = []
-    for a, b in combinations(parts, 2):
-        u, p = stats.mannwhitneyu(parts[a], parts[b], alternative="two-sided")
-        rows.append({"a": a, "b": b, "median_a": np.median(parts[a]),
-                     "median_b": np.median(parts[b]), "U": u, "p": p})
+    if by in _CYCLE_BLOCK:
+        tab = _blocks(s, by, freq, agg)
+        for a, b in combinations(tab.columns, 2):
+            w = stats.wilcoxon(tab[a].values - tab[b].values)
+            rows.append({"a": a, "b": b, "median_a": float(tab[a].median()),
+                         "median_b": float(tab[b].median()), "U": float(w.statistic),
+                         "p": float(w.pvalue)})
+    else:
+        s = _aggregate(as_series(s), by, freq, agg)
+        rm, lab = _run_means(s, by)
+        parts = {k: v.values for k, v in rm.groupby(lab, observed=True) if len(v) >= 2}
+        m = len(parts) * (len(parts) - 1) // 2
+        n_min = min((len(v) for v in parts.values()), default=0)
+        if parts and m and 2 / max(_comb2(n_min), 1) * m > 0.05:
+            warnings.warn(f"pairwise: {n_min} run means per group cannot reach p_holm < 0.05 "
+                          f"over {m} pairs", stacklevel=2)
+        for a, b in combinations(parts, 2):
+            u, p = stats.mannwhitneyu(parts[a], parts[b], alternative="two-sided")
+            rows.append({"a": a, "b": b, "median_a": np.median(parts[a]),
+                         "median_b": np.median(parts[b]), "U": u, "p": p})
     df = pd.DataFrame(rows)
     if df.empty:
         return df
@@ -412,6 +493,13 @@ def pairwise(s, by="weekday", freq="auto", agg="median") -> pd.DataFrame:
         adj[i] = min(1.0, run)
     df["p_holm"] = adj
     return df
+
+
+def _comb2(n):
+    """Number of arrangements of two groups of *n* (smallest two-sided
+    Mann–Whitney p is 2 / C(2n, n))."""
+    from math import comb
+    return comb(2 * n, n)
 
 
 def cliffs_delta(a, b) -> float:
