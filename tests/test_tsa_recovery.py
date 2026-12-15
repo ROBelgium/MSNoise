@@ -110,7 +110,8 @@ def test_drop_identified():
 
 def test_tau_bounds_and_unidentified():
     s = _series()
-    r = robust_trend(s, steps=[EV], recoveries=[(EV, "exp")], tau_bounds=("10D", 1000))
+    with pytest.warns(UserWarning, match="below 30 samples"):
+        r = robust_trend(s, steps=[EV], recoveries=[(EV, "exp")], tau_bounds=("10D", 1000))
     rec = r["recoveries"].iloc[0]
     assert rec["identified"] and 10 <= rec["tau"] <= 1000
     sens = r["tau_sensitivity"]
@@ -123,7 +124,10 @@ def test_tau_bounds_and_unidentified():
         r = robust_trend(flat, steps=[EV], recoveries=[(EV, "exp")])
     c = r["coef"]
     assert not r["recoveries"]["identified"].iloc[0]
-    assert np.allclose(c["ci_lo_tau"], c["ci_lo"])               # conditional, no union
+    # union over the open τ set (was: conditional on τ, coverage 63–86 %)
+    assert (c["ci_lo_tau"] <= c["ci_lo"] + 1e-12).all() and (c["ci_hi_tau"] >= c["ci_hi"] - 1e-12).all()
+    assert r["ci95"] == tuple(c.loc["slope_per_day", ["ci_lo_tau", "ci_hi_tau"]])
+    assert np.isnan(r["se"]) and r["se_cond"] > 0 and r["p"] == c.loc["slope_per_day", "p_tau"]
 
 
 def test_harmonics_amplitude_and_peak():
@@ -136,3 +140,51 @@ def test_harmonics_amplitude_and_peak():
     assert h["amp_lo"] < 0.1 < h["amp_hi"]
     assert abs(h["peak_day_of_year"] - peak_doy) <= 4
     assert h["peak_days_se"] < 5
+
+
+def test_harmonics_wald_and_intervals():
+    """Zero-amplitude Wald test and noncentral-χ² amplitude interval: the
+    delta method gave amp_lo > 0 in 14 % of seasonless series."""
+    import warnings as _w
+    rng = np.random.default_rng(40)
+    t = pd.date_range("2020-01-01", periods=3 * 365, freq="1D")
+    tt = np.arange(len(t))
+    se = 0.1 * np.sqrt(2 / len(t))
+    rej = cov = 0
+    with _w.catch_warnings():
+        _w.simplefilter("ignore")
+        for _ in range(80):
+            h = robust_trend(pd.Series(0.1 * rng.standard_normal(len(t)), index=t))[
+                "harmonics"].iloc[0]
+            rej += h["p"] < 0.05
+            cov += h["amp_lo"] <= 0 <= h["amp_hi"]
+            assert h["amp_lo"] >= 0
+        y = 0.1 * rng.standard_normal(len(t)) + 10 * se * np.cos(2 * np.pi * tt / 365.25 - 0.7)
+        r = robust_trend(pd.Series(y, index=t))
+    assert rej <= 9 and cov >= 72
+    h = r["harmonics"].iloc[0]
+    assert h["p"] < 1e-10 and h["amp_lo"] < 10 * se < h["amp_hi"]
+    assert h["phase_lo_deg"] < np.degrees(0.7) < h["phase_hi_deg"]
+    # high SNR: close to the delta method (half width ≈ q · se)
+    assert (h["amp_hi"] - h["amp_lo"]) / 2 == pytest.approx(1.96 * se, rel=0.15)
+
+
+def test_recovery_presence_test():
+    """p_present (sup-score, Davies bound): the amplitude p with τ searched
+    called a recovery in 31 % of series without one."""
+    rng = np.random.default_rng(41)
+    t = pd.date_range("2012-01-01", periods=3 * 365, freq="1D")
+    td = np.arange(len(t))
+    ev = t[273]
+    fp = 0
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        for _ in range(12):
+            y = 0.1 * rng.standard_normal(len(t)) - 0.3 * (td >= 273)
+            r = robust_trend(pd.Series(y, index=t), steps=[ev], recoveries=[(ev, "exp")])
+            fp += r["recoveries"]["p_present"].iloc[0] < 0.05
+        y = (0.1 * rng.standard_normal(len(t)) - 0.3 * (td >= 273)
+             - 0.3 * np.exp(-(td - 273) / 100) * (td >= 273))
+        r = robust_trend(pd.Series(y, index=t), steps=[ev], recoveries=[(ev, "exp")])
+    assert fp <= 2
+    assert r["recoveries"]["p_present"].iloc[0] < 1e-3

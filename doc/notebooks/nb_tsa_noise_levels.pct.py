@@ -107,7 +107,7 @@ r"""
 ### Breaks, trend, decomposition, periodicities
 
 - Optimal breaks of the daily medians (weekly cycle removed, penalty from the
-  day-to-day scatter and correlation) find the lockdown on 16 March; any other
+  long-run variance of the noise) find the lockdown on 16 March; any other
   break is a candidate to check (the 12.42-h tide aliased by daily medians
   gives a slow 14.8-day oscillation).
 - The Theil–Sen "trend" is negative, but it is the step: a trend test on a
