@@ -107,6 +107,69 @@ def test_config_rule():
     assert "spectro.qmax" in codes
     lay["spectro"].spectro_qmax = 5.0
     codes = [i.code for i in _rule_spectro(p, ["spectro_1"], None)]
-    assert codes == ["spectro.amplitudes"]                 # defaults: whitening A, PCC AC
+    assert codes == ["spectro.dof", "spectro.qmin", "spectro.amplitudes"]   # N ≈ 18 < 20
+    lay["spectro"].spectro_qmin, lay["spectro"].spectro_qmax = 2.0, 15.0
     lay["cc"] = SimpleNamespace(maxlag=60.0, whitening="N", cc_type_single_station_AC="CC")
     assert _rule_spectro(p, ["spectro_1"], None) == []
+    lay["spectro"].spectro_freqmin, lay["spectro"].spectro_freqmax = 0.5, 4.0   # = filter
+    assert [i.code for i in _rule_spectro(p, ["spectro_1"], None)] == ["spectro.band_edge"]
+    lay["spectro"].spectro_freqmin, lay["spectro"].spectro_freqmax = 0.0, 0.0   # auto: inset
+    assert _rule_spectro(p, ["spectro_1"], None) == []
+
+
+def _scatter_ac(h, kind, par, seed, flt=(0.7, 3.0), fs=20.0, ng=2 ** 14, maxlag=60.0):
+    """Autocorrelation (noise-free expectation) of a point-scatterer medium with
+    velocity change *h*, a log-normal source changed by *kind*/*par*, band-passed."""
+    from scipy.signal import butter, sosfreqz
+    r = np.random.default_rng(seed)
+    tau = np.r_[0.0, np.sort(r.uniform(0.2, 90.0, 1500))] / (1 + h)
+    amp = np.r_[1.0, r.standard_normal(1500) * np.exp(-tau[1:] * (1 + h) / 24) * 0.16]
+    f = np.fft.rfftfreq(ng, 1 / fs)
+    G = np.exp(-2j * np.pi * f[None, :] * tau[:, None]).T @ amp
+    fc = 2.5 * (1 + par if kind == "shift" else 1)
+    src = np.exp(-np.log(np.maximum(f, 1e-6) / fc) ** 2 / (2 * 0.55 ** 2))
+    if kind == "tilt":
+        src = src * (np.maximum(f, 1e-6) / 2.5) ** par
+    _, hb = sosfreqz(butter(4, flt, "band", fs=fs, output="sos"), worN=f, fs=fs)
+    ac = np.fft.fftshift(np.fft.irfft((src * np.abs(G) * np.abs(hb)) ** 2, n=ng))
+    t = (np.arange(ng) - ng // 2) / fs
+    k = np.abs(t) <= maxlag
+    return S.amp_spectrum(ac[k], fs, taxis=t[k])
+
+
+@pytest.mark.parametrize("kind, par", [("base", 0.0), ("tilt", 1.0), ("tilt", -1.0)])
+def test_band_at_filter_corners_source_change(kind, par):
+    """Paper eqs 12–13: valid even with the band at the filter corners and a
+    changed source. The former normalisation (ã/√(ā ā_ref) against
+    ã_ref/ā_ref) gave NaN (tilt +1, seed 3) or 0.25–1.61 × the truth (tilt −1)
+    on these media. Per pair, q 1–5 s leaves ±35 % scatter under a source
+    change (a limit of the method; q 2–15 s: ±5 %)."""
+    out = []
+    for seed in range(4):
+        f, ref = _scatter_ac(0.0, "base", 0.0, seed)
+        for h in (0.004, -0.003):
+            _, cur = _scatter_ac(h, kind, par, seed)
+            d, c, e = S.spectro_measure(cur[None], ref, f, (0.7, 3.0), (1.0, 5.0))
+            out.append((d[0] - 1) / h)
+    out = np.array(out)
+    assert np.isfinite(out).all()
+    if kind == "base":
+        assert np.all(np.abs(out - 1) < 0.03)
+    else:
+        assert np.all(np.abs(out - 1) < 0.36) and abs(out.mean() - 1) < 0.05
+
+
+def test_fluctuations_eqs_12_13():
+    df = F[1] - F[0]
+    sa, sr = _source(F, 0.6), _source(F)
+    p = _path(F) - 1
+    phi, phi_r, w = S.fluctuations(sa * (1 + p), sr * (1 + p), df, QB)
+    k = (F > 0.8) & (F < 2.5)
+    ratio = w[0, k] / np.sqrt(sa * sr)[k]                    # w ∝ √(ā ā_ref), same for both
+    assert np.all(np.abs(ratio / np.median(ratio) - 1) < 0.12)
+    assert np.corrcoef(phi[0, k], p[k])[0, 1] > 0.95 and np.corrcoef(phi_r[k], p[k])[0, 1] > 0.95
+
+
+def test_default_band_inset():
+    assert S.default_band((0.0, 0.0), (1.0, 6.0)) == (1.2, 5.0)
+    assert S.default_band((0.9, 0.0), (1.0, 6.0)) == (0.9, 5.0)
