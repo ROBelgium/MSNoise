@@ -110,7 +110,8 @@ def test_drop_identified():
 
 def test_tau_bounds_and_unidentified():
     s = _series()
-    r = robust_trend(s, steps=[EV], recoveries=[(EV, "exp")], tau_bounds=("10D", 1000))
+    with pytest.warns(UserWarning, match="below 30 samples"):
+        r = robust_trend(s, steps=[EV], recoveries=[(EV, "exp")], tau_bounds=("10D", 1000))
     rec = r["recoveries"].iloc[0]
     assert rec["identified"] and 10 <= rec["tau"] <= 1000
     sens = r["tau_sensitivity"]
@@ -123,7 +124,10 @@ def test_tau_bounds_and_unidentified():
         r = robust_trend(flat, steps=[EV], recoveries=[(EV, "exp")])
     c = r["coef"]
     assert not r["recoveries"]["identified"].iloc[0]
-    assert np.allclose(c["ci_lo_tau"], c["ci_lo"])               # conditional, no union
+    # union over the open τ set (was: conditional on τ, coverage 63–86 %)
+    assert (c["ci_lo_tau"] <= c["ci_lo"] + 1e-12).all() and (c["ci_hi_tau"] >= c["ci_hi"] - 1e-12).all()
+    assert r["ci95"] == tuple(c.loc["slope_per_day", ["ci_lo_tau", "ci_hi_tau"]])
+    assert np.isnan(r["se"]) and r["se_cond"] > 0 and r["p"] == c.loc["slope_per_day", "p_tau"]
 
 
 def test_harmonics_amplitude_and_peak():
@@ -163,3 +167,24 @@ def test_harmonics_wald_and_intervals():
     assert h["phase_lo_deg"] < np.degrees(0.7) < h["phase_hi_deg"]
     # high SNR: close to the delta method (half width ≈ q · se)
     assert (h["amp_hi"] - h["amp_lo"]) / 2 == pytest.approx(1.96 * se, rel=0.15)
+
+
+def test_recovery_presence_test():
+    """p_present (sup-score, Davies bound): the amplitude p with τ searched
+    called a recovery in 31 % of series without one."""
+    rng = np.random.default_rng(41)
+    t = pd.date_range("2012-01-01", periods=3 * 365, freq="1D")
+    td = np.arange(len(t))
+    ev = t[273]
+    fp = 0
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        for _ in range(12):
+            y = 0.1 * rng.standard_normal(len(t)) - 0.3 * (td >= 273)
+            r = robust_trend(pd.Series(y, index=t), steps=[ev], recoveries=[(ev, "exp")])
+            fp += r["recoveries"]["p_present"].iloc[0] < 0.05
+        y = (0.1 * rng.standard_normal(len(t)) - 0.3 * (td >= 273)
+             - 0.3 * np.exp(-(td - 273) / 100) * (td >= 273))
+        r = robust_trend(pd.Series(y, index=t), steps=[ev], recoveries=[(ev, "exp")])
+    assert fp <= 2
+    assert r["recoveries"]["p_present"].iloc[0] < 1e-3
