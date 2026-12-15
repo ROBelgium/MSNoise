@@ -183,6 +183,7 @@ for p in p30["pair"].values:
                  "trend (%/yr)": round(fit["slope_per_day"] * 365.25, 3),
                  "trend 95 %": f"{lo:.3f} to {hi:.3f}",
                  "annual amplitude (%)": round(float(np.hypot(c, d)), 3),
+                 "annual p": float(f"{fit['harmonics'].loc['365.25D', 'p']:.2g}"),
                  "peak (day of record year)": int(peak)})
 pd.DataFrame(rows).sort_values("distance (km)")
 
