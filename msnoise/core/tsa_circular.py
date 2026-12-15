@@ -852,7 +852,12 @@ def circ_periodogram(s, period=360.0, weights=None, **kw) -> pd.Series:
     u = _units(s.values, period)
     c = pd.Series(u.real, index=s.index)
     sn = pd.Series(u.imag, index=s.index)
-    vc, vs = c.var(), sn.var()
+    # variances of the series periodogram() analyses (binned like it, if fine)
+    binw = min(pd.Timedelta("1h"), pd.Timedelta(kw.get("min_period", "2h")) / 2)
+    if len(s) > 1 and s.index.to_series().diff().median() < binw:
+        vc, vs = c.resample(binw).mean().var(), sn.resample(binw).mean().var()
+    else:
+        vc, vs = c.var(), sn.var()
     pc = periodogram(c, **kw) if vc > 0 else None
     ps = periodogram(sn, **kw) if vs > 0 else None
     if pc is None and ps is None:
