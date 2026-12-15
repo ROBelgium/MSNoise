@@ -190,3 +190,13 @@ def test_compare_periods_coverage_persistent():
         c = tsa.circ_compare_periods(s, (t[0], t[69]), (t[70], t[139]), n_boot=300)
         cov += c["ci95"][0] <= 0 <= c["ci95"][1]
     assert cov >= 33                                           # nominal 38 of 40
+
+
+def test_circ_stats_no_direction_and_weighted_counts():
+    st = tsa.circ_stats([0.0, 180.0])
+    assert np.isnan(st["mean"]) and st["R"] < 1e-8
+    t = pd.date_range("2020-01-01", periods=3, freq="1h")
+    s = pd.Series([10.0, 20.0, 30.0], index=t)
+    w = pd.Series([1.0, np.nan, 1.0], index=t)
+    r = tsa.circ_resample(s, "1D", weights=w)
+    assert r["n"].iloc[0] == 2 and r["R"].iloc[0] <= 1

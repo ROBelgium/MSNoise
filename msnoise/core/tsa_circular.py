@@ -138,7 +138,13 @@ def circ_stats(theta, period=360.0, weights=None) -> dict:
     """Mean direction, mean resultant length R (0: uniform … 1: all equal),
     circular standard deviation √(−2 ln R)/k in degrees (unbounded as R → 0), κ,
     and the
-    Rayleigh p (with the effective number of weights; assumes independence).
+    Rayleigh p (with the effective number of weights; assumes independence;
+    conservative for few, very unequal weights).
+
+    The mean direction is NaN when R < 1e-8 (no direction: e.g. 0° and 180°).
+    For axial data (*period* 180) κ is that of the doubled angles. κ is the
+    maximum-likelihood value without the small-sample correction of Fisher
+    (1993, eq. 4.41): biased high for n < 15.
     """
     th = np.asarray(theta, float)
     w = np.ones_like(th) if weights is None else np.asarray(weights, float)
@@ -154,9 +160,9 @@ def circ_stats(theta, period=360.0, weights=None) -> dict:
     R = float(abs(z))
     n_eff = float(w.sum() ** 2 / (w ** 2).sum())
     R = 1.0 if R > 1 - 1e-12 else R                    # rounding of identical angles
-    std = float(np.rad2deg(np.sqrt(max(-2 * np.log(R), 0.0))) / _k(period)) \
+    std = abs(float(np.rad2deg(np.sqrt(max(-2 * np.log(R), 0.0))) / _k(period))) \
         if R > 0 else np.inf
-    return {"mean": angle(z, period), "R": R, "std": std, "kappa": _a1inv(R), "n": n,
+    return {"mean": angle(z, period) if R >= 1e-8 else np.nan, "R": R, "std": std, "kappa": _a1inv(R), "n": n,
             "n_eff": n_eff, "p_rayleigh": rayleigh(n_eff, R)}
 
 
@@ -173,10 +179,11 @@ def circ_resample(s, freq="1D", period=360.0, weights=None, min_count=1) -> pd.D
     zs = z.resample(freq).sum(min_count=1)
     ws = w.resample(freq).sum(min_count=1)
     w2 = (w ** 2).resample(freq).sum(min_count=1)
-    n = s.resample(freq).count()
+    n = w.resample(freq).count()                       # angles with a weight
     with np.errstate(invalid="ignore", divide="ignore"):
         out = pd.DataFrame({"mean": angle(zs.values, period),
-                            "R": np.abs(zs.values) / ws.values, "n": n.values, "w": ws.values,
+                            "R": np.minimum(np.abs(zs.values) / ws.values, 1.0), "n": n.values,
+                            "w": ws.values,
                             "n_eff": ws.values ** 2 / w2.values}, index=zs.index)
     out.loc[(out["n"] < min_count) | ~(out["w"] > 0), ["mean", "R"]] = np.nan
     return out
@@ -185,7 +192,7 @@ def circ_resample(s, freq="1D", period=360.0, weights=None, min_count=1) -> pd.D
 def circ_rolling(s, window, period=360.0, weights=None, min_count=1, center=True) -> pd.DataFrame:
     """Rolling weighted phasor mean of *s*: ``mean`` (degrees), ``R``, ``n``.
     *window*: a number of samples or a time span (``"15D"``, time windows are
-    trailing as in pandas). Windows with fewer than *min_count* angles: NaN."""
+    trailing as in pandas: *center* applies to sample windows only). Windows with fewer than *min_count* angles: NaN."""
     s = _ser(s)
     w = _weights(s, weights)
     z = w.values * _units(s.values, period)
@@ -194,11 +201,12 @@ def circ_rolling(s, window, period=360.0, weights=None, min_count=1, center=True
     kw = dict(min_periods=1)
     if not isinstance(window, str):
         kw["center"] = center
-    n = s.rolling(window, **kw).count()
+    n = w.rolling(window, **kw).count()                # angles with a weight
     zs = re.rolling(window, **kw).sum() + 1j * im.rolling(window, **kw).sum()
     ws = w.rolling(window, **kw).sum()
     with np.errstate(invalid="ignore", divide="ignore"):
-        out = pd.DataFrame({"mean": angle(zs.values, period), "R": np.abs(zs.values) / ws.values,
+        out = pd.DataFrame({"mean": angle(zs.values, period),
+                            "R": np.minimum(np.abs(zs.values) / ws.values, 1.0),
                             "n": n.values}, index=s.index)
     out.loc[(out["n"] < min_count) | ~(ws.values > 0), ["mean", "R"]] = np.nan
     return out
