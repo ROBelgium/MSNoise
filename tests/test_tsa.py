@@ -407,3 +407,59 @@ def test_welch_anova_and_runs_split_at_gaps():
     s = s[(s.index < "2019-02-01") | (s.index >= "2020-01-01")]   # Feb–Dec 2019 missing
     rm, lab = tsa._run_means(s, "month", warn=False)
     assert len(rm) == 2 and list(lab) == [1, 1]                    # two Januaries
+
+
+def _ma(n, k, rng):
+    """k-sample moving average of white noise (a moving stack)."""
+    return np.convolve(rng.standard_normal(n + k), np.ones(k) / k, "valid")[:n]
+
+
+def test_lrv_prewhitened_ar1():
+    rng = np.random.default_rng(30)
+    x = _ar1(40_000, 0.5, rng)              # unit variance: LRV = (1 − φ²)/(1 − φ)² = 3
+    lrv, rho = tsa._lrv_prewhitened(x)
+    assert lrv == pytest.approx(3.0, rel=0.1) and rho == pytest.approx(0.5, abs=0.03)
+
+
+def test_ma_length_detector():
+    rng = np.random.default_rng(31)
+    assert tsa._ma_length(_ma(730, 30, rng)) in (29, 30, 31)
+    assert tsa._ma_length(_ar1(730, 0.9, rng)) is None
+
+
+def test_change_points_moving_stack_and_persistent():
+    """A 30-day moving stack gave breaks in every 2-year noise series with the
+    former AR(1) penalty (φ capped at 0.8); the long-run-variance penalty
+    keeps them rare and still finds a 3σ step."""
+    import warnings as _w
+    rng = np.random.default_rng(32)
+    t = pd.date_range("2020-01-06", periods=730, freq="1D")
+    with _w.catch_warnings():
+        _w.simplefilter("ignore")
+        fb = sum(len(tsa.change_points(pd.Series(_ma(730, 30, rng), index=t))) > 1
+                 for _ in range(20))
+        fb += sum(len(tsa.change_points(pd.Series(_ar1(730, 0.9, rng), index=t))) > 1
+                  for _ in range(20))
+        hits = 0
+        for _ in range(10):
+            x = _ar1(730, 0.95, rng)
+            x = x + 3 * x.std() * (np.arange(730) >= 365)
+            seg = tsa.change_points(pd.Series(x, index=t))
+            hits += any(abs((st - t[365]).days) <= 30 for st in seg["start"].iloc[1:])
+    assert fb <= 3 and hits >= 8
+    with pytest.warns(UserWarning, match="moving stack"):
+        seg = tsa.change_points(pd.Series(_ma(730, 30, rng), index=t))
+    assert seg.attrs["ma_length"] in (29, 30, 31) and seg.attrs["iterations"] >= 1
+
+
+@pytest.mark.slow
+def test_change_points_null_rate_slow():
+    import warnings as _w
+    rng = np.random.default_rng(33)
+    t = pd.date_range("2020-01-06", periods=730, freq="1D")
+    with _w.catch_warnings():
+        _w.simplefilter("ignore")
+        for gen, lim in ((lambda: _ar1(730, 0.95, rng), 0.12), (lambda: _ma(730, 30, rng), 0.05),
+                         (lambda: rng.standard_normal(730), 0.03)):
+            fb = sum(len(tsa.change_points(pd.Series(gen(), index=t))) > 1 for _ in range(150))
+            assert fb / 150 <= lim

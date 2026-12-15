@@ -176,11 +176,12 @@ Breaks and trends
 
 :func:`~msnoise.core.tsa.change_points` finds changes of the mean level of
 the daily medians: the PELT objective :footcite:p:`Killick2012`, solved
-exactly, with a penalty set from the day-to-day scatter (ruptures :footcite:p:`Truong2020` if you prefer and have
-it). The weekly cycle is removed first, or every weekend would be a break,
-and the penalty grows with the day-to-day correlation of the noise, estimated
-from the day-to-day differences, which a step barely changes (correlated days
-otherwise look like many small breaks; very persistent series still give some). Breaks also follow
+exactly (ruptures :footcite:p:`Truong2020` if you prefer and have
+it). The weekly cycle is removed first, or every weekend would be a break.
+The penalty is set from the long-run variance of the noise about the
+segment means (iterated from a liberal first segmentation), so that
+correlated days and moving stacks do not look like many small breaks;
+one year of very persistent data (φ ≥ 0.95) still gives some (warning). Breaks also follow
 slow cycles: daily medians of a series with a 12.42-h tide oscillate with a
 14.8-day period (the tide aliased by the daily sampling). Use breaks as
 candidates, then look.
@@ -350,21 +351,21 @@ or the share of 95 % intervals containing the truth (nominal 95 %).
        (true τ 600 d, not identified), 100 / 98 / 100 % (no recovery), 100 % (τ 100 d);
        ``p_present`` false 1 / 3 / 4 % (φ 0 / 0.5 / 0.8), power 99–100 % (τ 100–300 d)
      - 100 runs (Dec 2026)
-   * - ``change_points`` (≥ 1 false break)
-     - 3.8 / 8.0 / 11.8 %
-     - 1 year daily, 400 runs
-   * - ``circ_group_test`` month / week / doy
-     - false 4.7 / 7.3 / 5.3 %; 4.7 / 6.7 / 6.0 %; 3.3 / 9.3 / 16.7 %
-     - 3 years daily, spread 30°, 150 runs
-   * - ``circ_compare_periods`` interval / Watson–Williams
-     - covers 99 / 98.5 / 94.5 %; false 1.0 / 1.5 / 3.5 %
-     - 70 + 70 days, spread 30°, 200 runs
+   * - ``change_points`` (≥ 1 false break), φ = 0 / 0.9 / 0.95; 10- and 30-day moving stacks
+     - 2 years: 0 / 3 / 6 %; 0 / 0 %. 1 year: 0 / 5 / 20 %; 0 / 19 %. A 3σ step found within ±30 d: 88–100 %
+     - daily, 100 runs (Dec 2026)
+   * - ``circ_group_test`` (block permutation) weekday / month, uniform directions
+     - false 5 / 2 %; power 96 % (weekend +30°, κ = 1)
+     - 3 years daily, 100 runs (Dec 2026)
+   * - ``circ_compare_periods`` p, uniform or dispersed (κ 0.7)
+     - false ≤ 10 % of 60 (NaN when a period has no direction)
+     - 70 + 70 days (Dec 2026)
    * - ``circ_trend`` interval
      - covers 100 / 97 / 96 %
      - 400 days, spread 30°, no rotation, 100 runs
-   * - ``circ_change_points`` (≥ 1 false break)
-     - 2.2 / 9.0 / 14.8 %
-     - 1 year daily, spread 30°, 400 runs
+   * - ``circ_change_points`` (≥ 1 false break), spread 30° φ 0.5 / 0.9, spread 90° φ 0.9
+     - 1 / 2 / 0 %; a 30° step (φ 0.5) found within ±30 d: 96 % (φ 0.9: 17 %)
+     - 2 years daily, 100 runs (Dec 2026)
 
 The Monte Carlo uncertainty of a rate near 5 % is about ± 1 % (500 runs) to
 ± 2 % (100–200 runs). Days of the year are liberal for persistent series:
@@ -455,10 +456,12 @@ plots in :mod:`msnoise.plots.tsa_circular`) work on unit vectors
   :func:`~msnoise.core.tsa.circ_stats` adds the Rayleigh test (is there a
   preferred direction?) :footcite:p:`Zar2010`.
 - **Tests.** :func:`~msnoise.core.tsa.circ_group_test` (Watson–Williams
-  :footcite:p:`WatsonWilliams1956`, for concentrated samples: R ≳ 0.45; on
-  one mean direction per run of consecutive samples in the same group),
+  :footcite:p:`WatsonWilliams1956` on one mean direction per run of
+  consecutive samples in the same group; p is NaN when the runs are too
+  dispersed, κ < 2: the test is not valid there),
   :func:`~msnoise.core.tsa.circ_compare_periods` (change of the mean
-  direction, block-bootstrap interval).
+  direction, block-bootstrap interval; NaN when a period has no preferred
+  direction).
 - **Rotation and breaks.** :func:`~msnoise.core.tsa.circ_trend` fits a steady
   rotation (degrees per day, through any number of turns);
   :func:`~msnoise.core.tsa.circ_change_points` finds changes of the mean

@@ -77,7 +77,8 @@ tc.circ_clockplot(az, 180, rect, TZ)
 plt.show()
 loc, w = tsa.local_index(az, TZ), tsa.local_index(rect, TZ)
 g = tsa.circ_group_test(loc, "daynight", 180, w)
-print(f"day vs night: Watson–Williams p = {g['p']:.1e}")
+print(f"day vs night: permutation p = {g['p']:.1e} ({g['statistic']}, labels "
+      f"permuted within days; the smallest p of {g['n_perm']} permutations)")
 g["groups"].round(2)
 
 # %% [markdown]
@@ -106,12 +107,13 @@ plt.show()
 # %% [markdown]
 r"""
 Breaks also follow the seasonal swing (as for levels: breaks are candidates).
-The seasonal effect by month, corrected for persistence:
+The seasonal effect by month (labels permuted within years; with 3 runs per
+month the test also reacts to a change of spread alone):
 """
 
 # %%
 gm = tsa.circ_group_test(night, "month", 180, wn)
-print(f"month: p = {gm['p']:.1e} ({gm['n']} runs, one per month and year)")
+print(f"month: p = {gm['p']:.2g} ({gm['statistic']}, {gm['n']} runs, one per month and year)")
 gm["groups"].round(2)
 
 # %% [markdown]

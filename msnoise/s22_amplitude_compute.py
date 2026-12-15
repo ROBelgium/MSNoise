@@ -174,7 +174,9 @@ def _day_datasets(segments, day, bands_env, bands_st, prm, units, seed_id):
             out_env.attrs["integrated"] = int(bool(prm.get("amp_envelope_integrate", False)))
     if bands_st:
         st, cls = amp.distribution_day(segments, d0, bands_st, window=float(prm.amp_stats_window),
-                                       order=int(prm.amp_filter_order), units=units)
+                                       order=int(prm.amp_filter_order), units=units,
+                                       amplitudes=tuple(prm.get("amp_nc_amplitudes",
+                                                                amp.NC_AMPLITUDES)))
         if (cls >= 0).any():
             w = float(prm.amp_stats_window)
             times = t_day + (np.arange(cls.shape[1]) * w * 1e9).astype("timedelta64[ns]")

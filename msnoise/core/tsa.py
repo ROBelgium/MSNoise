@@ -598,6 +598,37 @@ def _andrews_lags(rho, T):
     return int(np.floor(1.1447 * (a1 * T) ** (1 / 3)))
 
 
+def _lrv_prewhitened(v, cap=0.97):
+    """Long-run variance of a regular series *v*: Bartlett kernel with the
+    Andrews (1991) bandwidth after AR(1) prewhitening (Andrews & Monahan 1992),
+    as the scores of :func:`robust_trend`. Returns ``(lrv, rho)``, *rho* the
+    prewhitening lag-1 autocorrelation (clipped to [0, *cap*])."""
+    v = np.asarray(v, float)
+    v = v[np.isfinite(v)]
+    rho = min(max(_r1(v), 0.0), cap)
+    e = v[1:] - rho * v[:-1]
+    rho_e = min(max(_r1(e), 0.0), cap)
+    lags = min(_andrews_lags(rho_e, len(e)), len(e) - 1)
+    ec = (e - e.mean())[:, None]
+    return float(_bartlett_lrv(ec, lags)[0, 0] / len(e) / (1 - rho) ** 2), rho
+
+
+def _ma_length(y, max_lag=90, thr=-0.3):
+    """Length k of a moving average (moving stack) in *y*: the lag 2…*max_lag*
+    of the most negative autocorrelation of the differences, if ≤ *thr*
+    (a k-sample moving sum differenced is x_t − x_{t−k}); else None."""
+    d = np.diff(np.asarray(y, float))
+    d = d - d.mean()
+    if len(d) < 3 * max_lag or not d.std() > 0:
+        max_lag = min(max_lag, len(d) // 3)
+    if max_lag < 2:
+        return None
+    den = d @ d
+    ac = np.array([d[k:] @ d[:-k] / den for k in range(2, max_lag + 1)])
+    k = int(np.argmin(ac))
+    return k + 2 if ac[k] <= thr else None
+
+
 def _grid_r1(v, has):
     """Lag-1 autocorrelation of a grid series *v* over the pairs of cells that
     both hold data (*has*)."""
@@ -1244,13 +1275,23 @@ def change_points(s, freq="1D", log=False, penalty="bic", min_size=7, method="pe
     ``method="pelt"``: the optimal partition with an L2 cost and a penalty per
     break (the PELT objective, Killick et al. 2012; solved exactly, NumPy only);
     ``method="ruptures"``: :class:`ruptures.Pelt` (Truong et al. 2020) if
-    installed. *penalty*: ``"bic"`` = 2 σ² f ln n, with σ² and the lag-1
-    autocorrelation φ of an AR(1) noise estimated robustly from the first
-    differences (a step moves only one of them) and f = (1 + φ)/(1 − φ)
-    (correlated days otherwise make spurious breaks; φ capped at 0.8, as a decay
-    after an event also looks persistent); or a number. Series more persistent
-    than φ = 0.8 still give spurious breaks. Breaks remain candidates: check
-    them.
+    installed. *penalty*: ``"bic"``, or a number. ``"bic"`` scales the
+    penalty by the long-run variance of the noise, so that persistent series
+    and moving stacks (MSNoise dv/v) do not make spurious breaks: a first,
+    deliberately liberal segmentation (AR(1) from the first differences, φ ≤
+    0.8: penalty 2 σ² (1 + φ)/(1 − φ) ln n), then up to five passes with
+    penalty 2.5 L ln n, L the long-run variance of the residuals about the
+    segment means (Bartlett kernel after AR(1) prewhitening, as in
+    :func:`robust_trend`), until the breaks no longer change.
+
+    Measured on two-year daily noise-only series (300 runs): a false break in
+    0.3 % (white), 1 % (AR(1) φ 0.9), 7 % (φ 0.95), 1.3 % (30-day moving
+    stack) of the series; a 3σ step is found within ±30 days in 93–100 %.
+    Limits: one year of φ ≥ 0.95 or of a 30-day moving stack gives 14–20 %
+    false-break series (warning when fewer than 15 independent values);
+    near a random walk (φ ≥ 0.97) breaks are unreliable (warning). A moving
+    stack is detected and reported (break dates uncertain by its length).
+    Breaks remain candidates: check them.
     *min_size*: shortest segment (in *freq* steps). *deseason*: remove the
     median profile of that group first (``"weekday"``: the weekly cycle of
     daily values, which would otherwise make weekends look like breaks;
@@ -1258,6 +1299,8 @@ def change_points(s, freq="1D", log=False, penalty="bic", min_size=7, method="pe
 
     :returns: DataFrame of segments (``start``, ``end``, ``level``, ``n``);
         the breaks are the ``start`` of every segment but the first.
+        ``attrs``: ``penalty``, ``lrv``, ``rho``, ``n_eff0`` (independent
+        values without breaks), ``iterations``, ``ma_length``.
     """
     s = as_series(s)
     d = s.resample(freq).median() if freq else s
@@ -1272,30 +1315,69 @@ def change_points(s, freq="1D", log=False, penalty="bic", min_size=7, method="pe
     y = d.values.astype(float)
     if len(y) < 2 * min_size:
         raise ValueError("change_points: series too short")
-    # AR(1) noise from the first differences (a step only moves one of them):
-    # var(Δy) = 2σ²(1 − φ), corr(Δy_t, Δy_t+1) = −(1 − φ)/2; the penalty uses
-    # the long-run variance σ²(1 + φ)/(1 − φ), else correlated days look like
-    # many small breaks
-    sig2, r1 = _ar1_from_diff(y)
-    sig = np.sqrt(sig2)
+    if method not in ("pelt", "ruptures"):
+        raise ValueError(f"change_points: method must be pelt or ruptures, not {method!r}")
+
+    def seg(pen):
+        if method == "ruptures":
+            import ruptures as rpt
+            return rpt.Pelt(model="l2", min_size=min_size, jump=1).fit(y).predict(pen=pen)[:-1]
+        return _segment(y, pen, min_size)
+
+    n = len(y)
+    lrv0, rho0 = _lrv_prewhitened(y - y.mean())
+    n_eff0 = n * np.var(y) / lrv0 if lrv0 > 0 else float(n)
+    iters = 0
     if penalty == "bic":
-        pen = 2 * sig ** 2 * _inflation(r1) * np.log(len(y))
+        # pass 0, deliberately liberal: AR(1) from the differences, φ ≤ 0.8
+        sig2, r1 = _ar1_from_diff(y)
+        bk = seg(2 * sig2 * _inflation(r1) * np.log(n))
+        lrv = lrv0
+        for iters in range(1, 6):
+            lrv = _lrv_prewhitened(_demean_segments(y, bk))[0]
+            pen = 2.5 * lrv * np.log(n)
+            new = list(seg(pen))
+            if new == list(bk):
+                break
+            bk = new
+        else:
+            warnings.warn("change_points: the penalty did not converge in 5 passes",
+                          stacklevel=2)
     else:
         pen = float(penalty)
-    if method == "ruptures":
-        import ruptures as rpt
-        bk = rpt.Pelt(model="l2", min_size=min_size, jump=1).fit(y).predict(pen=pen)[:-1]
-    elif method == "pelt":
-        bk = _segment(y, pen, min_size)
-    else:
-        raise ValueError(f"change_points: method must be pelt or ruptures, not {method!r}")
+        bk = seg(pen)
+        lrv = _lrv_prewhitened(_demean_segments(y, bk))[0]
+    rho = _lrv_prewhitened(_demean_segments(y, bk))[1]
+    if rho >= 0.97:
+        warnings.warn("change_points: series close to a random walk: level-shift breaks are "
+                      "unreliable", stacklevel=2)
+    if n_eff0 < 15:
+        warnings.warn(f"change_points: about {n_eff0:.0f} independent values: up to ~20 % of "
+                      f"such series show a false break; treat breaks as candidates",
+                      stacklevel=2)
+    k = _ma_length(y)
+    if k:
+        warnings.warn(f"change_points: the series looks like a {k}-sample moving stack: break "
+                      f"dates are uncertain by ±{k} samples", stacklevel=2)
     edges = [0] + list(bk) + [len(y)]
     rows = []
     for a, b in zip(edges[:-1], edges[1:]):
         lev = float(np.mean(y[a:b]))
         rows.append({"start": d.index[a], "end": d.index[b - 1],
                      "level": 10 ** lev if log else lev, "n": b - a})
-    return pd.DataFrame(rows)
+    out = pd.DataFrame(rows)
+    out.attrs.update(penalty=float(pen), lrv=float(lrv), rho=float(rho),
+                     n_eff0=float(n_eff0), iterations=int(iters), ma_length=k)
+    return out
+
+
+def _demean_segments(y, bk):
+    """*y* minus the mean of each segment between the breaks *bk*."""
+    r = np.asarray(y, float).copy()
+    edges = [0] + list(bk) + [len(r)]
+    for a, b in zip(edges[:-1], edges[1:]):
+        r[a:b] -= r[a:b].mean()
+    return r
 
 
 # spectral

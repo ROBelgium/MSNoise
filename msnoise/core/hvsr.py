@@ -8,6 +8,13 @@ of the noise power is
 with :math:`P_c` the power of component *c*: the spectrum of its
 autocorrelation (:func:`ac_power`) or its PSD in linear units.
 
+Convention: this is the "total horizontal energy" ratio of Geopsy and
+hvsrpy (Sánchez-Sesma et al. 2011, eq. 4). It is √2 times the "squared
+average" :math:`\\sqrt{(P_E + P_N)/2}/\\sqrt{P_Z}` that Geopsy shows by
+default: divide by √2 to compare. On isotropic noise expect about 1.3–1.4 ×
+Geopsy's default curve (its amplitude-domain estimator differs by a few %)
+and about 1.5 × hvsrpy's default geometric-mean curve.
+
 Functions used by :meth:`msnoise.results.MSNoiseResult.get_hvsr`: power of
 autocorrelations, window selection by time of day and by transients,
 estimators over windows, and the 1/n-octave smoothing of ObsPy's PPSD.
@@ -17,6 +24,67 @@ import pandas as pd
 
 #: estimators of H/V over the windows of a group
 ESTIMATORS = ("mean", "geometric", "median")
+
+
+def _get(params, cat, key, default=None):
+    try:
+        v = getattr(getattr(params, cat), key)
+    except AttributeError:
+        return default
+    return default if v is None or v == "" else v
+
+
+def ac_amplitude_issues(params, route="windows"):
+    """Settings that change the relative power of the Z, E, N autocorrelations.
+
+    H/V from autocorrelations needs the amplitudes of the three components
+    kept as they are: PCC, one-bit or RAMN give each component unit power,
+    so (E + N) / Z tends to 2 over the band whatever the site (the peak
+    frequency survives, its amplitude does not).
+
+    :param route: ``"windows"`` (windowed ACs, ``keep_all = Y``) or
+        ``"stack"`` (moving stacks).
+    :returns: list of ``(level, code, message)``, level ``"error"`` or
+        ``"warning"``; empty when the settings are fit for H/V.
+    """
+    out = []
+    ac = str(_get(params, "cc", "cc_type_single_station_AC", "PCC")).strip().upper()
+    if ac != "CC":
+        out.append(("error", "cc_type_single_station_AC",
+                    f"cc_type_single_station_AC={ac} normalises each component to "
+                    f"unit power, so (E+N)/Z is ≈2 over the band: use CC"))
+    for key in ("time_norm_before_whiten", "time_norm_after_whiten"):
+        v = float(_get(params, "cc", key, 0.0))
+        if v < 0:
+            kind = "one-bit" if v == -1 else "RAMN"
+            out.append(("error", key,
+                        f"{key}={v:g} ({kind}) equalises the power of each component: "
+                        f"use 0, or a clip ≥ 2 × RMS"))
+        elif 0 < v < 2:
+            out.append(("warning", key,
+                        f"{key}={v:g}: clipping at {v:g} × RMS biases H/V by a few %"))
+    norm = str(_get(params, "cc", "cc_normalisation", "NO")).strip().upper()
+    if norm not in ("NO", "N"):
+        out.append(("error", "cc_normalisation",
+                    f"cc_normalisation={norm} scales each autocorrelation separately: use NO"))
+    if route == "stack":
+        if not _yes(_get(params, "cc", "keep_all", "N")):
+            out.append(("warning", "keep_all",
+                        "cc.keep_all=N: the daily Z, E, N stacks may cover different windows"))
+        for cat in ("cc", "stack"):
+            m = str(_get(params, cat, "stack_method", "linear")).strip().lower()
+            if m != "linear":
+                out.append(("warning", f"{cat}.stack_method",
+                            f"{cat}.stack_method={m}: a nonlinear stack can give negative "
+                            f"power; H/V is not validated for it"))
+        if _yes(_get(params, "stack", "wienerfilt", "N")):
+            out.append(("warning", "stack.wienerfilt",
+                        "stack.wienerfilt=Y: H/V is not validated on Wiener-filtered stacks"))
+    return out
+
+
+def _yes(v):
+    return v is True or str(v).strip().upper() in ("Y", "YES", "TRUE", "1")
 
 
 def ac_power(ac, fs, nfft=None):
