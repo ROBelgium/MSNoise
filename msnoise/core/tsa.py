@@ -344,8 +344,50 @@ def _welch_anova(vals):
     return float(F), float(stats.f.sf(F, k - 1, df2))
 
 
+#: cyclic groupings and the block (cycle) holding one of each group
+_CYCLE_BLOCK = {"weekday": "W", "weekend": "W", "hour_of_week": "W",
+                "hour": "D", "halfhour": "D", "daynight": "D"}
+
+
+def _blocks(s, by, freq, agg):
+    """Aggregated *s* as a table blocks × groups (mean per cell; incomplete
+    blocks dropped, with a warning above 20 %)."""
+    s = _aggregate(as_series(s), by, freq, agg).dropna()
+    lab = groups(s.index, by).astype(str).values
+    blk = s.index.to_period(_CYCLE_BLOCK[by]).astype(str).values
+    tab = pd.DataFrame({"v": s.values, "g": lab, "b": blk}).pivot_table(
+        index="b", columns="g", values="v", aggfunc="mean")
+    full = tab.dropna()
+    if len(tab) and len(full) < 0.8 * len(tab):
+        warnings.warn(f"{by}: {len(tab) - len(full)} of {len(tab)} blocks lack a group and "
+                      "are left out", stacklevel=3)
+    if len(full) < 5:
+        raise ValueError(f"group_test: fewer than 5 complete blocks for {by}")
+    return full
+
+
 def group_test(s, by="weekday", freq="auto", agg="median"):
-    """Are the groups different? One-way ANOVA and Kruskal–Wallis, with effect sizes.
+    """Are the groups different?
+
+    **Cyclic groupings** (``weekday``, ``hour``, ``halfhour``,
+    ``hour_of_week``; and the two-group ``weekend``, ``daynight``): tests
+    blocked by the cycle (the ISO week for weekday, weekend, hour_of_week;
+    the calendar day of the index for hour, halfhour, daynight): blocks ×
+    groups of the aggregated values, complete blocks only. Three or more
+    groups: Friedman's test (Friedman 1937) with Kendall's W; two groups:
+    Wilcoxon signed-rank of the per-block difference (A − B) with its
+    Hodges–Lehmann estimate. Blocking removes the slow evolution shared by a
+    week or a day, so persistent series keep their power (the run-mean
+    tests below had none at φ ≥ 0.9: a weekend effect found 0 % of the
+    time, against 40–47 % blocked). Size ≤ 8 % in simulations up to
+    φ = 0.99 and for moving stacks (mildly liberal when the smoothing is not
+    a multiple of the block). Returns ``test``, ``n_blocks``, ``n_groups``,
+    ``p``, and ``chi2``, ``kendall_w``, ``medians`` (of the block-centred
+    values), ``levels`` (raw medians) for Friedman; ``statistic``,
+    ``median_diff``, ``hodges_lehmann`` for Wilcoxon.
+
+    **Contiguous groupings** (month, week, doy): one-way ANOVA and
+    Kruskal–Wallis, with effect sizes, on run means:
 
     *freq*: aggregate first; ``"auto"``: daily values for day-level groups
     (weekday, weekend, month, week, doy), hourly for hour-level groups;
@@ -366,6 +408,29 @@ def group_test(s, by="weekday", freq="auto", agg="median"):
     means, ``medians`` (of the run means).
     """
     from scipy import stats
+    if by in _CYCLE_BLOCK:
+        tab = _blocks(s, by, freq, agg)
+        if tab.shape[1] < 2:
+            raise ValueError("group_test: fewer than two groups")
+        if tab.shape[1] == 2:
+            a, b = tab.columns
+            if by == "weekend":
+                a, b = "weekend", "weekday"
+            elif by == "daynight":
+                a, b = "day", "night"
+            d = (tab[a] - tab[b]).values
+            w = stats.wilcoxon(d)
+            walsh = (d[:, None] + d[None, :]) / 2
+            return {"test": "wilcoxon", "a": a, "b": b, "n_blocks": len(d), "n_groups": 2,
+                    "statistic": float(w.statistic), "p": float(w.pvalue),
+                    "median_diff": float(np.median(d)),
+                    "hodges_lehmann": float(np.median(walsh[np.triu_indices(len(d))]))}
+        chi2, p = stats.friedmanchisquare(*[tab[c].values for c in tab.columns])
+        nb, k = tab.shape
+        centred = tab.sub(tab.median(axis=1), axis=0)
+        return {"test": "friedman", "n_blocks": nb, "n_groups": k, "chi2": float(chi2),
+                "p": float(p), "kendall_w": float(chi2 / (nb * (k - 1))),
+                "medians": centred.median(), "levels": tab.median()}
     s = _aggregate(as_series(s), by, freq, agg)
     rm, lab = _run_means(s, by)
     parts = {k: v.values for k, v in rm.groupby(lab, observed=True) if len(v) >= 2}
@@ -389,17 +454,33 @@ def group_test(s, by="weekday", freq="auto", agg="median"):
 
 
 def pairwise(s, by="weekday", freq="auto", agg="median") -> pd.DataFrame:
-    """Mann–Whitney U of every pair of groups, Holm-corrected (Holm 1979), on
-    the run means as :func:`group_test`."""
+    """Every pair of groups, Holm-corrected (Holm 1979): Wilcoxon signed-rank
+    of the block-paired values for cyclic groupings (blocks as in
+    :func:`group_test`; ``U`` holds the signed-rank statistic), Mann–Whitney U
+    on the run means for contiguous ones. With few run means per group
+    (months of a few years) Holm cannot reach significance: warning."""
     from scipy import stats
-    s = _aggregate(as_series(s), by, freq, agg)
-    rm, lab = _run_means(s, by)
-    parts = {k: v.values for k, v in rm.groupby(lab, observed=True) if len(v) >= 2}
     rows = []
-    for a, b in combinations(parts, 2):
-        u, p = stats.mannwhitneyu(parts[a], parts[b], alternative="two-sided")
-        rows.append({"a": a, "b": b, "median_a": np.median(parts[a]),
-                     "median_b": np.median(parts[b]), "U": u, "p": p})
+    if by in _CYCLE_BLOCK:
+        tab = _blocks(s, by, freq, agg)
+        for a, b in combinations(tab.columns, 2):
+            w = stats.wilcoxon(tab[a].values - tab[b].values)
+            rows.append({"a": a, "b": b, "median_a": float(tab[a].median()),
+                         "median_b": float(tab[b].median()), "U": float(w.statistic),
+                         "p": float(w.pvalue)})
+    else:
+        s = _aggregate(as_series(s), by, freq, agg)
+        rm, lab = _run_means(s, by)
+        parts = {k: v.values for k, v in rm.groupby(lab, observed=True) if len(v) >= 2}
+        m = len(parts) * (len(parts) - 1) // 2
+        n_min = min((len(v) for v in parts.values()), default=0)
+        if parts and m and 2 / max(_comb2(n_min), 1) * m > 0.05:
+            warnings.warn(f"pairwise: {n_min} run means per group cannot reach p_holm < 0.05 "
+                          f"over {m} pairs", stacklevel=2)
+        for a, b in combinations(parts, 2):
+            u, p = stats.mannwhitneyu(parts[a], parts[b], alternative="two-sided")
+            rows.append({"a": a, "b": b, "median_a": np.median(parts[a]),
+                         "median_b": np.median(parts[b]), "U": u, "p": p})
     df = pd.DataFrame(rows)
     if df.empty:
         return df
@@ -412,6 +493,13 @@ def pairwise(s, by="weekday", freq="auto", agg="median") -> pd.DataFrame:
         adj[i] = min(1.0, run)
     df["p_holm"] = adj
     return df
+
+
+def _comb2(n):
+    """Number of arrangements of two groups of *n* (smallest two-sided
+    Mann–Whitney p is 2 / C(2n, n))."""
+    from math import comb
+    return comb(2 * n, n)
 
 
 def cliffs_delta(a, b) -> float:
@@ -598,6 +686,37 @@ def _andrews_lags(rho, T):
     return int(np.floor(1.1447 * (a1 * T) ** (1 / 3)))
 
 
+def _lrv_prewhitened(v, cap=0.97):
+    """Long-run variance of a regular series *v*: Bartlett kernel with the
+    Andrews (1991) bandwidth after AR(1) prewhitening (Andrews & Monahan 1992),
+    as the scores of :func:`robust_trend`. Returns ``(lrv, rho)``, *rho* the
+    prewhitening lag-1 autocorrelation (clipped to [0, *cap*])."""
+    v = np.asarray(v, float)
+    v = v[np.isfinite(v)]
+    rho = min(max(_r1(v), 0.0), cap)
+    e = v[1:] - rho * v[:-1]
+    rho_e = min(max(_r1(e), 0.0), cap)
+    lags = min(_andrews_lags(rho_e, len(e)), len(e) - 1)
+    ec = (e - e.mean())[:, None]
+    return float(_bartlett_lrv(ec, lags)[0, 0] / len(e) / (1 - rho) ** 2), rho
+
+
+def _ma_length(y, max_lag=90, thr=-0.3):
+    """Length k of a moving average (moving stack) in *y*: the lag 2…*max_lag*
+    of the most negative autocorrelation of the differences, if ≤ *thr*
+    (a k-sample moving sum differenced is x_t − x_{t−k}); else None."""
+    d = np.diff(np.asarray(y, float))
+    d = d - d.mean()
+    if len(d) < 3 * max_lag or not d.std() > 0:
+        max_lag = min(max_lag, len(d) // 3)
+    if max_lag < 2:
+        return None
+    den = d @ d
+    ac = np.array([d[k:] @ d[:-k] / den for k in range(2, max_lag + 1)])
+    k = int(np.argmin(ac))
+    return k + 2 if ac[k] <= thr else None
+
+
 def _grid_r1(v, has):
     """Lag-1 autocorrelation of a grid series *v* over the pairs of cells that
     both hold data (*has*)."""
@@ -730,13 +849,24 @@ def _tau_grid(kind, tau, lo, hi):
     return [(tau[0], x) for x in np.geomspace(max(4 * tau[0], lo), hi, 61)]
 
 
+#: shortest default τ, in *freq* steps: below, the recovery term rests on a
+#: few samples, the sandwich standard error collapses (leverage) and its
+#: amplitude test rejects 21 % (τ = 3 steps) to 46 % (1 step) of the time
+TAU_MIN_STEPS = 30
+
+
 def _tau_bounds(tau_bounds, step_days, span):
-    """(lo, hi) in days; default one *freq* step to the record length."""
+    """(lo, hi) in days; default :data:`TAU_MIN_STEPS` *freq* steps to the
+    record length."""
     lo, hi = tau_bounds if tau_bounds is not None else (None, None)
     days = [None if v is None else (pd.Timedelta(v) / pd.Timedelta("1D") if isinstance(v, str)
                                     else float(v)) for v in (lo, hi)]
-    lo = days[0] if days[0] is not None else step_days
+    lo = days[0] if days[0] is not None else TAU_MIN_STEPS * step_days
     hi = days[1] if days[1] is not None else span
+    if lo < TAU_MIN_STEPS * step_days:
+        warnings.warn(f"robust_trend: τ below {TAU_MIN_STEPS} samples ({lo:.3g} d): the "
+                      "recovery rests on a few samples and its intervals are too narrow",
+                      stacklevel=3)
     if not 0 < lo < hi:
         raise ValueError(f"robust_trend: tau_bounds must be 0 < lo < hi days, got {(lo, hi)}")
     return lo, hi
@@ -750,10 +880,13 @@ def _refit(ctx, recs):
     return b, _hac_cov(X, r, sg, c, pos, lags, prewhiten)[0], names
 
 
-def _tau_uncertainty(ctx, recs, free, grids, rtab, coef, q, bounds):
-    """``ci_*_tau`` and drop intervals: union over the τ interval when it is
-    closed; conditional on τ, with a warning, when it is open. Returns the
-    sensitivity table (step, recovery, drop at 5 τ across *bounds*)."""
+def _tau_uncertainty(ctx, recs, free, grids, rtab, coef, q, bounds, df):
+    """``ci_*_tau``, ``p_tau`` and drop intervals: union of the conditional
+    intervals (and largest conditional p) over the τ confidence set,
+    [tau_lo, tau_hi] with an open end extended to *bounds* (Berger & Boos
+    1994: coverage ≥ 1 − α − γ). Returns the sensitivity table (step,
+    recovery, drop at 5 τ across *bounds*)."""
+    from scipy import stats
     rows = []
     for j in free:
         st, kind = recs[j][0], recs[j][1]
@@ -761,20 +894,29 @@ def _tau_uncertainty(ctx, recs, free, grids, rtab, coef, q, bounds):
         keep = recs[j][2]
         closed = not (np.isnan(lo) or np.isnan(hi))
         rtab.loc[rtab.index[j], "identified"] = closed
+        lo = bounds[0] if np.isnan(lo) else lo
+        hi = bounds[1] if np.isnan(hi) else hi
         if not closed:
             warnings.warn(f"robust_trend: τ of the recovery at {st.date()} not identified "
-                          f"within tau_bounds {bounds[0]:.3g}–{bounds[1]:.3g} d: intervals "
-                          f"conditional on τ = {rtab.iloc[j]['tau']:.3g} d; see "
+                          f"within tau_bounds {bounds[0]:.3g}–{bounds[1]:.3g} d: intervals are "
+                          f"unions over τ {lo:.3g}–{hi:.3g} d and may be wide; see "
                           "result['tau_sensitivity']", stacklevel=3)
-        for g in grids[j]:
-            v = g if kind == "exp" else g[1]
-            if closed and lo <= v <= hi:
-                recs[j][2] = g
-                bg, cg, names = _refit(ctx, recs)
-                seg = np.sqrt(np.clip(np.diag(cg), 0, None))
-                coef["ci_lo_tau"] = np.minimum(coef["ci_lo_tau"], bg - q * seg)
-                coef["ci_hi_tau"] = np.maximum(coef["ci_hi_tau"], bg + q * seg)
-                _drop_update(rtab, recs, names, bg, cg, q)
+        vals = sorted({float(g if kind == "exp" else g[1]) for g in grids[j]
+                       if lo <= (g if kind == "exp" else g[1]) <= hi} | {float(lo), float(hi)})
+        # between grid points too: at least 41 values across the set
+        vals = sorted(set(vals) | set(np.geomspace(lo, hi, 41).tolist()))
+        for v in vals:
+            if kind == "log" and v <= keep[0]:
+                continue
+            recs[j][2] = v if kind == "exp" else (keep[0], v)
+            bg, cg, names = _refit(ctx, recs)
+            seg = np.sqrt(np.clip(np.diag(cg), 0, None))
+            coef["ci_lo_tau"] = np.minimum(coef["ci_lo_tau"], bg - q * seg)
+            coef["ci_hi_tau"] = np.maximum(coef["ci_hi_tau"], bg + q * seg)
+            with np.errstate(divide="ignore", invalid="ignore"):
+                pg = 2 * stats.t.sf(np.abs(bg / seg), df)
+            coef["p_tau"] = np.fmax(coef["p_tau"], pg)
+            _drop_update(rtab, recs, names, bg, cg, q)
         for v in np.geomspace(*bounds, 5):
             if kind == "log" and v <= keep[0]:
                 continue
@@ -788,6 +930,48 @@ def _tau_uncertainty(ctx, recs, free, grids, rtab, coef, q, bounds):
             rows.append(row)
         recs[j][2] = keep
     return pd.DataFrame(rows).set_index(["recovery", "tau"]) if rows else pd.DataFrame()
+
+
+def _presence_p(ctx, recs, j, grid):
+    """Is there a recovery at ``recs[j]`` at all? Sup-score test over the τ
+    *grid* under the model without it (the other terms kept, other
+    recoveries at their τ): Z(τ) = g̃ᵀψ / √V, g̃ the recovery column with
+    the null design partialled out (weights ψ′), ψ the Huber scores of the
+    null fit, V their Bartlett long-run variance (Andrews AR(1) lags). As τ
+    exists only under the alternative, sup Z² is not χ²₁: p from the bound of
+    Davies (1987), P(χ²₁ > M²) + V_Z e^{−M²/2}/√(2π), V_Z the total variation
+    of Z over the grid (conservative). Returns ``(p, sup Z², τ at the sup)``."""
+    d, tday, y, harmonics, steps, slope_changes, c, pos, _lags, _pw = ctx
+    from scipy import stats
+    others = [r for k, r in enumerate(recs) if k != j]
+    X0, _, _ = _trend_design(d, tday, harmonics, steps, slope_changes, others)
+    _b, sg, r, _w = _huber_irls(X0, y, c)
+    u = r / sg
+    psi = np.clip(u, -c, c)
+    D = (np.abs(u) <= c).astype(float)
+    st, kind, tau = recs[j]
+    t0 = (st - d.index[0]) / pd.Timedelta("1D")
+    G = np.column_stack([_rec_basis(tday, t0, kind, g) for g in grid])
+    A = X0.T @ (D[:, None] * X0)
+    Gt = G - X0 @ np.linalg.lstsq(A, X0.T @ (D[:, None] * G), rcond=None)[0]
+    T_ = int(pos[-1]) + 1
+    H = np.zeros((T_, G.shape[1]))
+    np.add.at(H, pos, Gt * psi[:, None])
+    q = np.zeros(T_)
+    np.add.at(q, pos, psi)
+    has = np.zeros(T_, bool)
+    has[pos] = True
+    L = min(_andrews_lags(min(max(_grid_r1(q, has), 0.0), 0.97), T_), T_ - 1)
+    V = np.sum(H * H, 0)
+    for ell in range(1, L + 1):
+        V = V + 2 * (1 - ell / (L + 1)) * np.sum(H[ell:] * H[:-ell], 0)
+    ok = V > 0
+    z = np.where(ok, (Gt.T @ psi) / np.sqrt(np.where(ok, V, 1.0)), 0.0)
+    M2 = float(np.max(z * z))
+    tv = float(np.sum(np.abs(np.diff(z))))
+    p = min(1.0, float(stats.chi2.sf(M2, 1)) + tv * np.exp(-M2 / 2) / np.sqrt(2 * np.pi))
+    g = grid[int(np.argmax(z * z))]
+    return p, M2, float(g if kind == "exp" else g[1])
 
 
 def _fit_taus(d, tday, y, harmonics, steps, slope_changes, recs, free, grids, c):
@@ -900,30 +1084,83 @@ def _drop_update(rtab, recs, names, beta, cov, q, first=False):
             rtab.loc[row, "drop_hi"] = max(rtab.loc[row, "drop_hi"], est + q * se)
 
 
+def _amp_ci(W, sbar, alpha=0.05):
+    """Interval of the amplitude A from the Wald statistic *W* ~ χ'²₂(A²/σ̄²)
+    (Rice): equal-tailed inversion of the noncentral χ² in λ; lower end 0
+    when W is not significant at α/2."""
+    from scipy import optimize, stats
+
+    def lam(target):
+        f = lambda la: stats.ncx2.cdf(W, 2, la) - target if la > 0 else stats.chi2.cdf(W, 2) - target
+        hi = max(4 * W, 10.0)
+        while f(hi) > 0:
+            hi *= 2
+        return optimize.brentq(f, 0.0, hi) if f(0.0) > 0 else 0.0
+    lo = 0.0 if stats.chi2.cdf(W, 2) <= 1 - alpha / 2 else lam(1 - alpha / 2)
+    return sbar * np.sqrt(lo), sbar * np.sqrt(lam(alpha / 2))
+
+
+def _phase_arc(beta, S, z):
+    """Arc of phases φ not rejected by |u⊥(φ)ᵀβ̂| ≤ z √(u⊥ᵀ S u⊥),
+    u⊥ = (−sin φ, cos φ), that contains φ̂ (radians; Fieller-type test
+    inversion, Bingham et al. 1982). NaN, NaN when it is the whole circle."""
+    phi_hat = np.arctan2(beta[1], beta[0])
+    g = phi_hat + np.radians(np.arange(-1800, 1801) / 10.0)        # φ̂ ± 180°, 0.1°
+    u = np.stack([-np.sin(g), np.cos(g)], axis=1)
+    ok = np.abs(u @ beta) <= z * np.sqrt(np.einsum("ij,jk,ik->i", u, S, u))
+    mid = 1800
+    if ok.all():
+        return np.nan, np.nan
+    hi = mid + np.argmin(ok[mid:]) - 1 if not ok[mid:].all() else len(ok) - 1
+    lo = mid - np.argmin(ok[mid::-1]) + 1 if not ok[mid::-1].all() else 0
+    return g[lo], g[hi]
+
+
 def _harmonics_table(coef, cov, names, harmonics, t0, q):
     """Amplitude and phase of each sinusoid from its cos/sin terms.
 
     c cos ωt + d sin ωt = A cos(ω(t − t_peak)), A = √(c² + d²), phase
-    φ = atan2(d, c), t_peak = φ/ω after *t0* (mod the period). Standard
-    errors by the delta method from the (HAC) covariance of (c, d).
+    φ = atan2(d, c), t_peak = φ/ω after *t0* (mod the period). With S the
+    (HAC) covariance of (c, d): ``p`` of the zero-amplitude Wald test
+    W = (c, d) S⁻¹ (c, d)ᵀ ~ χ²₂ (the cosinor test, Bingham et al. 1982);
+    ``amp_lo``–``amp_hi`` by inverting W ~ χ'²₂(A²/σ̄²), σ̄ = det(S)^¼
+    (never below 0; the delta method fails near A = 0); the phase interval
+    by test inversion (Fieller-type), NaN when every phase is compatible
+    (amplitude not distinguishable from 0). ``phase_se_deg`` and
+    ``peak_days_se`` are half that interval / the quantile *q*.
     """
+    from scipy import stats
+    alpha = 2 * stats.norm.sf(q)
     rows = {}
     for P in harmonics:
         i, j = names.index(f"cos {P}"), names.index(f"sin {P}")
         c, d = coef["estimate"].iloc[i], coef["estimate"].iloc[j]
+        beta = np.array([c, d], float)
         A = float(np.hypot(c, d))
         S = cov[np.ix_([i, j], [i, j])]
-        g_a = np.array([c, d]) / A                     # ∂A/∂(c, d)
-        g_p = np.array([-d, c]) / A ** 2               # ∂φ/∂(c, d), radians
-        se_a = float(np.sqrt(max(g_a @ S @ g_a, 0.0)))
-        se_p = float(np.sqrt(max(g_p @ S @ g_p, 0.0)))
         Pd = pd.Timedelta(P) / pd.Timedelta("1D")
-        phi = float(np.arctan2(d, c))
-        peak = t0 + pd.Timedelta(days=(phi / (2 * np.pi) % 1.0) * Pd)
-        rows[P] = {"amplitude": A, "amp_lo": A - q * se_a, "amp_hi": A + q * se_a,
-                   "phase_deg": np.degrees(phi), "phase_se_deg": np.degrees(se_p),
-                   "peak_days_se": se_p / (2 * np.pi) * Pd, "first_peak": peak,
-                   "peak_day_of_year": peak.dayofyear if abs(Pd - 365.25) < 1 else np.nan}
+        try:
+            W = float(beta @ np.linalg.solve(S, beta))
+            sbar = float(np.linalg.det(S)) ** 0.25
+        except np.linalg.LinAlgError:
+            W, sbar = np.nan, np.nan
+        if np.isfinite(W) and sbar > 0:
+            a_lo, a_hi = _amp_ci(W, sbar, alpha)
+            p_lo, p_hi = _phase_arc(beta, S, q) if A > 0 else (np.nan, np.nan)
+        else:
+            a_lo = a_hi = p_lo = p_hi = np.nan
+        phi = float(np.arctan2(d, c)) if A > 0 else np.nan
+        half = (p_hi - p_lo) / 2 if np.isfinite(p_lo) else np.nan
+        peak = (t0 + pd.Timedelta(days=(phi / (2 * np.pi) % 1.0) * Pd)
+                if np.isfinite(phi) else pd.NaT)
+        rows[P] = {"amplitude": A, "amp_lo": a_lo, "amp_hi": a_hi,
+                   "wald_chi2": W, "p": float(stats.chi2.sf(W, 2)) if np.isfinite(W) else np.nan,
+                   "phase_deg": np.degrees(phi),
+                   "phase_lo_deg": np.degrees(p_lo), "phase_hi_deg": np.degrees(p_hi),
+                   "phase_se_deg": np.degrees(half) / q,
+                   "peak_days_se": half / q / (2 * np.pi) * Pd, "first_peak": peak,
+                   "peak_day_of_year": (peak.dayofyear if abs(Pd - 365.25) < 1
+                                        and peak is not pd.NaT else np.nan)}
     return pd.DataFrame(rows).T
 
 
@@ -951,19 +1188,24 @@ def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, c=1.
     is the transient part of a drop: add the date to *steps* for a permanent
     part (drop = step + recovery amplitude). τ (days) fixed, or searched
     (None; log: (τmin, None), τmin default one *freq* step) on a log grid
-    within *tau_bounds* = ``(lo, hi)`` (days or offsets; default one *freq*
-    step to the record length; give the moving-stack length as *lo*: shorter
-    τ are not resolved), by coordinate descent on the Huber loss.
+    within *tau_bounds* = ``(lo, hi)`` (days or offsets; default 30 *freq*
+    steps to the record length; give the moving-stack length as *lo* when
+    longer: shorter τ are not resolved; below 30 samples the recovery rests
+    on a few values and its intervals are too narrow: warning), by
+    coordinate descent on the Huber loss.
     Interval of a searched τ: robust likelihood ratio 2 ΔL · mean ψ′ / mean ψ²
     (Schrader & Hettmansperger 1980), divided by the HAC/iid variance ratio
     of the recovery amplitude (autocorrelation), below χ²₁(95 %) = 3.84; NaN
-    bound: open at the grid end. ``ci_lo``/``ci_hi`` of the other terms are
-    conditional on τ (coverage ≈ 80 % for the step and slope in simulations);
-    ``ci_lo_tau``/``ci_hi_tau``: their union over the τ interval (use these);
-    when the τ interval is open (τ not identified within *tau_bounds*: warning,
-    ``identified`` False), they stay conditional on the best τ and
+    bound: open at the grid end. ``ci_lo``/``ci_hi``/``p`` of the other terms
+    are conditional on τ (coverage 63–86 % for the step and slope in
+    simulations); ``ci_lo_tau``/``ci_hi_tau``/``p_tau``: their union (largest
+    p) over the τ interval, an open end extended to *tau_bounds* (τ not
+    identified: warning, ``identified`` False); coverage 0.97–0.99 (Berger &
+    Boos 1994). When a τ is searched the top-level ``ci95`` and ``p`` are
+    these, and ``se`` is NaN (``se_cond``: conditional on τ).
     ``tau_sensitivity`` gives step, amplitude and drop for 5 τ across the
-    bounds.
+    bounds. The ``p`` of a recovery amplitude with τ searched is not a test
+    of whether a recovery exists (τ is chosen from the data).
     When τ is long or not identified, the step and the recovery amplitude
     trade off (both intervals wide) but their sum, the drop at the event, does
     not: ``drop`` (needs the date in *steps*), with its interval over τ.
@@ -981,14 +1223,17 @@ def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, c=1.
     A harmonic needs a record longer than its period (error otherwise).
 
     :returns: dict ``slope_per_day`` (per year: ``× 365.25``; before any slope
-        change), ``ci95``, ``se``, ``p`` (slope = 0), ``n``, ``lags``, ``rho``
+        change), ``ci95``, ``se``, ``se_cond``, ``p`` (slope = 0), ``n``, ``lags``, ``rho``
         (prewhitening coefficient), ``scale``, ``coef``
         (DataFrame: ``estimate``, ``se``, ``ci_lo``, ``ci_hi``, ``p``,
-        ``ci_lo_tau``, ``ci_hi_tau`` per term), ``recoveries`` (DataFrame per recovery: ``time``, ``kind``, ``tau``
+        ``ci_lo_tau``, ``ci_hi_tau``, ``p_tau`` per term), ``recoveries`` (DataFrame per recovery: ``time``, ``kind``, ``tau``
         (exp τ, log τmax), ``tau_min``, ``tau_lo``, ``tau_hi``, ``at_edge``,
         ``corr_slope``: correlation of the amplitude and slope estimates;
         ``drop``, ``drop_lo``, ``drop_hi``: step + amplitude, when the
-        date is also a step; ``identified``: τ interval closed; warnings at
+        date is also a step; ``identified``: τ interval closed;
+        ``p_present``, ``sup_score``: test of a recovery at all (sup-score
+        over the τ grid, Davies 1987 bound; use this, not the amplitude p,
+        to decide whether there is a recovery); warnings at
         the grid edge, ``|corr| > 0.9``, log τmax ≥ record),
         ``tau_sensitivity`` (DataFrame indexed by recovery and τ: ``step``,
         ``amplitude``, ``drop``), ``harmonics`` (DataFrame per period:
@@ -1050,15 +1295,24 @@ def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, c=1.
     rtab = (_tau_table(recs, free, grids, resid, X, r, sig, c, pos, cov, names, span)
             if recs else pd.DataFrame())
     coef["ci_lo_tau"], coef["ci_hi_tau"] = coef["ci_lo"].values, coef["ci_hi"].values
+    coef["p_tau"] = coef["p"].values
     if recs:
         rtab["drop"], rtab["drop_lo"], rtab["drop_hi"] = np.nan, np.nan, np.nan
         _drop_update(rtab, recs, names, beta, cov, q, first=True)
     ctx = (d, tday, y, harmonics, steps, slope_changes, c, pos, lags, prewhiten)
-    sens = _tau_uncertainty(ctx, recs, free, grids, rtab, coef, q, bounds) if free \
+    for j in range(len(recs)):
+        grid = grids[j] if j in free else [recs[j][2]]
+        rtab.loc[rtab.index[j], ["p_present", "sup_score"]] = _presence_p(
+            ctx, [list(x) for x in recs], j, grid)[:2]
+    sens = _tau_uncertainty(ctx, recs, free, grids, rtab, coef, q, bounds, df) if free \
         else pd.DataFrame()
     b = coef.loc["slope_per_day"]
-    return {"slope_per_day": float(b["estimate"]), "ci95": (float(b["ci_lo"]), float(b["ci_hi"])),
-            "se": float(b["se"]), "p": float(b["p"]), "n": n, "lags": int(lags),
+    if free:       # τ searched: intervals and p over the τ set, no single se
+        ci95, p_out, se_out = (float(b["ci_lo_tau"]), float(b["ci_hi_tau"])), float(b["p_tau"]), np.nan
+    else:
+        ci95, p_out, se_out = (float(b["ci_lo"]), float(b["ci_hi"])), float(b["p"]), float(b["se"])
+    return {"slope_per_day": float(b["estimate"]), "ci95": ci95,
+            "se": se_out, "se_cond": float(b["se"]), "p": p_out, "n": n, "lags": int(lags),
             "rho": float(rho), "scale": sig, "coef": coef, "recoveries": rtab,
             "tau_sensitivity": sens,
             "harmonics": _harmonics_table(coef, cov, names, harmonics, d.index[0], q),
@@ -1109,13 +1363,23 @@ def change_points(s, freq="1D", log=False, penalty="bic", min_size=7, method="pe
     ``method="pelt"``: the optimal partition with an L2 cost and a penalty per
     break (the PELT objective, Killick et al. 2012; solved exactly, NumPy only);
     ``method="ruptures"``: :class:`ruptures.Pelt` (Truong et al. 2020) if
-    installed. *penalty*: ``"bic"`` = 2 σ² f ln n, with σ² and the lag-1
-    autocorrelation φ of an AR(1) noise estimated robustly from the first
-    differences (a step moves only one of them) and f = (1 + φ)/(1 − φ)
-    (correlated days otherwise make spurious breaks; φ capped at 0.8, as a decay
-    after an event also looks persistent); or a number. Series more persistent
-    than φ = 0.8 still give spurious breaks. Breaks remain candidates: check
-    them.
+    installed. *penalty*: ``"bic"``, or a number. ``"bic"`` scales the
+    penalty by the long-run variance of the noise, so that persistent series
+    and moving stacks (MSNoise dv/v) do not make spurious breaks: a first,
+    deliberately liberal segmentation (AR(1) from the first differences, φ ≤
+    0.8: penalty 2 σ² (1 + φ)/(1 − φ) ln n), then up to five passes with
+    penalty 2.5 L ln n, L the long-run variance of the residuals about the
+    segment means (Bartlett kernel after AR(1) prewhitening, as in
+    :func:`robust_trend`), until the breaks no longer change.
+
+    Measured on two-year daily noise-only series (300 runs): a false break in
+    0.3 % (white), 1 % (AR(1) φ 0.9), 7 % (φ 0.95), 1.3 % (30-day moving
+    stack) of the series; a 3σ step is found within ±30 days in 93–100 %.
+    Limits: one year of φ ≥ 0.95 or of a 30-day moving stack gives 14–20 %
+    false-break series (warning when fewer than 15 independent values);
+    near a random walk (φ ≥ 0.97) breaks are unreliable (warning). A moving
+    stack is detected and reported (break dates uncertain by its length).
+    Breaks remain candidates: check them.
     *min_size*: shortest segment (in *freq* steps). *deseason*: remove the
     median profile of that group first (``"weekday"``: the weekly cycle of
     daily values, which would otherwise make weekends look like breaks;
@@ -1123,6 +1387,8 @@ def change_points(s, freq="1D", log=False, penalty="bic", min_size=7, method="pe
 
     :returns: DataFrame of segments (``start``, ``end``, ``level``, ``n``);
         the breaks are the ``start`` of every segment but the first.
+        ``attrs``: ``penalty``, ``lrv``, ``rho``, ``n_eff0`` (independent
+        values without breaks), ``iterations``, ``ma_length``.
     """
     s = as_series(s)
     d = s.resample(freq).median() if freq else s
@@ -1137,30 +1403,69 @@ def change_points(s, freq="1D", log=False, penalty="bic", min_size=7, method="pe
     y = d.values.astype(float)
     if len(y) < 2 * min_size:
         raise ValueError("change_points: series too short")
-    # AR(1) noise from the first differences (a step only moves one of them):
-    # var(Δy) = 2σ²(1 − φ), corr(Δy_t, Δy_t+1) = −(1 − φ)/2; the penalty uses
-    # the long-run variance σ²(1 + φ)/(1 − φ), else correlated days look like
-    # many small breaks
-    sig2, r1 = _ar1_from_diff(y)
-    sig = np.sqrt(sig2)
+    if method not in ("pelt", "ruptures"):
+        raise ValueError(f"change_points: method must be pelt or ruptures, not {method!r}")
+
+    def seg(pen):
+        if method == "ruptures":
+            import ruptures as rpt
+            return rpt.Pelt(model="l2", min_size=min_size, jump=1).fit(y).predict(pen=pen)[:-1]
+        return _segment(y, pen, min_size)
+
+    n = len(y)
+    lrv0, rho0 = _lrv_prewhitened(y - y.mean())
+    n_eff0 = n * np.var(y) / lrv0 if lrv0 > 0 else float(n)
+    iters = 0
     if penalty == "bic":
-        pen = 2 * sig ** 2 * _inflation(r1) * np.log(len(y))
+        # pass 0, deliberately liberal: AR(1) from the differences, φ ≤ 0.8
+        sig2, r1 = _ar1_from_diff(y)
+        bk = seg(2 * sig2 * _inflation(r1) * np.log(n))
+        lrv = lrv0
+        for iters in range(1, 6):
+            lrv = _lrv_prewhitened(_demean_segments(y, bk))[0]
+            pen = 2.5 * lrv * np.log(n)
+            new = list(seg(pen))
+            if new == list(bk):
+                break
+            bk = new
+        else:
+            warnings.warn("change_points: the penalty did not converge in 5 passes",
+                          stacklevel=2)
     else:
         pen = float(penalty)
-    if method == "ruptures":
-        import ruptures as rpt
-        bk = rpt.Pelt(model="l2", min_size=min_size, jump=1).fit(y).predict(pen=pen)[:-1]
-    elif method == "pelt":
-        bk = _segment(y, pen, min_size)
-    else:
-        raise ValueError(f"change_points: method must be pelt or ruptures, not {method!r}")
+        bk = seg(pen)
+        lrv = _lrv_prewhitened(_demean_segments(y, bk))[0]
+    rho = _lrv_prewhitened(_demean_segments(y, bk))[1]
+    if rho >= 0.97:
+        warnings.warn("change_points: series close to a random walk: level-shift breaks are "
+                      "unreliable", stacklevel=2)
+    if n_eff0 < 15:
+        warnings.warn(f"change_points: about {n_eff0:.0f} independent values: up to ~20 % of "
+                      f"such series show a false break; treat breaks as candidates",
+                      stacklevel=2)
+    k = _ma_length(y)
+    if k:
+        warnings.warn(f"change_points: the series looks like a {k}-sample moving stack: break "
+                      f"dates are uncertain by ±{k} samples", stacklevel=2)
     edges = [0] + list(bk) + [len(y)]
     rows = []
     for a, b in zip(edges[:-1], edges[1:]):
         lev = float(np.mean(y[a:b]))
         rows.append({"start": d.index[a], "end": d.index[b - 1],
                      "level": 10 ** lev if log else lev, "n": b - a})
-    return pd.DataFrame(rows)
+    out = pd.DataFrame(rows)
+    out.attrs.update(penalty=float(pen), lrv=float(lrv), rho=float(rho),
+                     n_eff0=float(n_eff0), iterations=int(iters), ma_length=k)
+    return out
+
+
+def _demean_segments(y, bk):
+    """*y* minus the mean of each segment between the breaks *bk*."""
+    r = np.asarray(y, float).copy()
+    edges = [0] + list(bk) + [len(r)]
+    for a, b in zip(edges[:-1], edges[1:]):
+        r[a:b] -= r[a:b].mean()
+    return r
 
 
 # spectral
@@ -1289,42 +1594,96 @@ def lag_regression(x, y, max_lag="7D", freq="1h"):
             "r2": r * r, "n": n, "n_eff": float(n_eff), "p": float(p)}
 
 
-def granger(x, y, max_lag=3, freq="1D", diff=True) -> pd.DataFrame:
-    """Does *x* help predict *y*? Granger (1969) F-test for lags 1…*max_lag*.
+def granger(x, y, freq="1D", step="auto", max_lag=10, lags="bic") -> dict:
+    """Does *x* help predict *y*? Granger (1969) test, Toda–Yamamoto form.
 
-    Compares an autoregression of *y* on its own *p* lags with one that adds *p*
-    lags of *x* (ordinary least squares). The series should be stationary:
-    *diff* tests the first differences (default). A small p is predictive
-    information, not proof of physical causation (a common driver, e.g. a
-    season, gives the same result). ``freq=None``: the rows as they are (lags
-    are rows, not time: use only on regular series without gaps).
+    *y* is regressed (OLS, levels) on a constant and p + 1 lags of itself
+    and of *x*; the F (Wald) test of the first p lags of *x* is valid for
+    stationary and for integrated series alike (Toda & Yamamoto 1995: one
+    extra lag, d_max = 1), so the series are not differenced. *lags*:
+    ``"bic"`` (p minimising n ln(RSS/n) + k ln n, p ≤ min(*max_lag*,
+    n/10)) or a number.
+
+    Moving stacks (MSNoise dv/v, smoothed series) overlap: consecutive
+    values share data and the test rejects too often (10–18 % at 5 % for
+    independent 30-day stacks; also with BIC lags or HAC). *step*:
+    ``"auto"`` detects a moving average (k samples, from the differences)
+    and tests every k-th sample (warning); a number: test every *step*-th
+    sample (give the stack length in *freq* steps); 1: all. Lags shorter
+    than the stack cannot be tested. Ljung–Box p of the residuals
+    (``lb_p``): below 0.01 (warning) the p is unreliable.
+
+    A small p is predictive information, not proof of physical causation
+    (a common driver, e.g. a season, gives the same result). ``freq=None``:
+    the rows as they are (lags are rows: regular series without gaps).
+
+    :returns: dict ``lag`` (p), ``F``, ``p``, ``n``, ``step``, ``lb_p``,
+        ``df`` (numerator, denominator).
     """
     from scipy import stats
     df = align(x, y, freq) if freq else pd.DataFrame({"x": as_series(x), "y": as_series(y)})
-    if diff:
-        df = df.diff()                 # on the regular grid: gaps stay NaN
-    rows = []
-    for p in range(1, max_lag + 1):
+    if step == "auto":
+        ok = df.dropna()
+        ks = [_ma_length(ok[c].values) for c in ("x", "y")] if len(ok) > 20 else [None]
+        step = max([k for k in ks if k] or [1])
+        if step > 1:
+            warnings.warn(f"granger: moving stack of ≈{step} samples detected: testing every "
+                          f"{step}-th sample", stacklevel=2)
+    step = int(step)
+    df = df.iloc[::step]
+    n_all = int(df.dropna().shape[0])
+    P = max(1, min(int(max_lag), n_all // 10))
+
+    def design(p, start):
         cols = {"Y": df["y"]}
-        for k in range(1, p + 1):      # lags on the grid, then complete rows only
+        for k in range(1, p + 2):          # p + 1 lags (Toda–Yamamoto, d_max = 1)
             cols[f"y{k}"] = df["y"].shift(k)
             cols[f"x{k}"] = df["x"].shift(k)
-        M = pd.DataFrame(cols).dropna()
-        Y = M["Y"].values
-        n = len(Y)
-        if n <= 2 * p + 2:
-            break
-        lags_y = M[[f"y{k}" for k in range(1, p + 1)]].values
-        lags_x = M[[f"x{k}" for k in range(1, p + 1)]].values
-        one = np.ones((n, 1))
-        Xr = np.hstack([one, lags_y])
-        Xu = np.hstack([one, lags_y, lags_x])
-        rss_r = np.sum((Y - Xr @ np.linalg.lstsq(Xr, Y, rcond=None)[0]) ** 2)
-        rss_u = np.sum((Y - Xu @ np.linalg.lstsq(Xu, Y, rcond=None)[0]) ** 2)
-        dfn, dfd = p, n - Xu.shape[1]
-        F = ((rss_r - rss_u) / dfn) / (rss_u / dfd) if rss_u > 0 else np.inf
-        rows.append({"lag": p, "F": float(F), "p": float(stats.f.sf(F, dfn, dfd)), "n": n})
-    return pd.DataFrame(rows)
+        M = pd.DataFrame(cols).iloc[start:].dropna()
+        X = np.column_stack([np.ones(len(M))]
+                            + [M[f"y{k}"].values for k in range(1, p + 2)]
+                            + [M[f"x{k}"].values for k in range(1, p + 2)])
+        return M["Y"].values, X
+
+    if lags == "bic":
+        best = None
+        for p in range(1, P + 1):
+            Y, X = design(p, P + 1)
+            if len(Y) <= X.shape[1] + 2:
+                break
+            rss = np.sum((Y - X @ np.linalg.lstsq(X, Y, rcond=None)[0]) ** 2)
+            bic = len(Y) * np.log(rss / len(Y)) + X.shape[1] * np.log(len(Y))
+            if best is None or bic < best[0]:
+                best = (bic, p)
+        if best is None:
+            raise ValueError("granger: too few values")
+        p = best[1]
+    else:
+        p = int(lags)
+    Y, X = design(p, 0)
+    n, kx = X.shape
+    if n <= kx + 2:
+        raise ValueError("granger: too few values")
+    beta = np.linalg.lstsq(X, Y, rcond=None)[0]
+    res = Y - X @ beta
+    s2 = res @ res / (n - kx)
+    idx = [1 + (p + 1) + j for j in range(p)]          # x lags 1..p (not the extra one)
+    cov = s2 * np.linalg.pinv(X.T @ X)
+    b = beta[idx]
+    W = float(b @ np.linalg.solve(cov[np.ix_(idx, idx)], b))
+    F = W / p
+    h = max(1, min(2 * p + 10, n // 5))
+    r = res - res.mean()
+    ac = np.array([r[k:] @ r[:-k] for k in range(1, h + 1)]) / (r @ r)
+    Q = n * (n + 2) * np.sum(ac ** 2 / (n - np.arange(1, h + 1)))
+    lb_p = float(stats.chi2.sf(Q, h))
+    if lb_p < 0.01:
+        warnings.warn("granger: residuals not white (Ljung–Box p < 0.01): the p is unreliable",
+                      stacklevel=2)
+    if n < 30:
+        warnings.warn(f"granger: {n} values: low power", stacklevel=2)
+    return {"lag": p, "F": float(F), "p": float(stats.f.sf(F, p, n - kx)), "n": n,
+            "step": step, "lb_p": lb_p, "df": (p, n - kx)}
 
 
 def hysteresis(x, y, by="month", freq="auto"):

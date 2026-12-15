@@ -166,13 +166,17 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
     :param err: Measurement errors (same unit); NaN/0 → median error.
     :param ref_begin, ref_end: Rolling reference offsets: integers (rows)
         or time spans (``"-5D"``…), as ``refstack.ref_begin``/``ref_end``.
-    :param smooth: Regularisation λ (dimensionless, see module doc).
+    :param smooth: Regularisation λ > 0 (dimensionless, see module doc).
     :param anchor: ``None`` (mean of the result over the measured rows = 0)
         or ``(start, end)``: mean over that period = 0.
     :param mov_stack: ``(window, step)``; needed for *deconvolve*.
     :param deconvolve: Also remove the moving stack.
     :returns: ``(x, x_err)`` at *times*; NaN where *m* is NaN.
     """
+    if not (np.isfinite(smooth) and smooth > 0):
+        raise ValueError(f"dvv_reconstruct_smooth must be > 0 (got {smooth}): without "
+                         "regularisation the system is singular whenever a row is "
+                         "missing or the reference is a time span")
     times = np.asarray(times, dtype="datetime64[ns]")
     m = np.asarray(m, dtype=float)
     err = np.asarray(err, dtype=float)

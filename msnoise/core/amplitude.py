@@ -31,9 +31,11 @@ CLASS_NAMES = {
 }
 
 #: amplitude thresholds of Table 5 (nm/s), converted to m/s, used in m/s only
-_NC10_I68 = 1e-5 * 1e-9
-_NC11_I68 = 3.0 * 1e-9
-_NC12_I100 = 1e6 * 1e-9
+#: amplitude thresholds of NC10 (I68), NC11 (I68), NC12 (I100), nm/s: Groos &
+#: Ritter (2009) Table 5, chosen for their instruments in Bucharest ("has to
+#: be chosen carefully"); at the low-noise model I68 is 0.2–1.3 nm/s above
+#: 1 Hz, below the NC11 threshold: set ``amp_nc_amplitudes`` for quiet sites
+NC_AMPLITUDES = (1e-5, 3.0, 1e6)
 
 
 def taper_seconds(bands):
@@ -116,13 +118,37 @@ def _aggregate(y, blocks, how):
     return ks, np.array([fn(y[a:b]) for _, a, b in blocks])
 
 
+def integrate_spectral(x, fs):
+    """Time integral of the (detrended, tapered) trace *x*: X(f) / (2πi f),
+    mean removed, then a linear detrend.
+
+    Exact at every frequency. A cumulative sum (rectangle rule) overestimates
+    by θ / sin θ, θ = π f / fs (+2 % at 12 Hz for 100 Hz data, +27 % at 15 Hz
+    for 40 Hz data); the trapezoid rule of the published DSAR codes
+    (``cumtrapz``, ObsPy ``integrate``) underestimates by θ cot θ (−4.5 % at
+    12 Hz / 100 Hz, −18 % at 15 Hz / 50 Hz), which lowers the high band of
+    DSAR more than the low one: absolute DSAR values differ from those codes
+    by these factors (relative changes in time do not).
+    """
+    from scipy.fft import irfft, next_fast_len, rfft, rfftfreq
+    from scipy.signal import detrend
+    n = len(x)
+    m = next_fast_len(2 * n)                 # zero-padded: no wrap-around
+    X = rfft(np.asarray(x, float), m)
+    f = rfftfreq(m, 1.0 / fs)
+    X[0] = 0.0
+    X[1:] /= 2j * np.pi * f[1:]
+    return detrend(irfft(X, m)[:n], type="linear")
+
+
 def envelope_day(segments, day_start, bands, rate=1.0, agg="mean", order=2,
                  integrate=False):
     """Band envelopes of one channel-day on the block grid.
 
     :param segments: ``[(t0, fs, data)]``: start (s, same origin as
         *day_start*), sampling rate, samples (raw, one contiguous segment each).
-    :param integrate: integrate (velocity → displacement) before filtering.
+    :param integrate: integrate (velocity → displacement) before filtering,
+        in the frequency domain (exact, :func:`integrate_spectral`).
     :returns: ``(nbands, nblocks)`` float array, NaN where no valid block.
     """
     if agg not in ("mean", "median", "max"):
@@ -137,8 +163,7 @@ def envelope_day(segments, day_start, bands, rate=1.0, agg="mean", order=2,
             continue
         x = prepare(data, fs, taper_s)
         if integrate:
-            from scipy.signal import detrend
-            x = detrend(np.cumsum(x) / fs, type="linear")
+            x = integrate_spectral(x, fs)
         for ib, (f1, f2) in enumerate(bands):
             if f1 >= 0.999 * fs / 2:
                 continue
@@ -171,11 +196,13 @@ def window_stats(w):
     return r
 
 
-def classify(s, units="counts"):
+def classify(s, units="counts", amplitudes=NC_AMPLITUDES):
     """Noise class per window, decision tree of Groos & Ritter (2009), Table 5.
 
-    First matching step wins. Steps 1, 2 and 8 (amplitudes in nm/s) only
-    apply when *units* is ``"m/s"``. Windows with NaN ``I68`` are ``-1``.
+    First matching step wins. Steps 1, 2 and 8 (*amplitudes*: NC10 I68,
+    NC11 I68, NC12 I100 thresholds in nm/s) only apply when *units* is
+    ``"m/s"``; a window with I68 = 0 is NC10 in any unit. Windows with NaN
+    ``I68`` are ``-1``.
 
     :param s: dict from :func:`window_stats`.
     :returns: int8 array.
@@ -185,12 +212,13 @@ def classify(s, units="counts"):
     a68, a95 = np.abs(1 - s["SI68"]), np.abs(1 - s["SI95"])
     sym = (a68 <= 0.03) & (a95 <= 0.047)
     vel = units == "m/s"
-    steps = []
+    nc10, nc11, nc12 = (float(a) * 1e-9 for a in amplitudes)
+    steps = [(i68 == 0, 10)]
     if vel:
-        steps += [(i68 < _NC10_I68, 10), (i68 < _NC11_I68, 11)]
+        steps += [(i68 < nc10, 10), (i68 < nc11, 11)]
     steps += [(s2 <= 0, 13), (s3 <= 0, 13), (pf <= 0, 13), (s2 > 40, 12), (s3 > 60, 12)]
     if vel:
-        steps += [(s["I100"] > _NC12_I100, 12)]
+        steps += [(s["I100"] > nc12, 12)]
     steps += [
         ((np.abs(s2 - 2) <= 0.05) & (np.abs(s3 - 3) <= 0.15) & (np.abs(p84s - 1) <= 0.01)
          & (a68 <= 0.015) & (a95 <= 0.015), 1),
@@ -210,7 +238,8 @@ def classify(s, units="counts"):
     return cls
 
 
-def distribution_day(segments, day_start, bands, window=600.0, order=2, units="counts"):
+def distribution_day(segments, day_start, bands, window=600.0, order=2, units="counts",
+                     amplitudes=NC_AMPLITUDES):
     """Distribution statistics and classes of one channel-day.
 
     :returns: ``(stats, classes)``: dict of :data:`STAT_VARS` →
@@ -236,7 +265,7 @@ def distribution_day(segments, day_start, bands, window=600.0, order=2, units="c
             ks = [b[0] for b in blocks]
             for k in STAT_VARS:
                 stats[k][ib, ks] = r[k]
-    classes = np.stack([classify({k: v[ib] for k, v in stats.items()}, units)
+    classes = np.stack([classify({k: v[ib] for k, v in stats.items()}, units, amplitudes)
                         for ib in range(len(bands))]) if bands else np.zeros((0, nwin), np.int8)
     return stats, classes
 

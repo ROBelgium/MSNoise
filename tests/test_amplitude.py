@@ -56,7 +56,12 @@ def test_corrupt_classes_only_in_velocity():
     z[0, ::7] = 1e-12
     s = amp.window_stats(z)
     assert amp.classify(s, units="m/s")[0] in (10, 11)
-    assert amp.classify(s, units="counts")[0] not in (10, 11)
+    assert amp.classify(s, units="counts")[0] == 10     # I68 = 0: a zero trace in any unit
+    tiny = amp.window_stats(1e-3 * _gauss(60000)[None])
+    assert amp.classify(tiny, units="counts")[0] not in (10, 11)   # amplitude tests: m/s only
+    quiet = amp.window_stats(0.6e-9 * _gauss(60000)[None])         # NLNM level, I68 ≈ 1.2 nm/s
+    assert amp.classify(quiet, units="m/s")[0] == 11
+    assert amp.classify(quiet, units="m/s", amplitudes=(1e-5, 0.1, 1e6))[0] in (1, 2)
     big = _gauss(60000)[None] * 1.0                 # ~1 m/s: clipping-level amplitudes
     assert amp.classify(amp.window_stats(big), units="m/s")[0] == 12
 
@@ -301,3 +306,27 @@ def test_config_rule_stats_neff():
     lay.amp_stats_bands = "[(1.0, 50.0)]"
     codes = [i.code for i in _rule_amplitude(p, ["amplitude_1"], {"raw_sr": 100.0})]
     assert "amplitude.stats_neff" not in codes
+@pytest.mark.parametrize("f, fs", [(12.0, 100.0), (15.0, 40.0), (6.0, 50.0)])
+def test_integration_is_exact(f, fs):
+    """Velocity sine → displacement amplitude A/(2πf): exact, where the former
+    cumulative sum was θ/sin θ too high (+27 % at 15 Hz, 40 Hz data)."""
+    t = np.arange(int(3600 * fs)) / fs
+    x = 1e-6 * np.sin(2 * np.pi * f * t)
+    y = amp.integrate_spectral(x, fs)
+    k = slice(int(60 * fs), -int(60 * fs))
+    a = np.sqrt(2) * np.std(y[k])
+    assert a == pytest.approx(1e-6 / (2 * np.pi * f), rel=2e-3)
+
+
+def test_envelope_day_integrated_dsar_ratio():
+    """Integrated envelopes of white velocity noise: the high/low band ratio
+    follows the exact 1/f displacement spectrum."""
+    rng = np.random.default_rng(5)
+    fs = 40.0
+    x = rng.standard_normal(int(86400 * fs))
+    env = amp.envelope_day([(DAY0, fs, x)], DAY0, [(4.5, 8.0), (8.0, 16.0)], rate=1 / 600,
+                           integrate=True)
+    ratio = np.nanmedian(env[0] / env[1])
+    # band rms of 1/f displacement: √(1/f1 − 1/f2)
+    expect = np.sqrt((1 / 4.5 - 1 / 8.0) / (1 / 8.0 - 1 / 16.0))
+    assert ratio == pytest.approx(expect, rel=0.03)

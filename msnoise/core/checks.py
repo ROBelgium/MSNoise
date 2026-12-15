@@ -224,6 +224,37 @@ def _rule_single_station(p, names, ctx):
     return out
 
 
+def _rule_hvsr_amplitudes(p, names, ctx):
+    """Z, E, N autocorrelations computed with settings that H/V cannot use.
+
+    Info, not warning: PCC/RAMN autocorrelations are right for dv/v;
+    :meth:`~msnoise.results.MSNoiseResult.get_hvsr` raises on them.
+    """
+    cc, flt = _layer(p, "cc"), _layer(p, "filter")
+    if cc is None or flt is None or not _yes(_s(flt, "AC", "N")):
+        return []
+    single = set(_comps(_s(cc, "components_to_compute_single_station")))
+    if not ({"ZZ", "EE", "NN"} <= single or {"ZZ", "11", "22"} <= single):
+        return []
+    from types import SimpleNamespace
+    from .hvsr import ac_amplitude_issues
+    try:
+        issues = ac_amplitude_issues(SimpleNamespace(cc=cc), "windows")
+    except (TypeError, ValueError):   # partial params (live check)
+        return []
+    bad = [(c, m) for lvl, c, m in issues if lvl == "error"]
+    if not bad:
+        return []
+    return [Issue("info", "hvsr.amplitudes",
+                  "These Z, E, N autocorrelations cannot give H/V amplitudes: "
+                  + "; ".join(m for _c, m in bad) + ".",
+                  "For H/V from autocorrelations: cc_type_single_station_AC = CC, "
+                  "time_norm_before_whiten and time_norm_after_whiten = 0 (or a "
+                  "clip ≥ 2), cc_normalisation = NO. PCC/RAMN are fine for dv/v.",
+                  (_step_of(names, "cc"),),
+                  tuple(f"cc.{c}" for c, _m in bad))]
+
+
 def _rule_filter(p, names, ctx):
     flt, pp = _layer(p, "filter"), _layer(p, "preprocess")
     if flt is None:
@@ -514,19 +545,36 @@ def _rule_spectro(p, names, ctx):
                          step, ("spectro.spectro_qmax",)))
     flt = _layer(p, "filter")
     fb = (_f(flt, "freqmin"), _f(flt, "freqmax")) if flt is not None else (None, None)
-    band = (_f(s, "spectro_freqmin") or fb[0], _f(s, "spectro_freqmax") or fb[1])
+    band = (None, None)
+    if None not in fb:
+        from .spectro import default_band
+        band = default_band((_f(s, "spectro_freqmin", 0.0), _f(s, "spectro_freqmax", 0.0)), fb)
     if None not in fb and None not in band:
         out += _band_issue("spectro.band", band, fb, "spectro band", "filter band", step,
                            ("spectro.spectro_freqmin", "spectro.spectro_freqmax"), hard=False)
+        if band[0] < 1.15 * fb[0] or band[1] > fb[1] / 1.15:
+            out.append(Issue("warning", "spectro.band_edge",
+                             f"spectro band {band[0]:g}–{band[1]:g} Hz reaches the filter "
+                             f"roll-off ({fb[0]:g}–{fb[1]:g} Hz): the smooth part of the "
+                             f"spectrum is near zero there and df/f is biased or NaN.",
+                             f"Use about {1.2 * fb[0]:.3g}–{fb[1] / 1.2:.3g} Hz (or 0 for both).",
+                             step, ("spectro.spectro_freqmin", "spectro.spectro_freqmax")))
         if None not in (qmin, qmax) and qmax > qmin and band[1] > band[0]:
             n = 2 * (qmax - qmin) * (band[1] - band[0])
-            if n < 10:
+            if n < 20:
                 out.append(Issue("warning", "spectro.dof",
                                  f"About {n:.0f} independent spectral values in "
                                  f"{band[0]:g}–{band[1]:g} Hz for q {qmin:g}–{qmax:g} s: "
                                  f"df/f will be poorly constrained.",
                                  "Widen the band or the quefrency range.", step,
                                  ("spectro.spectro_qmax",)))
+    if qmin is not None and qmin < 2:
+        out.append(Issue("info", "spectro.qmin",
+                         f"spectro_qmin {qmin:g} s: when the source spectrum changes, "
+                         f"its slow variations leak into the fluctuations (±10–20 % "
+                         f"scatter of df/f per pair on synthetics; ±2–6 % with q 2–15 s).",
+                         "Use spectro_qmin ≥ 2 s when the noise sources vary.", step,
+                         ("spectro.spectro_qmin",)))
     if cc is not None:
         altered = []
         if str(_s(cc, "whitening", "A")).strip().upper() != "N":
@@ -830,6 +878,13 @@ def _rule_dvv_reconstruct(p, names, ctx):
                              f"Set {cat}.dvv_reconstruct=Y.",
                              (_step_of(names, cat), _step_of(names, "refstack")),
                              (f"{cat}.dvv_reconstruct", "refstack.ref_begin")))
+        sm = _f(lay, "dvv_reconstruct_smooth")
+        if sm is not None and not sm > 0:
+            out.append(Issue("error", f"{cat}.reconstruct_smooth",
+                             f"dvv_reconstruct_smooth = {sm:g}: the reconstruction needs a "
+                             f"positive regularisation (the system is singular without it).",
+                             "Use 0.001–0.1 (default 0.01).",
+                             (_step_of(names, cat),), (f"{cat}.dvv_reconstruct_smooth",)))
         anc = str(_s(lay, "dvv_reconstruct_anchor", "")).strip()
         if anc:
             try:
@@ -1268,6 +1323,7 @@ LINEAGE_RULES = [
     ("cc", _rule_tile_layout),
     ("cc", _rule_components),
     ("filter", _rule_filter), ("filter", _rule_single_station),
+    ("filter", _rule_hvsr_amplitudes),
     ("filter", _rule_band_scale), ("stack", _rule_band_scale), ("refstack", _rule_band_scale),
     ("filter", _rule_normalisation),
     ("mwcs", _rule_mwcs),

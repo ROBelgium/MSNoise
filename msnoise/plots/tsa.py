@@ -501,7 +501,8 @@ def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, scal
     ax2.set_ylabel("residual")
     b, (lo, hi) = r["slope_per_day"] * 365.25 * fac, (x * 365.25 * fac for x in r["ci95"])
     u = ("log10 units" if r["log"] else unit) or "units"
-    t = (f"Huber trend {b:.3g} {u}/year (95 %: {lo:.3g} to {hi:.3g}), "
+    over = " over τ" if len(r["recoveries"]) and np.isnan(r["se"]) else ""
+    t = (f"Huber trend {b:.3g} {u}/year (95 %{over}: {lo:.3g} to {hi:.3g}), "
          f"{down.mean():.0%} with weight < 0.5")
     return _finish(fig, title or t, show, outfile)
 

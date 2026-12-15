@@ -8,6 +8,13 @@ of the noise power is
 with :math:`P_c` the power of component *c*: the spectrum of its
 autocorrelation (:func:`ac_power`) or its PSD in linear units.
 
+Convention: this is the "total horizontal energy" ratio of Geopsy and
+hvsrpy (Sánchez-Sesma et al. 2011, eq. 4). It is √2 times the "squared
+average" :math:`\\sqrt{(P_E + P_N)/2}/\\sqrt{P_Z}` that Geopsy shows by
+default: divide by √2 to compare. On isotropic noise expect about 1.3–1.4 ×
+Geopsy's default curve (its amplitude-domain estimator differs by a few %)
+and about 1.5 × hvsrpy's default geometric-mean curve.
+
 Functions used by :meth:`msnoise.results.MSNoiseResult.get_hvsr`: power of
 autocorrelations, window selection by time of day and by transients,
 estimators over windows, and the 1/n-octave smoothing of ObsPy's PPSD.
@@ -17,6 +24,67 @@ import pandas as pd
 
 #: estimators of H/V over the windows of a group
 ESTIMATORS = ("mean", "geometric", "median")
+
+
+def _get(params, cat, key, default=None):
+    try:
+        v = getattr(getattr(params, cat), key)
+    except AttributeError:
+        return default
+    return default if v is None or v == "" else v
+
+
+def ac_amplitude_issues(params, route="windows"):
+    """Settings that change the relative power of the Z, E, N autocorrelations.
+
+    H/V from autocorrelations needs the amplitudes of the three components
+    kept as they are: PCC, one-bit or RAMN give each component unit power,
+    so (E + N) / Z tends to 2 over the band whatever the site (the peak
+    frequency survives, its amplitude does not).
+
+    :param route: ``"windows"`` (windowed ACs, ``keep_all = Y``) or
+        ``"stack"`` (moving stacks).
+    :returns: list of ``(level, code, message)``, level ``"error"`` or
+        ``"warning"``; empty when the settings are fit for H/V.
+    """
+    out = []
+    ac = str(_get(params, "cc", "cc_type_single_station_AC", "PCC")).strip().upper()
+    if ac != "CC":
+        out.append(("error", "cc_type_single_station_AC",
+                    f"cc_type_single_station_AC={ac} normalises each component to "
+                    f"unit power, so (E+N)/Z is ≈2 over the band: use CC"))
+    for key in ("time_norm_before_whiten", "time_norm_after_whiten"):
+        v = float(_get(params, "cc", key, 0.0))
+        if v < 0:
+            kind = "one-bit" if v == -1 else "RAMN"
+            out.append(("error", key,
+                        f"{key}={v:g} ({kind}) equalises the power of each component: "
+                        f"use 0, or a clip ≥ 2 × RMS"))
+        elif 0 < v < 2:
+            out.append(("warning", key,
+                        f"{key}={v:g}: clipping at {v:g} × RMS biases H/V by a few %"))
+    norm = str(_get(params, "cc", "cc_normalisation", "NO")).strip().upper()
+    if norm not in ("NO", "N"):
+        out.append(("error", "cc_normalisation",
+                    f"cc_normalisation={norm} scales each autocorrelation separately: use NO"))
+    if route == "stack":
+        if not _yes(_get(params, "cc", "keep_all", "N")):
+            out.append(("warning", "keep_all",
+                        "cc.keep_all=N: the daily Z, E, N stacks may cover different windows"))
+        for cat in ("cc", "stack"):
+            m = str(_get(params, cat, "stack_method", "linear")).strip().lower()
+            if m != "linear":
+                out.append(("warning", f"{cat}.stack_method",
+                            f"{cat}.stack_method={m}: a nonlinear stack can give negative "
+                            f"power; H/V is not validated for it"))
+        if _yes(_get(params, "stack", "wienerfilt", "N")):
+            out.append(("warning", "stack.wienerfilt",
+                        "stack.wienerfilt=Y: H/V is not validated on Wiener-filtered stacks"))
+    return out
+
+
+def _yes(v):
+    return v is True or str(v).strip().upper() in ("Y", "YES", "TRUE", "1")
 
 
 def ac_power(ac, fs, nfft=None):
@@ -119,21 +187,48 @@ def select_windows(times, time_of_weekday=None, time_zone="UTC"):
     return keep
 
 
-def reject_transients(zero_lags, k=3.0):
-    """Windows whose power is above *k* × its median, on any component.
+def reject_transients(power, k=3.0, times=None, window="2h", floor=2.0):
+    """Windows not hit by a transient, on any component.
 
-    :param zero_lags: ``(windows, components)`` window powers (AC zero lag,
-        or the mean PSD power); NaN counts as rejected.
+    Robust score of each window against its neighbours, so that a daily
+    cycle of the noise level is not mistaken for transients: r = log P −
+    running median of log P over ±*window* (centred; the day's median when
+    fewer than 5 windows), and a window is rejected when r > *k* × 1.4826 ×
+    MAD(r) **and** P > *floor* × its running median, on any component.
+
+    A threshold on P / (day median) instead (former rule) rejected whole
+    daytime hours on stations with a day/night cycle (34 % of the daytime
+    windows at a 10× cycle, none at night), quietly turning H/V into a
+    night-time H/V. This rule keeps 2–4 % of rejections by day and by night
+    and catches ≥ 90 % of single ×10 transients (synthetics).
+
+    :param power: ``(windows, components)`` window powers (AC zero lag, i.e.
+        the power of the whole band, or the mean PSD power); NaN counts as
+        rejected.
+    :param times: window times (sorted); default: evenly spaced, 30 min.
     :returns: boolean array, True = kept.
     """
-    p = np.asarray(zero_lags, dtype=float)
+    from scipy.ndimage import median_filter
+    p = np.asarray(power, dtype=float)
     if p.ndim == 1:
         p = p[:, None]
-    keep = np.isfinite(p).all(axis=1)
-    if not keep.any():
+    keep = np.isfinite(p).all(axis=1) & (p > 0).all(axis=1)
+    if keep.sum() < 3:
         return keep
-    med = np.median(p[keep], axis=0)
-    return keep & (p <= k * med).all(axis=1)
+    lp = np.log(p[keep])
+    step = (pd.Series(pd.DatetimeIndex(times)[keep]).diff().median()
+            if times is not None and keep.sum() > 1 else pd.Timedelta("30min"))
+    half = max(1, int(round(pd.Timedelta(window) / step))) if step > pd.Timedelta(0) else 4
+    if len(lp) >= 5:
+        base = median_filter(lp, size=(2 * half + 1, 1), mode="nearest")
+    else:
+        base = np.median(lp, axis=0, keepdims=True)
+    r = lp - base
+    mad = 1.4826 * np.median(np.abs(r - np.median(r, axis=0)), axis=0)
+    bad = ((r > k * np.maximum(mad, 1e-12)) & (r > np.log(floor))).any(axis=1)
+    out = keep.copy()
+    out[np.flatnonzero(keep)[bad]] = False
+    return out
 
 
 def group_hv(times, pz, pe, pn, freq="1D", estimator="mean"):
@@ -159,7 +254,7 @@ def _select(times, zl, time_of_weekday, time_zone, reject):
     keep = select_windows(times, time_of_weekday, time_zone)
     if reject is not None and keep.any():
         kept = np.flatnonzero(keep)
-        keep[kept] = reject_transients(zl[kept], reject)
+        keep[kept] = reject_transients(zl[kept], reject, times=np.asarray(times)[kept])
     return keep
 
 
