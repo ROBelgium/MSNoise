@@ -514,19 +514,36 @@ def _rule_spectro(p, names, ctx):
                          step, ("spectro.spectro_qmax",)))
     flt = _layer(p, "filter")
     fb = (_f(flt, "freqmin"), _f(flt, "freqmax")) if flt is not None else (None, None)
-    band = (_f(s, "spectro_freqmin") or fb[0], _f(s, "spectro_freqmax") or fb[1])
+    band = (None, None)
+    if None not in fb:
+        from .spectro import default_band
+        band = default_band((_f(s, "spectro_freqmin", 0.0), _f(s, "spectro_freqmax", 0.0)), fb)
     if None not in fb and None not in band:
         out += _band_issue("spectro.band", band, fb, "spectro band", "filter band", step,
                            ("spectro.spectro_freqmin", "spectro.spectro_freqmax"), hard=False)
+        if band[0] < 1.15 * fb[0] or band[1] > fb[1] / 1.15:
+            out.append(Issue("warning", "spectro.band_edge",
+                             f"spectro band {band[0]:g}–{band[1]:g} Hz reaches the filter "
+                             f"roll-off ({fb[0]:g}–{fb[1]:g} Hz): the smooth part of the "
+                             f"spectrum is near zero there and df/f is biased or NaN.",
+                             f"Use about {1.2 * fb[0]:.3g}–{fb[1] / 1.2:.3g} Hz (or 0 for both).",
+                             step, ("spectro.spectro_freqmin", "spectro.spectro_freqmax")))
         if None not in (qmin, qmax) and qmax > qmin and band[1] > band[0]:
             n = 2 * (qmax - qmin) * (band[1] - band[0])
-            if n < 10:
+            if n < 20:
                 out.append(Issue("warning", "spectro.dof",
                                  f"About {n:.0f} independent spectral values in "
                                  f"{band[0]:g}–{band[1]:g} Hz for q {qmin:g}–{qmax:g} s: "
                                  f"df/f will be poorly constrained.",
                                  "Widen the band or the quefrency range.", step,
                                  ("spectro.spectro_qmax",)))
+    if qmin is not None and qmin < 2:
+        out.append(Issue("info", "spectro.qmin",
+                         f"spectro_qmin {qmin:g} s: when the source spectrum changes, "
+                         f"its slow variations leak into the fluctuations (±10–20 % "
+                         f"scatter of df/f per pair on synthetics; ±2–6 % with q 2–15 s).",
+                         "Use spectro_qmin ≥ 2 s when the noise sources vary.", step,
+                         ("spectro.spectro_qmin",)))
     if cc is not None:
         altered = []
         if str(_s(cc, "whitening", "A")).strip().upper() != "N":

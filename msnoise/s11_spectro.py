@@ -100,10 +100,20 @@ In MSNoise: differences from the paper
 Checked here
 ------------
 
-- **Synthetic spectra**: a strong change of the source spectrum biases plain
-  stretching of the whole spectrum by 20–100 %; the normalised fluctuations
-  keep the bias at 2–10 % (``tests/test_spectro.py``). The reported error is
-  0.6–1.0 times the scatter, with independent multiplicative noise only.
+- **Synthetic media** (point scatterers, noise-free autocorrelations, band
+  at the filter corners): with an unchanged source df/f is exact (±2 %).
+  With a changed source (spectral tilt f^±1, peak shift −20…+30 %) the
+  average over pairs stays within ±5 %, but single pairs scatter by ±35 %
+  with q 1–5 s and ±5 % with q 2–15 s (``tests/test_spectro.py``). Plain
+  stretching of the whole spectrum is biased by 20–100 % there.
+- **Error**: on synthetic finite stacks the reported error is 0.75–1.6 ×
+  the actual scatter (depending on the medium) for about 13 independent
+  spectral values, 0.95–1.15 × for N ≳ 80. Not validated on overlapping
+  moving stacks.
+- **History**: before December 2026 the fluctuations of the current and of
+  the reference spectrum had different weights (not eqs 12–13): with a
+  changed source and a band reaching the filter roll-off, df/f could be NaN
+  or −1.2…+2.6 × the truth, with a high Coeff. Recompute older results.
 - **Not checked yet**: the error on real stacks (noise correlated along
   frequency, and consecutive moving stacks sharing data).
 - **Poás (CRPO, 0.7–3 Hz, 10-day stacks, whitened cross-component
@@ -167,14 +177,18 @@ part :math:`\bar A` (:math:`q <` :confval:`spectro.spectro_qmin`) is the
 source spectrum, the fluctuations :math:`\tilde A`
 (:confval:`spectro.spectro_qmin` ≤ :math:`q` ≤ :confval:`spectro.spectro_qmax`)
 come from scattering at lags of about :math:`q`. The fluctuations normalised
-by the smooth parts,
+by their own smooth part and weighted by the geometric mean of the two
+smooth parts (eqs 12–13),
 
 .. math::
 
-    F(f) = \frac{\tilde A(f)}{\sqrt{\bar A(f)\,\bar A_\text{ref}(f)}}, \qquad
-    F_\text{ref}(f) = \frac{\tilde A_\text{ref}(f)}{\bar A_\text{ref}(f)},
+    F(f) = \frac{\tilde A(f)}{\bar A(f)}\,w(f), \qquad
+    F_\text{ref}(f) = \frac{\tilde A_\text{ref}(f)}{\bar A_\text{ref}(f)}\,w(f),
+    \qquad w = \sqrt{\bar A\,\bar A_\text{ref}},
 
-do not depend on the source spectrum. :math:`F_\text{ref}(f/(1+\varepsilon))`
+do not depend on the source spectrum; the common weight keeps the
+correlation peak at the true stretch and tapers the band where a smooth
+part vanishes. :math:`F_\text{ref}(f/(1+\varepsilon))`
 is correlated with :math:`F(f)` over :confval:`spectro.spectro_freqmin` –
 :confval:`spectro.spectro_freqmax` for :confval:`spectro.spectro_nsteps`
 values of :math:`\varepsilon` in ± :confval:`spectro.spectro_max`; the peak
@@ -189,15 +203,21 @@ values of :math:`\varepsilon` in ± :confval:`spectro.spectro_max`; the peak
     \sigma = \sqrt{\frac{1 - X^2}{N\,X\,|c''|}}, \qquad
     N = 2\,(q_\text{max} - q_\text{min})\,(f_2 - f_1),
 
-:math:`N` the independent values of the fluctuations in the band. On
-synthetic spectra with multiplicative noise the reported error is 0.6–1.0
-times the scatter.
+:math:`N` the independent values of the fluctuations in the band
+(``msnoise config check`` warns below 20). On synthetic finite stacks the
+reported error is 0.75–1.6 × the scatter for N ≈ 13, 0.95–1.15 × for
+N ≳ 80. The paper gives no error estimate.
 
 **Why not stretch the whole spectrum.** A change of the source spectrum
 (tremor, microseism, season) changes the smooth part, and stretching the
 whole spectrum reads it as a frequency shift: on synthetic spectra a strong
-source change biased it by 20–100 %; the normalised fluctuations kept the
-bias to 2–10 % (``tests/test_spectro.py``).
+source change biased it by 20–100 %; the normalised fluctuations keep the
+average within ±5 % (single pairs: ±35 % with q 1–5 s, ±5 % with q 2–15 s;
+``tests/test_spectro.py``).
+
+**Band.** By default (0) the band is the filter band inset by 1.2 at both
+ends: at the filter corners the smooth part of the spectrum vanishes
+(``msnoise config check``: ``spectro.band_edge``).
 
 **Choice of** :math:`q`. Too low (< 1 s for 0.7–3 Hz) and the fluctuations
 are the source shape; :math:`q_\text{max}` above :confval:`cc.maxlag` has no
@@ -214,7 +234,7 @@ from .core.workflow import (resilient_worker, read_fixed_ref, read_batch_stacks,
                             refstack_is_rolling, claimed_batches, finish_batch)
 from .core.io import xr_save_stretching
 from .core.rotation import pair_components
-from .core.spectro import amp_spectrum, spectro_measure
+from .core.spectro import amp_spectrum, default_band, spectro_measure
 
 import numpy as np
 import xarray as xr
@@ -223,8 +243,8 @@ import xarray as xr
 def _settings(params):
     """Band, quefrency band, max lag, search range and steps of this lineage."""
     s = params.spectro
-    band = (float(s.spectro_freqmin) or float(params.filter.freqmin),
-            float(s.spectro_freqmax) or float(params.filter.freqmax))
+    band = default_band((float(s.spectro_freqmin), float(s.spectro_freqmax)),
+                        (float(params.filter.freqmin), float(params.filter.freqmax)))
     maxlag = float(s.spectro_maxlag) or None
     return band, (float(s.spectro_qmin), float(s.spectro_qmax)), maxlag, \
         float(s.spectro_max), int(s.spectro_nsteps)
@@ -290,6 +310,12 @@ def main(loglevel="INFO"):
                 else:
                     delta, coeff, err = spectro_measure(spec, ref_spec, f, band, q_band,
                                                         str_range, nstr)
+                n_bad = int(np.sum(np.isnan(coeff)))
+                if n_bad > 0.1 * len(delta):
+                    logger.warning(
+                        f"{pair} {components} {mov_stack[0]}_{mov_stack[1]}: {n_bad} of "
+                        f"{len(delta)} spectra have no usable weight in {band[0]:g}–"
+                        f"{band[1]:g} Hz (smooth part ≈ 0, NaN): narrow spectro_freqmin/max.")
                 n_edge = int(np.sum(np.isnan(delta) & np.isfinite(coeff)))
                 if n_edge > 0.1 * len(delta):
                     logger.warning(
