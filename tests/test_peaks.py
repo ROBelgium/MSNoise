@@ -126,3 +126,15 @@ def test_circ_rolling_mean_across_zero():
     assert r["R"].iloc[5] == pytest.approx(np.cos(np.deg2rad(30)))
     r2 = circ_rolling(s, "4D", min_count=4)
     assert r2["mean"].iloc[:3].isna().all() and r2["n"].iloc[-1] == 4
+
+
+def test_plateau_centre_and_partial_period_axis():
+    x = np.arange(10.0)
+    y = np.array([0, 1, 2, 3, 3, 3, 2, 1, 0, 0.0])
+    pos, amp, _ = local_maxima(y, x)
+    assert pos[0] == pytest.approx(4.0) and amp[0] == 3.0          # was 4.5
+    az = np.arange(0, 180, 10.0)                                     # half the circle only
+    y = np.cos(np.radians(az - 120)) + 2
+    y[0] = 3.5                                                       # edge: no wrap to 170°
+    pos, _, _ = local_maxima(y, az, period=360)
+    assert len(pos) == 1 and pos[0] == pytest.approx(120, abs=2)
