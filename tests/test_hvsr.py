@@ -80,8 +80,14 @@ DAYS = ["2016-01-04", "2016-01-05"]
 AMP_H = 2.0                                                  # horizontals ×2 → H/V = 2√2
 
 
-def _params():
-    return SimpleNamespace(cc=SimpleNamespace(cc_sampling_rate=FS, maxlag=MAXLAG),
+_HV_CC = dict(cc_type_single_station_AC="CC", time_norm_before_whiten=0.0,
+              time_norm_after_whiten=0.0, cc_normalisation="NO", keep_all="Y")
+
+
+def _params(**cc):
+    kw = dict(cc_sampling_rate=FS, maxlag=MAXLAG, **_HV_CC)
+    kw.update(cc)
+    return SimpleNamespace(cc=SimpleNamespace(**kw),
                            filter=SimpleNamespace(freqmin=0.5, freqmax=8.0))
 
 
@@ -108,8 +114,8 @@ def project(tmp_path_factory):
     return root
 
 
-def _res(root, names):
-    return MSNoiseResult._from_folder(names, root, lambda n: _params())
+def _res(root, names, **cc):
+    return MSNoiseResult._from_folder(names, root, lambda n: _params(**cc))
 
 
 def test_get_hvsr_ac_windows(project):
@@ -184,3 +190,102 @@ def test_get_hvsr_stack_blocks_and_float32(tmp_path, monkeypatch):
     np.testing.assert_allclose(blocks.values, full.values, rtol=1e-6)
     mid = full.sel(frequency=slice(1, 7)).median()
     assert float(mid) == pytest.approx(AMP_H * np.sqrt(2), rel=0.1)
+
+
+# -- amplitude guard (AC route) ------------------------------------------------
+
+def test_ac_amplitude_issues_each_setting():
+    def codes(**cc):
+        return {(lvl, c) for lvl, c, _m in H.ac_amplitude_issues(_params(**cc), "windows")}
+    assert codes() == set()
+    assert codes(cc_type_single_station_AC="PCC") == {("error", "cc_type_single_station_AC")}
+    assert codes(time_norm_after_whiten=-2.0) == {("error", "time_norm_after_whiten")}
+    assert codes(time_norm_before_whiten=-1.0) == {("error", "time_norm_before_whiten")}
+    assert codes(time_norm_before_whiten=3.0) == set()          # clip at 3 × RMS: fine
+    assert codes(time_norm_before_whiten=1.0) == {("warning", "time_norm_before_whiten")}
+    assert codes(cc_normalisation="POW") == {("error", "cc_normalisation")}
+    p = _params()
+    p.stack = SimpleNamespace(stack_method="pws", wienerfilt="Y")
+    st = {c for _l, c, _m in H.ac_amplitude_issues(p, "stack")}
+    assert st == {"stack.stack_method", "stack.wienerfilt"}
+    # MSNoise defaults (PCC, RAMN after whitening): errors
+    d = SimpleNamespace(cc=SimpleNamespace(cc_type_single_station_AC="PCC",
+                                           time_norm_before_whiten=3.0,
+                                           time_norm_after_whiten=-2.0,
+                                           cc_normalisation="NO"))
+    assert {c for lvl, c, _m in H.ac_amplitude_issues(d) if lvl == "error"} == {
+        "cc_type_single_station_AC", "time_norm_after_whiten"}
+
+
+def test_get_hvsr_guard(project, recwarn):
+    names = ["preprocess_1", "cc_1", "filter_1"]
+    bad = _res(project, names, cc_type_single_station_AC="PCC", time_norm_after_whiten=-2.0)
+    with pytest.raises(ValueError, match="cc_type_single_station_AC"):
+        bad.get_hvsr(STA, method="ac")
+    hv = bad.get_hvsr(STA, method="ac", force=True)
+    assert hv.attrs["amplitude_guard"].startswith("forced: cc_type_single_station_AC")
+    ok = _res(project, names).get_hvsr(STA, method="ac")
+    assert ok.attrs["amplitude_guard"] == "ok"
+    assert ok.attrs["maxlag_s"] == MAXLAG and ok.attrs["resolution_hz"] == 1 / MAXLAG
+    assert not [w for w in recwarn if "get_hvsr" in str(w.message)]
+    # the PSD route does not depend on the CC settings
+    assert _res(project, ["psd_1"], cc_type_single_station_AC="PCC").get_hvsr(
+        STA, method="psd").sizes["times"] == 2
+
+
+def test_get_hvsr_warns_short_maxlag(project):
+    r = MSNoiseResult._from_folder(
+        ["preprocess_1", "cc_1", "filter_1"], project,
+        lambda n: SimpleNamespace(cc=_params().cc,
+                                  filter=SimpleNamespace(freqmin=0.1, freqmax=8.0)))
+    with pytest.warns(UserWarning, match="maxlag"):
+        r.get_hvsr(STA, method="ac")
+
+
+def test_amplitude_normalisation_breaks_hv():
+    """Why the guard exists: on a resonant site (H/V peak 2√2·5 at 2 Hz), CC
+    autocorrelations give the true H/V; one-bit gives each component unit
+    power and flattens it."""
+    import scipy.signal as ss
+    fs, n = FS, int(3600 * FS)
+    rng = np.random.default_rng(7)
+    b, a = ss.iirpeak(2.0, 5.0, fs)
+    sos = ss.butter(4, (0.5, 8.0), "band", fs=fs, output="sos")
+    gain = 4.0
+    x = {c: ss.sosfiltfilt(sos, rng.standard_normal(n)) for c in "ZEN"}
+    for c in "EN":
+        x[c] = x[c] + gain * ss.lfilter(b, a, x[c])
+    m = int(MAXLAG * fs)
+
+    def hv(fn):
+        p = [H.ac_power(_ac(fn(x[c]), m), fs)[1] for c in "ZEN"]
+        f = H.ac_power(_ac(x["Z"], m), fs)[0]
+        return f, H.hv_ratio(*p, estimator=None)
+
+    f, h_cc = hv(lambda y: y)
+    _, h_1b = hv(lambda y: ss.sosfiltfilt(sos, np.sign(y)))
+    _, resp = ss.freqz(b, a, worN=f, fs=fs)
+    truth = np.sqrt(2) * np.abs(1 + gain * resp)
+    k = (f > 0.7) & (f < 6.0)
+    assert 0.95 < np.median(h_cc[k] / truth[k]) < 1.05
+    ip = np.argmin(np.abs(f - 2.0))
+    assert 0.85 < h_cc[ip] / truth[ip] < 1.05            # peak kept (maxlag ≥ 3.2 Q/f0)
+    assert h_1b[ip] / truth[ip] < 0.75                   # peak amplitude lost
+
+
+def test_config_rule_hvsr_amplitudes():
+    from msnoise.core.checks import _rule_hvsr_amplitudes
+    cc = SimpleNamespace(components_to_compute_single_station="ZZ,EE,NN",
+                         cc_type_single_station_AC="PCC", time_norm_before_whiten=3.0,
+                         time_norm_after_whiten=-2.0, cc_normalisation="NO")
+    p = SimpleNamespace(_layers=dict(cc=cc, filter=SimpleNamespace(AC="Y")))
+    issues = _rule_hvsr_amplitudes(p, ["cc_1", "filter_1"], None)
+    assert [(i.level, i.code) for i in issues] == [("info", "hvsr.amplitudes")]
+    assert set(issues[0].params) == {"cc.cc_type_single_station_AC",
+                                     "cc.time_norm_after_whiten"}
+    for k, v in _HV_CC.items():
+        setattr(cc, k, v)
+    assert _rule_hvsr_amplitudes(p, ["cc_1", "filter_1"], None) == []
+    cc.cc_type_single_station_AC = "PCC"
+    cc.components_to_compute_single_station = "ZZ"            # no H/V possible
+    assert _rule_hvsr_amplitudes(p, ["cc_1", "filter_1"], None) == []

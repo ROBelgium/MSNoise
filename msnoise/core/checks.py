@@ -224,6 +224,37 @@ def _rule_single_station(p, names, ctx):
     return out
 
 
+def _rule_hvsr_amplitudes(p, names, ctx):
+    """Z, E, N autocorrelations computed with settings that H/V cannot use.
+
+    Info, not warning: PCC/RAMN autocorrelations are right for dv/v;
+    :meth:`~msnoise.results.MSNoiseResult.get_hvsr` raises on them.
+    """
+    cc, flt = _layer(p, "cc"), _layer(p, "filter")
+    if cc is None or flt is None or not _yes(_s(flt, "AC", "N")):
+        return []
+    single = set(_comps(_s(cc, "components_to_compute_single_station")))
+    if not ({"ZZ", "EE", "NN"} <= single or {"ZZ", "11", "22"} <= single):
+        return []
+    from types import SimpleNamespace
+    from .hvsr import ac_amplitude_issues
+    try:
+        issues = ac_amplitude_issues(SimpleNamespace(cc=cc), "windows")
+    except (TypeError, ValueError):   # partial params (live check)
+        return []
+    bad = [(c, m) for lvl, c, m in issues if lvl == "error"]
+    if not bad:
+        return []
+    return [Issue("info", "hvsr.amplitudes",
+                  "These Z, E, N autocorrelations cannot give H/V amplitudes: "
+                  + "; ".join(m for _c, m in bad) + ".",
+                  "For H/V from autocorrelations: cc_type_single_station_AC = CC, "
+                  "time_norm_before_whiten and time_norm_after_whiten = 0 (or a "
+                  "clip ≥ 2), cc_normalisation = NO. PCC/RAMN are fine for dv/v.",
+                  (_step_of(names, "cc"),),
+                  tuple(f"cc.{c}" for c, _m in bad))]
+
+
 def _rule_filter(p, names, ctx):
     flt, pp = _layer(p, "filter"), _layer(p, "preprocess")
     if flt is None:
@@ -1252,6 +1283,7 @@ LINEAGE_RULES = [
     ("cc", _rule_tile_layout),
     ("cc", _rule_components),
     ("filter", _rule_filter), ("filter", _rule_single_station),
+    ("filter", _rule_hvsr_amplitudes),
     ("filter", _rule_band_scale), ("stack", _rule_band_scale), ("refstack", _rule_band_scale),
     ("filter", _rule_normalisation),
     ("mwcs", _rule_mwcs),

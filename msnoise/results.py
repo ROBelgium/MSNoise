@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import glob
 import os
+import warnings
 
 import numpy as np
 
@@ -1284,7 +1285,7 @@ class MSNoiseResult:
     def get_hvsr(self, station, method=None, estimator="mean", freq="1D",
                  time_of_weekday=None, time_zone="UTC", reject=None, fmin=None,
                  fmax=None, smooth=None, mov_stack=("1D", "1D"), channel=None,
-                 nfft=None, n_jobs=1):
+                 nfft=None, n_jobs=1, force=False):
         """H/V spectral ratio (diffuse field) of *station* against time.
 
         √((P_E + P_N) / P_Z) (:mod:`msnoise.core.hvsr`), from:
@@ -1297,8 +1298,21 @@ class MSNoiseResult:
         - ``method="psd"``: the PSD windows of the ``psd`` step (linear power).
 
         The AC route needs the relative amplitudes of the components:
-        CC (not PCC), no whitening, no temporal normalisation, linear stack
-        (``msnoise config check`` says so).
+        ``cc_type_single_station_AC = CC`` (not PCC), no one-bit or RAMN
+        (``time_norm_*`` = 0, or a clip ≥ 2 × RMS), ``cc_normalisation = NO``
+        and a linear stack (autocorrelations are never whitened). Otherwise
+        each component is brought to unit power and H/V tends to √2–2
+        whatever the site: this method raises (``force=True`` to override)
+        and ``msnoise config check`` warns (rule ``hvsr.amplitudes``).
+
+        Resolution (AC route): the lags (±``cc.maxlag``) are tapered by a
+        Bartlett window, which smooths the spectrum over ≈ 1/maxlag Hz. A
+        peak of quality *Q* at *f0* loses < 5 % of its amplitude when
+        maxlag ≥ 3.2 Q / f0 (loss ≈ Q / (2π f0 maxlag) beyond); e.g. f0 =
+        0.5 Hz, Q = 5 needs maxlag ≥ 32 s.
+
+        Convention: √((P_E + P_N) / P_Z) is √2 × the "squared average" H/V
+        of Geopsy (see :mod:`msnoise.core.hvsr`).
 
         :param station: ``NET.STA.LOC`` (location ``--`` or empty).
         :param estimator: over the windows of a group: ``mean`` (ratio of
@@ -1319,8 +1333,12 @@ class MSNoiseResult:
         :param channel: band + instrument code (``HH``) for ``psd`` if the
             station has several.
         :param n_jobs: days read in parallel (windowed routes).
+        :param force: AC route: compute even when the CC settings do not keep
+            the relative amplitudes (``attrs["amplitude_guard"]`` says so).
         :returns: :class:`xarray.DataArray` ``(times, frequency)`` named
-            ``HV``; coordinate ``n_windows``; attrs describe the selection.
+            ``HV``; coordinate ``n_windows``; attrs describe the selection
+            (AC route: ``cc_params``, ``amplitude_guard``, ``maxlag_s``,
+            ``resolution_hz``).
             ``times``: group start for windows; the stack label for stacks.
         """
         import pandas as pd
@@ -1341,9 +1359,17 @@ class MSNoiseResult:
             return self._hvsr_psd(station, sel, fmin, fmax, channel, n_jobs, attrs)
         if "cc" not in self._present_categories:
             raise ValueError("method='ac' needs a cc step in the lineage")
+        route = "stack" if "stack" in self._present_categories else "windows"
+        self._hvsr_ac_guard(route, force, attrs)
         fs = float(self.params.cc.cc_sampling_rate)
         f_lo = fmin if fmin is not None else float(self.params.filter.freqmin)
         f_hi = fmax if fmax is not None else float(self.params.filter.freqmax)
+        maxlag = float(self.params.cc.maxlag)
+        attrs.update(maxlag_s=maxlag, resolution_hz=1.0 / maxlag)
+        if maxlag < 3.0 / f_lo:
+            warnings.warn(f"get_hvsr: maxlag {maxlag:g} s smooths the spectrum over "
+                          f"~{1 / maxlag:.2g} Hz: peaks below ~{3.2 / maxlag:.2g}·Q Hz "
+                          f"are flattened (raise cc.maxlag)", UserWarning, stacklevel=2)
         cen = None
         if smooth:
             n = int(np.ceil(np.log2(f_hi / f_lo) * 10 / smooth)) + 1
@@ -1356,6 +1382,26 @@ class MSNoiseResult:
                                        (f_lo, f_hi), attrs)
         return self._hvsr_ac_windows(station, sel, fs, nfft, cen, smooth, (f_lo, f_hi),
                                      n_jobs, attrs)
+
+    def _hvsr_ac_guard(self, route, force, attrs):
+        """Check that the CC settings keep the relative Z/E/N amplitudes."""
+        from .core import hvsr as H
+        issues = H.ac_amplitude_issues(self.params, route)
+        cc = self.params.cc
+        attrs["cc_params"] = ", ".join(
+            f"{k}={getattr(cc, k, '')}" for k in (
+                "cc_type_single_station_AC", "time_norm_before_whiten",
+                "time_norm_after_whiten", "cc_normalisation", "keep_all"))
+        errors = [i for i in issues if i[0] == "error"]
+        for _lvl, _code, msg in issues:
+            if _lvl == "warning":
+                warnings.warn(f"get_hvsr: {msg}", UserWarning, stacklevel=3)
+        if errors and not force:
+            raise ValueError("H/V needs amplitude-preserving autocorrelations: "
+                             + "; ".join(m for _l, _c, m in errors)
+                             + " (force=True to compute anyway)")
+        attrs["amplitude_guard"] = ("forced: " + ",".join(c for _l, c, _m in errors)
+                                    if errors else "ok")
 
     def _hvsr_psd(self, station, sel, fmin, fmax, channel, n_jobs, attrs):
         from .core import hvsr as H
