@@ -355,7 +355,7 @@ or the share of 95 % intervals containing the truth (nominal 95 %).
    * - ``circ_group_test`` month / week / doy
      - false 4.7 / 7.3 / 5.3 %; 4.7 / 6.7 / 6.0 %; 3.3 / 9.3 / 16.7 %
      - 3 years daily, spread 30°, 150 runs
-   * - ``circ_compare_periods`` interval / Watson–Williams
+   * - ``circ_compare_periods`` interval / p
      - covers 99 / 98.5 / 94.5 %; false 1.0 / 1.5 / 3.5 %
      - 70 + 70 days, spread 30°, 200 runs
    * - ``circ_trend`` interval
@@ -454,10 +454,12 @@ plots in :mod:`msnoise.plots.tsa_circular`) work on unit vectors
   :func:`~msnoise.core.tsa.circ_stats` adds the Rayleigh test (is there a
   preferred direction?) :footcite:p:`Zar2010`.
 - **Tests.** :func:`~msnoise.core.tsa.circ_group_test` (Watson–Williams
-  :footcite:p:`WatsonWilliams1956`, for concentrated samples: R ≳ 0.45; on
-  one mean direction per run of consecutive samples in the same group),
+  :footcite:p:`WatsonWilliams1956` on one mean direction per run of
+  consecutive samples in the same group; p is NaN when the runs are too
+  dispersed, κ < 2: the test is not valid there),
   :func:`~msnoise.core.tsa.circ_compare_periods` (change of the mean
-  direction, block-bootstrap interval).
+  direction, block-bootstrap interval; NaN when a period has no preferred
+  direction).
 - **Rotation and breaks.** :func:`~msnoise.core.tsa.circ_trend` fits a steady
   rotation (degrees per day, through any number of turns);
   :func:`~msnoise.core.tsa.circ_change_points` finds changes of the mean
