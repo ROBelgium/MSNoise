@@ -210,6 +210,10 @@ at run time.</p>
 <li><p><strong>error</strong> — dvv_reconstruct_anchor=… is not a period ‘YYYY-MM-DD,YYYY-MM-DD’ (start before end). <em>Fix:</em> Fix it, or leave it empty.</p></li>
 </ul>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;category&gt;.reconstruct_smooth</span></code></dt><dd><ul class="simple">
+<li><p><strong>error</strong> — dvv_reconstruct_smooth = …: the reconstruction needs a positive regularisation (the system is singular without it). <em>Fix:</em> Use 0.001–0.1 (default 0.01).</p></li>
+</ul>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">&lt;category&gt;.wiener_nlen</span></code></dt><dd><ul class="simple">
 <li><p><strong>warning</strong> — wiener_nlen … s spans more than a period of the filter’s freqmax (… s): the local mean of the Wiener filter smooths the CCF waveform. <em>Fix:</em> Use wiener_nlen ≤ … s.</p></li>
 </ul>
@@ -372,6 +376,10 @@ at run time.</p>
 <li><p><strong>warning</strong> — The dv/v aggregation holds every pair series of a group in memory: about …, … of RAM here. / . <em>Fix:</em> Split the components (dvv_split_components = Y), use coarser moving-stack steps for long periods, or fewer pairs (cc.max_distance).</p></li>
 </ul>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">hvsr.amplitudes</span></code></dt><dd><ul class="simple">
+<li><p><strong>info</strong> — These Z, E, N autocorrelations cannot give H/V amplitudes: …. <em>Fix:</em> For H/V from autocorrelations: cc_type_single_station_AC = CC, time_norm_before_whiten and time_norm_after_whiten = 0 (or a clip ≥ 2), cc_normalisation = NO. PCC/RAMN are fine for dv/v.</p></li>
+</ul>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">mwcs.band</span></code></dt><dd><ul class="simple">
 <li><p><strong>error</strong> — …: freqmin … Hz ≥ freqmax … Hz. <em>Fix:</em> Use freqmin &lt; freqmax.</p></li>
 <li><p><strong>warning</strong> — … …–… Hz extends outside … …–… Hz: there is (almost) no energy there. <em>Fix:</em> Use …–… Hz.…</p></li>
@@ -492,6 +500,10 @@ at run time.</p>
 <li><p><strong>error / warning</strong> — … …–… Hz does not overlap … …–… Hz. <em>Fix:</em> Set it inside …–… Hz.…</p></li>
 </ul>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">spectro.band_edge</span></code></dt><dd><ul class="simple">
+<li><p><strong>warning</strong> — spectro band …–… Hz reaches the filter roll-off (…–… Hz): the smooth part of the spectrum is near zero there and df/f is biased or NaN. <em>Fix:</em> Use about …–… Hz (or 0 for both).</p></li>
+</ul>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">spectro.dof</span></code></dt><dd><ul class="simple">
 <li><p><strong>warning</strong> — About … independent spectral values in …–… Hz for q …–… s: df/f will be poorly constrained. <em>Fix:</em> Widen the band or the quefrency range.</p></li>
 </ul>
@@ -506,6 +518,10 @@ at run time.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">spectro.qmax</span></code></dt><dd><ul class="simple">
 <li><p><strong>error</strong> — spectro_qmax … s is beyond the lags used (… s): the spectrum holds no fluctuation that slow. <em>Fix:</em> Lower spectro_qmax, or raise cc.maxlag / spectro_maxlag.</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">spectro.qmin</span></code></dt><dd><ul class="simple">
+<li><p><strong>info</strong> — spectro_qmin … s: when the source spectrum changes, its slow variations leak into the fluctuations (±10–20 % scatter of df/f per pair on synthetics; ±2–6 % with q 2–15 s). <em>Fix:</em> Use spectro_qmin ≥ 2 s when the noise sources vary.</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">stack.mov_stack</span></code></dt><dd><ul class="simple">
@@ -687,7 +703,7 @@ disk space (counts the jobs: not for live checks); a dict from
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 22:01.
+      <span class="lastupdated">Last updated on 2026-12-15 07:29.
       </span></p>
   </div>
 

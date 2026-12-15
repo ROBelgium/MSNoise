@@ -299,7 +299,8 @@ linear mean: 90.0 | circular mean (axes): 0.0
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 <span class="n">loc</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">tsa</span><span class="o">.</span><span class="n">local_index</span><span class="p">(</span><span class="n">az</span><span class="p">,</span> <span class="n">TZ</span><span class="p">),</span> <span class="n">tsa</span><span class="o">.</span><span class="n">local_index</span><span class="p">(</span><span class="n">rect</span><span class="p">,</span> <span class="n">TZ</span><span class="p">)</span>
 <span class="n">g</span> <span class="o">=</span> <span class="n">tsa</span><span class="o">.</span><span class="n">circ_group_test</span><span class="p">(</span><span class="n">loc</span><span class="p">,</span> <span class="s2">"daynight"</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"day vs night: Watson–Williams p = </span><span class="si">{</span><span class="n">g</span><span class="p">[</span><span class="s1">'p'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"day vs night: permutation p = </span><span class="si">{</span><span class="n">g</span><span class="p">[</span><span class="s1">'p'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">g</span><span class="p">[</span><span class="s1">'statistic'</span><span class="p">]</span><span class="si">}</span><span class="s2">, labels "</span>
+      <span class="sa">f</span><span class="s2">"permuted within days; the smallest p of </span><span class="si">{</span><span class="n">g</span><span class="p">[</span><span class="s1">'n_perm'</span><span class="p">]</span><span class="si">}</span><span class="s2"> permutations)"</span><span class="p">)</span>
 <span class="n">g</span><span class="p">[</span><span class="s2">"groups"</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -316,7 +317,7 @@ linear mean: 90.0 | circular mean (axes): 0.0
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-day vs night: Watson–Williams p = 6.0e-186
+day vs night: permutation p = 1.0e-03 (Y_r, labels permuted within days; the smallest p of 999 permutations)
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -350,17 +351,17 @@ day vs night: Watson–Williams p = 6.0e-186
   </thead>
   <tbody>
     <tr>
-      <th>day</th>
-      <td>35.48</td>
-      <td>0.29</td>
-      <td>707.0</td>
-      <td>0.0</td>
-    </tr>
-    <tr>
       <th>night</th>
       <td>117.57</td>
       <td>0.82</td>
       <td>711.0</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>day</th>
+      <td>35.48</td>
+      <td>0.29</td>
+      <td>707.0</td>
       <td>0.0</td>
     </tr>
   </tbody>
@@ -390,7 +391,7 @@ day vs night: Watson–Williams p = 6.0e-186
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-{&#39;mean_a&#39;: 126.47, &#39;mean_b&#39;: 145.26, &#39;change&#39;: 18.78, &#39;ci95&#39;: (13.707667634571099, 23.860074169297118), &#39;R_a&#39;: 0.96, &#39;R_b&#39;: 0.92, &#39;p_ww&#39;: 0.0, &#39;n_a&#39;: 28, &#39;n_b&#39;: 31, &#39;r1&#39;: 0.22, &#39;block&#39;: 4}
+{&#39;mean_a&#39;: 126.47, &#39;mean_b&#39;: 145.26, &#39;R_a&#39;: 0.96, &#39;R_b&#39;: 0.92, &#39;n_a&#39;: 28, &#39;n_b&#39;: 31, &#39;p_rayleigh_a&#39;: 0.0, &#39;p_rayleigh_b&#39;: 0.0, &#39;change&#39;: 18.78, &#39;ci95&#39;: (13.707667634571102, 23.860074169297114), &#39;p&#39;: 0.0, &#39;reason&#39;: None, &#39;r1&#39;: 0.22, &#39;block&#39;: 4}
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -556,13 +557,13 @@ day vs night: Watson–Williams p = 6.0e-186
 <img alt="../_images/notebooks_nb_tsa_angles_8_0.png" src="../_images/notebooks_nb_tsa_angles_8_0.png" />
 </div>
 </div>
-<p>Breaks also follow the seasonal swing (as for levels: breaks are candidates). The seasonal effect by month, corrected for persistence:</p>
+<p>Breaks also follow the seasonal swing (as for levels: breaks are candidates). The seasonal effect by month (labels permuted within years; with 3 runs per month the test also reacts to a change of spread alone):</p>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
 </pre></div>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">gm</span> <span class="o">=</span> <span class="n">tsa</span><span class="o">.</span><span class="n">circ_group_test</span><span class="p">(</span><span class="n">night</span><span class="p">,</span> <span class="s2">"month"</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="n">wn</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"month: p = </span><span class="si">{</span><span class="n">gm</span><span class="p">[</span><span class="s1">'p'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">gm</span><span class="p">[</span><span class="s1">'n'</span><span class="p">]</span><span class="si">}</span><span class="s2"> runs, one per month and year)"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"month: p = </span><span class="si">{</span><span class="n">gm</span><span class="p">[</span><span class="s1">'p'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2g</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">gm</span><span class="p">[</span><span class="s1">'statistic'</span><span class="p">]</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">gm</span><span class="p">[</span><span class="s1">'n'</span><span class="p">]</span><span class="si">}</span><span class="s2"> runs, one per month and year)"</span><span class="p">)</span>
 <span class="n">gm</span><span class="p">[</span><span class="s2">"groups"</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -572,7 +573,7 @@ day vs night: Watson–Williams p = 6.0e-186
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-month: p = 2.3e-01 (25 runs, one per month and year)
+month: p = 0.001 (sum_R, 25 runs, one per month and year)
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -714,7 +715,7 @@ month: p = 2.3e-01 (25 runs, one per month and year)
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-{&#39;r&#39;: 0.6338790052308154, &#39;p&#39;: 3.346899293644435e-09, &#39;n&#39;: 709, &#39;n_eff&#39;: 97.13840493051714}
+{&#39;r&#39;: 0.6338790052308152, &#39;p&#39;: 3.3468992936439837e-09, &#39;n&#39;: 709, &#39;n_eff&#39;: 97.13840493051791}
 best lag: 0 days 00:00:00
 </pre></div></div>
 </div>
@@ -772,7 +773,7 @@ best lag: 0 days 00:00:00
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 22:01.
+      <span class="lastupdated">Last updated on 2026-12-15 07:29.
       </span></p>
   </div>
 

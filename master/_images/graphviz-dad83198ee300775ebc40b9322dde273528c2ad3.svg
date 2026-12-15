@@ -17,7 +17,7 @@
 <!-- n1 -->
 <g id="node3" class="node">
 <title>n1</title>
-<g id="a_node3"><a xlink:title="(None, &#39;s11_spectro.py:244&#39;)">
+<g id="a_node3"><a xlink:title="(None, &#39;s11_spectro.py:264&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="199.68,-547.28 149.76,-572.81 49.92,-572.81 0,-547.28 49.92,-521.76 149.76,-521.76 199.68,-547.28"/>
 <text xml:space="preserve" text-anchor="middle" x="99.84" y="-550.53" font-family="Helvetica,sans-Serif" font-size="10.00">next batch To do (one</text>
 <text xml:space="preserve" text-anchor="middle" x="99.84" y="-537.78" font-family="Helvetica,sans-Serif" font-size="10.00">pair, a set of days)</text>
@@ -46,7 +46,7 @@
 <!-- n2 -->
 <g id="node4" class="node">
 <title>n2</title>
-<g id="a_node4"><a xlink:title="(None, &#39;s11_spectro.py:246&#39;)">
+<g id="a_node4"><a xlink:title="(None, &#39;s11_spectro.py:266&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M239.73,-488.51C239.73,-488.51 127.95,-488.51 127.95,-488.51 121.95,-488.51 115.95,-482.51 115.95,-476.51 115.95,-476.51 115.95,-464.51 115.95,-464.51 115.95,-458.51 121.95,-452.51 127.95,-452.51 127.95,-452.51 239.73,-452.51 239.73,-452.51 245.73,-452.51 251.73,-458.51 251.73,-464.51 251.73,-464.51 251.73,-476.51 251.73,-476.51 251.73,-482.51 245.73,-488.51 239.73,-488.51"/>
 <text xml:space="preserve" text-anchor="middle" x="183.84" y="-473.76" font-family="Helvetica,sans-Serif" font-size="10.00">Claim the batch, mark it</text>
 <text xml:space="preserve" text-anchor="middle" x="183.84" y="-461.01" font-family="Helvetica,sans-Serif" font-size="10.00">In progress</text>
@@ -63,7 +63,7 @@
 <!-- n3 -->
 <g id="node5" class="node">
 <title>n3</title>
-<g id="a_node5"><a xlink:title="(None, &#39;s11_spectro.py:260&#39;)">
+<g id="a_node5"><a xlink:title="(None, &#39;s11_spectro.py:280&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="252,-411.51 218.92,-429.51 152.76,-429.51 119.68,-411.51 152.76,-393.51 218.92,-393.51 252,-411.51"/>
 <text xml:space="preserve" text-anchor="middle" x="185.84" y="-408.38" font-family="Helvetica,sans-Serif" font-size="10.00">each component</text>
 </a>
@@ -78,7 +78,7 @@
 <!-- n4 -->
 <g id="node6" class="node">
 <title>n4</title>
-<g id="a_node6"><a xlink:title="(None, &#39;s11_spectro.py:264&#39;)">
+<g id="a_node6"><a xlink:title="(None, &#39;s11_spectro.py:284&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M231.61,-360.26C231.61,-360.26 140.08,-360.26 140.08,-360.26 134.08,-360.26 128.08,-354.26 128.08,-348.26 128.08,-348.26 128.08,-336.26 128.08,-336.26 128.08,-330.26 134.08,-324.26 140.08,-324.26 140.08,-324.26 231.61,-324.26 231.61,-324.26 237.61,-324.26 243.61,-330.26 243.61,-336.26 243.61,-336.26 243.61,-348.26 243.61,-348.26 243.61,-354.26 237.61,-360.26 231.61,-360.26"/>
 <text xml:space="preserve" text-anchor="middle" x="185.84" y="-345.51" font-family="Helvetica,sans-Serif" font-size="10.00">Read the REF, its</text>
 <text xml:space="preserve" text-anchor="middle" x="185.84" y="-332.76" font-family="Helvetica,sans-Serif" font-size="10.00">amplitude spectrum</text>
@@ -95,7 +95,7 @@
 <!-- n9 -->
 <g id="node11" class="node">
 <title>n9</title>
-<g id="a_node11"><a xlink:title="(None, &#39;s11_spectro.py:306&#39;)">
+<g id="a_node11"><a xlink:title="(None, &#39;s11_spectro.py:332&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="354.84,-360.26 265.16,-342.26 354.84,-324.26 444.52,-342.26 354.84,-360.26"/>
 <text xml:space="preserve" text-anchor="middle" x="354.84" y="-339.13" font-family="Helvetica,sans-Serif" font-size="10.00">fixed REF missing?</text>
 </a>
@@ -111,7 +111,7 @@
 <!-- n5 -->
 <g id="node7" class="node">
 <title>n5</title>
-<g id="a_node7"><a xlink:title="(None, &#39;s11_spectro.py:274&#39;)">
+<g id="a_node7"><a xlink:title="(None, &#39;s11_spectro.py:294&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="262.57,-273.01 225.71,-291.01 151.98,-291.01 115.11,-273.01 151.98,-255.01 225.71,-255.01 262.57,-273.01"/>
 <text xml:space="preserve" text-anchor="middle" x="188.84" y="-269.88" font-family="Helvetica,sans-Serif" font-size="10.00">each moving stack</text>
 </a>
@@ -133,7 +133,7 @@
 <!-- n6 -->
 <g id="node8" class="node">
 <title>n6</title>
-<g id="a_node8"><a xlink:title="(None, &#39;s11_spectro.py:276&#39;)">
+<g id="a_node8"><a xlink:title="(None, &#39;s11_spectro.py:296&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M245.11,-221.76C245.11,-221.76 132.58,-221.76 132.58,-221.76 126.58,-221.76 120.58,-215.76 120.58,-209.76 120.58,-209.76 120.58,-197.76 120.58,-197.76 120.58,-191.76 126.58,-185.76 132.58,-185.76 132.58,-185.76 245.11,-185.76 245.11,-185.76 251.11,-185.76 257.11,-191.76 257.11,-197.76 257.11,-197.76 257.11,-209.76 257.11,-209.76 257.11,-215.76 251.11,-221.76 245.11,-221.76"/>
 <text xml:space="preserve" text-anchor="middle" x="188.84" y="-207.01" font-family="Helvetica,sans-Serif" font-size="10.00">Read the batch&#39;s stacks,</text>
 <text xml:space="preserve" text-anchor="middle" x="188.84" y="-194.26" font-family="Helvetica,sans-Serif" font-size="10.00">their amplitude spectra</text>
@@ -150,7 +150,7 @@
 <!-- n7 -->
 <g id="node9" class="node">
 <title>n7</title>
-<g id="a_node9"><a xlink:title="(None, &#39;s11_spectro.py:284&#39;)">
+<g id="a_node9"><a xlink:title="(None, &#39;s11_spectro.py:304&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M236.86,-162.76C236.86,-162.76 140.83,-162.76 140.83,-162.76 134.83,-162.76 128.83,-156.76 128.83,-150.76 128.83,-150.76 128.83,-118 128.83,-118 128.83,-112 134.83,-106 140.83,-106 140.83,-106 236.86,-106 236.86,-106 242.86,-106 248.86,-112 248.86,-118 248.86,-118 248.86,-150.76 248.86,-150.76 248.86,-156.76 242.86,-162.76 236.86,-162.76"/>
 <text xml:space="preserve" text-anchor="middle" x="188.84" y="-150.38" font-family="Helvetica,sans-Serif" font-size="10.00">Stretch the reference</text>
 <text xml:space="preserve" text-anchor="middle" x="188.84" y="-137.63" font-family="Helvetica,sans-Serif" font-size="10.00">fluctuations in</text>
@@ -168,7 +168,7 @@
 <!-- n8 -->
 <g id="node10" class="node">
 <title>n8</title>
-<g id="a_node10"><a xlink:title="(None, &#39;s11_spectro.py:303&#39;)">
+<g id="a_node10"><a xlink:title="(None, &#39;s11_spectro.py:329&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M230.48,-83C230.48,-83 147.2,-83 147.2,-83 141.2,-83 135.2,-77 135.2,-71 135.2,-71 135.2,-59 135.2,-59 135.2,-53 141.2,-47 147.2,-47 147.2,-47 230.48,-47 230.48,-47 236.48,-47 242.48,-53 242.48,-59 242.48,-59 242.48,-71 242.48,-71 242.48,-77 236.48,-83 230.48,-83"/>
 <text xml:space="preserve" text-anchor="middle" x="188.84" y="-68.25" font-family="Helvetica,sans-Serif" font-size="10.00">Write Delta, Coeff,</text>
 <text xml:space="preserve" text-anchor="middle" x="188.84" y="-55.5" font-family="Helvetica,sans-Serif" font-size="10.00">Error</text>
@@ -190,7 +190,7 @@
 <!-- n10 -->
 <g id="node12" class="node">
 <title>n10</title>
-<g id="a_node12"><a xlink:title="(None, &#39;s11_spectro.py:308&#39;)">
+<g id="a_node12"><a xlink:title="(None, &#39;s11_spectro.py:334&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M398.98,-291.01C398.98,-291.01 300.7,-291.01 300.7,-291.01 294.7,-291.01 288.7,-285.01 288.7,-279.01 288.7,-279.01 288.7,-267.01 288.7,-267.01 288.7,-261.01 294.7,-255.01 300.7,-255.01 300.7,-255.01 398.98,-255.01 398.98,-255.01 404.98,-255.01 410.98,-261.01 410.98,-267.01 410.98,-267.01 410.98,-279.01 410.98,-279.01 410.98,-285.01 404.98,-291.01 398.98,-291.01"/>
 <text xml:space="preserve" text-anchor="middle" x="349.84" y="-269.88" font-family="Helvetica,sans-Serif" font-size="10.00">Mark the batch Failed</text>
 </a>
@@ -206,7 +206,7 @@
 <!-- n11 -->
 <g id="node13" class="node">
 <title>n11</title>
-<g id="a_node13"><a xlink:title="(None, &#39;s11_spectro.py:311&#39;)">
+<g id="a_node13"><a xlink:title="(None, &#39;s11_spectro.py:337&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M546.86,-291.01C546.86,-291.01 444.83,-291.01 444.83,-291.01 438.83,-291.01 432.83,-285.01 432.83,-279.01 432.83,-279.01 432.83,-267.01 432.83,-267.01 432.83,-261.01 438.83,-255.01 444.83,-255.01 444.83,-255.01 546.86,-255.01 546.86,-255.01 552.86,-255.01 558.86,-261.01 558.86,-267.01 558.86,-267.01 558.86,-279.01 558.86,-279.01 558.86,-285.01 552.86,-291.01 546.86,-291.01"/>
 <text xml:space="preserve" text-anchor="middle" x="495.84" y="-276.26" font-family="Helvetica,sans-Serif" font-size="10.00">Mark Done, create the</text>
 <text xml:space="preserve" text-anchor="middle" x="495.84" y="-263.51" font-family="Helvetica,sans-Serif" font-size="10.00">dv/v aggregate jobs</text>

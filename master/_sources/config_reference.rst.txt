@@ -1287,7 +1287,7 @@ Configuration set category: ``spectro``
 
    Hz · float · default ``0.0`` · essential
 
-   Lowest frequency (Hz) of the band where the spectra are compared; 0: filter.freqmin.
+   Lowest frequency (Hz) of the band where the spectra are compared; 0: 1.2 × filter.freqmin (away from the filter roll-off, where the smooth part of the spectrum vanishes).
 
 .. _param-spectro-spectro_freqmax:
 
@@ -1295,7 +1295,7 @@ Configuration set category: ``spectro``
 
    Hz · float · default ``0.0`` · essential
 
-   Highest frequency (Hz) of the band where the spectra are compared; 0: filter.freqmax.
+   Highest frequency (Hz) of the band where the spectra are compared; 0: filter.freqmax / 1.2 (away from the filter roll-off).
 
 .. _param-spectro-spectro_qmin:
 

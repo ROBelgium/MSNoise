@@ -264,10 +264,20 @@ whitening, no temporal normalisation.</p></li>
 <section id="checked-here">
 <h2>Checked here<a class="headerlink" href="#checked-here" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><strong>Synthetic spectra</strong>: a strong change of the source spectrum biases plain
-stretching of the whole spectrum by 20–100 %; the normalised fluctuations
-keep the bias at 2–10 % (<code class="docutils literal notranslate"><span class="pre">tests/test_spectro.py</span></code>). The reported error is
-0.6–1.0 times the scatter, with independent multiplicative noise only.</p></li>
+<li><p><strong>Synthetic media</strong> (point scatterers, noise-free autocorrelations, band
+at the filter corners): with an unchanged source df/f is exact (±2 %).
+With a changed source (spectral tilt f^±1, peak shift −20…+30 %) the
+average over pairs stays within ±5 %, but single pairs scatter by ±35 %
+with q 1–5 s and ±5 % with q 2–15 s (<code class="docutils literal notranslate"><span class="pre">tests/test_spectro.py</span></code>). Plain
+stretching of the whole spectrum is biased by 20–100 % there.</p></li>
+<li><p><strong>Error</strong>: on synthetic finite stacks the reported error is 0.75–1.6 ×
+the actual scatter (depending on the medium) for about 13 independent
+spectral values, 0.95–1.15 × for N ≳ 80. Not validated on overlapping
+moving stacks.</p></li>
+<li><p><strong>History</strong>: before December 2026 the fluctuations of the current and of
+the reference spectrum had different weights (not eqs 12–13): with a
+changed source and a band reaching the filter roll-off, df/f could be NaN
+or −1.2…+2.6 × the truth, with a high Coeff. Recompute older results.</p></li>
 <li><p><strong>Not checked yet</strong>: the error on real stacks (noise correlated along
 frequency, and consecutive moving stacks sharing data).</p></li>
 <li><p><strong>Poás (CRPO, 0.7–3 Hz, 10-day stacks, whitened cross-component
@@ -306,11 +316,11 @@ msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </s
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-spectro.spectro_freqmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">spectro_freqmin</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0.0</span></code> Hz</p></td>
-<td><p>Lowest frequency (Hz) of the band where the spectra are compared; 0: filter.freqmin.</p></td>
+<td><p>Lowest frequency (Hz) of the band where the spectra are compared; 0: 1.2 × filter.freqmin (away from the filter roll-off, where the smooth part of the spectrum vanishes).</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-spectro.spectro_freqmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">spectro_freqmax</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0.0</span></code> Hz</p></td>
-<td><p>Highest frequency (Hz) of the band where the spectra are compared; 0: filter.freqmax.</p></td>
+<td><p>Highest frequency (Hz) of the band where the spectra are compared; 0: filter.freqmax / 1.2 (away from the filter roll-off).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-spectro.spectro_qmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">spectro_qmin</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">1.0</span></code> s</p></td>
@@ -373,7 +383,7 @@ msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </s
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id5">
-<div class="graphviz"><object data="../_images/graphviz-a1e3ddb5bebc3bfca774c9c7a734fd1599ebf418.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-dad83198ee300775ebc40b9322dde273528c2ad3.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s11_spectro.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Read the REF, its amplitude spectrum; each moving stack; Read the batch's stacks, their amplitude spectra; Stretch the reference fluctuations in frequency, correlate (spectro_measure); Write Delta, Coeff, Error; fixed REF missing?; Mark the batch Failed; Mark Done, create the dv/v aggregate jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -386,11 +396,15 @@ part <span class="math notranslate nohighlight">\(\bar A\)</span> (<span class="
 source spectrum, the fluctuations <span class="math notranslate nohighlight">\(\tilde A\)</span>
 (<a class="reference internal" href="../config_reference.html#confval-spectro.spectro_qmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">spectro.spectro_qmin</span></code></a> ≤ <span class="math notranslate nohighlight">\(q\)</span> ≤ <a class="reference internal" href="../config_reference.html#confval-spectro.spectro_qmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">spectro.spectro_qmax</span></code></a>)
 come from scattering at lags of about <span class="math notranslate nohighlight">\(q\)</span>. The fluctuations normalised
-by the smooth parts,</p>
+by their own smooth part and weighted by the geometric mean of the two
+smooth parts (eqs 12–13),</p>
 <div class="math notranslate nohighlight">
-\[F(f) = \frac{\tilde A(f)}{\sqrt{\bar A(f)\,\bar A_\text{ref}(f)}}, \qquad
-F_\text{ref}(f) = \frac{\tilde A_\text{ref}(f)}{\bar A_\text{ref}(f)},\]</div>
-<p>do not depend on the source spectrum. <span class="math notranslate nohighlight">\(F_\text{ref}(f/(1+\varepsilon))\)</span>
+\[F(f) = \frac{\tilde A(f)}{\bar A(f)}\,w(f), \qquad
+F_\text{ref}(f) = \frac{\tilde A_\text{ref}(f)}{\bar A_\text{ref}(f)}\,w(f),
+\qquad w = \sqrt{\bar A\,\bar A_\text{ref}},\]</div>
+<p>do not depend on the source spectrum; the common weight keeps the
+correlation peak at the true stretch and tapers the band where a smooth
+part vanishes. <span class="math notranslate nohighlight">\(F_\text{ref}(f/(1+\varepsilon))\)</span>
 is correlated with <span class="math notranslate nohighlight">\(F(f)\)</span> over <a class="reference internal" href="../config_reference.html#confval-spectro.spectro_freqmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">spectro.spectro_freqmin</span></code></a> –
 <a class="reference internal" href="../config_reference.html#confval-spectro.spectro_freqmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">spectro.spectro_freqmax</span></code></a> for <a class="reference internal" href="../config_reference.html#confval-spectro.spectro_nsteps"><code class="xref std std-confval docutils literal notranslate"><span class="pre">spectro.spectro_nsteps</span></code></a>
 values of <span class="math notranslate nohighlight">\(\varepsilon\)</span> in ± <a class="reference internal" href="../config_reference.html#confval-spectro.spectro_max"><code class="xref std std-confval docutils literal notranslate"><span class="pre">spectro.spectro_max</span></code></a>; the peak
@@ -401,14 +415,19 @@ values of <span class="math notranslate nohighlight">\(\varepsilon\)</span> in �
 <div class="math notranslate nohighlight">
 \[\sigma = \sqrt{\frac{1 - X^2}{N\,X\,|c''|}}, \qquad
 N = 2\,(q_\text{max} - q_\text{min})\,(f_2 - f_1),\]</div>
-<p><span class="math notranslate nohighlight">\(N\)</span> the independent values of the fluctuations in the band. On
-synthetic spectra with multiplicative noise the reported error is 0.6–1.0
-times the scatter.</p>
+<p><span class="math notranslate nohighlight">\(N\)</span> the independent values of the fluctuations in the band
+(<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> warns below 20). On synthetic finite stacks the
+reported error is 0.75–1.6 × the scatter for N ≈ 13, 0.95–1.15 × for
+N ≳ 80. The paper gives no error estimate.</p>
 <p><strong>Why not stretch the whole spectrum.</strong> A change of the source spectrum
 (tremor, microseism, season) changes the smooth part, and stretching the
 whole spectrum reads it as a frequency shift: on synthetic spectra a strong
-source change biased it by 20–100 %; the normalised fluctuations kept the
-bias to 2–10 % (<code class="docutils literal notranslate"><span class="pre">tests/test_spectro.py</span></code>).</p>
+source change biased it by 20–100 %; the normalised fluctuations keep the
+average within ±5 % (single pairs: ±35 % with q 1–5 s, ±5 % with q 2–15 s;
+<code class="docutils literal notranslate"><span class="pre">tests/test_spectro.py</span></code>).</p>
+<p><strong>Band.</strong> By default (0) the band is the filter band inset by 1.2 at both
+ends: at the filter corners the smooth part of the spectrum vanishes
+(<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code>: <code class="docutils literal notranslate"><span class="pre">spectro.band_edge</span></code>).</p>
 <p><strong>Choice of</strong> <span class="math notranslate nohighlight">\(q\)</span>. Too low (&lt; 1 s for 0.7–3 Hz) and the fluctuations
 are the source shape; <span class="math notranslate nohighlight">\(q_\text{max}\)</span> above <a class="reference internal" href="../config_reference.html#confval-cc.maxlag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.maxlag</span></code></a> has no
 data (no echoes there). The paper used 1–5 s (Kilauea) and 1–12 s
@@ -428,10 +447,25 @@ but mix early and late coda, which do not sample the same depths.</p>
 <p id="module-msnoise.core.spectro">Relative frequency changes df/f by ambient noise spectroscopy.</p>
 <p>Sens-Schönfelder (2026, GJI 247, ggag333): the amplitude spectrum of a
 correlation splits into a smooth part (source) and fluctuations (path,
-scattering at lag ≈ quefrency <em>q</em>). The fluctuations, normalised by the smooth
-parts, are stretched in frequency against the reference: a velocity change
+scattering at lag ≈ quefrency <em>q</em>). The fluctuations, normalised by their own
+smooth part and weighted by the geometric mean of the two smooth parts (eqs
+12–13), are stretched in frequency against the reference: a velocity change
 moves them by df/f = dv/v.</p>
 <p>Functions used by <a class="reference internal" href="#module-msnoise.s11_spectro" title="msnoise.s11_spectro"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s11_spectro</span></code></a>.</p>
+<dl class="py data">
+<dt class="sig sig-object py" id="msnoise.core.spectro.BAND_INSET">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.spectro.</span></span><span class="sig-name descname"><span class="pre">BAND_INSET</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.2</span></span><a class="headerlink" href="#msnoise.core.spectro.BAND_INSET" title="Link to this definition"></a></dt>
+<dd><p>default inset of the comparison band in the filter band (each end): the
+band-passed spectrum rolls off at the corners, its smooth part ≈ 0 there</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.spectro.default_band">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.spectro.</span></span><span class="sig-name descname"><span class="pre">default_band</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">band</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filter_band</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.spectro.default_band" title="Link to this definition"></a></dt>
+<dd><p>Comparison band: <em>band</em> where set (&gt; 0), else the filter band inset by
+<a class="reference internal" href="#msnoise.core.spectro.BAND_INSET" title="msnoise.core.spectro.BAND_INSET"><code class="xref py py-data docutils literal notranslate"><span class="pre">BAND_INSET</span></code></a> at each end.</p>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.spectro.amp_spectrum">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.spectro.</span></span><span class="sig-name descname"><span class="pre">amp_spectrum</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ccf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nfft</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maxlag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">taxis</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.spectro.amp_spectrum" title="Link to this definition"></a></dt>
@@ -461,36 +495,46 @@ relative width <em>taper</em>. <code class="docutils literal notranslate"><span 
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.spectro.fluctuations">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.spectro.</span></span><span class="sig-name descname"><span class="pre">fluctuations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">df</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">q_band</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.spectro.fluctuations" title="Link to this definition"></a></dt>
-<dd><p>Normalised fluctuations of <em>a</em> <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">f)</span></code> and of the reference <code class="docutils literal notranslate"><span class="pre">(f,)</span></code>.</p>
-<p><code class="docutils literal notranslate"><span class="pre">ã</span> <span class="pre">/</span> <span class="pre">√(ā</span> <span class="pre">·</span> <span class="pre">ā_ref)</span></code> and <code class="docutils literal notranslate"><span class="pre">ã_ref</span> <span class="pre">/</span> <span class="pre">ā_ref</span></code>, with ā the smooth part
-(q &lt; q_band[0]) and ã the fluctuations (q in <em>q_band</em>); NaN where a
-smooth part is ≤ 0.</p>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.spectro.</span></span><span class="sig-name descname"><span class="pre">fluctuations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">df</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">q_band</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">floor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.001</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.spectro.fluctuations" title="Link to this definition"></a></dt>
+<dd><p>Normalised spectral fluctuations, Sens-Schönfelder (2026) eqs 12–13.</p>
+<p>With ā, ā_ref the smooth parts (q &lt; q_band[0]) and ã, ã_ref the
+fluctuations (q in <em>q_band</em>) of <em>a</em> <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">f)</span></code> and <em>ref</em> <code class="docutils literal notranslate"><span class="pre">(f,)</span></code>:
+φ = ã / ā, φ_ref = ã_ref / ā_ref (0 where the own smooth part is below
+<em>floor</em> × its maximum), and the weight w = √(ā · ā_ref), the same for both
+(eq. 12: φ_ref · w; eq. 13: φ · w). The common weight keeps the
+correlation peak at the true stretch whatever the source spectra, and
+tapers the band where either smooth part vanishes.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(fa,</span> <span class="pre">fr)</span></code>.</p>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(phi,</span> <span class="pre">phi_ref,</span> <span class="pre">w)</span></code>: <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">f)</span></code>, <code class="docutils literal notranslate"><span class="pre">(f,)</span></code>, <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">f)</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.spectro.spectro_measure">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.spectro.</span></span><span class="sig-name descname"><span class="pre">spectro_measure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">band</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">q_band</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">str_range</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.02</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nstr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">401</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.spectro.spectro_measure" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.spectro.</span></span><span class="sig-name descname"><span class="pre">spectro_measure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">band</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">q_band</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">str_range</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.02</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nstr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">401</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_share</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.05</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.spectro.spectro_measure" title="Link to this definition"></a></dt>
 <dd><p>df/f of spectra <em>a</em> <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">f)</span></code> against <em>ref</em> <code class="docutils literal notranslate"><span class="pre">(f,)</span></code>.</p>
-<p>The normalised reference fluctuations are stretched in frequency,
-<code class="docutils literal notranslate"><span class="pre">F_ref(f</span> <span class="pre">/</span> <span class="pre">(1</span> <span class="pre">+</span> <span class="pre">ε))</span></code>, for <em>nstr</em> values of ε in ±*str_range*, and
-correlated with each row over <em>band</em> (Hz). The best ε (parabolic peak) is
-df/f: positive when the spectral fluctuations move up (faster medium).</p>
+<p>The weighted reference fluctuations φ_ref · w (eq. 12, w = √(ā · ā_ref),
+<a class="reference internal" href="#msnoise.core.spectro.fluctuations" title="msnoise.core.spectro.fluctuations"><code class="xref py py-func docutils literal notranslate"><span class="pre">fluctuations()</span></code></a>) are stretched in frequency, <code class="docutils literal notranslate"><span class="pre">(φ_ref</span> <span class="pre">w)(f</span> <span class="pre">/</span> <span class="pre">(1</span> <span class="pre">+</span> <span class="pre">ε))</span></code>,
+for <em>nstr</em> values of ε in ±*str_range*, and correlated with φ · w (eq. 13)
+of each row over <em>band</em> (Hz). The best ε (parabolic peak) is df/f:
+positive when the spectral fluctuations move up (faster medium).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><p><code class="docutils literal notranslate"><span class="pre">(delta,</span> <span class="pre">coeff,</span> <span class="pre">error)</span></code>: <code class="docutils literal notranslate"><span class="pre">delta</span> <span class="pre">=</span> <span class="pre">1</span> <span class="pre">+</span> <span class="pre">df/f</span></code>, the correlation
 <em>X</em> at the peak, and the standard error of df/f from the curvature
-<em>c’’</em> of the correlation at the peak (as for a time delay):</p>
+<em>c’’</em> of the correlation at the peak (as for a time delay; the paper
+gives no error estimate):</p>
 <div class="math notranslate nohighlight">
 \[\sigma = \sqrt{\frac{1 - X^2}{N\, X\, |c''|}},
 \qquad N = 2\,(q_{max} - q_{min})\,(f_2 - f_1)\]</div>
-<p><em>N</em>: independent values of the fluctuations in the band. NaN when the
-peak is on the edge of the search, or a smooth part ≤ 0 in <em>band</em>.</p>
+<p><em>N</em>: independent values of the fluctuations in the band. On
+synthetic finite stacks this error is 0.75–1.6 × the actual scatter
+for N ≈ 13 (depending on the medium) and 0.95–1.15 × for N ≳ 80.
+NaN when the peak is on the edge of the search, or when less than
+<em>min_share</em> of the band keeps a weight (smooth parts ≈ 0: filter
+roll-off).</p>
 </p>
 </dd>
 </dl>
@@ -509,7 +553,7 @@ peak is on the edge of the search, or a smooth part ≤ 0 in <em>band</em>.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 22:01.
+      <span class="lastupdated">Last updated on 2026-12-15 07:29.
       </span></p>
   </div>
 

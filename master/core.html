@@ -3633,6 +3633,12 @@ of the noise power is</p>
 \[H/V(f) = \sqrt{\frac{P_E(f) + P_N(f)}{P_Z(f)}}\]</div>
 <p>with <span class="math notranslate nohighlight">\(P_c\)</span> the power of component <em>c</em>: the spectrum of its
 autocorrelation (<a class="reference internal" href="#msnoise.core.hvsr.ac_power" title="msnoise.core.hvsr.ac_power"><code class="xref py py-func docutils literal notranslate"><span class="pre">ac_power()</span></code></a>) or its PSD in linear units.</p>
+<p>Convention: this is the “total horizontal energy” ratio of Geopsy and
+hvsrpy (Sánchez-Sesma et al. 2011, eq. 4). It is √2 times the “squared
+average” <span class="math notranslate nohighlight">\(\sqrt{(P_E + P_N)/2}/\sqrt{P_Z}\)</span> that Geopsy shows by
+default: divide by √2 to compare. On isotropic noise expect about 1.3–1.4 ×
+Geopsy’s default curve (its amplitude-domain estimator differs by a few %)
+and about 1.5 × hvsrpy’s default geometric-mean curve.</p>
 <p>Functions used by <a class="reference internal" href="results.html#msnoise.results.MSNoiseResult.get_hvsr" title="msnoise.results.MSNoiseResult.get_hvsr"><code class="xref py py-meth docutils literal notranslate"><span class="pre">msnoise.results.MSNoiseResult.get_hvsr()</span></code></a>: power of
 autocorrelations, window selection by time of day and by transients,
 estimators over windows, and the 1/n-octave smoothing of ObsPy’s PPSD.</p>
@@ -3640,6 +3646,26 @@ estimators over windows, and the 1/n-octave smoothing of ObsPy’s PPSD.</p>
 <dt class="sig sig-object py" id="msnoise.core.hvsr.ESTIMATORS">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.hvsr.</span></span><span class="sig-name descname"><span class="pre">ESTIMATORS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('mean',</span> <span class="pre">'geometric',</span> <span class="pre">'median')</span></span><a class="headerlink" href="#msnoise.core.hvsr.ESTIMATORS" title="Link to this definition"></a></dt>
 <dd><p>estimators of H/V over the windows of a group</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.hvsr.ac_amplitude_issues">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.hvsr.</span></span><span class="sig-name descname"><span class="pre">ac_amplitude_issues</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">route</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'windows'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.hvsr.ac_amplitude_issues" title="Link to this definition"></a></dt>
+<dd><p>Settings that change the relative power of the Z, E, N autocorrelations.</p>
+<p>H/V from autocorrelations needs the amplitudes of the three components
+kept as they are: PCC, one-bit or RAMN give each component unit power,
+so (E + N) / Z tends to 2 over the band whatever the site (the peak
+frequency survives, its amplitude does not).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>route</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;windows&quot;</span></code> (windowed ACs, <code class="docutils literal notranslate"><span class="pre">keep_all</span> <span class="pre">=</span> <span class="pre">Y</span></code>) or
+<code class="docutils literal notranslate"><span class="pre">&quot;stack&quot;</span></code> (moving stacks).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>list of <code class="docutils literal notranslate"><span class="pre">(level,</span> <span class="pre">code,</span> <span class="pre">message)</span></code>, level <code class="docutils literal notranslate"><span class="pre">&quot;error&quot;</span></code> or
+<code class="docutils literal notranslate"><span class="pre">&quot;warning&quot;</span></code>; empty when the settings are fit for H/V.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -4593,8 +4619,12 @@ trailing as in pandas). Windows with fewer than <em>min_count</em> angles: NaN.<
 <dd><p>Phasor walker: the angles <em>s</em> as a continuous track (no wrap), the
 cumulative sum of the wrapped steps. <em>start</em>: value of the first angle
 (default: as given, in [0, <em>period</em>)). NaN are skipped (the step is taken
-over the gap). For plotting a drifting azimuth and fitting trends; take
-<code class="docutils literal notranslate"><span class="pre">%</span> <span class="pre">period</span></code> to go back.</p>
+over the gap). Take <code class="docutils literal notranslate"><span class="pre">%</span> <span class="pre">period</span></code> to go back.</p>
+<p>For display only, and valid only when the true steps between samples are
+well below <em>period</em>/2: a noise step beyond <em>period</em>/2 becomes a false
+±*period* jump, so the track of a noisy series is a random walk. Warns
+when more than 2 % of the steps exceed <em>period</em>/4. For a rotation rate use
+<a class="reference internal" href="#msnoise.core.tsa_circular.circ_trend" title="msnoise.core.tsa_circular.circ_trend"><code class="xref py py-func docutils literal notranslate"><span class="pre">circ_trend()</span></code></a>, not a line fitted to this track.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -4633,7 +4663,12 @@ days (centred), per time of day; <em>debias</em>: R corrected for few samples.</
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa_circular.</span></span><span class="sig-name descname"><span class="pre">watson_williams</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">samples</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">360.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.tsa_circular.watson_williams" title="Link to this definition"></a></dt>
 <dd><p>Watson–Williams F test of equal mean directions of the <em>samples</em>
 (sequences of angles; Watson &amp; Williams 1956). Assumes von Mises samples of
-equal, not too low concentration: warns when the mean R &lt; 0.45.</p>
+equal concentration κ, and its F approximation holds only for concentrated
+samples (Mardia &amp; Jupp 2000, §7.3). For dispersed samples it rejects far
+too often: on uniform data the between-group term grows like √n, and so
+does the correction 1 + 3/(8κ̂). <em>p</em> is NaN (with a warning) when the
+pooled κ̂ &lt; 2 (the threshold of R’s <code class="docutils literal notranslate"><span class="pre">circular</span></code> for two groups; used here
+for any number of groups).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(F,</span> <span class="pre">p,</span> <span class="pre">kappa)</span></code>.</p>
@@ -4643,17 +4678,29 @@ equal, not too low concentration: warns when the mean R &lt; 0.45.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa_circular.circ_group_test">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa_circular.</span></span><span class="sig-name descname"><span class="pre">circ_group_test</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">by</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'month'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">360.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.tsa_circular.circ_group_test" title="Link to this definition"></a></dt>
-<dd><p>Are the mean directions of the <em>by</em> groups different? Watson–Williams
-on the <em>freq</em> phasor means (<code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code>: daily for day-level groups, hourly
-otherwise), then on the mean direction of each run of consecutive bins
-in the same group, as <a class="reference internal" href="#msnoise.core.tsa.group_test" title="msnoise.core.tsa.group_test"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.tsa.group_test()</span></code></a> (<code class="docutils literal notranslate"><span class="pre">n</span></code>: the
-number of runs; warning below two years for month, week, doy).</p>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa_circular.</span></span><span class="sig-name descname"><span class="pre">circ_group_test</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">by</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'month'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">360.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_perm</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">999</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.tsa_circular.circ_group_test" title="Link to this definition"></a></dt>
+<dd><p>Are the directions of the <em>by</em> groups different? Permutation test on
+the mean direction of each run of consecutive <em>freq</em> bins in the same group
+(<code class="docutils literal notranslate"><span class="pre">freq=&quot;auto&quot;</span></code>: daily for day-level groups, hourly otherwise), with the
+labels permuted among the runs of the same block only: the calendar week
+for <code class="docutils literal notranslate"><span class="pre">weekday</span></code>, <code class="docutils literal notranslate"><span class="pre">weekend</span></code>, <code class="docutils literal notranslate"><span class="pre">hour_of_week</span></code>; the year for <code class="docutils literal notranslate"><span class="pre">month</span></code>,
+<code class="docutils literal notranslate"><span class="pre">week</span></code>, <code class="docutils literal notranslate"><span class="pre">doy</span></code>; the day for <code class="docutils literal notranslate"><span class="pre">hour</span></code>, <code class="docutils literal notranslate"><span class="pre">halfhour</span></code>, <code class="docutils literal notranslate"><span class="pre">daynight</span></code>. A run
+belongs to the block of its first bin.</p>
+<p>Statistic: Fisher’s studentized Y_r (1993, §5.3.5) when every group has at
+least 10 runs (a test of the mean directions); otherwise the sum of the
+group resultant lengths ΣR_j, which also reacts to a difference in
+concentration alone (<code class="docutils literal notranslate"><span class="pre">statistic</span></code> says which). Needs no concentration
+assumption and holds its size for uniform data and for autocorrelated
+series (conservative for persistent ones); replaces Watson–Williams,
+which is not valid for dispersed run directions.</p>
+<p><em>p</em> is NaN with <code class="docutils literal notranslate"><span class="pre">reason</span></code> when no block holds two groups or when fewer
+than 20 distinct permutations exist.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>dict <code class="docutils literal notranslate"><span class="pre">F</span></code>, <code class="docutils literal notranslate"><span class="pre">p</span></code>, <code class="docutils literal notranslate"><span class="pre">kappa</span></code>, <code class="docutils literal notranslate"><span class="pre">n</span></code>, <code class="docutils literal notranslate"><span class="pre">n_groups</span></code>,
-<code class="docutils literal notranslate"><span class="pre">groups</span></code> (DataFrame: <code class="docutils literal notranslate"><span class="pre">mean</span></code>, <code class="docutils literal notranslate"><span class="pre">R</span></code>, <code class="docutils literal notranslate"><span class="pre">n</span></code>, <code class="docutils literal notranslate"><span class="pre">p_rayleigh</span></code> per group:
-the Rayleigh p of each group assumes independent samples).</p>
+<dd class="field-odd"><p>dict <code class="docutils literal notranslate"><span class="pre">stat</span></code>, <code class="docutils literal notranslate"><span class="pre">statistic</span></code>, <code class="docutils literal notranslate"><span class="pre">p</span></code>, <code class="docutils literal notranslate"><span class="pre">reason</span></code>, <code class="docutils literal notranslate"><span class="pre">n_perm</span></code>,
+<code class="docutils literal notranslate"><span class="pre">n</span></code> (runs), <code class="docutils literal notranslate"><span class="pre">n_groups</span></code>, <code class="docutils literal notranslate"><span class="pre">n_blocks</span></code>, <code class="docutils literal notranslate"><span class="pre">groups</span></code> (DataFrame:
+<code class="docutils literal notranslate"><span class="pre">mean</span></code>, <code class="docutils literal notranslate"><span class="pre">R</span></code>, <code class="docutils literal notranslate"><span class="pre">n</span></code>, <code class="docutils literal notranslate"><span class="pre">p_rayleigh</span></code> per group; the Rayleigh p of
+each group assumes independent runs).</p>
 </dd>
 </dl>
 </dd></dl>
@@ -4667,8 +4714,14 @@ on <em>freq</em> phasor means: <code class="docutils literal notranslate"><span 
 n/3; skipped with a warning when the periods are too short) and the
 analytic standard error of the mean directions (Fisher 1993) with n
 reduced for the bias-corrected lag-1 autocorrelation; the mean
-resultant lengths, and a Watson–Williams p with the variance inflated for
-the lag-1 autocorrelation (approximate).</p>
+resultant lengths, and <em>p</em> (two-sided, normal) of a zero change with the
+standard error read from the interval on the side of zero, so that
+p &lt; 0.05 exactly when 0 is outside <code class="docutils literal notranslate"><span class="pre">ci95</span></code>.</p>
+<p>A period without a preferred direction has no mean direction to compare:
+when the Rayleigh test of either period (n reduced for the lag-1
+autocorrelation) gives p ≥ 0.05, <code class="docutils literal notranslate"><span class="pre">change</span></code>, <code class="docutils literal notranslate"><span class="pre">ci95</span></code> and <code class="docutils literal notranslate"><span class="pre">p</span></code> are NaN
+and <code class="docutils literal notranslate"><span class="pre">reason</span></code> says why (<code class="docutils literal notranslate"><span class="pre">mean_a</span></code>, <code class="docutils literal notranslate"><span class="pre">mean_b</span></code>, <code class="docutils literal notranslate"><span class="pre">R_a</span></code>, <code class="docutils literal notranslate"><span class="pre">R_b</span></code> are
+still given).</p>
 </dd></dl>
 
 <dl class="py function">
@@ -5754,7 +5807,7 @@ first of several arguments (<code class="docutils literal notranslate"><span cla
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-14 22:01.
+      <span class="lastupdated">Last updated on 2026-12-15 07:29.
       </span></p>
   </div>
 
