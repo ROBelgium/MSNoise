@@ -143,7 +143,10 @@ def circ_timeseries(s, period=360.0, weights=None, freq="1D", time_zone="UTC", a
     a = (wv / wv.max()).clip(0.02, 1).values * 0.5 if len(wv) and wv.max() > 0 else 0.3
     ax.scatter(v.index, v.values, s=2, c=tok("muted"), alpha=a, lw=0, rasterized=True)
     r = C.circ_resample(s, freq, period, weights).dropna(subset=["mean"])
-    sd = np.rad2deg(np.sqrt(-2 * np.log(r["R"].clip(1e-6, 1)))) / C._k(period)
+    # R corrected for the number of samples: a bin of 1–2 angles has R ≈ 1 by
+    # construction, which would show a spread of ≈ 0
+    rd = np.clip(C.debias_R(r["R"].values, r["n_eff"].values), 1e-6, 1)
+    sd = np.minimum(np.rad2deg(np.sqrt(-2 * np.log(rd))) / C._k(period), period / 2)
     for off in (-period, 0, period):
         ax.errorbar(r.index, r["mean"] + off, yerr=sd, fmt="o", ms=2.5, color=tok("alert"),
                     ecolor=tok("alert"), elinewidth=0.6, alpha=0.8,
