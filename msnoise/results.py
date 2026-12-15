@@ -1323,8 +1323,10 @@ class MSNoiseResult:
         :param time_of_weekday: ``[(weekday, start_h, end_h), ...]`` as ObsPy's
             PPSD (ISO weekday 1–7, −1 any; inclusive hours) in *time_zone*
             (IANA), e.g. nights ``[(-1, 0, 4), (-1, 22, 24)]``.
-        :param reject: drop windows with a power > *reject* × the day's median
-            on any component (transients), e.g. 3.
+        :param reject: drop transients: windows whose power is more than
+            *reject* robust standard deviations above the running median of
+            its neighbours (±2 h) and > 2 × it, on any component
+            (:func:`msnoise.core.hvsr.reject_transients`), e.g. 3.
         :param fmin, fmax: frequency range (default: the filter band for
             ``ac``, all PSD frequencies for ``psd``).
         :param smooth: ``ac`` only: width (octaves) of a PPSD-like smoothing
@@ -1803,6 +1805,10 @@ def _hv_assemble(out, band, attrs):
     if not out:
         return None
     f = out[0][3]
+    for o in out[1:]:
+        if len(o[3]) != len(f) or not np.allclose(o[3], f, rtol=1e-9, atol=0):
+            raise ValueError("get_hvsr: the days have different frequency grids (sampling "
+                             "rate or window length changed): split the period")
     k = (f >= band[0]) & (f <= band[1])
     n = sum(len(o[0]) for o in out)
     hv = np.empty((n, int(k.sum())), dtype=np.float32)    # float32: half the memory
