@@ -17,7 +17,8 @@ import warnings
 import numpy as np
 import pandas as pd
 
-from .tsa import (_DAY_LEVEL, _CONTIGUOUS, _ar1_from_diff, _inflation, _r1, _r1_adj,
+from .tsa import (_DAY_LEVEL, _CONTIGUOUS, _ar1_from_diff, _demean_segments, _inflation,
+                  _lrv_prewhitened, _r1, _r1_adj,
                   _run_breaks, _segment,
                   as_series, groups)
 
@@ -570,10 +571,10 @@ def circ_trend(s, period=360.0, weights=None, freq="1D", max_rate=None, n_boot=5
 def circ_change_points(s, period=360.0, weights=None, freq="1D", min_size=7, penalty="bic"):
     """Changes of the mean direction: changes of the mean of the unit vectors
     (cos kθ, sin kθ) of the *freq* phasor means, exact optimal partitioning
-    (as :func:`msnoise.core.tsa.change_points`; penalty summed over the two
-    components, each with its AR(1) noise from the first differences). Series
-    more persistent than φ ≈ 0.8 still give spurious breaks; seasonal swings
-    of the direction are approximated by steps: breaks remain candidates.
+    (as :func:`msnoise.core.tsa.change_points`: a liberal first pass, then a
+    penalty from the long-run variance of the residuals of the two
+    components, summed). Seasonal swings of the direction are approximated by
+    steps: breaks remain candidates.
 
     :returns: DataFrame of segments (``start``, ``end``, ``mean``, ``R``, ``n``).
     """
@@ -581,14 +582,33 @@ def circ_change_points(s, period=360.0, weights=None, freq="1D", min_size=7, pen
     if len(u) < 2 * min_size:
         raise ValueError("circ_change_points: series too short")
     Y = np.column_stack([u.values.real, u.values.imag])
+    n = len(Y)
     if penalty == "bic":
-        pen = 0.0
-        for c in range(2):
-            s2, phi = _ar1_from_diff(Y[:, c])
-            pen += 2 * s2 * _inflation(phi) * np.log(len(Y))
+        # as tsa.change_points: liberal pass, then the long-run variance of
+        # the residuals of each component (Bartlett after AR(1) prewhitening)
+        pen = sum(2 * s2 * _inflation(phi) * np.log(n)
+                  for s2, phi in (_ar1_from_diff(Y[:, c]) for c in range(2)))
+        bk = _segment(Y, pen, min_size)
+        for _ in range(5):
+            r = np.column_stack([_demean_segments(Y[:, c], bk) for c in range(2)])
+            pen = 2.5 * sum(_lrv_prewhitened(r[:, c])[0] for c in range(2)) * np.log(n)
+            new = list(_segment(Y, pen, min_size))
+            if new == list(bk):
+                break
+            bk = new
     else:
         pen = float(penalty)
-    bk = _segment(Y, pen, min_size)
+        bk = _segment(Y, pen, min_size)
+    r = np.column_stack([_demean_segments(Y[:, c], bk) for c in range(2)])
+    lrv = [_lrv_prewhitened(r[:, c]) for c in range(2)]
+    n_eff0 = min(n * np.var(Y[:, c]) / max(_lrv_prewhitened(Y[:, c] - Y[:, c].mean())[0],
+                                           1e-300) for c in range(2))
+    if max(x[1] for x in lrv) >= 0.97:
+        warnings.warn("circ_change_points: series close to a random walk: breaks are "
+                      "unreliable", stacklevel=2)
+    if n_eff0 < 15:
+        warnings.warn(f"circ_change_points: about {n_eff0:.0f} independent values: treat "
+                      f"breaks as candidates", stacklevel=2)
     edges = [0] + list(bk) + [len(Y)]
     rows = []
     for a, b in zip(edges[:-1], edges[1:]):

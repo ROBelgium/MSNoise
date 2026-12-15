@@ -190,3 +190,20 @@ def test_compare_periods_coverage_persistent():
         c = tsa.circ_compare_periods(s, (t[0], t[69]), (t[70], t[139]), n_boot=300)
         cov += c["ci95"][0] <= 0 <= c["ci95"][1]
     assert cov >= 33                                           # nominal 38 of 40
+
+
+def test_circ_change_points_persistent_null():
+    """Long-run-variance penalty: persistent direction series (AR φ 0.9, 30°
+    and 90° spread) no longer make false breaks (were 15–26 %)."""
+    import warnings as _w
+    rng = np.random.default_rng(26)
+    t = pd.date_range("2020-01-06", periods=730, freq="1D")
+    with _w.catch_warnings():
+        _w.simplefilter("ignore")
+        fb = sum(len(tsa.circ_change_points(pd.Series((sd * _ar1(730, 0.9, rng)) % 360,
+                                                      index=t))) > 1
+                 for sd in (30, 90) for _ in range(10))
+        step = 30 * _ar1(730, 0.5, rng) + 30 * (np.arange(730) >= 365)
+        seg = tsa.circ_change_points(pd.Series(step % 360, index=t))
+    assert fb <= 2
+    assert any(abs((st - t[365]).days) <= 30 for st in seg["start"].iloc[1:])
