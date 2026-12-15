@@ -1371,42 +1371,96 @@ def lag_regression(x, y, max_lag="7D", freq="1h"):
             "r2": r * r, "n": n, "n_eff": float(n_eff), "p": float(p)}
 
 
-def granger(x, y, max_lag=3, freq="1D", diff=True) -> pd.DataFrame:
-    """Does *x* help predict *y*? Granger (1969) F-test for lags 1…*max_lag*.
+def granger(x, y, freq="1D", step="auto", max_lag=10, lags="bic") -> dict:
+    """Does *x* help predict *y*? Granger (1969) test, Toda–Yamamoto form.
 
-    Compares an autoregression of *y* on its own *p* lags with one that adds *p*
-    lags of *x* (ordinary least squares). The series should be stationary:
-    *diff* tests the first differences (default). A small p is predictive
-    information, not proof of physical causation (a common driver, e.g. a
-    season, gives the same result). ``freq=None``: the rows as they are (lags
-    are rows, not time: use only on regular series without gaps).
+    *y* is regressed (OLS, levels) on a constant and p + 1 lags of itself
+    and of *x*; the F (Wald) test of the first p lags of *x* is valid for
+    stationary and for integrated series alike (Toda & Yamamoto 1995: one
+    extra lag, d_max = 1), so the series are not differenced. *lags*:
+    ``"bic"`` (p minimising n ln(RSS/n) + k ln n, p ≤ min(*max_lag*,
+    n/10)) or a number.
+
+    Moving stacks (MSNoise dv/v, smoothed series) overlap: consecutive
+    values share data and the test rejects too often (10–18 % at 5 % for
+    independent 30-day stacks; also with BIC lags or HAC). *step*:
+    ``"auto"`` detects a moving average (k samples, from the differences)
+    and tests every k-th sample (warning); a number: test every *step*-th
+    sample (give the stack length in *freq* steps); 1: all. Lags shorter
+    than the stack cannot be tested. Ljung–Box p of the residuals
+    (``lb_p``): below 0.01 (warning) the p is unreliable.
+
+    A small p is predictive information, not proof of physical causation
+    (a common driver, e.g. a season, gives the same result). ``freq=None``:
+    the rows as they are (lags are rows: regular series without gaps).
+
+    :returns: dict ``lag`` (p), ``F``, ``p``, ``n``, ``step``, ``lb_p``,
+        ``df`` (numerator, denominator).
     """
     from scipy import stats
     df = align(x, y, freq) if freq else pd.DataFrame({"x": as_series(x), "y": as_series(y)})
-    if diff:
-        df = df.diff()                 # on the regular grid: gaps stay NaN
-    rows = []
-    for p in range(1, max_lag + 1):
+    if step == "auto":
+        ok = df.dropna()
+        ks = [_ma_length(ok[c].values) for c in ("x", "y")] if len(ok) > 20 else [None]
+        step = max([k for k in ks if k] or [1])
+        if step > 1:
+            warnings.warn(f"granger: moving stack of ≈{step} samples detected: testing every "
+                          f"{step}-th sample", stacklevel=2)
+    step = int(step)
+    df = df.iloc[::step]
+    n_all = int(df.dropna().shape[0])
+    P = max(1, min(int(max_lag), n_all // 10))
+
+    def design(p, start):
         cols = {"Y": df["y"]}
-        for k in range(1, p + 1):      # lags on the grid, then complete rows only
+        for k in range(1, p + 2):          # p + 1 lags (Toda–Yamamoto, d_max = 1)
             cols[f"y{k}"] = df["y"].shift(k)
             cols[f"x{k}"] = df["x"].shift(k)
-        M = pd.DataFrame(cols).dropna()
-        Y = M["Y"].values
-        n = len(Y)
-        if n <= 2 * p + 2:
-            break
-        lags_y = M[[f"y{k}" for k in range(1, p + 1)]].values
-        lags_x = M[[f"x{k}" for k in range(1, p + 1)]].values
-        one = np.ones((n, 1))
-        Xr = np.hstack([one, lags_y])
-        Xu = np.hstack([one, lags_y, lags_x])
-        rss_r = np.sum((Y - Xr @ np.linalg.lstsq(Xr, Y, rcond=None)[0]) ** 2)
-        rss_u = np.sum((Y - Xu @ np.linalg.lstsq(Xu, Y, rcond=None)[0]) ** 2)
-        dfn, dfd = p, n - Xu.shape[1]
-        F = ((rss_r - rss_u) / dfn) / (rss_u / dfd) if rss_u > 0 else np.inf
-        rows.append({"lag": p, "F": float(F), "p": float(stats.f.sf(F, dfn, dfd)), "n": n})
-    return pd.DataFrame(rows)
+        M = pd.DataFrame(cols).iloc[start:].dropna()
+        X = np.column_stack([np.ones(len(M))]
+                            + [M[f"y{k}"].values for k in range(1, p + 2)]
+                            + [M[f"x{k}"].values for k in range(1, p + 2)])
+        return M["Y"].values, X
+
+    if lags == "bic":
+        best = None
+        for p in range(1, P + 1):
+            Y, X = design(p, P + 1)
+            if len(Y) <= X.shape[1] + 2:
+                break
+            rss = np.sum((Y - X @ np.linalg.lstsq(X, Y, rcond=None)[0]) ** 2)
+            bic = len(Y) * np.log(rss / len(Y)) + X.shape[1] * np.log(len(Y))
+            if best is None or bic < best[0]:
+                best = (bic, p)
+        if best is None:
+            raise ValueError("granger: too few values")
+        p = best[1]
+    else:
+        p = int(lags)
+    Y, X = design(p, 0)
+    n, kx = X.shape
+    if n <= kx + 2:
+        raise ValueError("granger: too few values")
+    beta = np.linalg.lstsq(X, Y, rcond=None)[0]
+    res = Y - X @ beta
+    s2 = res @ res / (n - kx)
+    idx = [1 + (p + 1) + j for j in range(p)]          # x lags 1..p (not the extra one)
+    cov = s2 * np.linalg.pinv(X.T @ X)
+    b = beta[idx]
+    W = float(b @ np.linalg.solve(cov[np.ix_(idx, idx)], b))
+    F = W / p
+    h = max(1, min(2 * p + 10, n // 5))
+    r = res - res.mean()
+    ac = np.array([r[k:] @ r[:-k] for k in range(1, h + 1)]) / (r @ r)
+    Q = n * (n + 2) * np.sum(ac ** 2 / (n - np.arange(1, h + 1)))
+    lb_p = float(stats.chi2.sf(Q, h))
+    if lb_p < 0.01:
+        warnings.warn("granger: residuals not white (Ljung–Box p < 0.01): the p is unreliable",
+                      stacklevel=2)
+    if n < 30:
+        warnings.warn(f"granger: {n} values: low power", stacklevel=2)
+    return {"lag": p, "F": float(F), "p": float(stats.f.sf(F, p, n - kx)), "n": n,
+            "step": step, "lb_p": lb_p, "df": (p, n - kx)}
 
 
 def hysteresis(x, y, by="month", freq="auto"):
