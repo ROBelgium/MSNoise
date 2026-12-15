@@ -396,9 +396,12 @@ dv/v against temperature, rain or groundwater; RSAM against DSAR; two stations:
   the cycle first, see decomposition). Smooth series correlate by chance:
   check that the lag makes physical sense.
 - :func:`~msnoise.core.tsa.granger`: does the past of *x* improve the
-  prediction of *y* beyond its own past :footcite:p:`Granger1969`? On
-  differenced series (stationarity). Predictive, not physical causality: a
-  shared season gives the same answer.
+  prediction of *y* beyond its own past :footcite:p:`Granger1969`? On the
+  levels, with one extra lag (Toda & Yamamoto 1995: valid for stationary and
+  integrated series), the lag order by BIC. Moving stacks are detected and
+  only every stack-th value is tested (overlapping stacks made the test
+  reject 10–18 % of independent pairs; now about 5 %). Predictive, not
+  physical causality: a shared season gives the same answer.
 - :func:`~msnoise.plots.tsa.hysteresis`: *y* against *x*; a lag makes a loop.
   The mean annual (or daily) cycle is drawn with its area and lag.
 

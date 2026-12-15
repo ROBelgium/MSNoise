@@ -130,11 +130,15 @@ def test_relations():
     assert lc.idxmax() == pd.Timedelta("5h")
     lr = tsa.lag_regression(x, y, max_lag="12h")
     assert lr["lag"] == pd.Timedelta("5h") and abs(lr["slope"] - 2) < 0.05 and lr["r2"] > 0.95
-    g = tsa.granger(x, y, max_lag=6, freq="1h")
-    assert g["p"].iloc[-1] < 1e-6
+    with pytest.warns(UserWarning, match="moving stack"):
+        g = tsa.granger(x, y, freq="1h")          # 12-h smoothing: every 12th sample
+    assert g["step"] in (11, 12, 13)
+    xw = pd.Series(rng.normal(size=2000), index=t)
+    yw = 0.5 * xw.shift(1) + rng.normal(size=2000)
+    assert tsa.granger(xw, yw, freq="1h")["p"] < 1e-6 and tsa.granger(xw, yw, freq="1h")["step"] == 1
     g2 = tsa.granger(pd.Series(rng.normal(size=2000), index=t),
-                     pd.Series(rng.normal(size=2000), index=t), max_lag=2, freq="1h")
-    assert (g2["p"] > 0.001).all()
+                     pd.Series(rng.normal(size=2000), index=t), freq="1h")
+    assert g2["p"] > 0.001 and g2["lag"] >= 1
 
 
 def test_hysteresis_lag_and_area():
@@ -256,7 +260,7 @@ def test_granger_with_gaps_and_relation_errors():
     x = pd.Series(rng.normal(size=500), index=t)
     y = x.shift(1) + 0.1 * rng.normal(size=500)
     m = rng.random(500) < 0.3
-    assert tsa.granger(x.mask(m), y.mask(m), 1, diff=False)["p"].iloc[0] < 1e-6
+    assert tsa.granger(x.mask(m), y.mask(m), step=1, lags=1)["p"] < 1e-6
     with pytest.raises(ValueError):
         tsa.lag_regression(x.loc[:"2020-03-01"], y.loc["2020-06-01":], "2D", "1D")
     th = pd.date_range("2020-01-01", periods=48, freq="1h")
@@ -482,3 +486,17 @@ def test_change_points_null_rate_slow():
                          (lambda: rng.standard_normal(730), 0.03)):
             fb = sum(len(tsa.change_points(pd.Series(gen(), index=t))) > 1 for _ in range(150))
             assert fb / 150 <= lim
+
+
+def test_granger_size_moving_stacks():
+    """Independent 30-day moving stacks: 10–18 % false positives before; with
+    the detected step and Toda–Yamamoto, nominal."""
+    import warnings as _w
+    rng = np.random.default_rng(35)
+    t = pd.date_range("2020-01-06", periods=730, freq="1D")
+    with _w.catch_warnings():
+        _w.simplefilter("ignore")
+        fp = sum(tsa.granger(pd.Series(_ma(730, 30, rng), index=t),
+                             pd.Series(_ma(730, 30, rng), index=t))["p"] < 0.05
+                 for _ in range(40))
+    assert fp <= 5
