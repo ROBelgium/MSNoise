@@ -1287,6 +1287,22 @@ def _rule_amplitude(p, names, ctx):
                          step, ("amplitude.amp_envelope_integrate",
                                 "amplitude.amp_remove_response")))
     w = _f(lay, "amp_stats_window")
+    if w is not None and w > 0 and yes(_s(lay, "amp_compute_stats", "Y")):
+        try:
+            sb = parse_bands(_s(lay, "amp_stats_bands", "[]"), "amp_stats_bands")
+        except (ValueError, SyntaxError, TypeError, IndexError):
+            sb = []
+        nyq = sr / 2 if sr else math.inf
+        narrow = [b for b in sb if 2 * (min(b[1], 0.999 * nyq) - b[0]) * w < 5000]
+        if narrow:
+            out.append(Issue("warning", "amplitude.stats_neff",
+                             f"amp_stats_bands {narrow} with {w:g}-s windows: fewer than "
+                             f"5000 independent samples (2 × bandwidth × window), so even "
+                             f"Gaussian noise is often classified NC6 (asymmetric) or "
+                             f"NC2–NC5 instead of NC1 (27 % NC6 at 0.1–1 Hz, 600 s).",
+                             "Lengthen amp_stats_window or widen the band; read NC1 and "
+                             "NC2 together.", step,
+                             ("amplitude.amp_stats_bands", "amplitude.amp_stats_window")))
     if w is not None and w > 0 and 86400 % w:
         out.append(Issue("info", "amplitude.window",
                          f"amp_stats_window = {w:g} s does not divide a day: the last "

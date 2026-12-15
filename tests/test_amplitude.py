@@ -295,6 +295,17 @@ def test_web_preview():
     assert len(figs) == 1 and len(figs[0]["data"]) == 3 and "144 stats windows" in str(figs[0])
 
 
+def test_config_rule_stats_neff():
+    from types import SimpleNamespace
+    from msnoise.core.checks import _rule_amplitude
+    lay = SimpleNamespace(amp_stats_bands="[(0.1, 1.0)]", amp_stats_window=600.0,
+                          amp_envelope_bands="[(1.0, 5.0)]", amp_compute_stats="Y")
+    p = SimpleNamespace(_layers=dict(amplitude=lay))
+    codes = [i.code for i in _rule_amplitude(p, ["amplitude_1"], {"raw_sr": 100.0})]
+    assert "amplitude.stats_neff" in codes
+    lay.amp_stats_bands = "[(1.0, 50.0)]"
+    codes = [i.code for i in _rule_amplitude(p, ["amplitude_1"], {"raw_sr": 100.0})]
+    assert "amplitude.stats_neff" not in codes
 @pytest.mark.parametrize("f, fs", [(12.0, 100.0), (15.0, 40.0), (6.0, 50.0)])
 def test_integration_is_exact(f, fs):
     """Velocity sine → displacement amplitude A/(2πf): exact, where the former
