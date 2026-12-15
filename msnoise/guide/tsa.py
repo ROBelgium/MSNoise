@@ -455,10 +455,12 @@ plots in :mod:`msnoise.plots.tsa_circular`) work on unit vectors
   :func:`~msnoise.core.tsa.circ_stats` adds the Rayleigh test (is there a
   preferred direction?) :footcite:p:`Zar2010`.
 - **Tests.** :func:`~msnoise.core.tsa.circ_group_test` (Watson–Williams
-  :footcite:p:`WatsonWilliams1956`, for concentrated samples: R ≳ 0.45; on
-  one mean direction per run of consecutive samples in the same group),
+  :footcite:p:`WatsonWilliams1956` on one mean direction per run of
+  consecutive samples in the same group; p is NaN when the runs are too
+  dispersed, κ < 2: the test is not valid there),
   :func:`~msnoise.core.tsa.circ_compare_periods` (change of the mean
-  direction, block-bootstrap interval).
+  direction, block-bootstrap interval; NaN when a period has no preferred
+  direction).
 - **Rotation and breaks.** :func:`~msnoise.core.tsa.circ_trend` fits a steady
   rotation (degrees per day, through any number of turns);
   :func:`~msnoise.core.tsa.circ_change_points` finds changes of the mean

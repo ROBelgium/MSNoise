@@ -324,3 +324,15 @@ def test_network_common_anchor(monkeypatch):
     assert both.sum() > 20
     assert np.abs(d[0, both] - d[1, both]).max() < 0.01        # percent
     assert "mean_err" in ds and "weighted_mean_err" in ds
+
+
+def test_smooth_must_be_positive():
+    t, mm, _ = measure(scenario("drop"), -5, -1)
+    for bad in (0.0, -1.0, np.nan):
+        with pytest.raises(ValueError, match="dvv_reconstruct_smooth"):
+            reconstruct(t, mm, np.full(len(mm), 0.01), -5, -1, smooth=bad)
+    mm = mm.copy()
+    mm[[10, 40, 70]] = np.nan                                  # missing rows: fine with λ > 0
+    x, _ = reconstruct(t, mm, np.full(len(mm), 0.01), -5, -1, smooth=1e-8)
+    ok = np.isfinite(mm)
+    assert rms(x[ok], scenario("drop")[-len(mm):][ok]) < 1e-3
