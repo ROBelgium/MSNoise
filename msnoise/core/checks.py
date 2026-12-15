@@ -830,6 +830,13 @@ def _rule_dvv_reconstruct(p, names, ctx):
                              f"Set {cat}.dvv_reconstruct=Y.",
                              (_step_of(names, cat), _step_of(names, "refstack")),
                              (f"{cat}.dvv_reconstruct", "refstack.ref_begin")))
+        sm = _f(lay, "dvv_reconstruct_smooth")
+        if sm is not None and not sm > 0:
+            out.append(Issue("error", f"{cat}.reconstruct_smooth",
+                             f"dvv_reconstruct_smooth = {sm:g}: the reconstruction needs a "
+                             f"positive regularisation (the system is singular without it).",
+                             "Use 0.001–0.1 (default 0.01).",
+                             (_step_of(names, cat),), (f"{cat}.dvv_reconstruct_smooth",)))
         anc = str(_s(lay, "dvv_reconstruct_anchor", "")).strip()
         if anc:
             try:
