@@ -17,7 +17,8 @@ import warnings
 import numpy as np
 import pandas as pd
 
-from .tsa import (_DAY_LEVEL, _CONTIGUOUS, _ar1_from_diff, _inflation, _r1, _r1_adj,
+from .tsa import (_DAY_LEVEL, _CONTIGUOUS, _ar1_from_diff, _demean_segments, _inflation,
+                  _lrv_prewhitened, _r1, _r1_adj,
                   _run_breaks, _segment,
                   as_series, groups)
 
@@ -216,13 +217,22 @@ def unwrap(s, period=360.0, start=None):
     """Phasor walker: the angles *s* as a continuous track (no wrap), the
     cumulative sum of the wrapped steps. *start*: value of the first angle
     (default: as given, in [0, *period*)). NaN are skipped (the step is taken
-    over the gap). For plotting a drifting azimuth and fitting trends; take
-    ``% period`` to go back."""
+    over the gap). Take ``% period`` to go back.
+
+    For display only, and valid only when the true steps between samples are
+    well below *period*/2: a noise step beyond *period*/2 becomes a false
+    ±*period* jump, so the track of a noisy series is a random walk. Warns
+    when more than 2 % of the steps exceed *period*/4. For a rotation rate use
+    :func:`circ_trend`, not a line fitted to this track."""
     s = _ser(s)
     v = s.dropna()
     if v.empty:
         return s.copy()
     steps = wrap(np.diff(v.values), period)
+    if len(steps) and np.mean(np.abs(steps) > period / 4) > 0.02:
+        warnings.warn(f"unwrap: {100 * np.mean(np.abs(steps) > period / 4):.0f} % of the "
+                      f"steps exceed period/4: the track may contain false ±period jumps "
+                      f"(use circ_trend for rates)", stacklevel=2)
     first = float(v.iloc[0] % period) if start is None else float(start)
     out = pd.Series(first + np.concatenate([[0.0], np.cumsum(steps)]), index=v.index,
                     name=s.name)
@@ -318,10 +328,19 @@ def circ_day_hour_matrix(s, freq="1h", period=360.0, weights=None, smooth=1, deb
 
 # tests
 
+#: smallest pooled concentration for which :func:`watson_williams` gives a p
+WW_KAPPA_MIN = 2.0
+
+
 def watson_williams(samples, period=360.0):
     """Watson–Williams F test of equal mean directions of the *samples*
     (sequences of angles; Watson & Williams 1956). Assumes von Mises samples of
-    equal, not too low concentration: warns when the mean R < 0.45.
+    equal concentration κ, and its F approximation holds only for concentrated
+    samples (Mardia & Jupp 2000, §7.3). For dispersed samples it rejects far
+    too often: on uniform data the between-group term grows like √n, and so
+    does the correction 1 + 3/(8κ̂). *p* is NaN (with a warning) when the
+    pooled κ̂ < 2 (the threshold of R's ``circular`` for two groups; used here
+    for any number of groups).
 
     :returns: ``(F, p, kappa)``.
     """
@@ -337,12 +356,13 @@ def watson_williams(samples, period=360.0):
     within = sum(float(np.sum(2 * np.sin(np.angle(x * np.conj(x.sum())) / 2) ** 2))
                  for x in u)
     rw = Rj / N
-    if rw < 0.45:
-        warnings.warn(f"watson_williams: mean R = {rw:.2f} < 0.45: the test assumes "
-                      "concentrated (von Mises) samples", stacklevel=3)
     kappa = _a1inv(rw)
     beta = 1 + 3 / (8 * kappa) if kappa > 0 else np.inf
     F = beta * (N - kg) * (Rj - R) / ((kg - 1) * within) if within > 0 else np.inf
+    if not kappa >= WW_KAPPA_MIN:
+        warnings.warn(f"watson_williams: κ = {kappa:.2f} < {WW_KAPPA_MIN:g}: the samples are "
+                      "too dispersed for the test, p = NaN", stacklevel=3)
+        return float(F), np.nan, float(kappa)
     return float(F), float(stats.f.sf(F, kg - 1, N - kg)), float(kappa)
 
 
@@ -363,18 +383,80 @@ def _persistence(u, phi_max=0.95):
     return max(_ar1_from_diff(u.values.real, phi_max)[1], _ar1_from_diff(u.values.imag, phi_max)[1])
 
 
-def circ_group_test(s, by="month", period=360.0, weights=None, freq="auto"):
-    """Are the mean directions of the *by* groups different? Watson–Williams
-    on the *freq* phasor means (``"auto"``: daily for day-level groups, hourly
-    otherwise), then on the mean direction of each run of consecutive bins
-    in the same group, as :func:`msnoise.core.tsa.group_test` (``n``: the
-    number of runs; warning below two years for month, week, doy).
+_BLOCK_OF = {"weekday": "W", "weekend": "W", "hour_of_week": "W",
+             "month": "Y", "week": "Y", "doy": "Y",
+             "hour": "D", "halfhour": "D", "daynight": "D"}
 
-    :returns: dict ``F``, ``p``, ``kappa``, ``n``, ``n_groups``,
-        ``groups`` (DataFrame: ``mean``, ``R``, ``n``, ``p_rayleigh`` per group:
-        the Rayleigh p of each group assumes independent samples).
+
+def _group_sums(v, G, q):
+    """Per-row group sums of *v* (and of v²) for label matrix *G* ``(P, N)``."""
+    P = G.shape[0]
+    off = (G + q * np.arange(P)[:, None]).ravel()
+
+    def gs(x):
+        return (np.bincount(off, np.tile(x.real, P), P * q)
+                + 1j * np.bincount(off, np.tile(x.imag, P), P * q)).reshape(P, q)
+    n = np.bincount(off, minlength=P * q).reshape(P, q).astype(float)
+    return gs(v), gs(v * v), n
+
+
+def _sum_r(v, G, q):
+    """Σ_j |Σ_{i∈j} v_i| for each row of *G*."""
+    return np.abs(_group_sums(v, G, q)[0]).sum(axis=1)
+
+
+def _fisher_yr(v, G, q):
+    """Fisher's (1993, §5.3.5) heterogeneous-concentration statistic Y_r for
+    each row of *G*: 2 (Σ w_j − |Σ w_j ê_j|), w_j = 1/σ̂_j² with σ̂_j² the
+    squared standard error of the mean direction of group j."""
+    Z1, Z2, n = _group_sums(v, G, q)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        R = np.abs(Z1) / n
+        e = Z1 / np.abs(Z1)
+        rho2 = np.real(Z2 / n * np.conj(e) ** 2)
+        var = (1 - rho2) / (2 * n * R ** 2)
+        w = np.minimum(np.where((n >= 2) & (var > 0), 1 / var, 0.0), 1e12)
+    return 2 * (w.sum(1) - np.abs((w * np.nan_to_num(e)).sum(1)))
+
+
+def _n_within_perms(g, blocks):
+    """log of the number of distinct label arrangements within blocks."""
+    from scipy.special import gammaln
+    tot = 0.0
+    for b in np.unique(blocks):
+        cnt = np.bincount(g[blocks == b])
+        tot += gammaln(cnt.sum() + 1) - gammaln(cnt + 1).sum()
+    return tot
+
+
+def circ_group_test(s, by="month", period=360.0, weights=None, freq="auto", n_perm=999,
+                    seed=0):
+    """Are the directions of the *by* groups different? Permutation test on
+    the mean direction of each run of consecutive *freq* bins in the same group
+    (``freq="auto"``: daily for day-level groups, hourly otherwise), with the
+    labels permuted among the runs of the same block only: the calendar week
+    for ``weekday``, ``weekend``, ``hour_of_week``; the year for ``month``,
+    ``week``, ``doy``; the day for ``hour``, ``halfhour``, ``daynight``. A run
+    belongs to the block of its first bin.
+
+    Statistic: Fisher's studentized Y_r (1993, §5.3.5) when every group has at
+    least 10 runs (a test of the mean directions); otherwise the sum of the
+    group resultant lengths ΣR_j, which also reacts to a difference in
+    concentration alone (``statistic`` says which). Needs no concentration
+    assumption and holds its size for uniform data and for autocorrelated
+    series (conservative for persistent ones); replaces Watson–Williams,
+    which is not valid for dispersed run directions.
+
+    *p* is NaN with ``reason`` when no block holds two groups or when fewer
+    than 20 distinct permutations exist.
+
+    :returns: dict ``stat``, ``statistic``, ``p``, ``reason``, ``n_perm``,
+        ``n`` (runs), ``n_groups``, ``n_blocks``, ``groups`` (DataFrame:
+        ``mean``, ``R``, ``n``, ``p_rayleigh`` per group; the Rayleigh p of
+        each group assumes independent runs).
     """
-    from scipy import stats
+    if by not in _BLOCK_OF:
+        raise ValueError(f"circ_group_test: no block for by={by!r}")
     if freq == "auto":
         freq = "1D" if by in _DAY_LEVEL else ("30min" if by == "halfhour" else "1h")
     u = _bin_units(s, freq, period, weights)
@@ -386,21 +468,49 @@ def circ_group_test(s, by="month", period=360.0, weights=None, freq="auto"):
     rid = np.concatenate([[0], np.cumsum(_run_breaks(u.index, lab_s))])
     zm = pd.Series(u.values).groupby(rid).mean()
     first = pd.Series(np.arange(len(rid))).groupby(rid).first().values
-    um = pd.Series(zm.values / np.where(np.abs(zm.values) > 0, np.abs(zm.values), 1),
-                   index=u.index[first])               # unit vector of each run
-    g = lab[first]
-    parts = {k: v.values for k, v in um.groupby(g, observed=True) if len(v) >= 2}
-    if len(parts) < 2:
+    keep = np.abs(zm.values) > 0
+    um = pd.Series(zm.values[keep] / np.abs(zm.values[keep]), index=u.index[first[keep]])
+    g = np.asarray(lab[first[keep]])
+    counts = pd.Series(g).value_counts()
+    ok = np.isin(g, counts.index[counts >= 2])
+    um, g = um[ok], g[ok]
+    names = list(pd.unique(g))
+    if len(names) < 2:
         raise ValueError("circ_group_test: fewer than two groups with two runs")
-    ang = {k: angle(v, period) for k, v in parts.items()}
-    F, p, kappa = watson_williams(list(ang.values()), period)
+    code = np.array([names.index(x) for x in g])
+    blocks = um.index.to_period(_BLOCK_OF[by]).astype(str).values
+    v, q = um.values, len(names)
     rows = {}
-    for k, v in parts.items():
-        z = v.mean()
-        rows[k] = {"mean": angle(z, period), "R": float(abs(z)), "n": len(v),
-                   "p_rayleigh": rayleigh(len(v), abs(z))}
-    return {"F": F, "p": p, "kappa": kappa, "n": sum(len(v) for v in parts.values()),
-            "n_groups": len(parts),
+    for k in names:
+        x = v[g == k]
+        z = x.mean()
+        rows[k] = {"mean": angle(z, period), "R": float(abs(z)), "n": len(x),
+                   "p_rayleigh": rayleigh(len(x), abs(z))}
+    nmin = int(min(r["n"] for r in rows.values()))
+    statistic = "Y_r" if nmin >= 10 else "sum_R"
+    fn = _fisher_yr if statistic == "Y_r" else _sum_r
+    obs = float(fn(v, code[None, :], q)[0])
+    n_blocks_mixed = sum(len(set(code[blocks == b])) >= 2 for b in np.unique(blocks))
+    reason = None
+    if n_blocks_mixed < 1:
+        reason = "no block holds two groups: labels cannot be permuted"
+    elif _n_within_perms(code, blocks) < np.log(20):
+        reason = "fewer than 20 distinct permutations: too few runs for a permutation p"
+    p = np.nan
+    if reason is None:
+        if _persistence(pd.Series(u.values)) > 0.5 and len(um) > 0.9 * len(u):
+            warnings.warn("circ_group_test: persistent series: the permutation p is "
+                          "conservative", stacklevel=2)
+        rng = np.random.default_rng(seed)
+        G = np.empty((n_perm, len(code)), int)
+        for b in np.unique(blocks):
+            idx = np.flatnonzero(blocks == b)
+            G[:, idx] = code[idx][np.argsort(rng.random((n_perm, len(idx))), axis=1)]
+        null = np.concatenate([fn(v, G[i:i + 200], q) for i in range(0, n_perm, 200)])
+        p = float((1 + np.sum(null >= obs - 1e-9 * abs(obs))) / (n_perm + 1))
+    return {"stat": obs, "statistic": statistic, "p": p, "reason": reason,
+            "n_perm": n_perm, "n": len(v), "n_groups": q,
+            "n_blocks": int(len(np.unique(blocks))),
             "groups": pd.DataFrame(rows).T}
 
 
@@ -442,8 +552,15 @@ def circ_compare_periods(s, a, b, period=360.0, weights=None, freq="1D", n_boot=
     n/3; skipped with a warning when the periods are too short) and the
     analytic standard error of the mean directions (Fisher 1993) with n
     reduced for the bias-corrected lag-1 autocorrelation; the mean
-    resultant lengths, and a Watson–Williams p with the variance inflated for
-    the lag-1 autocorrelation (approximate).
+    resultant lengths, and *p* (two-sided, normal) of a zero change with the
+    standard error read from the interval on the side of zero, so that
+    p < 0.05 exactly when 0 is outside ``ci95``.
+
+    A period without a preferred direction has no mean direction to compare:
+    when the Rayleigh test of either period (n reduced for the lag-1
+    autocorrelation) gives p ≥ 0.05, ``change``, ``ci95`` and ``p`` are NaN
+    and ``reason`` says why (``mean_a``, ``mean_b``, ``R_a``, ``R_b`` are
+    still given).
     """
     from scipy import stats
     u = _bin_units(s, freq, period, weights)
@@ -452,6 +569,19 @@ def circ_compare_periods(s, a, b, period=360.0, weights=None, freq="1D", n_boot=
         raise ValueError("circ_compare_periods: fewer than two values in a period")
     za, zb = ua.mean(), ub.mean()
     ma, mb = angle(za, period), angle(zb, period)
+    out = {"mean_a": ma, "mean_b": mb, "R_a": float(abs(za)), "R_b": float(abs(zb)),
+           "n_a": len(ua), "n_b": len(ub)}
+    reason = None
+    for name, x, z in (("a", ua, za), ("b", ub, zb)):
+        f_x = _inflation(max(_r1_adj(x.real), _r1_adj(x.imag)))
+        out[f"p_rayleigh_{name}"] = pr = rayleigh(len(x) / f_x, abs(z))
+        if reason is None and not pr < 0.05:
+            reason = (f"period {name} has no detectable mean direction (Rayleigh p = "
+                      f"{pr:.2g}, n_eff = {len(x) / f_x:.0f})")
+    if reason is not None:
+        out.update(change=np.nan, ci95=(np.nan, np.nan), p=np.nan, reason=reason,
+                   r1=np.nan, block=None)
+        return out
     change = float(wrap(mb - ma, period))
     n = min(len(ua), len(ub))
     if block == "auto":
@@ -474,15 +604,12 @@ def circ_compare_periods(s, a, b, period=360.0, weights=None, freq="1D", n_boot=
         dev = wrap(wrap(angle(bb, period) - angle(ba, period), period) - change, period)
         blo, bhi = change + np.percentile(dev, [2.5, 97.5])
         lo, hi = min(lo, blo), max(hi, bhi)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        F, _, _ = watson_williams([angle(ua, period), angle(ub, period)], period)
-    f = _inflation(max(_r1_adj(ua.real), _r1_adj(ua.imag), _r1_adj(ub.real), _r1_adj(ub.imag)))
-    N = len(ua) + len(ub)
-    p = float(stats.f.sf(F / f, 1, max(N / f - 2, 1.0)))
-    return {"mean_a": ma, "mean_b": mb, "change": change, "ci95": (float(lo), float(hi)),
-            "R_a": float(abs(za)), "R_b": float(abs(zb)), "p_ww": p,
-            "n_a": len(ua), "n_b": len(ub), "r1": float(r1), "block": block}
+    # standard error from the interval, on the side of zero (it may be asymmetric)
+    half0 = (change - lo) if change >= 0 else (hi - change)
+    p = float(2 * stats.norm.sf(abs(change) / (half0 / 1.96))) if half0 > 0 else 0.0
+    out.update(change=change, ci95=(float(lo), float(hi)), p=p, reason=None,
+               r1=float(r1), block=block)
+    return out
 
 
 # rotation rate, breaks
@@ -578,10 +705,10 @@ def circ_trend(s, period=360.0, weights=None, freq="1D", max_rate=None, n_boot=5
 def circ_change_points(s, period=360.0, weights=None, freq="1D", min_size=7, penalty="bic"):
     """Changes of the mean direction: changes of the mean of the unit vectors
     (cos kθ, sin kθ) of the *freq* phasor means, exact optimal partitioning
-    (as :func:`msnoise.core.tsa.change_points`; penalty summed over the two
-    components, each with its AR(1) noise from the first differences). Series
-    more persistent than φ ≈ 0.8 still give spurious breaks; seasonal swings
-    of the direction are approximated by steps: breaks remain candidates.
+    (as :func:`msnoise.core.tsa.change_points`: a liberal first pass, then a
+    penalty from the long-run variance of the residuals of the two
+    components, summed). Seasonal swings of the direction are approximated by
+    steps: breaks remain candidates.
 
     :returns: DataFrame of segments (``start``, ``end``, ``mean``, ``R``, ``n``).
     """
@@ -589,14 +716,33 @@ def circ_change_points(s, period=360.0, weights=None, freq="1D", min_size=7, pen
     if len(u) < 2 * min_size:
         raise ValueError("circ_change_points: series too short")
     Y = np.column_stack([u.values.real, u.values.imag])
+    n = len(Y)
     if penalty == "bic":
-        pen = 0.0
-        for c in range(2):
-            s2, phi = _ar1_from_diff(Y[:, c])
-            pen += 2 * s2 * _inflation(phi) * np.log(len(Y))
+        # as tsa.change_points: liberal pass, then the long-run variance of
+        # the residuals of each component (Bartlett after AR(1) prewhitening)
+        pen = sum(2 * s2 * _inflation(phi) * np.log(n)
+                  for s2, phi in (_ar1_from_diff(Y[:, c]) for c in range(2)))
+        bk = _segment(Y, pen, min_size)
+        for _ in range(5):
+            r = np.column_stack([_demean_segments(Y[:, c], bk) for c in range(2)])
+            pen = 2.5 * sum(_lrv_prewhitened(r[:, c])[0] for c in range(2)) * np.log(n)
+            new = list(_segment(Y, pen, min_size))
+            if new == list(bk):
+                break
+            bk = new
     else:
         pen = float(penalty)
-    bk = _segment(Y, pen, min_size)
+        bk = _segment(Y, pen, min_size)
+    r = np.column_stack([_demean_segments(Y[:, c], bk) for c in range(2)])
+    lrv = [_lrv_prewhitened(r[:, c]) for c in range(2)]
+    n_eff0 = min(n * np.var(Y[:, c]) / max(_lrv_prewhitened(Y[:, c] - Y[:, c].mean())[0],
+                                           1e-300) for c in range(2))
+    if max(x[1] for x in lrv) >= 0.97:
+        warnings.warn("circ_change_points: series close to a random walk: breaks are "
+                      "unreliable", stacklevel=2)
+    if n_eff0 < 15:
+        warnings.warn(f"circ_change_points: about {n_eff0:.0f} independent values: treat "
+                      f"breaks as candidates", stacklevel=2)
     edges = [0] + list(bk) + [len(Y)]
     rows = []
     for a, b in zip(edges[:-1], edges[1:]):

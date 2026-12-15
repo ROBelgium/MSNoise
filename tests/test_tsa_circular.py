@@ -52,7 +52,7 @@ def test_breaks_and_compare_across_zero():
     c = tsa.circ_compare_periods(s, ("2020-03-01", "2020-07-31"), ("2020-08-01", "2020-12-31"),
                                  180, n_boot=300)
     assert c["change"] == pytest.approx(25, abs=3) and c["ci95"][0] < 25 < c["ci95"][1]
-    assert c["p_ww"] < 1e-6
+    assert c["p"] < 1e-6 and c["reason"] is None
 
 
 def test_null_false_positives_persistent():
@@ -63,7 +63,7 @@ def test_null_false_positives_persistent():
         s = pd.Series((350 + 30 * _ar1(len(t), 0.7, rng)) % 360, index=t)
         fb += len(tsa.circ_change_points(s)) > 1
         fg += tsa.circ_group_test(s, "month")["p"] < 0.05
-        fc += tsa.circ_compare_periods(s, (t[0], t[69]), (t[70], t[139]), n_boot=200)["p_ww"] < 0.05
+        fc += tsa.circ_compare_periods(s, (t[0], t[69]), (t[70], t[139]), n_boot=200)["p"] < 0.05
     assert fb <= 3 and fg <= 3 and fc <= 3
 
 
@@ -85,7 +85,7 @@ def test_group_test_and_cycles_on_synthetic():
     assert abs(tsa.wrap(m.loc[12, "Wednesday"] - 20, 180)) < 10          # road at noon
     assert R.loc[12, "Wednesday"] > R.loc[12, "Sunday"]
     g = tsa.circ_group_test(loc, "daynight", 180, w)
-    assert g["p"] < 1e-6 and g["n"] > 1000                             # one value per day/night and set(g["groups"].index) == {"day", "night"}
+    assert g["p"] <= 2 / (g["n_perm"] + 1) and g["n"] > 1000                             # one value per day/night and set(g["groups"].index) == {"day", "night"}
     mean, R = tsa.circ_day_hour_matrix(loc.loc[:"2021-01-31"], "1h", 180, w, smooth=7)
     assert mean.shape == (28, 24) and np.nanmax(R.values) <= 1 + 1e-9
 
@@ -200,3 +200,95 @@ def test_circ_stats_no_direction_and_weighted_counts():
     w = pd.Series([1.0, np.nan, 1.0], index=t)
     r = tsa.circ_resample(s, "1D", weights=w)
     assert r["n"].iloc[0] == 2 and r["R"].iloc[0] <= 1
+def test_circ_change_points_persistent_null():
+    """Long-run-variance penalty: persistent direction series (AR φ 0.9, 30°
+    and 90° spread) no longer make false breaks (were 15–26 %)."""
+    import warnings as _w
+    rng = np.random.default_rng(26)
+    t = pd.date_range("2020-01-06", periods=730, freq="1D")
+    with _w.catch_warnings():
+        _w.simplefilter("ignore")
+        fb = sum(len(tsa.circ_change_points(pd.Series((sd * _ar1(730, 0.9, rng)) % 360,
+                                                      index=t))) > 1
+                 for sd in (30, 90) for _ in range(10))
+        step = 30 * _ar1(730, 0.5, rng) + 30 * (np.arange(730) >= 365)
+        seg = tsa.circ_change_points(pd.Series(step % 360, index=t))
+    assert fb <= 2
+    assert any(abs((st - t[365]).days) <= 30 for st in seg["start"].iloc[1:])
+def test_watson_williams_refuses_dispersed():
+    rng = np.random.default_rng(20)
+    with pytest.warns(UserWarning, match="too dispersed"):
+        F, p, k = tsa.watson_williams([rng.uniform(0, 360, 100), rng.uniform(0, 360, 100)])
+    assert np.isnan(p) and k < 2
+    F, p, k = tsa.watson_williams([rng.vonmises(0, 4, 100) * 180 / np.pi,
+                                   rng.vonmises(0.5, 4, 100) * 180 / np.pi])
+    assert p < 1e-3 and k > 2
+
+
+def test_watson_williams_size_concentrated():
+    rng = np.random.default_rng(21)
+    rej = sum(tsa.watson_williams([rng.vonmises(0, 4, 50) * 180 / np.pi,
+                                   rng.vonmises(0, 4, 50) * 180 / np.pi])[1] < 0.05
+              for _ in range(400))
+    assert 0.025 <= rej / 400 <= 0.08
+
+
+def test_compare_periods_no_direction_is_nan():
+    rng = np.random.default_rng(22)
+    t = pd.date_range("2020-01-01", periods=140, freq="1D")
+    c = tsa.circ_compare_periods(pd.Series(rng.uniform(0, 360, 140), index=t),
+                                 (t[0], t[69]), (t[70], t[139]), n_boot=100)
+    assert np.isnan(c["p"]) and np.isnan(c["change"]) and "no detectable" in c["reason"]
+    assert np.isfinite(c["R_a"]) and "p_ww" not in c
+
+
+def test_compare_periods_size_uniform_and_dispersed():
+    rng = np.random.default_rng(23)
+    t = pd.date_range("2020-01-01", periods=140, freq="1D")
+    rej = 0
+    for i in range(60):
+        th = rng.uniform(0, 360, 140) if i % 2 else (rng.vonmises(0, 0.7, 140) * 180 / np.pi)
+        c = tsa.circ_compare_periods(pd.Series(th % 360, index=t), (t[0], t[69]),
+                                     (t[70], t[139]), n_boot=100)
+        rej += c["p"] < 0.05                                   # NaN: not rejected
+    assert rej <= 6
+
+
+def test_unwrap_warns_on_noisy_series():
+    rng = np.random.default_rng(24)
+    t = pd.date_range("2020-01-01", periods=365, freq="1D")
+    with pytest.warns(UserWarning, match="false ±period jumps"):
+        tsa.unwrap(pd.Series(rng.vonmises(0, 1, 365) * 180 / np.pi % 360, index=t))
+    import warnings as _w
+    with _w.catch_warnings():
+        _w.simplefilter("error")
+        tsa.unwrap(pd.Series((rng.normal(0, 10, 365)) % 360, index=t))
+
+
+def test_group_test_permutation_size_and_power():
+    """Block permutation: right size on uniform data (Watson–Williams rejected
+    100 % of weekday groupings there), power on a weekend shift."""
+    import warnings as _w
+    rng = np.random.default_rng(25)
+    t = pd.date_range("2020-01-01", periods=3 * 365, freq="1D")
+    with _w.catch_warnings():
+        _w.simplefilter("ignore")
+        for by, stat in (("weekday", "Y_r"), ("month", "sum_R")):
+            out = [tsa.circ_group_test(pd.Series(rng.uniform(0, 360, len(t)), index=t), by,
+                                       n_perm=199, seed=i) for i in range(60)]
+            assert {o["statistic"] for o in out} == {stat}
+            assert sum(o["p"] < 0.05 for o in out) <= 7          # nominal 3 of 60
+        shift = np.where(t.dayofweek >= 5, 30.0, 0.0)
+        hits = sum(tsa.circ_group_test(
+            pd.Series((rng.vonmises(0, 1, len(t)) * 180 / np.pi + shift) % 360, index=t),
+            "weekday", n_perm=199, seed=i)["p"] < 0.05 for i in range(20))
+    assert hits >= 17
+
+
+def test_group_test_cannot_permute():
+    t = pd.date_range("2020-01-06", periods=14, freq="1D")       # two whole weeks
+    th = pd.Series(np.where(t.dayofweek >= 5, 90.0, 10.0), index=t)
+    g = tsa.circ_group_test(th, "weekend", n_perm=99)
+    assert np.isnan(g["p"]) and "permutations" in g["reason"]
+    with pytest.raises(ValueError, match="no block"):
+        tsa.circ_group_test(th, "season")
