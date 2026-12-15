@@ -1117,6 +1117,9 @@ class MSNoiseResult:
         :returns: :class:`xarray.DataArray`, or None.
         """
         if "psd_rms" in self._present_categories:
+            if "amplitude" in self._present_categories:
+                logger.info("get_dsar: from psd_rms (the lineage also has amplitude "
+                            "envelopes)")
             lo = self._rms_band(seed_id, band_lo, start, end, window, agg)
             hi = self._rms_band(seed_id, band_hi, start, end, window, agg)
             unit = lo.attrs.get("rms_unit") if lo is not None else None

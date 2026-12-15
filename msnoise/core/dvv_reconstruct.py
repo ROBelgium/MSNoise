@@ -218,6 +218,9 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
     if deconvolve:
         if mov_stack is None:
             raise ValueError("deconvolve needs mov_stack")
+        logger.warning("dv/v reconstruction with deconvolve: the errors do not include "
+                       "the smoothing bias of the regularisation (a sharp step comes back "
+                       "smaller and spread out, with small errors).")
         window = np.timedelta64(pd.to_timedelta(mov_stack[0]).value, "ns")
         n_back = int(np.ceil(window / step))
         grid = np.arange(row_times[0] - step * (n_back - 1), row_times[-1] + step, step)
