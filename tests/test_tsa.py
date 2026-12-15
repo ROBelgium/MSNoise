@@ -407,3 +407,12 @@ def test_welch_anova_and_runs_split_at_gaps():
     s = s[(s.index < "2019-02-01") | (s.index >= "2020-01-01")]   # Feb–Dec 2019 missing
     rm, lab = tsa._run_means(s, "month", warn=False)
     assert len(rm) == 2 and list(lab) == [1, 1]                    # two Januaries
+
+
+def test_to_local_spring_hour_and_duplicates():
+    t = pd.date_range("2021-03-27 22:00", periods=8, freq="1h")       # UTC
+    s = pd.Series(1.0, index=t)
+    loc = tsa.to_local(s, "Europe/Brussels", "1h", agg="sum")
+    assert np.isnan(loc.loc["2021-03-28 02:00"])                      # no such local hour
+    with pytest.warns(UserWarning, match="duplicate"):
+        tsa.as_series(pd.Series([1.0, 2.0], index=[t[0], t[0]]))

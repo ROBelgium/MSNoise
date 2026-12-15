@@ -104,7 +104,11 @@ def as_series(obj, column=None, name=None) -> pd.Series:
     s.index = pd.DatetimeIndex(s.index)
     if s.index.tz is not None:
         s.index = s.index.tz_convert("UTC").tz_localize(None)
-    s = s[~s.index.duplicated()].sort_index().astype(float)
+    dup = s.index.duplicated()
+    if dup.any():
+        warnings.warn(f"as_series: {int(dup.sum())} duplicate timestamps, the first value of "
+                      "each kept", stacklevel=2)
+    s = s[~dup].sort_index().astype(float)
     if name:
         s.name = name
     return s
@@ -125,6 +129,8 @@ def to_local(s, time_zone="UTC", freq="auto", agg="mean") -> pd.Series:
     else:
         try:
             if step is not None and pd.Timedelta(pd.tseries.frequencies.to_offset(freq)) < step:
+                warnings.warn(f"to_local: freq {freq} is finer than the data ({step}): using "
+                              f"{step}", stacklevel=2)
                 freq = step
         except ValueError:          # calendar offsets ("MS", "W-MON"): as given
             pass
@@ -133,7 +139,9 @@ def to_local(s, time_zone="UTC", freq="auto", agg="mean") -> pd.Series:
         # the repeated autumn hour gives duplicate local times: resample
         # aggregates both into the same bins (nothing dropped)
         out = out.tz_localize("UTC").tz_convert(time_zone).tz_localize(None)
-    return out.resample(freq).agg(agg)
+    r = out.resample(freq)
+    res = r.agg(agg)
+    return res.where(r.count() > 0)        # empty bins (spring DST hour): NaN, also for sums
 
 
 def daily(s, agg="median", min_count=1) -> pd.Series:

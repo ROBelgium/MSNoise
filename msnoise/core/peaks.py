@@ -87,6 +87,12 @@ def _maxima(A, x, inb, period, log):
     """Local maxima of every row of *A* (rows × axis) where *inb*:
     ``(rows, idx, positions, amplitudes)``, flat arrays in row order."""
     A = np.asarray(A, float)
+    n = A.shape[1]
+    if period and n > 1:      # wrap only an axis that covers the whole period
+        step = np.median(np.diff(x))
+        if not np.isclose((x[-1] - x[0] + step) % period, 0, atol=0.01 * period) and \
+                not np.isclose(x[-1] - x[0] + step, period, rtol=0.01):
+            period = None
     if period:
         prev, nxt = np.roll(A, 1, axis=1), np.roll(A, -1, axis=1)
     else:
@@ -96,7 +102,6 @@ def _maxima(A, x, inb, period, log):
         is_max = (A >= prev) & (A > nxt) & inb[None, :]
     is_max &= np.isfinite(A) & np.isfinite(prev) & np.isfinite(nxt)
     rows, idx = np.nonzero(is_max)
-    n = A.shape[1]
     u = _coord(x, log)
     j = np.stack([(idx - 1) % n, idx, (idx + 1) % n], axis=1)       # (m, 3) neighbours
     uu = u[j]
@@ -108,6 +113,21 @@ def _maxima(A, x, inb, period, log):
     with np.errstate(divide="ignore", invalid="ignore"):
         vv = np.where(positive[:, None], np.log(vv), vv)
     uc, vc = _vertex(uu, vv)
+    # flat tops of ≥ 3 samples: the centre of the plateau (the parabola through
+    # its last sample and two neighbours is half a sample off); 2-sample ties
+    # are already centred by the parabola
+    for m in np.flatnonzero(vv[:, 0] == vv[:, 1]):
+        r, k = rows[m], idx[m]
+        run = 0
+        while run < n - 1:
+            j = k - run - 1
+            if j < 0 and not period:
+                break
+            if A[r, j % n] != A[r, k]:
+                break
+            run += 1
+        if run >= 2:
+            uc[m], vc[m] = uu[m, 1] - run / 2 * (uu[m, 1] - uu[m, 0]), vv[m, 1]
     if period:
         uc = uc % period
     pos = 2 ** uc if log else uc
