@@ -73,7 +73,8 @@ def test_decompose(s):
 
 def test_group_test_and_pairwise(s):
     r = tsa.group_test(s, "weekend", freq="1D")
-    assert r["p_kruskal"] < 1e-6 and r["epsilon2"] > 0.3 and r["n_groups"] == 2
+    assert r["test"] == "wilcoxon" and r["p"] < 1e-3 and r["n_groups"] == 2
+    assert r["median_diff"] < 0                               # quieter weekends
     pw = tsa.pairwise(s, "weekday", freq="1D")
     assert len(pw) == 21 and (pw["p_holm"] >= pw["p"]).all()
     mon_tue = pw[(pw.a == "Monday") & (pw.b == "Tuesday")].iloc[0]
@@ -407,3 +408,23 @@ def test_welch_anova_and_runs_split_at_gaps():
     s = s[(s.index < "2019-02-01") | (s.index >= "2020-01-01")]   # Feb–Dec 2019 missing
     rm, lab = tsa._run_means(s, "month", warn=False)
     assert len(rm) == 2 and list(lab) == [1, 1]                    # two Januaries
+
+
+def test_group_test_blocked_power_and_size():
+    """Week-blocked tests keep power on persistent series (the run-mean tests
+    found a weekend effect 0 % of the time at φ = 0.9) and their size."""
+    import warnings as _w
+    rng = np.random.default_rng(34)
+    t = pd.date_range("2020-01-06", periods=728, freq="1D")
+    wk = (t.dayofweek >= 5).astype(float)
+    hits = fp = 0
+    with _w.catch_warnings():
+        _w.simplefilter("ignore")
+        for _ in range(30):
+            x = _ar1(728, 0.9, rng)
+            fp += tsa.group_test(pd.Series(x, index=t), "weekday")["p"] < 0.05
+            y = x - 0.3 * np.sqrt(1 - 0.81) * wk                 # −0.3 innovation σ
+            hits += tsa.group_test(pd.Series(y, index=t), "weekend")["p"] < 0.05
+    assert fp <= 5 and hits >= 8
+    with pytest.raises(ValueError, match="5 complete blocks"):
+        tsa.group_test(pd.Series(rng.normal(size=20), index=t[:20]), "weekday")

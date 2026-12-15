@@ -88,11 +88,12 @@ plt.show()
 r"""
 ### Is the weekend different? Is Monday different from Tuesday?
 
-Tests on **daily** medians (``freq="auto"`` for weekday groups; closer to
-independent values than 30-min bins).
-Weekend against weekdays: a strong effect (ε² close to 1 would be all of the
-variance). Pairs: Monday–Tuesday not different, every weekday against
-Saturday different, after the Holm correction for 21 tests.
+Tests on **daily** medians (``freq="auto"`` for weekday groups), each week
+compared with itself (a slow evolution cancels). Weekend against weekdays:
+Wilcoxon signed-rank of the weekly differences (``median_diff``: weekend
+minus weekdays). Pairs: Wilcoxon of the week-paired days, with the Holm
+correction for 21 tests (26 weeks: read which pairs stand out, not just
+the p values).
 """
 
 # %%

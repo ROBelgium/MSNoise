@@ -277,12 +277,18 @@ Statistics: is the difference real?
 
 .. code-block:: python
 
-    tsa.group_test(s, by="weekday", freq="1D")    # ANOVA F and Kruskal–Wallis H, effect sizes
-    tsa.pairwise(s, by="weekday", freq="1D")      # Mann–Whitney per pair, Holm-corrected
+    tsa.group_test(s, by="weekday", freq="1D")    # Friedman, blocked by week
+    tsa.pairwise(s, by="weekday", freq="1D")      # Wilcoxon per pair (week-paired), Holm
     tsa.compare_periods(s, ("2020-01-06", "2020-03-15"), ("2020-03-16", "2020-06-27"))
     tsa.trend(s)
 
-- :func:`~msnoise.core.tsa.group_test`: one-way ANOVA and Kruskal–Wallis
+- :func:`~msnoise.core.tsa.group_test`: for cycles (weekday, weekend, hour,
+  day/night, hour of week) a test blocked by the cycle: Friedman (three
+  groups or more) or Wilcoxon signed-rank of the per-week or per-day
+  difference (two groups). Each week or day is compared with itself, so a
+  slow evolution of the series cancels and persistent series keep their
+  power. For contiguous groups (month, week, day of the year): one-way
+  ANOVA and Kruskal–Wallis
   :footcite:p:`KruskalWallis1952` (ranks: robust to outliers and skew), with
   the effect sizes η² (share of the variance between groups) and ε²
   (:footcite:t:`TomczakTomczak2014`, after :footcite:t:`Kelley1935`). The
@@ -296,8 +302,10 @@ Statistics: is the difference real?
   several years (warning below two): a seasonal effect is only convincing
   when it repeats from year to year. Days of the year (366 groups of a few
   values) are liberal for slowly varying series: prefer weeks or months.
-- :func:`~msnoise.core.tsa.pairwise`: which groups differ, Mann–Whitney with
-  the Holm correction :footcite:p:`Holm1979` for multiple tests.
+- :func:`~msnoise.core.tsa.pairwise`: which groups differ, Wilcoxon of the
+  block-paired values (cycles) or Mann–Whitney (contiguous groups), with
+  the Holm correction :footcite:p:`Holm1979` for multiple tests (a warning
+  when there are too few values per group to ever reach significance).
 - :func:`~msnoise.core.tsa.compare_periods`: change of the median between two
   periods with a 95 % interval, the wider of a circular block bootstrap
   :footcite:p:`Kunsch1989,PolitisRomano1992` (blocks of consecutive days keep
@@ -327,15 +335,12 @@ or the share of 95 % intervals containing the truth (nominal 95 %).
    * - ``group_test`` month / week / doy, Kruskal–Wallis
      - false 1.4 / 1.6 / 3.0 %; 1.4 / 1.6 / 3.4 %; 1.6 / 5.4 / 14 %
      - 3 years daily, 500 runs
-   * - ``group_test`` weekend, Kruskal–Wallis / Welch
-     - false 4.4 / 1.4 / 0 %; 4.0 / 0.8 / 0 %
-     - 3 years daily, 500 runs
-   * - ``group_test`` weekday, Kruskal–Wallis
-     - false 5.0 / 0.6 / 0 %
-     - 3 years daily, 500 runs
-   * - ``group_test`` daynight (φ = 0 / 0.5 / 0.9 hourly), KW / Welch
-     - false 5.8 / 4.0 / 0 %; 6.4 / 4.4 / 0 %
-     - 120 days hourly, 500 runs
+   * - ``group_test`` weekday (Friedman by week), φ = 0 / 0.9 / 0.99
+     - false 5 / 1 / 1 %; weekend −0.3 σ_innovation found 74 / 50 / 42 % (weekday), 96 / 55 / 41 % (weekend, Wilcoxon)
+     - 2 years daily, 100 runs (Dec 2026; the former run-mean tests: 0 % power at φ ≥ 0.9)
+   * - ``group_test`` daynight (Wilcoxon by day), φ = 0.98 hourly
+     - false 3 %
+     - 60 days hourly, 100 runs (Dec 2026)
    * - ``compare_periods`` interval / Mann–Whitney
      - covers 99 / 99.5 / 97.5 %; false 1.0 / 1.5 / 2.5 %
      - 70 + 70 days, 200 runs
