@@ -101,3 +101,20 @@ def test_window_power_psd(project):
     assert len(loud) == 24
     with pytest.raises(ValueError):
         r.get_window_power(STA, method="fft")
+
+
+def test_flag_windows_daily_cycle_is_not_transient():
+    """A ×10 day/night cycle: no transient flags by day (former k × day-median
+    rule flagged about a third of the daytime windows); a ×20 spike is."""
+    import numpy as np
+    import pandas as pd
+    from msnoise.core.qc import flag_windows
+    rng = np.random.default_rng(3)
+    t = pd.date_range("2020-01-01", periods=48 * 20, freq="30min")
+    h = t.hour + t.minute / 60
+    lp = np.log(10) / 2 * np.cos(2 * np.pi * (h - 14) / 24) + 0.3 * rng.standard_normal(len(t))
+    p = pd.DataFrame({"Z": np.exp(lp)}, index=t)
+    p.iloc[100, 0] *= 20
+    f = flag_windows(p)
+    tr = f[f.reason == "transient"]
+    assert t[100] in set(tr.time) and len(tr) <= 0.05 * len(t)

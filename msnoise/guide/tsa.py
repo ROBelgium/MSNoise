@@ -176,11 +176,12 @@ Breaks and trends
 
 :func:`~msnoise.core.tsa.change_points` finds changes of the mean level of
 the daily medians: the PELT objective :footcite:p:`Killick2012`, solved
-exactly, with a penalty set from the day-to-day scatter (ruptures :footcite:p:`Truong2020` if you prefer and have
-it). The weekly cycle is removed first, or every weekend would be a break,
-and the penalty grows with the day-to-day correlation of the noise, estimated
-from the day-to-day differences, which a step barely changes (correlated days
-otherwise look like many small breaks; very persistent series still give some). Breaks also follow
+exactly (ruptures :footcite:p:`Truong2020` if you prefer and have
+it). The weekly cycle is removed first, or every weekend would be a break.
+The penalty is set from the long-run variance of the noise about the
+segment means (iterated from a liberal first segmentation), so that
+correlated days and moving stacks do not look like many small breaks;
+one year of very persistent data (φ ≥ 0.95) still gives some (warning). Breaks also follow
 slow cycles: daily medians of a series with a 12.42-h tide oscillate with a
 14.8-day period (the tide aliased by the daily sampling). Use breaks as
 candidates, then look.
@@ -277,12 +278,18 @@ Statistics: is the difference real?
 
 .. code-block:: python
 
-    tsa.group_test(s, by="weekday", freq="1D")    # ANOVA F and Kruskal–Wallis H, effect sizes
-    tsa.pairwise(s, by="weekday", freq="1D")      # Mann–Whitney per pair, Holm-corrected
+    tsa.group_test(s, by="weekday", freq="1D")    # Friedman, blocked by week
+    tsa.pairwise(s, by="weekday", freq="1D")      # Wilcoxon per pair (week-paired), Holm
     tsa.compare_periods(s, ("2020-01-06", "2020-03-15"), ("2020-03-16", "2020-06-27"))
     tsa.trend(s)
 
-- :func:`~msnoise.core.tsa.group_test`: one-way ANOVA and Kruskal–Wallis
+- :func:`~msnoise.core.tsa.group_test`: for cycles (weekday, weekend, hour,
+  day/night, hour of week) a test blocked by the cycle: Friedman (three
+  groups or more) or Wilcoxon signed-rank of the per-week or per-day
+  difference (two groups). Each week or day is compared with itself, so a
+  slow evolution of the series cancels and persistent series keep their
+  power. For contiguous groups (month, week, day of the year): one-way
+  ANOVA and Kruskal–Wallis
   :footcite:p:`KruskalWallis1952` (ranks: robust to outliers and skew), with
   the effect sizes η² (share of the variance between groups) and ε²
   (:footcite:t:`TomczakTomczak2014`, after :footcite:t:`Kelley1935`). The
@@ -296,8 +303,10 @@ Statistics: is the difference real?
   several years (warning below two): a seasonal effect is only convincing
   when it repeats from year to year. Days of the year (366 groups of a few
   values) are liberal for slowly varying series: prefer weeks or months.
-- :func:`~msnoise.core.tsa.pairwise`: which groups differ, Mann–Whitney with
-  the Holm correction :footcite:p:`Holm1979` for multiple tests.
+- :func:`~msnoise.core.tsa.pairwise`: which groups differ, Wilcoxon of the
+  block-paired values (cycles) or Mann–Whitney (contiguous groups), with
+  the Holm correction :footcite:p:`Holm1979` for multiple tests (a warning
+  when there are too few values per group to ever reach significance).
 - :func:`~msnoise.core.tsa.compare_periods`: change of the median between two
   periods with a 95 % interval, the wider of a circular block bootstrap
   :footcite:p:`Kunsch1989,PolitisRomano1992` (blocks of consecutive days keep
@@ -327,15 +336,12 @@ or the share of 95 % intervals containing the truth (nominal 95 %).
    * - ``group_test`` month / week / doy, Kruskal–Wallis
      - false 1.4 / 1.6 / 3.0 %; 1.4 / 1.6 / 3.4 %; 1.6 / 5.4 / 14 %
      - 3 years daily, 500 runs
-   * - ``group_test`` weekend, Kruskal–Wallis / Welch
-     - false 4.4 / 1.4 / 0 %; 4.0 / 0.8 / 0 %
-     - 3 years daily, 500 runs
-   * - ``group_test`` weekday, Kruskal–Wallis
-     - false 5.0 / 0.6 / 0 %
-     - 3 years daily, 500 runs
-   * - ``group_test`` daynight (φ = 0 / 0.5 / 0.9 hourly), KW / Welch
-     - false 5.8 / 4.0 / 0 %; 6.4 / 4.4 / 0 %
-     - 120 days hourly, 500 runs
+   * - ``group_test`` weekday (Friedman by week), φ = 0 / 0.9 / 0.99
+     - false 5 / 1 / 1 %; weekend −0.3 σ_innovation found 74 / 50 / 42 % (weekday), 96 / 55 / 41 % (weekend, Wilcoxon)
+     - 2 years daily, 100 runs (Dec 2026; the former run-mean tests: 0 % power at φ ≥ 0.9)
+   * - ``group_test`` daynight (Wilcoxon by day), φ = 0.98 hourly
+     - false 3 %
+     - 60 days hourly, 100 runs (Dec 2026)
    * - ``compare_periods`` interval / Mann–Whitney
      - covers 99 / 99.5 / 97.5 %; false 1.0 / 1.5 / 2.5 %
      - 70 + 70 days, 200 runs
@@ -345,25 +351,26 @@ or the share of 95 % intervals containing the truth (nominal 95 %).
    * - ``robust_trend`` (Huber, annual sinusoid and a step)
      - false 4.5 / 3.0 / 5.0 % (4.5 % at φ = 0.95; 1.5 / 1.0 % with 30 % gaps at φ = 0.5 / 0.8)
      - 2 years daily, 200 runs
-   * - ``robust_trend`` with an exp recovery (τ = 150 d searched; step, slope)
-     - coverage of the 95 % intervals at φ = 0.5 / 0.8: τ 93 / 95 %; step and slope
-       96 / 98 % with ``ci_*_tau`` (≈ 80 % with ``ci_lo/ci_hi``, conditional on τ)
-     - 5 years daily, 300 runs
-   * - ``change_points`` (≥ 1 false break)
-     - 3.8 / 8.0 / 11.8 %
-     - 1 year daily, 400 runs
-   * - ``circ_group_test`` month / week / doy
-     - false 4.7 / 7.3 / 5.3 %; 4.7 / 6.7 / 6.0 %; 3.3 / 9.3 / 16.7 %
-     - 3 years daily, spread 30°, 150 runs
-   * - ``circ_compare_periods`` interval / Watson–Williams
-     - covers 99 / 98.5 / 94.5 %; false 1.0 / 1.5 / 3.5 %
-     - 70 + 70 days, spread 30°, 200 runs
+   * - ``robust_trend`` with an exp recovery searched (3 years daily, step −0.3, φ 0.5)
+     - coverage of ``ci_*_tau`` (union over the τ set): step / drop / slope 98 / 100 / 97 %
+       (true τ 600 d, not identified), 100 / 98 / 100 % (no recovery), 100 % (τ 100 d);
+       ``p_present`` false 1 / 3 / 4 % (φ 0 / 0.5 / 0.8), power 99–100 % (τ 100–300 d)
+     - 100 runs (Dec 2026)
+   * - ``change_points`` (≥ 1 false break), φ = 0 / 0.9 / 0.95; 10- and 30-day moving stacks
+     - 2 years: 0 / 3 / 6 %; 0 / 0 %. 1 year: 0 / 5 / 20 %; 0 / 19 %. A 3σ step found within ±30 d: 88–100 %
+     - daily, 100 runs (Dec 2026)
+   * - ``circ_group_test`` (block permutation) weekday / month, uniform directions
+     - false 5 / 2 %; power 96 % (weekend +30°, κ = 1)
+     - 3 years daily, 100 runs (Dec 2026)
+   * - ``circ_compare_periods`` p, uniform or dispersed (κ 0.7)
+     - false ≤ 10 % of 60 (NaN when a period has no direction)
+     - 70 + 70 days (Dec 2026)
    * - ``circ_trend`` interval
      - covers 100 / 97 / 96 %
      - 400 days, spread 30°, no rotation, 100 runs
-   * - ``circ_change_points`` (≥ 1 false break)
-     - 2.2 / 9.0 / 14.8 %
-     - 1 year daily, spread 30°, 400 runs
+   * - ``circ_change_points`` (≥ 1 false break), spread 30° φ 0.5 / 0.9, spread 90° φ 0.9
+     - 1 / 2 / 0 %; a 30° step (φ 0.5) found within ±30 d: 96 % (φ 0.9: 17 %)
+     - 2 years daily, 100 runs (Dec 2026)
 
 The Monte Carlo uncertainty of a rate near 5 % is about ± 1 % (500 runs) to
 ± 2 % (100–200 runs). Days of the year are liberal for persistent series:
@@ -389,9 +396,12 @@ dv/v against temperature, rain or groundwater; RSAM against DSAR; two stations:
   the cycle first, see decomposition). Smooth series correlate by chance:
   check that the lag makes physical sense.
 - :func:`~msnoise.core.tsa.granger`: does the past of *x* improve the
-  prediction of *y* beyond its own past :footcite:p:`Granger1969`? On
-  differenced series (stationarity). Predictive, not physical causality: a
-  shared season gives the same answer.
+  prediction of *y* beyond its own past :footcite:p:`Granger1969`? On the
+  levels, with one extra lag (Toda & Yamamoto 1995: valid for stationary and
+  integrated series), the lag order by BIC. Moving stacks are detected and
+  only every stack-th value is tested (overlapping stacks made the test
+  reject 10–18 % of independent pairs; now about 5 %). Predictive, not
+  physical causality: a shared season gives the same answer.
 - :func:`~msnoise.plots.tsa.hysteresis`: *y* against *x*; a lag makes a loop.
   The mean annual (or daily) cycle is drawn with its area and lag.
 
@@ -454,10 +464,12 @@ plots in :mod:`msnoise.plots.tsa_circular`) work on unit vectors
   :func:`~msnoise.core.tsa.circ_stats` adds the Rayleigh test (is there a
   preferred direction?) :footcite:p:`Zar2010`.
 - **Tests.** :func:`~msnoise.core.tsa.circ_group_test` (Watson–Williams
-  :footcite:p:`WatsonWilliams1956`, for concentrated samples: R ≳ 0.45; on
-  one mean direction per run of consecutive samples in the same group),
+  :footcite:p:`WatsonWilliams1956` on one mean direction per run of
+  consecutive samples in the same group; p is NaN when the runs are too
+  dispersed, κ < 2: the test is not valid there),
   :func:`~msnoise.core.tsa.circ_compare_periods` (change of the mean
-  direction, block-bootstrap interval).
+  direction, block-bootstrap interval; NaN when a period has no preferred
+  direction).
 - **Rotation and breaks.** :func:`~msnoise.core.tsa.circ_trend` fits a steady
   rotation (degrees per day, through any number of turns);
   :func:`~msnoise.core.tsa.circ_change_points` finds changes of the mean
