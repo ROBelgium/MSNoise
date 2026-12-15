@@ -283,7 +283,7 @@ change by hour of day (%), after the lockdown:
 </section>
 <section id="Is-the-weekend-different?-Is-Monday-different-from-Tuesday?">
 <h3>Is the weekend different? Is Monday different from Tuesday?<a class="headerlink" href="#Is-the-weekend-different?-Is-Monday-different-from-Tuesday?" title="Link to this heading"></a></h3>
-<p>Tests on <strong>daily</strong> medians (<code class="docutils literal notranslate"><span class="pre">freq=&quot;auto&quot;</span></code> for weekday groups; closer to independent values than 30-min bins). Weekend against weekdays: a strong effect (ε² close to 1 would be all of the variance). Pairs: Monday–Tuesday not different, every weekday against Saturday different, after the Holm correction for 21 tests.</p>
+<p>Tests on <strong>daily</strong> medians (<code class="docutils literal notranslate"><span class="pre">freq=&quot;auto&quot;</span></code> for weekday groups), each week compared with itself (a slow evolution cancels). Weekend against weekdays: Wilcoxon signed-rank of the weekly differences (<code class="docutils literal notranslate"><span class="pre">median_diff</span></code>: weekend minus weekdays). Pairs: Wilcoxon of the week-paired days, with the Holm correction for 21 tests (26 weeks: read which pairs stand out, not just the p values).</p>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
 </pre></div>
@@ -300,9 +300,7 @@ change by hour of day (%), after the lockdown:
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-{&#39;n&#39;: 49, &#39;n_groups&#39;: 2, &#39;F&#39;: 60.94777794977606, &#39;p_anova&#39;: 4.953264181580896e-10, &#39;F_welch&#39;: 59.32985815739304, &#39;p_welch&#39;: 8.484915146184538e-09, &#39;eta2&#39;: 0.5646042846582048, &#39;H&#39;: 35.52159999999995, &#39;p_kruskal&#39;: 2.5223793342022506e-09, &#39;epsilon2&#39;: 0.7400333333333322, &#39;medians&#39;: weekday    1.638624e-09
-weekend    1.326465e-09
-dtype: float64}
+{&#39;test&#39;: &#39;wilcoxon&#39;, &#39;a&#39;: &#39;weekend&#39;, &#39;b&#39;: &#39;weekday&#39;, &#39;n_blocks&#39;: 24, &#39;n_groups&#39;: 2, &#39;statistic&#39;: 0.0, &#39;p&#39;: 1.1920928955078125e-07, &#39;median_diff&#39;: -3.394153623157258e-10, &#39;hodges_lehmann&#39;: -4.0142423677683477e-10}
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -340,212 +338,212 @@ dtype: float64}
   <tbody>
     <tr>
       <th>0</th>
+      <td>Friday</td>
       <td>Monday</td>
-      <td>Tuesday</td>
-      <td>1.65</td>
-      <td>1.66</td>
-      <td>287.0</td>
-      <td>0.9918</td>
+      <td>1.71</td>
+      <td>1.64</td>
+      <td>126.0</td>
+      <td>0.7314</td>
       <td>1.0</td>
     </tr>
     <tr>
       <th>1</th>
-      <td>Monday</td>
-      <td>Wednesday</td>
-      <td>1.65</td>
-      <td>1.66</td>
-      <td>274.0</td>
-      <td>0.7807</td>
-      <td>1.0</td>
+      <td>Friday</td>
+      <td>Saturday</td>
+      <td>1.71</td>
+      <td>1.32</td>
+      <td>0.0</td>
+      <td>0.0000</td>
+      <td>0.0</td>
     </tr>
     <tr>
       <th>2</th>
-      <td>Monday</td>
-      <td>Thursday</td>
-      <td>1.65</td>
-      <td>1.69</td>
-      <td>279.0</td>
-      <td>0.8609</td>
-      <td>1.0</td>
+      <td>Friday</td>
+      <td>Sunday</td>
+      <td>1.71</td>
+      <td>1.34</td>
+      <td>0.0</td>
+      <td>0.0000</td>
+      <td>0.0</td>
     </tr>
     <tr>
       <th>3</th>
-      <td>Monday</td>
       <td>Friday</td>
-      <td>1.65</td>
-      <td>1.70</td>
-      <td>271.0</td>
-      <td>0.7337</td>
+      <td>Thursday</td>
+      <td>1.71</td>
+      <td>1.68</td>
+      <td>120.0</td>
+      <td>0.6010</td>
       <td>1.0</td>
     </tr>
     <tr>
       <th>4</th>
-      <td>Monday</td>
-      <td>Saturday</td>
-      <td>1.65</td>
-      <td>1.32</td>
-      <td>562.0</td>
-      <td>0.0000</td>
-      <td>0.0</td>
+      <td>Friday</td>
+      <td>Tuesday</td>
+      <td>1.71</td>
+      <td>1.66</td>
+      <td>98.0</td>
+      <td>0.2345</td>
+      <td>1.0</td>
     </tr>
     <tr>
       <th>5</th>
-      <td>Monday</td>
-      <td>Sunday</td>
+      <td>Friday</td>
+      <td>Wednesday</td>
+      <td>1.71</td>
       <td>1.65</td>
-      <td>1.34</td>
-      <td>535.0</td>
+      <td>135.0</td>
+      <td>0.9406</td>
+      <td>1.0</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>Monday</td>
+      <td>Saturday</td>
+      <td>1.64</td>
+      <td>1.32</td>
+      <td>0.0</td>
       <td>0.0000</td>
       <td>0.0</td>
     </tr>
     <tr>
-      <th>6</th>
-      <td>Tuesday</td>
-      <td>Wednesday</td>
-      <td>1.66</td>
-      <td>1.66</td>
-      <td>280.0</td>
-      <td>0.8771</td>
-      <td>1.0</td>
-    </tr>
-    <tr>
       <th>7</th>
-      <td>Tuesday</td>
-      <td>Thursday</td>
-      <td>1.66</td>
-      <td>1.69</td>
-      <td>289.0</td>
-      <td>0.9918</td>
-      <td>1.0</td>
+      <td>Monday</td>
+      <td>Sunday</td>
+      <td>1.64</td>
+      <td>1.34</td>
+      <td>0.0</td>
+      <td>0.0000</td>
+      <td>0.0</td>
     </tr>
     <tr>
       <th>8</th>
-      <td>Tuesday</td>
-      <td>Friday</td>
-      <td>1.66</td>
-      <td>1.70</td>
-      <td>264.0</td>
-      <td>0.6280</td>
+      <td>Monday</td>
+      <td>Thursday</td>
+      <td>1.64</td>
+      <td>1.68</td>
+      <td>133.0</td>
+      <td>0.8932</td>
       <td>1.0</td>
     </tr>
     <tr>
       <th>9</th>
+      <td>Monday</td>
       <td>Tuesday</td>
-      <td>Saturday</td>
+      <td>1.64</td>
       <td>1.66</td>
-      <td>1.32</td>
-      <td>579.0</td>
-      <td>0.0000</td>
-      <td>0.0</td>
+      <td>123.0</td>
+      <td>0.6650</td>
+      <td>1.0</td>
     </tr>
     <tr>
       <th>10</th>
-      <td>Tuesday</td>
-      <td>Sunday</td>
-      <td>1.66</td>
-      <td>1.34</td>
-      <td>553.0</td>
-      <td>0.0000</td>
-      <td>0.0</td>
+      <td>Monday</td>
+      <td>Wednesday</td>
+      <td>1.64</td>
+      <td>1.65</td>
+      <td>115.0</td>
+      <td>0.5009</td>
+      <td>1.0</td>
     </tr>
     <tr>
       <th>11</th>
-      <td>Wednesday</td>
-      <td>Thursday</td>
-      <td>1.66</td>
-      <td>1.69</td>
-      <td>299.0</td>
-      <td>0.8286</td>
+      <td>Saturday</td>
+      <td>Sunday</td>
+      <td>1.32</td>
+      <td>1.34</td>
+      <td>101.0</td>
+      <td>0.2726</td>
       <td>1.0</td>
     </tr>
     <tr>
       <th>12</th>
-      <td>Wednesday</td>
-      <td>Friday</td>
-      <td>1.66</td>
-      <td>1.70</td>
-      <td>288.0</td>
-      <td>1.0000</td>
-      <td>1.0</td>
+      <td>Saturday</td>
+      <td>Thursday</td>
+      <td>1.32</td>
+      <td>1.68</td>
+      <td>0.0</td>
+      <td>0.0000</td>
+      <td>0.0</td>
     </tr>
     <tr>
       <th>13</th>
-      <td>Wednesday</td>
       <td>Saturday</td>
-      <td>1.66</td>
+      <td>Tuesday</td>
       <td>1.32</td>
-      <td>586.0</td>
+      <td>1.66</td>
+      <td>0.0</td>
       <td>0.0000</td>
       <td>0.0</td>
     </tr>
     <tr>
       <th>14</th>
+      <td>Saturday</td>
       <td>Wednesday</td>
-      <td>Sunday</td>
-      <td>1.66</td>
-      <td>1.34</td>
-      <td>572.0</td>
+      <td>1.32</td>
+      <td>1.65</td>
+      <td>0.0</td>
       <td>0.0000</td>
       <td>0.0</td>
     </tr>
     <tr>
       <th>15</th>
+      <td>Sunday</td>
       <td>Thursday</td>
-      <td>Friday</td>
-      <td>1.69</td>
-      <td>1.70</td>
-      <td>271.0</td>
-      <td>0.7337</td>
-      <td>1.0</td>
+      <td>1.34</td>
+      <td>1.68</td>
+      <td>0.0</td>
+      <td>0.0000</td>
+      <td>0.0</td>
     </tr>
     <tr>
       <th>16</th>
-      <td>Thursday</td>
-      <td>Saturday</td>
-      <td>1.69</td>
-      <td>1.32</td>
-      <td>580.0</td>
+      <td>Sunday</td>
+      <td>Tuesday</td>
+      <td>1.34</td>
+      <td>1.66</td>
+      <td>0.0</td>
       <td>0.0000</td>
       <td>0.0</td>
     </tr>
     <tr>
       <th>17</th>
-      <td>Thursday</td>
       <td>Sunday</td>
-      <td>1.69</td>
+      <td>Wednesday</td>
       <td>1.34</td>
-      <td>561.0</td>
+      <td>1.65</td>
+      <td>0.0</td>
       <td>0.0000</td>
       <td>0.0</td>
     </tr>
     <tr>
       <th>18</th>
-      <td>Friday</td>
-      <td>Saturday</td>
-      <td>1.70</td>
-      <td>1.32</td>
-      <td>582.0</td>
-      <td>0.0000</td>
-      <td>0.0</td>
+      <td>Thursday</td>
+      <td>Tuesday</td>
+      <td>1.68</td>
+      <td>1.66</td>
+      <td>133.0</td>
+      <td>0.8932</td>
+      <td>1.0</td>
     </tr>
     <tr>
       <th>19</th>
-      <td>Friday</td>
-      <td>Sunday</td>
-      <td>1.70</td>
-      <td>1.34</td>
-      <td>561.0</td>
-      <td>0.0000</td>
-      <td>0.0</td>
+      <td>Thursday</td>
+      <td>Wednesday</td>
+      <td>1.68</td>
+      <td>1.65</td>
+      <td>120.0</td>
+      <td>0.6010</td>
+      <td>1.0</td>
     </tr>
     <tr>
       <th>20</th>
-      <td>Saturday</td>
-      <td>Sunday</td>
-      <td>1.32</td>
-      <td>1.34</td>
-      <td>257.0</td>
-      <td>0.3953</td>
+      <td>Tuesday</td>
+      <td>Wednesday</td>
+      <td>1.66</td>
+      <td>1.65</td>
+      <td>110.0</td>
+      <td>0.4100</td>
       <td>1.0</td>
     </tr>
   </tbody>
@@ -556,7 +554,7 @@ dtype: float64}
 <section id="Breaks,-trend,-decomposition,-periodicities">
 <h3>Breaks, trend, decomposition, periodicities<a class="headerlink" href="#Breaks,-trend,-decomposition,-periodicities" title="Link to this heading"></a></h3>
 <ul class="simple">
-<li><p>Optimal breaks of the daily medians (weekly cycle removed, penalty from the day-to-day scatter and correlation) find the lockdown on 16 March; any other break is a candidate to check (the 12.42-h tide aliased by daily medians gives a slow 14.8-day oscillation).</p></li>
+<li><p>Optimal breaks of the daily medians (weekly cycle removed, penalty from the long-run variance of the noise) find the lockdown on 16 March; any other break is a candidate to check (the 12.42-h tide aliased by daily medians gives a slow 14.8-day oscillation).</p></li>
 <li><p>The Theil–Sen “trend” is negative, but it is the step: a trend test on a series with a break answers a question nobody asked.</p></li>
 <li><p>The decomposition (log) separates the hour-of-week cycle from the slow part.</p></li>
 <li><p>The periodogram: 24 h (traffic), 7 days, and M2 (12.42 h) next to 12 h. K1 (23.93 h) cannot be told from 24 h in six months of data.</p></li>
@@ -693,15 +691,24 @@ dtype: float64}
 <div class="nboutput docutils container">
 <div class="prompt empty docutils container">
 </div>
-<div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_tsa_noise_levels_16_1.png" src="../_images/notebooks_nb_tsa_noise_levels_16_1.png" />
-</div>
+<div class="output_area stderr docutils container">
+<div class="highlight"><pre>
+/tmp/ipykernel_2885/967289570.py:1: UserWarning: change_points: about 3 independent values: up to ~20 % of such series show a false break; treat breaks as candidates
+  seg = tsa.change_points(rsam, log=True, deseason=None, min_size=3)
+</pre></div></div>
 </div>
 <div class="nboutput docutils container">
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
 <img alt="../_images/notebooks_nb_tsa_noise_levels_16_2.png" src="../_images/notebooks_nb_tsa_noise_levels_16_2.png" />
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_tsa_noise_levels_16_3.png" src="../_images/notebooks_nb_tsa_noise_levels_16_3.png" />
 </div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -755,7 +762,7 @@ Freq: 7D
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-15 07:29.
+      <span class="lastupdated">Last updated on 2026-12-15 07:45.
       </span></p>
   </div>
 

@@ -2,7 +2,7 @@
  "cells": [
   {
    "cell_type": "markdown",
-   "id": "9baa860f",
+   "id": "6bdf9956",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -25,13 +25,13 @@
   {
    "cell_type": "code",
    "execution_count": 1,
-   "id": "519a05db",
+   "id": "f836ed86",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T21:50:22.242788Z",
-     "iopub.status.busy": "2026-12-14T21:50:22.241783Z",
-     "iopub.status.idle": "2026-12-14T21:50:23.959134Z",
-     "shell.execute_reply": "2026-12-14T21:50:23.957514Z"
+     "iopub.execute_input": "2026-12-15T07:43:39.147961Z",
+     "iopub.status.busy": "2026-12-15T07:43:39.147706Z",
+     "iopub.status.idle": "2026-12-15T07:43:40.719802Z",
+     "shell.execute_reply": "2026-12-15T07:43:40.718749Z"
     }
    },
    "outputs": [
@@ -63,7 +63,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "af38e871",
+   "id": "43b5548b",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -80,13 +80,13 @@
   {
    "cell_type": "code",
    "execution_count": 2,
-   "id": "e26cb469",
+   "id": "2d9be7a0",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T21:50:23.962460Z",
-     "iopub.status.busy": "2026-12-14T21:50:23.961355Z",
-     "iopub.status.idle": "2026-12-14T21:50:25.910909Z",
-     "shell.execute_reply": "2026-12-14T21:50:25.907489Z"
+     "iopub.execute_input": "2026-12-15T07:43:40.721599Z",
+     "iopub.status.busy": "2026-12-15T07:43:40.721356Z",
+     "iopub.status.idle": "2026-12-15T07:43:42.056164Z",
+     "shell.execute_reply": "2026-12-15T07:43:42.055363Z"
     }
    },
    "outputs": [
@@ -108,7 +108,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "1332f6b8",
+   "id": "e0ae2191",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -125,13 +125,13 @@
   {
    "cell_type": "code",
    "execution_count": 3,
-   "id": "845b46bb",
+   "id": "4c3f75dd",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T21:50:25.913532Z",
-     "iopub.status.busy": "2026-12-14T21:50:25.913214Z",
-     "iopub.status.idle": "2026-12-14T21:50:26.402743Z",
-     "shell.execute_reply": "2026-12-14T21:50:26.402135Z"
+     "iopub.execute_input": "2026-12-15T07:43:42.062731Z",
+     "iopub.status.busy": "2026-12-15T07:43:42.062518Z",
+     "iopub.status.idle": "2026-12-15T07:43:42.380982Z",
+     "shell.execute_reply": "2026-12-15T07:43:42.379958Z"
     }
    },
    "outputs": [
@@ -193,30 +193,31 @@
   },
   {
    "cell_type": "markdown",
-   "id": "c52e841f",
+   "id": "cbd92aba",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
    "source": [
     "### Is the weekend different? Is Monday different from Tuesday?\n",
     "\n",
-    "Tests on **daily** medians (``freq=\"auto\"`` for weekday groups; closer to\n",
-    "independent values than 30-min bins).\n",
-    "Weekend against weekdays: a strong effect (ε² close to 1 would be all of the\n",
-    "variance). Pairs: Monday–Tuesday not different, every weekday against\n",
-    "Saturday different, after the Holm correction for 21 tests."
+    "Tests on **daily** medians (``freq=\"auto\"`` for weekday groups), each week\n",
+    "compared with itself (a slow evolution cancels). Weekend against weekdays:\n",
+    "Wilcoxon signed-rank of the weekly differences (``median_diff``: weekend\n",
+    "minus weekdays). Pairs: Wilcoxon of the week-paired days, with the Holm\n",
+    "correction for 21 tests (26 weeks: read which pairs stand out, not just\n",
+    "the p values)."
    ]
   },
   {
    "cell_type": "code",
    "execution_count": 4,
-   "id": "095565a4",
+   "id": "9972bbe1",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T21:50:26.406499Z",
-     "iopub.status.busy": "2026-12-14T21:50:26.406211Z",
-     "iopub.status.idle": "2026-12-14T21:50:26.466776Z",
-     "shell.execute_reply": "2026-12-14T21:50:26.466242Z"
+     "iopub.execute_input": "2026-12-15T07:43:42.383285Z",
+     "iopub.status.busy": "2026-12-15T07:43:42.383093Z",
+     "iopub.status.idle": "2026-12-15T07:43:42.435821Z",
+     "shell.execute_reply": "2026-12-15T07:43:42.434939Z"
     }
    },
    "outputs": [
@@ -224,9 +225,7 @@
      "name": "stdout",
      "output_type": "stream",
      "text": [
-      "{'n': 49, 'n_groups': 2, 'F': 60.94777794977606, 'p_anova': 4.953264181580896e-10, 'F_welch': 59.32985815739304, 'p_welch': 8.484915146184538e-09, 'eta2': 0.5646042846582048, 'H': 35.52159999999995, 'p_kruskal': 2.5223793342022506e-09, 'epsilon2': 0.7400333333333322, 'medians': weekday    1.638624e-09\n",
-      "weekend    1.326465e-09\n",
-      "dtype: float64}\n"
+      "{'test': 'wilcoxon', 'a': 'weekend', 'b': 'weekday', 'n_blocks': 24, 'n_groups': 2, 'statistic': 0.0, 'p': 1.1920928955078125e-07, 'median_diff': -3.394153623157258e-10, 'hodges_lehmann': -4.0142423677683477e-10}\n"
      ]
     },
     {
@@ -262,212 +261,212 @@
        "  <tbody>\n",
        "    <tr>\n",
        "      <th>0</th>\n",
+       "      <td>Friday</td>\n",
        "      <td>Monday</td>\n",
-       "      <td>Tuesday</td>\n",
-       "      <td>1.65</td>\n",
-       "      <td>1.66</td>\n",
-       "      <td>287.0</td>\n",
-       "      <td>0.9918</td>\n",
+       "      <td>1.71</td>\n",
+       "      <td>1.64</td>\n",
+       "      <td>126.0</td>\n",
+       "      <td>0.7314</td>\n",
        "      <td>1.0</td>\n",
        "    </tr>\n",
        "    <tr>\n",
        "      <th>1</th>\n",
-       "      <td>Monday</td>\n",
-       "      <td>Wednesday</td>\n",
-       "      <td>1.65</td>\n",
-       "      <td>1.66</td>\n",
-       "      <td>274.0</td>\n",
-       "      <td>0.7807</td>\n",
-       "      <td>1.0</td>\n",
+       "      <td>Friday</td>\n",
+       "      <td>Saturday</td>\n",
+       "      <td>1.71</td>\n",
+       "      <td>1.32</td>\n",
+       "      <td>0.0</td>\n",
+       "      <td>0.0000</td>\n",
+       "      <td>0.0</td>\n",
        "    </tr>\n",
        "    <tr>\n",
        "      <th>2</th>\n",
-       "      <td>Monday</td>\n",
-       "      <td>Thursday</td>\n",
-       "      <td>1.65</td>\n",
-       "      <td>1.69</td>\n",
-       "      <td>279.0</td>\n",
-       "      <td>0.8609</td>\n",
-       "      <td>1.0</td>\n",
+       "      <td>Friday</td>\n",
+       "      <td>Sunday</td>\n",
+       "      <td>1.71</td>\n",
+       "      <td>1.34</td>\n",
+       "      <td>0.0</td>\n",
+       "      <td>0.0000</td>\n",
+       "      <td>0.0</td>\n",
        "    </tr>\n",
        "    <tr>\n",
        "      <th>3</th>\n",
-       "      <td>Monday</td>\n",
        "      <td>Friday</td>\n",
-       "      <td>1.65</td>\n",
-       "      <td>1.70</td>\n",
-       "      <td>271.0</td>\n",
-       "      <td>0.7337</td>\n",
+       "      <td>Thursday</td>\n",
+       "      <td>1.71</td>\n",
+       "      <td>1.68</td>\n",
+       "      <td>120.0</td>\n",
+       "      <td>0.6010</td>\n",
        "      <td>1.0</td>\n",
        "    </tr>\n",
        "    <tr>\n",
        "      <th>4</th>\n",
-       "      <td>Monday</td>\n",
-       "      <td>Saturday</td>\n",
-       "      <td>1.65</td>\n",
-       "      <td>1.32</td>\n",
-       "      <td>562.0</td>\n",
-       "      <td>0.0000</td>\n",
-       "      <td>0.0</td>\n",
+       "      <td>Friday</td>\n",
+       "      <td>Tuesday</td>\n",
+       "      <td>1.71</td>\n",
+       "      <td>1.66</td>\n",
+       "      <td>98.0</td>\n",
+       "      <td>0.2345</td>\n",
+       "      <td>1.0</td>\n",
        "    </tr>\n",
        "    <tr>\n",
        "      <th>5</th>\n",
-       "      <td>Monday</td>\n",
-       "      <td>Sunday</td>\n",
+       "      <td>Friday</td>\n",
+       "      <td>Wednesday</td>\n",
+       "      <td>1.71</td>\n",
        "      <td>1.65</td>\n",
-       "      <td>1.34</td>\n",
-       "      <td>535.0</td>\n",
+       "      <td>135.0</td>\n",
+       "      <td>0.9406</td>\n",
+       "      <td>1.0</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>6</th>\n",
+       "      <td>Monday</td>\n",
+       "      <td>Saturday</td>\n",
+       "      <td>1.64</td>\n",
+       "      <td>1.32</td>\n",
+       "      <td>0.0</td>\n",
        "      <td>0.0000</td>\n",
        "      <td>0.0</td>\n",
        "    </tr>\n",
        "    <tr>\n",
-       "      <th>6</th>\n",
-       "      <td>Tuesday</td>\n",
-       "      <td>Wednesday</td>\n",
-       "      <td>1.66</td>\n",
-       "      <td>1.66</td>\n",
-       "      <td>280.0</td>\n",
-       "      <td>0.8771</td>\n",
-       "      <td>1.0</td>\n",
-       "    </tr>\n",
-       "    <tr>\n",
        "      <th>7</th>\n",
-       "      <td>Tuesday</td>\n",
-       "      <td>Thursday</td>\n",
-       "      <td>1.66</td>\n",
-       "      <td>1.69</td>\n",
-       "      <td>289.0</td>\n",
-       "      <td>0.9918</td>\n",
-       "      <td>1.0</td>\n",
+       "      <td>Monday</td>\n",
+       "      <td>Sunday</td>\n",
+       "      <td>1.64</td>\n",
+       "      <td>1.34</td>\n",
+       "      <td>0.0</td>\n",
+       "      <td>0.0000</td>\n",
+       "      <td>0.0</td>\n",
        "    </tr>\n",
        "    <tr>\n",
        "      <th>8</th>\n",
-       "      <td>Tuesday</td>\n",
-       "      <td>Friday</td>\n",
-       "      <td>1.66</td>\n",
-       "      <td>1.70</td>\n",
-       "      <td>264.0</td>\n",
-       "      <td>0.6280</td>\n",
+       "      <td>Monday</td>\n",
+       "      <td>Thursday</td>\n",
+       "      <td>1.64</td>\n",
+       "      <td>1.68</td>\n",
+       "      <td>133.0</td>\n",
+       "      <td>0.8932</td>\n",
        "      <td>1.0</td>\n",
        "    </tr>\n",
        "    <tr>\n",
        "      <th>9</th>\n",
+       "      <td>Monday</td>\n",
        "      <td>Tuesday</td>\n",
-       "      <td>Saturday</td>\n",
+       "      <td>1.64</td>\n",
        "      <td>1.66</td>\n",
-       "      <td>1.32</td>\n",
-       "      <td>579.0</td>\n",
-       "      <td>0.0000</td>\n",
-       "      <td>0.0</td>\n",
+       "      <td>123.0</td>\n",
+       "      <td>0.6650</td>\n",
+       "      <td>1.0</td>\n",
        "    </tr>\n",
        "    <tr>\n",
        "      <th>10</th>\n",
-       "      <td>Tuesday</td>\n",
-       "      <td>Sunday</td>\n",
-       "      <td>1.66</td>\n",
-       "      <td>1.34</td>\n",
-       "      <td>553.0</td>\n",
-       "      <td>0.0000</td>\n",
-       "      <td>0.0</td>\n",
+       "      <td>Monday</td>\n",
+       "      <td>Wednesday</td>\n",
+       "      <td>1.64</td>\n",
+       "      <td>1.65</td>\n",
+       "      <td>115.0</td>\n",
+       "      <td>0.5009</td>\n",
+       "      <td>1.0</td>\n",
        "    </tr>\n",
        "    <tr>\n",
        "      <th>11</th>\n",
-       "      <td>Wednesday</td>\n",
-       "      <td>Thursday</td>\n",
-       "      <td>1.66</td>\n",
-       "      <td>1.69</td>\n",
-       "      <td>299.0</td>\n",
-       "      <td>0.8286</td>\n",
+       "      <td>Saturday</td>\n",
+       "      <td>Sunday</td>\n",
+       "      <td>1.32</td>\n",
+       "      <td>1.34</td>\n",
+       "      <td>101.0</td>\n",
+       "      <td>0.2726</td>\n",
        "      <td>1.0</td>\n",
        "    </tr>\n",
        "    <tr>\n",
        "      <th>12</th>\n",
-       "      <td>Wednesday</td>\n",
-       "      <td>Friday</td>\n",
-       "      <td>1.66</td>\n",
-       "      <td>1.70</td>\n",
-       "      <td>288.0</td>\n",
-       "      <td>1.0000</td>\n",
-       "      <td>1.0</td>\n",
+       "      <td>Saturday</td>\n",
+       "      <td>Thursday</td>\n",
+       "      <td>1.32</td>\n",
+       "      <td>1.68</td>\n",
+       "      <td>0.0</td>\n",
+       "      <td>0.0000</td>\n",
+       "      <td>0.0</td>\n",
        "    </tr>\n",
        "    <tr>\n",
        "      <th>13</th>\n",
-       "      <td>Wednesday</td>\n",
        "      <td>Saturday</td>\n",
-       "      <td>1.66</td>\n",
+       "      <td>Tuesday</td>\n",
        "      <td>1.32</td>\n",
-       "      <td>586.0</td>\n",
+       "      <td>1.66</td>\n",
+       "      <td>0.0</td>\n",
        "      <td>0.0000</td>\n",
        "      <td>0.0</td>\n",
        "    </tr>\n",
        "    <tr>\n",
        "      <th>14</th>\n",
+       "      <td>Saturday</td>\n",
        "      <td>Wednesday</td>\n",
-       "      <td>Sunday</td>\n",
-       "      <td>1.66</td>\n",
-       "      <td>1.34</td>\n",
-       "      <td>572.0</td>\n",
+       "      <td>1.32</td>\n",
+       "      <td>1.65</td>\n",
+       "      <td>0.0</td>\n",
        "      <td>0.0000</td>\n",
        "      <td>0.0</td>\n",
        "    </tr>\n",
        "    <tr>\n",
        "      <th>15</th>\n",
+       "      <td>Sunday</td>\n",
        "      <td>Thursday</td>\n",
-       "      <td>Friday</td>\n",
-       "      <td>1.69</td>\n",
-       "      <td>1.70</td>\n",
-       "      <td>271.0</td>\n",
-       "      <td>0.7337</td>\n",
-       "      <td>1.0</td>\n",
+       "      <td>1.34</td>\n",
+       "      <td>1.68</td>\n",
+       "      <td>0.0</td>\n",
+       "      <td>0.0000</td>\n",
+       "      <td>0.0</td>\n",
        "    </tr>\n",
        "    <tr>\n",
        "      <th>16</th>\n",
-       "      <td>Thursday</td>\n",
-       "      <td>Saturday</td>\n",
-       "      <td>1.69</td>\n",
-       "      <td>1.32</td>\n",
-       "      <td>580.0</td>\n",
+       "      <td>Sunday</td>\n",
+       "      <td>Tuesday</td>\n",
+       "      <td>1.34</td>\n",
+       "      <td>1.66</td>\n",
+       "      <td>0.0</td>\n",
        "      <td>0.0000</td>\n",
        "      <td>0.0</td>\n",
        "    </tr>\n",
        "    <tr>\n",
        "      <th>17</th>\n",
-       "      <td>Thursday</td>\n",
        "      <td>Sunday</td>\n",
-       "      <td>1.69</td>\n",
+       "      <td>Wednesday</td>\n",
        "      <td>1.34</td>\n",
-       "      <td>561.0</td>\n",
+       "      <td>1.65</td>\n",
+       "      <td>0.0</td>\n",
        "      <td>0.0000</td>\n",
        "      <td>0.0</td>\n",
        "    </tr>\n",
        "    <tr>\n",
        "      <th>18</th>\n",
-       "      <td>Friday</td>\n",
-       "      <td>Saturday</td>\n",
-       "      <td>1.70</td>\n",
-       "      <td>1.32</td>\n",
-       "      <td>582.0</td>\n",
-       "      <td>0.0000</td>\n",
-       "      <td>0.0</td>\n",
+       "      <td>Thursday</td>\n",
+       "      <td>Tuesday</td>\n",
+       "      <td>1.68</td>\n",
+       "      <td>1.66</td>\n",
+       "      <td>133.0</td>\n",
+       "      <td>0.8932</td>\n",
+       "      <td>1.0</td>\n",
        "    </tr>\n",
        "    <tr>\n",
        "      <th>19</th>\n",
-       "      <td>Friday</td>\n",
-       "      <td>Sunday</td>\n",
-       "      <td>1.70</td>\n",
-       "      <td>1.34</td>\n",
-       "      <td>561.0</td>\n",
-       "      <td>0.0000</td>\n",
-       "      <td>0.0</td>\n",
+       "      <td>Thursday</td>\n",
+       "      <td>Wednesday</td>\n",
+       "      <td>1.68</td>\n",
+       "      <td>1.65</td>\n",
+       "      <td>120.0</td>\n",
+       "      <td>0.6010</td>\n",
+       "      <td>1.0</td>\n",
        "    </tr>\n",
        "    <tr>\n",
        "      <th>20</th>\n",
-       "      <td>Saturday</td>\n",
-       "      <td>Sunday</td>\n",
-       "      <td>1.32</td>\n",
-       "      <td>1.34</td>\n",
-       "      <td>257.0</td>\n",
-       "      <td>0.3953</td>\n",
+       "      <td>Tuesday</td>\n",
+       "      <td>Wednesday</td>\n",
+       "      <td>1.66</td>\n",
+       "      <td>1.65</td>\n",
+       "      <td>110.0</td>\n",
+       "      <td>0.4100</td>\n",
        "      <td>1.0</td>\n",
        "    </tr>\n",
        "  </tbody>\n",
@@ -475,28 +474,28 @@
        "</div>"
       ],
       "text/plain": [
-       "            a          b  median_a  median_b      U       p  p_holm\n",
-       "0      Monday    Tuesday      1.65      1.66  287.0  0.9918     1.0\n",
-       "1      Monday  Wednesday      1.65      1.66  274.0  0.7807     1.0\n",
-       "2      Monday   Thursday      1.65      1.69  279.0  0.8609     1.0\n",
-       "3      Monday     Friday      1.65      1.70  271.0  0.7337     1.0\n",
-       "4      Monday   Saturday      1.65      1.32  562.0  0.0000     0.0\n",
-       "5      Monday     Sunday      1.65      1.34  535.0  0.0000     0.0\n",
-       "6     Tuesday  Wednesday      1.66      1.66  280.0  0.8771     1.0\n",
-       "7     Tuesday   Thursday      1.66      1.69  289.0  0.9918     1.0\n",
-       "8     Tuesday     Friday      1.66      1.70  264.0  0.6280     1.0\n",
-       "9     Tuesday   Saturday      1.66      1.32  579.0  0.0000     0.0\n",
-       "10    Tuesday     Sunday      1.66      1.34  553.0  0.0000     0.0\n",
-       "11  Wednesday   Thursday      1.66      1.69  299.0  0.8286     1.0\n",
-       "12  Wednesday     Friday      1.66      1.70  288.0  1.0000     1.0\n",
-       "13  Wednesday   Saturday      1.66      1.32  586.0  0.0000     0.0\n",
-       "14  Wednesday     Sunday      1.66      1.34  572.0  0.0000     0.0\n",
-       "15   Thursday     Friday      1.69      1.70  271.0  0.7337     1.0\n",
-       "16   Thursday   Saturday      1.69      1.32  580.0  0.0000     0.0\n",
-       "17   Thursday     Sunday      1.69      1.34  561.0  0.0000     0.0\n",
-       "18     Friday   Saturday      1.70      1.32  582.0  0.0000     0.0\n",
-       "19     Friday     Sunday      1.70      1.34  561.0  0.0000     0.0\n",
-       "20   Saturday     Sunday      1.32      1.34  257.0  0.3953     1.0"
+       "           a          b  median_a  median_b      U       p  p_holm\n",
+       "0     Friday     Monday      1.71      1.64  126.0  0.7314     1.0\n",
+       "1     Friday   Saturday      1.71      1.32    0.0  0.0000     0.0\n",
+       "2     Friday     Sunday      1.71      1.34    0.0  0.0000     0.0\n",
+       "3     Friday   Thursday      1.71      1.68  120.0  0.6010     1.0\n",
+       "4     Friday    Tuesday      1.71      1.66   98.0  0.2345     1.0\n",
+       "5     Friday  Wednesday      1.71      1.65  135.0  0.9406     1.0\n",
+       "6     Monday   Saturday      1.64      1.32    0.0  0.0000     0.0\n",
+       "7     Monday     Sunday      1.64      1.34    0.0  0.0000     0.0\n",
+       "8     Monday   Thursday      1.64      1.68  133.0  0.8932     1.0\n",
+       "9     Monday    Tuesday      1.64      1.66  123.0  0.6650     1.0\n",
+       "10    Monday  Wednesday      1.64      1.65  115.0  0.5009     1.0\n",
+       "11  Saturday     Sunday      1.32      1.34  101.0  0.2726     1.0\n",
+       "12  Saturday   Thursday      1.32      1.68    0.0  0.0000     0.0\n",
+       "13  Saturday    Tuesday      1.32      1.66    0.0  0.0000     0.0\n",
+       "14  Saturday  Wednesday      1.32      1.65    0.0  0.0000     0.0\n",
+       "15    Sunday   Thursday      1.34      1.68    0.0  0.0000     0.0\n",
+       "16    Sunday    Tuesday      1.34      1.66    0.0  0.0000     0.0\n",
+       "17    Sunday  Wednesday      1.34      1.65    0.0  0.0000     0.0\n",
+       "18  Thursday    Tuesday      1.68      1.66  133.0  0.8932     1.0\n",
+       "19  Thursday  Wednesday      1.68      1.65  120.0  0.6010     1.0\n",
+       "20   Tuesday  Wednesday      1.66      1.65  110.0  0.4100     1.0"
       ]
      },
      "execution_count": 4,
@@ -513,7 +512,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "28f739ad",
+   "id": "79b914ce",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -521,7 +520,7 @@
     "### Breaks, trend, decomposition, periodicities\n",
     "\n",
     "- Optimal breaks of the daily medians (weekly cycle removed, penalty from the\n",
-    "  day-to-day scatter and correlation) find the lockdown on 16 March; any other\n",
+    "  long-run variance of the noise) find the lockdown on 16 March; any other\n",
     "  break is a candidate to check (the 12.42-h tide aliased by daily medians\n",
     "  gives a slow 14.8-day oscillation).\n",
     "- The Theil–Sen \"trend\" is negative, but it is the step: a trend test on a\n",
@@ -534,13 +533,13 @@
   {
    "cell_type": "code",
    "execution_count": 5,
-   "id": "5206d048",
+   "id": "89993476",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T21:50:26.470839Z",
-     "iopub.status.busy": "2026-12-14T21:50:26.470040Z",
-     "iopub.status.idle": "2026-12-14T21:50:27.020634Z",
-     "shell.execute_reply": "2026-12-14T21:50:27.018761Z"
+     "iopub.execute_input": "2026-12-15T07:43:42.437934Z",
+     "iopub.status.busy": "2026-12-15T07:43:42.437747Z",
+     "iopub.status.idle": "2026-12-15T07:43:42.788842Z",
+     "shell.execute_reply": "2026-12-15T07:43:42.787681Z"
     }
    },
    "outputs": [
@@ -590,7 +589,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "77e43495",
+   "id": "417e1228",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -604,7 +603,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "18421bed",
+   "id": "b265bd39",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -623,13 +622,13 @@
   {
    "cell_type": "code",
    "execution_count": 6,
-   "id": "e5e2b0ad",
+   "id": "8869a954",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T21:50:27.023100Z",
-     "iopub.status.busy": "2026-12-14T21:50:27.022773Z",
-     "iopub.status.idle": "2026-12-14T21:51:46.436490Z",
-     "shell.execute_reply": "2026-12-14T21:51:46.434528Z"
+     "iopub.execute_input": "2026-12-15T07:43:42.790694Z",
+     "iopub.status.busy": "2026-12-15T07:43:42.790500Z",
+     "iopub.status.idle": "2026-12-15T07:44:37.582257Z",
+     "shell.execute_reply": "2026-12-15T07:44:37.581357Z"
     }
    },
    "outputs": [],
@@ -657,7 +656,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "5c5cd1da",
+   "id": "5bbef8d2",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -670,13 +669,13 @@
   {
    "cell_type": "code",
    "execution_count": 7,
-   "id": "3879969b",
+   "id": "381a7f14",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T21:51:46.440070Z",
-     "iopub.status.busy": "2026-12-14T21:51:46.438999Z",
-     "iopub.status.idle": "2026-12-14T21:51:46.849249Z",
-     "shell.execute_reply": "2026-12-14T21:51:46.848223Z"
+     "iopub.execute_input": "2026-12-15T07:44:37.584289Z",
+     "iopub.status.busy": "2026-12-15T07:44:37.584102Z",
+     "iopub.status.idle": "2026-12-15T07:44:37.824106Z",
+     "shell.execute_reply": "2026-12-15T07:44:37.823068Z"
     }
    },
    "outputs": [
@@ -698,7 +697,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "1cd18078",
+   "id": "a5463521",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -711,13 +710,13 @@
   {
    "cell_type": "code",
    "execution_count": 8,
-   "id": "ae97a65d",
+   "id": "f8235325",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T21:51:46.853092Z",
-     "iopub.status.busy": "2026-12-14T21:51:46.852102Z",
-     "iopub.status.idle": "2026-12-14T21:51:47.550268Z",
-     "shell.execute_reply": "2026-12-14T21:51:47.549612Z"
+     "iopub.execute_input": "2026-12-15T07:44:37.825857Z",
+     "iopub.status.busy": "2026-12-15T07:44:37.825656Z",
+     "iopub.status.idle": "2026-12-15T07:44:38.267337Z",
+     "shell.execute_reply": "2026-12-15T07:44:38.266348Z"
     }
    },
    "outputs": [
@@ -730,6 +729,14 @@
       "1 2019-07-05 2019-07-11  221.0   7\n",
       "2 2019-07-12 2019-07-19   51.2   8\n",
       "3 2019-07-20 2019-08-10   16.0  22\n"
+     ]
+    },
+    {
+     "name": "stderr",
+     "output_type": "stream",
+     "text": [
+      "/tmp/ipykernel_2885/967289570.py:1: UserWarning: change_points: about 3 independent values: up to ~20 % of such series show a false break; treat breaks as candidates\n",
+      "  seg = tsa.change_points(rsam, log=True, deseason=None, min_size=3)\n"
      ]
     },
     {
@@ -775,7 +782,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "959c389e",
+   "id": "e5077299",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -788,13 +795,13 @@
   {
    "cell_type": "code",
    "execution_count": 9,
-   "id": "4ffa58f7",
+   "id": "9b26f61f",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T21:51:47.553959Z",
-     "iopub.status.busy": "2026-12-14T21:51:47.553046Z",
-     "iopub.status.idle": "2026-12-14T21:51:47.566038Z",
-     "shell.execute_reply": "2026-12-14T21:51:47.564742Z"
+     "iopub.execute_input": "2026-12-15T07:44:38.269021Z",
+     "iopub.status.busy": "2026-12-15T07:44:38.268835Z",
+     "iopub.status.idle": "2026-12-15T07:44:38.277219Z",
+     "shell.execute_reply": "2026-12-15T07:44:38.276277Z"
     }
    },
    "outputs": [
@@ -850,9 +857,9 @@
   },
   "msnoise_doc": {
    "errors": 0,
-   "executed": "2026-12-14T21:51:48+00:00",
-   "key": "b7d4d89c3de3e0fd67f098751e4259fe8e077d9c60675f90f851a82a181a542c",
-   "seconds": 87.2
+   "executed": "2026-12-15T07:44:38+00:00",
+   "key": "d25a4923b62af7a859ef20701740f7ee8820800d558d601ebef9bde6a5140fcc",
+   "seconds": 60.8
   }
  },
  "nbformat": 4,

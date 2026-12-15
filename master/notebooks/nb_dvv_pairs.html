@@ -410,6 +410,7 @@ A \cos(\omega t - \varphi)\)</span> with <span class="math notranslate nohighlig
                  <span class="s2">"trend (%/yr)"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">fit</span><span class="p">[</span><span class="s2">"slope_per_day"</span><span class="p">]</span> <span class="o">*</span> <span class="mf">365.25</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
                  <span class="s2">"trend 95 %"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">lo</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">hi</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
                  <span class="s2">"annual amplitude (%)"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">d</span><span class="p">)),</span> <span class="mi">3</span><span class="p">),</span>
+                 <span class="s2">"annual p"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fit</span><span class="p">[</span><span class="s1">'harmonics'</span><span class="p">]</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s1">'365.25D'</span><span class="p">,</span><span class="w"> </span><span class="s1">'p'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2g</span><span class="si">}</span><span class="s2">"</span><span class="p">),</span>
                  <span class="s2">"peak (day of record year)"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">peak</span><span class="p">)})</span>
 <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"distance (km)"</span><span class="p">)</span>
 </pre></div>
@@ -443,6 +444,7 @@ A \cos(\omega t - \varphi)\)</span> with <span class="math notranslate nohighlig
       <th>trend (%/yr)</th>
       <th>trend 95 %</th>
       <th>annual amplitude (%)</th>
+      <th>annual p</th>
       <th>peak (day of record year)</th>
     </tr>
   </thead>
@@ -454,6 +456,7 @@ A \cos(\omega t - \varphi)\)</span> with <span class="math notranslate nohighlig
       <td>-0.009</td>
       <td>-0.026 to 0.007</td>
       <td>0.100</td>
+      <td>1.200000e-08</td>
       <td>190</td>
     </tr>
     <tr>
@@ -463,6 +466,7 @@ A \cos(\omega t - \varphi)\)</span> with <span class="math notranslate nohighlig
       <td>-0.007</td>
       <td>-0.024 to 0.010</td>
       <td>0.031</td>
+      <td>1.700000e-01</td>
       <td>261</td>
     </tr>
     <tr>
@@ -472,6 +476,7 @@ A \cos(\omega t - \varphi)\)</span> with <span class="math notranslate nohighlig
       <td>0.007</td>
       <td>-0.005 to 0.020</td>
       <td>0.034</td>
+      <td>3.000000e-02</td>
       <td>269</td>
     </tr>
     <tr>
@@ -481,6 +486,7 @@ A \cos(\omega t - \varphi)\)</span> with <span class="math notranslate nohighlig
       <td>-0.008</td>
       <td>-0.028 to 0.012</td>
       <td>0.031</td>
+      <td>1.700000e-01</td>
       <td>27</td>
     </tr>
     <tr>
@@ -490,6 +496,7 @@ A \cos(\omega t - \varphi)\)</span> with <span class="math notranslate nohighlig
       <td>0.020</td>
       <td>-0.008 to 0.048</td>
       <td>0.079</td>
+      <td>2.800000e-03</td>
       <td>241</td>
     </tr>
     <tr>
@@ -499,6 +506,7 @@ A \cos(\omega t - \varphi)\)</span> with <span class="math notranslate nohighlig
       <td>-0.006</td>
       <td>-0.030 to 0.018</td>
       <td>0.017</td>
+      <td>6.900000e-01</td>
       <td>275</td>
     </tr>
   </tbody>
@@ -672,7 +680,7 @@ LRR   -0.093
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-15 07:29.
+      <span class="lastupdated">Last updated on 2026-12-15 07:45.
       </span></p>
   </div>
 

@@ -868,8 +868,10 @@ window ratios).</p></li>
 <li><p><strong>time_of_weekday</strong> – <code class="docutils literal notranslate"><span class="pre">[(weekday,</span> <span class="pre">start_h,</span> <span class="pre">end_h),</span> <span class="pre">...]</span></code> as ObsPy’s
 PPSD (ISO weekday 1–7, −1 any; inclusive hours) in <em>time_zone</em>
 (IANA), e.g. nights <code class="docutils literal notranslate"><span class="pre">[(-1,</span> <span class="pre">0,</span> <span class="pre">4),</span> <span class="pre">(-1,</span> <span class="pre">22,</span> <span class="pre">24)]</span></code>.</p></li>
-<li><p><strong>reject</strong> – drop windows with a power &gt; <em>reject</em> × the day’s median
-on any component (transients), e.g. 3.</p></li>
+<li><p><strong>reject</strong> – drop transients: windows whose power is more than
+<em>reject</em> robust standard deviations above the running median of
+its neighbours (±2 h) and &gt; 2 × it, on any component
+(<a class="reference internal" href="core.html#msnoise.core.hvsr.reject_transients" title="msnoise.core.hvsr.reject_transients"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.hvsr.reject_transients()</span></code></a>), e.g. 3.</p></li>
 <li><p><strong>fmin</strong><strong>,</strong><strong>​fmax</strong> – frequency range (default: the filter band for
 <code class="docutils literal notranslate"><span class="pre">ac</span></code>, all PSD frequencies for <code class="docutils literal notranslate"><span class="pre">psd</span></code>).</p></li>
 <li><p><strong>smooth</strong> – <code class="docutils literal notranslate"><span class="pre">ac</span></code> only: width (octaves) of a PPSD-like smoothing
@@ -959,7 +961,7 @@ or one <code class="docutils literal notranslate"><span class="pre">.nc</span></
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-15 07:29.
+      <span class="lastupdated">Last updated on 2026-12-15 07:45.
       </span></p>
   </div>
 

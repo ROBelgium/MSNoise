@@ -301,11 +301,12 @@ outages, weather.</p>
 <h2><a class="toc-backref" href="#id44" role="doc-backlink">Breaks and trends</a><a class="headerlink" href="#breaks-and-trends" title="Link to this heading"></a></h2>
 <p><a class="reference internal" href="core.html#msnoise.core.tsa.change_points" title="msnoise.core.tsa.change_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">change_points()</span></code></a> finds changes of the mean level of
 the daily medians: the PELT objective <a class="footnote-reference brackets" href="#footcite-killick2012" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>, solved
-exactly, with a penalty set from the day-to-day scatter (ruptures <a class="footnote-reference brackets" href="#footcite-truong2020" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a> if you prefer and have
-it). The weekly cycle is removed first, or every weekend would be a break,
-and the penalty grows with the day-to-day correlation of the noise, estimated
-from the day-to-day differences, which a step barely changes (correlated days
-otherwise look like many small breaks; very persistent series still give some). Breaks also follow
+exactly (ruptures <a class="footnote-reference brackets" href="#footcite-truong2020" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a> if you prefer and have
+it). The weekly cycle is removed first, or every weekend would be a break.
+The penalty is set from the long-run variance of the noise about the
+segment means (iterated from a liberal first segmentation), so that
+correlated days and moving stacks do not look like many small breaks;
+one year of very persistent data (φ ≥ 0.95) still gives some (warning). Breaks also follow
 slow cycles: daily medians of a series with a 12.42-h tide oscillate with a
 14.8-day period (the tide aliased by the daily sampling). Use breaks as
 candidates, then look.</p>
@@ -366,14 +367,20 @@ about a year.</p>
 </section>
 <section id="statistics-is-the-difference-real">
 <h2><a class="toc-backref" href="#id46" role="doc-backlink">Statistics: is the difference real?</a><a class="headerlink" href="#statistics-is-the-difference-real" title="Link to this heading"></a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">tsa</span><span class="o">.</span><span class="n">group_test</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="s2">"weekday"</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"1D"</span><span class="p">)</span>    <span class="c1"># ANOVA F and Kruskal–Wallis H, effect sizes</span>
-<span class="n">tsa</span><span class="o">.</span><span class="n">pairwise</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="s2">"weekday"</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"1D"</span><span class="p">)</span>      <span class="c1"># Mann–Whitney per pair, Holm-corrected</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">tsa</span><span class="o">.</span><span class="n">group_test</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="s2">"weekday"</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"1D"</span><span class="p">)</span>    <span class="c1"># Friedman, blocked by week</span>
+<span class="n">tsa</span><span class="o">.</span><span class="n">pairwise</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="s2">"weekday"</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"1D"</span><span class="p">)</span>      <span class="c1"># Wilcoxon per pair (week-paired), Holm</span>
 <span class="n">tsa</span><span class="o">.</span><span class="n">compare_periods</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="p">(</span><span class="s2">"2020-01-06"</span><span class="p">,</span> <span class="s2">"2020-03-15"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"2020-03-16"</span><span class="p">,</span> <span class="s2">"2020-06-27"</span><span class="p">))</span>
 <span class="n">tsa</span><span class="o">.</span><span class="n">trend</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
 </pre></div>
 </div>
 <ul class="simple">
-<li><p><a class="reference internal" href="core.html#msnoise.core.tsa.group_test" title="msnoise.core.tsa.group_test"><code class="xref py py-func docutils literal notranslate"><span class="pre">group_test()</span></code></a>: one-way ANOVA and Kruskal–Wallis
+<li><p><a class="reference internal" href="core.html#msnoise.core.tsa.group_test" title="msnoise.core.tsa.group_test"><code class="xref py py-func docutils literal notranslate"><span class="pre">group_test()</span></code></a>: for cycles (weekday, weekend, hour,
+day/night, hour of week) a test blocked by the cycle: Friedman (three
+groups or more) or Wilcoxon signed-rank of the per-week or per-day
+difference (two groups). Each week or day is compared with itself, so a
+slow evolution of the series cancels and persistent series keep their
+power. For contiguous groups (month, week, day of the year): one-way
+ANOVA and Kruskal–Wallis
 <a class="footnote-reference brackets" href="#footcite-kruskalwallis1952" id="id19" role="doc-noteref"><span class="fn-bracket">[</span>18<span class="fn-bracket">]</span></a> (ranks: robust to outliers and skew), with
 the effect sizes η² (share of the variance between groups) and ε²
 (Tomczak and Tomczak<a class="footnote-reference brackets" href="#footcite-tomczaktomczak2014" id="id20" role="doc-noteref"><span class="fn-bracket">[</span>19<span class="fn-bracket">]</span></a>, after Kelley<a class="footnote-reference brackets" href="#footcite-kelley1935" id="id21" role="doc-noteref"><span class="fn-bracket">[</span>20<span class="fn-bracket">]</span></a>). The
@@ -387,8 +394,10 @@ Kruskal–Wallis is then conservative. Months, weeks or days of the year need
 several years (warning below two): a seasonal effect is only convincing
 when it repeats from year to year. Days of the year (366 groups of a few
 values) are liberal for slowly varying series: prefer weeks or months.</p></li>
-<li><p><a class="reference internal" href="core.html#msnoise.core.tsa.pairwise" title="msnoise.core.tsa.pairwise"><code class="xref py py-func docutils literal notranslate"><span class="pre">pairwise()</span></code></a>: which groups differ, Mann–Whitney with
-the Holm correction <a class="footnote-reference brackets" href="#footcite-holm1979" id="id23" role="doc-noteref"><span class="fn-bracket">[</span>22<span class="fn-bracket">]</span></a> for multiple tests.</p></li>
+<li><p><a class="reference internal" href="core.html#msnoise.core.tsa.pairwise" title="msnoise.core.tsa.pairwise"><code class="xref py py-func docutils literal notranslate"><span class="pre">pairwise()</span></code></a>: which groups differ, Wilcoxon of the
+block-paired values (cycles) or Mann–Whitney (contiguous groups), with
+the Holm correction <a class="footnote-reference brackets" href="#footcite-holm1979" id="id23" role="doc-noteref"><span class="fn-bracket">[</span>22<span class="fn-bracket">]</span></a> for multiple tests (a warning
+when there are too few values per group to ever reach significance).</p></li>
 <li><p><a class="reference internal" href="core.html#msnoise.core.tsa.compare_periods" title="msnoise.core.tsa.compare_periods"><code class="xref py py-func docutils literal notranslate"><span class="pre">compare_periods()</span></code></a>: change of the median between two
 periods with a 95 % interval, the wider of a circular block bootstrap
 <a class="footnote-reference brackets" href="#footcite-kunsch1989" id="id24" role="doc-noteref"><span class="fn-bracket">[</span>23<span class="fn-bracket">]</span></a><a class="footnote-reference brackets" href="#footcite-politisromano1992" id="id25" role="doc-noteref"><span class="fn-bracket">[</span>24<span class="fn-bracket">]</span></a> (blocks of consecutive days keep
@@ -425,54 +434,51 @@ or the share of 95 % intervals containing the truth (nominal 95 %).</p>
 <td><p>false 1.4 / 1.6 / 3.0 %; 1.4 / 1.6 / 3.4 %; 1.6 / 5.4 / 14 %</p></td>
 <td><p>3 years daily, 500 runs</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">group_test</span></code> weekend, Kruskal–Wallis / Welch</p></td>
-<td><p>false 4.4 / 1.4 / 0 %; 4.0 / 0.8 / 0 %</p></td>
-<td><p>3 years daily, 500 runs</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">group_test</span></code> weekday (Friedman by week), φ = 0 / 0.9 / 0.99</p></td>
+<td><p>false 5 / 1 / 1 %; weekend −0.3 σ_innovation found 74 / 50 / 42 % (weekday), 96 / 55 / 41 % (weekend, Wilcoxon)</p></td>
+<td><p>2 years daily, 100 runs (Dec 2026; the former run-mean tests: 0 % power at φ ≥ 0.9)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">group_test</span></code> weekday, Kruskal–Wallis</p></td>
-<td><p>false 5.0 / 0.6 / 0 %</p></td>
-<td><p>3 years daily, 500 runs</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">group_test</span></code> daynight (Wilcoxon by day), φ = 0.98 hourly</p></td>
+<td><p>false 3 %</p></td>
+<td><p>60 days hourly, 100 runs (Dec 2026)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">group_test</span></code> daynight (φ = 0 / 0.5 / 0.9 hourly), KW / Welch</p></td>
-<td><p>false 5.8 / 4.0 / 0 %; 6.4 / 4.4 / 0 %</p></td>
-<td><p>120 days hourly, 500 runs</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compare_periods</span></code> interval / Mann–Whitney</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">compare_periods</span></code> interval / Mann–Whitney</p></td>
 <td><p>covers 99 / 99.5 / 97.5 %; false 1.0 / 1.5 / 2.5 %</p></td>
 <td><p>70 + 70 days, 200 runs</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">trend</span></code> (Theil–Sen, Mann–Kendall)</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">trend</span></code> (Theil–Sen, Mann–Kendall)</p></td>
 <td><p>covers 95 / 97 / 94.7 %; false 5.0 / 2.7 / 4.7 %</p></td>
 <td><p>200 days, 300 runs</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">robust_trend</span></code> (Huber, annual sinusoid and a step)</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">robust_trend</span></code> (Huber, annual sinusoid and a step)</p></td>
 <td><p>false 4.5 / 3.0 / 5.0 % (4.5 % at φ = 0.95; 1.5 / 1.0 % with 30 % gaps at φ = 0.5 / 0.8)</p></td>
 <td><p>2 years daily, 200 runs</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">robust_trend</span></code> with an exp recovery (τ = 150 d searched; step, slope)</p></td>
-<td><p>coverage of the 95 % intervals at φ = 0.5 / 0.8: τ 93 / 95 %; step and slope
-96 / 98 % with <code class="docutils literal notranslate"><span class="pre">ci_*_tau</span></code> (≈ 80 % with <code class="docutils literal notranslate"><span class="pre">ci_lo/ci_hi</span></code>, conditional on τ)</p></td>
-<td><p>5 years daily, 300 runs</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">robust_trend</span></code> with an exp recovery searched (3 years daily, step −0.3, φ 0.5)</p></td>
+<td><p>coverage of <code class="docutils literal notranslate"><span class="pre">ci_*_tau</span></code> (union over the τ set): step / drop / slope 98 / 100 / 97 %
+(true τ 600 d, not identified), 100 / 98 / 100 % (no recovery), 100 % (τ 100 d);
+<code class="docutils literal notranslate"><span class="pre">p_present</span></code> false 1 / 3 / 4 % (φ 0 / 0.5 / 0.8), power 99–100 % (τ 100–300 d)</p></td>
+<td><p>100 runs (Dec 2026)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">change_points</span></code> (≥ 1 false break)</p></td>
-<td><p>3.8 / 8.0 / 11.8 %</p></td>
-<td><p>1 year daily, 400 runs</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">change_points</span></code> (≥ 1 false break), φ = 0 / 0.9 / 0.95; 10- and 30-day moving stacks</p></td>
+<td><p>2 years: 0 / 3 / 6 %; 0 / 0 %. 1 year: 0 / 5 / 20 %; 0 / 19 %. A 3σ step found within ±30 d: 88–100 %</p></td>
+<td><p>daily, 100 runs (Dec 2026)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">circ_group_test</span></code> month / week / doy</p></td>
-<td><p>false 4.7 / 7.3 / 5.3 %; 4.7 / 6.7 / 6.0 %; 3.3 / 9.3 / 16.7 %</p></td>
-<td><p>3 years daily, spread 30°, 150 runs</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">circ_group_test</span></code> (block permutation) weekday / month, uniform directions</p></td>
+<td><p>false 5 / 2 %; power 96 % (weekend +30°, κ = 1)</p></td>
+<td><p>3 years daily, 100 runs (Dec 2026)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">circ_compare_periods</span></code> interval / p</p></td>
-<td><p>covers 99 / 98.5 / 94.5 %; false 1.0 / 1.5 / 3.5 %</p></td>
-<td><p>70 + 70 days, spread 30°, 200 runs</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">circ_compare_periods</span></code> p, uniform or dispersed (κ 0.7)</p></td>
+<td><p>false ≤ 10 % of 60 (NaN when a period has no direction)</p></td>
+<td><p>70 + 70 days (Dec 2026)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">circ_trend</span></code> interval</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">circ_trend</span></code> interval</p></td>
 <td><p>covers 100 / 97 / 96 %</p></td>
 <td><p>400 days, spread 30°, no rotation, 100 runs</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">circ_change_points</span></code> (≥ 1 false break)</p></td>
-<td><p>2.2 / 9.0 / 14.8 %</p></td>
-<td><p>1 year daily, spread 30°, 400 runs</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">circ_change_points</span></code> (≥ 1 false break), spread 30° φ 0.5 / 0.9, spread 90° φ 0.9</p></td>
+<td><p>1 / 2 / 0 %; a 30° step (φ 0.5) found within ±30 d: 96 % (φ 0.9: 17 %)</p></td>
+<td><p>2 years daily, 100 runs (Dec 2026)</p></td>
 </tr>
 </tbody>
 </table>
@@ -499,9 +505,12 @@ for shared cycles: two series with a daily cycle always correlate (remove
 the cycle first, see decomposition). Smooth series correlate by chance:
 check that the lag makes physical sense.</p></li>
 <li><p><a class="reference internal" href="core.html#msnoise.core.tsa.granger" title="msnoise.core.tsa.granger"><code class="xref py py-func docutils literal notranslate"><span class="pre">granger()</span></code></a>: does the past of <em>x</em> improve the
-prediction of <em>y</em> beyond its own past <a class="footnote-reference brackets" href="#footcite-granger1969" id="id29" role="doc-noteref"><span class="fn-bracket">[</span>28<span class="fn-bracket">]</span></a>? On
-differenced series (stationarity). Predictive, not physical causality: a
-shared season gives the same answer.</p></li>
+prediction of <em>y</em> beyond its own past <a class="footnote-reference brackets" href="#footcite-granger1969" id="id29" role="doc-noteref"><span class="fn-bracket">[</span>28<span class="fn-bracket">]</span></a>? On the
+levels, with one extra lag (Toda &amp; Yamamoto 1995: valid for stationary and
+integrated series), the lag order by BIC. Moving stacks are detected and
+only every stack-th value is tested (overlapping stacks made the test
+reject 10–18 % of independent pairs; now about 5 %). Predictive, not
+physical causality: a shared season gives the same answer.</p></li>
 <li><p><a class="reference internal" href="core.html#msnoise.plots.tsa.hysteresis" title="msnoise.plots.tsa.hysteresis"><code class="xref py py-func docutils literal notranslate"><span class="pre">hysteresis()</span></code></a>: <em>y</em> against <em>x</em>; a lag makes a loop.
 The mean annual (or daily) cycle is drawn with its area and lag.</p></li>
 </ul>
@@ -767,7 +776,7 @@ everything with everything. Remove the seasonal part first
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-15 07:29.
+      <span class="lastupdated">Last updated on 2026-12-15 07:45.
       </span></p>
   </div>
 

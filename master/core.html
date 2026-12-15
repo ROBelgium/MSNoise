@@ -3732,12 +3732,26 @@ first. <code class="docutils literal notranslate"><span class="pre">None</span><
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.hvsr.reject_transients">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.hvsr.</span></span><span class="sig-name descname"><span class="pre">reject_transients</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">zero_lags</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.hvsr.reject_transients" title="Link to this definition"></a></dt>
-<dd><p>Windows whose power is above <em>k</em> × its median, on any component.</p>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.hvsr.</span></span><span class="sig-name descname"><span class="pre">reject_transients</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">power</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">times</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'2h'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">floor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.hvsr.reject_transients" title="Link to this definition"></a></dt>
+<dd><p>Windows not hit by a transient, on any component.</p>
+<p>Robust score of each window against its neighbours, so that a daily
+cycle of the noise level is not mistaken for transients: r = log P −
+running median of log P over ±*window* (centred; the day’s median when
+fewer than 5 windows), and a window is rejected when r &gt; <em>k</em> × 1.4826 ×
+MAD(r) <strong>and</strong> P &gt; <em>floor</em> × its running median, on any component.</p>
+<p>A threshold on P / (day median) instead (former rule) rejected whole
+daytime hours on stations with a day/night cycle (34 % of the daytime
+windows at a 10× cycle, none at night), quietly turning H/V into a
+night-time H/V. This rule keeps 2–4 % of rejections by day and by night
+and catches ≥ 90 % of single ×10 transients (synthetics).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>zero_lags</strong> – <code class="docutils literal notranslate"><span class="pre">(windows,</span> <span class="pre">components)</span></code> window powers (AC zero lag,
-or the mean PSD power); NaN counts as rejected.</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>power</strong> – <code class="docutils literal notranslate"><span class="pre">(windows,</span> <span class="pre">components)</span></code> window powers (AC zero lag, i.e.
+the power of the whole band, or the mean PSD power); NaN counts as
+rejected.</p></li>
+<li><p><strong>times</strong> – window times (sorted); default: evenly spaced, 30 min.</p></li>
+</ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>boolean array, True = kept.</p>
@@ -3853,14 +3867,17 @@ Times without a maximum in band: NaN.</p>
 autocorrelation, or the mean PSD power in a band), compared with two
 references:</p>
 <ul class="simple">
-<li><p>the median of the same component <strong>that day</strong>: transients (earthquakes,
-spikes, a passing truck), <code class="docutils literal notranslate"><span class="pre">ratio_day</span></code>;</p></li>
+<li><p>its neighbours of the same component <strong>that day</strong> (running median over
+±2 h): transients (earthquakes, spikes, a passing truck), flagged by the
+robust rule of <a class="reference internal" href="#msnoise.core.hvsr.reject_transients" title="msnoise.core.hvsr.reject_transients"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.hvsr.reject_transients()</span></code></a> (a daily
+cycle of the noise level is not a transient); <code class="docutils literal notranslate"><span class="pre">ratio_day</span></code> is the power
+over the day’s median, for reading;</p></li>
 <li><p>the median of the same component <strong>over the whole period</strong>: days or weeks
 that are wrong as a whole (gain change, clipping, a channel swap, a dead
 channel), which a daily median does not see, <code class="docutils literal notranslate"><span class="pre">ratio_all</span></code>.</p></li>
 </ul>
-<p>A window is flagged when <code class="docutils literal notranslate"><span class="pre">ratio_day</span> <span class="pre">&gt;</span> <span class="pre">k_day</span></code> or <code class="docutils literal notranslate"><span class="pre">ratio_all</span> <span class="pre">&gt;</span> <span class="pre">k_all</span></code> or
-<code class="docutils literal notranslate"><span class="pre">ratio_all</span> <span class="pre">&lt;</span> <span class="pre">1</span> <span class="pre">/</span> <span class="pre">k_all</span></code> (on any component). Use the list to look at the raw
+<p>A window is flagged as a transient (score above <em>k_day</em>, see above) or when
+<code class="docutils literal notranslate"><span class="pre">ratio_all</span> <span class="pre">&gt;</span> <span class="pre">k_all</span></code> or <code class="docutils literal notranslate"><span class="pre">ratio_all</span> <span class="pre">&lt;</span> <span class="pre">1</span> <span class="pre">/</span> <span class="pre">k_all</span></code> (on any component). Use the list to look at the raw
 data before excluding anything: <a class="reference internal" href="#msnoise.core.qc.daily_summary" title="msnoise.core.qc.daily_summary"><code class="xref py py-func docutils literal notranslate"><span class="pre">daily_summary()</span></code></a> gives the days to check.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.qc.ac_power_day">
@@ -3894,7 +3911,9 @@ data before excluding anything: <a class="reference internal" href="#msnoise.cor
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>power</strong> – DataFrame (window times × components) of window powers.</p></li>
-<li><p><strong>k_day</strong> – flag above <em>k_day</em> × the component’s median of that day.</p></li>
+<li><p><strong>k_day</strong> – transient threshold, in robust standard deviations of
+log power above the running median of the neighbours (±2 h), with
+the power also &gt; 2 × that median.</p></li>
 <li><p><strong>k_all</strong> – flag above <em>k_all</em> × or below 1 / <em>k_all</em> × the component’s
 median over the whole period.</p></li>
 </ul>
@@ -4295,7 +4314,25 @@ installed (no gaps: they are interpolated). <em>log</em>: decompose log10(<em>s<
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa.group_test">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa.</span></span><span class="sig-name descname"><span class="pre">group_test</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">by</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'weekday'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">agg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'median'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.tsa.group_test" title="Link to this definition"></a></dt>
-<dd><p>Are the groups different? One-way ANOVA and Kruskal–Wallis, with effect sizes.</p>
+<dd><p>Are the groups different?</p>
+<p><strong>Cyclic groupings</strong> (<code class="docutils literal notranslate"><span class="pre">weekday</span></code>, <code class="docutils literal notranslate"><span class="pre">hour</span></code>, <code class="docutils literal notranslate"><span class="pre">halfhour</span></code>,
+<code class="docutils literal notranslate"><span class="pre">hour_of_week</span></code>; and the two-group <code class="docutils literal notranslate"><span class="pre">weekend</span></code>, <code class="docutils literal notranslate"><span class="pre">daynight</span></code>): tests
+blocked by the cycle (the ISO week for weekday, weekend, hour_of_week;
+the calendar day of the index for hour, halfhour, daynight): blocks ×
+groups of the aggregated values, complete blocks only. Three or more
+groups: Friedman’s test (Friedman 1937) with Kendall’s W; two groups:
+Wilcoxon signed-rank of the per-block difference (A − B) with its
+Hodges–Lehmann estimate. Blocking removes the slow evolution shared by a
+week or a day, so persistent series keep their power (the run-mean
+tests below had none at φ ≥ 0.9: a weekend effect found 0 % of the
+time, against 40–47 % blocked). Size ≤ 8 % in simulations up to
+φ = 0.99 and for moving stacks (mildly liberal when the smoothing is not
+a multiple of the block). Returns <code class="docutils literal notranslate"><span class="pre">test</span></code>, <code class="docutils literal notranslate"><span class="pre">n_blocks</span></code>, <code class="docutils literal notranslate"><span class="pre">n_groups</span></code>,
+<code class="docutils literal notranslate"><span class="pre">p</span></code>, and <code class="docutils literal notranslate"><span class="pre">chi2</span></code>, <code class="docutils literal notranslate"><span class="pre">kendall_w</span></code>, <code class="docutils literal notranslate"><span class="pre">medians</span></code> (of the block-centred
+values), <code class="docutils literal notranslate"><span class="pre">levels</span></code> (raw medians) for Friedman; <code class="docutils literal notranslate"><span class="pre">statistic</span></code>,
+<code class="docutils literal notranslate"><span class="pre">median_diff</span></code>, <code class="docutils literal notranslate"><span class="pre">hodges_lehmann</span></code> for Wilcoxon.</p>
+<p><strong>Contiguous groupings</strong> (month, week, doy): one-way ANOVA and
+Kruskal–Wallis, with effect sizes, on run means:</p>
 <p><em>freq</em>: aggregate first; <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code>: daily values for day-level groups
 (weekday, weekend, month, week, doy), hourly for hour-level groups;
 <code class="docutils literal notranslate"><span class="pre">None</span></code>: the raw values. Then each run of consecutive values in the same
@@ -4318,8 +4355,11 @@ means, <code class="docutils literal notranslate"><span class="pre">medians</spa
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa.pairwise">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa.</span></span><span class="sig-name descname"><span class="pre">pairwise</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">by</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'weekday'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">agg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'median'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><span class="pre">DataFrame</span></a></span></span><a class="headerlink" href="#msnoise.core.tsa.pairwise" title="Link to this definition"></a></dt>
-<dd><p>Mann–Whitney U of every pair of groups, Holm-corrected (Holm 1979), on
-the run means as <a class="reference internal" href="#msnoise.core.tsa.group_test" title="msnoise.core.tsa.group_test"><code class="xref py py-func docutils literal notranslate"><span class="pre">group_test()</span></code></a>.</p>
+<dd><p>Every pair of groups, Holm-corrected (Holm 1979): Wilcoxon signed-rank
+of the block-paired values for cyclic groupings (blocks as in
+<a class="reference internal" href="#msnoise.core.tsa.group_test" title="msnoise.core.tsa.group_test"><code class="xref py py-func docutils literal notranslate"><span class="pre">group_test()</span></code></a>; <code class="docutils literal notranslate"><span class="pre">U</span></code> holds the signed-rank statistic), Mann–Whitney U
+on the run means for contiguous ones. With few run means per group
+(months of a few years) Holm cannot reach significance: warning.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -4364,6 +4404,14 @@ dict (<code class="docutils literal notranslate"><span class="pre">slope_per_day
 <code class="docutils literal notranslate"><span class="pre">p</span></code>, <code class="docutils literal notranslate"><span class="pre">r1</span></code>, <code class="docutils literal notranslate"><span class="pre">n</span></code>).</p>
 </dd></dl>
 
+<dl class="py data">
+<dt class="sig sig-object py" id="msnoise.core.tsa.TAU_MIN_STEPS">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa.</span></span><span class="sig-name descname"><span class="pre">TAU_MIN_STEPS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">30</span></span><a class="headerlink" href="#msnoise.core.tsa.TAU_MIN_STEPS" title="Link to this definition"></a></dt>
+<dd><p>shortest default τ, in <em>freq</em> steps: below, the recovery term rests on a
+few samples, the sandwich standard error collapses (leverage) and its
+amplitude test rejects 21 % (τ = 3 steps) to 46 % (1 step) of the time</p>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa.robust_trend">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa.</span></span><span class="sig-name descname"><span class="pre">robust_trend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'1D'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">harmonics</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('365.25D',)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">steps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.345</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prewhiten</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">agg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'median'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">slope_changes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">recoveries</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tau_bounds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.tsa.robust_trend" title="Link to this definition"></a></dt>
@@ -4386,19 +4434,24 @@ ln(τmax/τmin) (Snieder et al. 2017), <em>tau</em> = (τmin, τmax). A recovery
 is the transient part of a drop: add the date to <em>steps</em> for a permanent
 part (drop = step + recovery amplitude). τ (days) fixed, or searched
 (None; log: (τmin, None), τmin default one <em>freq</em> step) on a log grid
-within <em>tau_bounds</em> = <code class="docutils literal notranslate"><span class="pre">(lo,</span> <span class="pre">hi)</span></code> (days or offsets; default one <em>freq</em>
-step to the record length; give the moving-stack length as <em>lo</em>: shorter
-τ are not resolved), by coordinate descent on the Huber loss.
+within <em>tau_bounds</em> = <code class="docutils literal notranslate"><span class="pre">(lo,</span> <span class="pre">hi)</span></code> (days or offsets; default 30 <em>freq</em>
+steps to the record length; give the moving-stack length as <em>lo</em> when
+longer: shorter τ are not resolved; below 30 samples the recovery rests
+on a few values and its intervals are too narrow: warning), by
+coordinate descent on the Huber loss.
 Interval of a searched τ: robust likelihood ratio 2 ΔL · mean ψ′ / mean ψ²
 (Schrader &amp; Hettmansperger 1980), divided by the HAC/iid variance ratio
 of the recovery amplitude (autocorrelation), below χ²₁(95 %) = 3.84; NaN
-bound: open at the grid end. <code class="docutils literal notranslate"><span class="pre">ci_lo</span></code>/<code class="docutils literal notranslate"><span class="pre">ci_hi</span></code> of the other terms are
-conditional on τ (coverage ≈ 80 % for the step and slope in simulations);
-<code class="docutils literal notranslate"><span class="pre">ci_lo_tau</span></code>/<code class="docutils literal notranslate"><span class="pre">ci_hi_tau</span></code>: their union over the τ interval (use these);
-when the τ interval is open (τ not identified within <em>tau_bounds</em>: warning,
-<code class="docutils literal notranslate"><span class="pre">identified</span></code> False), they stay conditional on the best τ and
+bound: open at the grid end. <code class="docutils literal notranslate"><span class="pre">ci_lo</span></code>/<code class="docutils literal notranslate"><span class="pre">ci_hi</span></code>/<code class="docutils literal notranslate"><span class="pre">p</span></code> of the other terms
+are conditional on τ (coverage 63–86 % for the step and slope in
+simulations); <code class="docutils literal notranslate"><span class="pre">ci_lo_tau</span></code>/<code class="docutils literal notranslate"><span class="pre">ci_hi_tau</span></code>/<code class="docutils literal notranslate"><span class="pre">p_tau</span></code>: their union (largest
+p) over the τ interval, an open end extended to <em>tau_bounds</em> (τ not
+identified: warning, <code class="docutils literal notranslate"><span class="pre">identified</span></code> False); coverage 0.97–0.99 (Berger &amp;
+Boos 1994). When a τ is searched the top-level <code class="docutils literal notranslate"><span class="pre">ci95</span></code> and <code class="docutils literal notranslate"><span class="pre">p</span></code> are
+these, and <code class="docutils literal notranslate"><span class="pre">se</span></code> is NaN (<code class="docutils literal notranslate"><span class="pre">se_cond</span></code>: conditional on τ).
 <code class="docutils literal notranslate"><span class="pre">tau_sensitivity</span></code> gives step, amplitude and drop for 5 τ across the
-bounds.
+bounds. The <code class="docutils literal notranslate"><span class="pre">p</span></code> of a recovery amplitude with τ searched is not a test
+of whether a recovery exists (τ is chosen from the data).
 When τ is long or not identified, the step and the recovery amplitude
 trade off (both intervals wide) but their sum, the drop at the event, does
 not: <code class="docutils literal notranslate"><span class="pre">drop</span></code> (needs the date in <em>steps</em>), with its interval over τ.</p>
@@ -4415,14 +4468,17 @@ A harmonic needs a record longer than its period (error otherwise).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>dict <code class="docutils literal notranslate"><span class="pre">slope_per_day</span></code> (per year: <code class="docutils literal notranslate"><span class="pre">×</span> <span class="pre">365.25</span></code>; before any slope
-change), <code class="docutils literal notranslate"><span class="pre">ci95</span></code>, <code class="docutils literal notranslate"><span class="pre">se</span></code>, <code class="docutils literal notranslate"><span class="pre">p</span></code> (slope = 0), <code class="docutils literal notranslate"><span class="pre">n</span></code>, <code class="docutils literal notranslate"><span class="pre">lags</span></code>, <code class="docutils literal notranslate"><span class="pre">rho</span></code>
+change), <code class="docutils literal notranslate"><span class="pre">ci95</span></code>, <code class="docutils literal notranslate"><span class="pre">se</span></code>, <code class="docutils literal notranslate"><span class="pre">se_cond</span></code>, <code class="docutils literal notranslate"><span class="pre">p</span></code> (slope = 0), <code class="docutils literal notranslate"><span class="pre">n</span></code>, <code class="docutils literal notranslate"><span class="pre">lags</span></code>, <code class="docutils literal notranslate"><span class="pre">rho</span></code>
 (prewhitening coefficient), <code class="docutils literal notranslate"><span class="pre">scale</span></code>, <code class="docutils literal notranslate"><span class="pre">coef</span></code>
 (DataFrame: <code class="docutils literal notranslate"><span class="pre">estimate</span></code>, <code class="docutils literal notranslate"><span class="pre">se</span></code>, <code class="docutils literal notranslate"><span class="pre">ci_lo</span></code>, <code class="docutils literal notranslate"><span class="pre">ci_hi</span></code>, <code class="docutils literal notranslate"><span class="pre">p</span></code>,
-<code class="docutils literal notranslate"><span class="pre">ci_lo_tau</span></code>, <code class="docutils literal notranslate"><span class="pre">ci_hi_tau</span></code> per term), <code class="docutils literal notranslate"><span class="pre">recoveries</span></code> (DataFrame per recovery: <code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">kind</span></code>, <code class="docutils literal notranslate"><span class="pre">tau</span></code>
+<code class="docutils literal notranslate"><span class="pre">ci_lo_tau</span></code>, <code class="docutils literal notranslate"><span class="pre">ci_hi_tau</span></code>, <code class="docutils literal notranslate"><span class="pre">p_tau</span></code> per term), <code class="docutils literal notranslate"><span class="pre">recoveries</span></code> (DataFrame per recovery: <code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">kind</span></code>, <code class="docutils literal notranslate"><span class="pre">tau</span></code>
 (exp τ, log τmax), <code class="docutils literal notranslate"><span class="pre">tau_min</span></code>, <code class="docutils literal notranslate"><span class="pre">tau_lo</span></code>, <code class="docutils literal notranslate"><span class="pre">tau_hi</span></code>, <code class="docutils literal notranslate"><span class="pre">at_edge</span></code>,
 <code class="docutils literal notranslate"><span class="pre">corr_slope</span></code>: correlation of the amplitude and slope estimates;
 <code class="docutils literal notranslate"><span class="pre">drop</span></code>, <code class="docutils literal notranslate"><span class="pre">drop_lo</span></code>, <code class="docutils literal notranslate"><span class="pre">drop_hi</span></code>: step + amplitude, when the
-date is also a step; <code class="docutils literal notranslate"><span class="pre">identified</span></code>: τ interval closed; warnings at
+date is also a step; <code class="docutils literal notranslate"><span class="pre">identified</span></code>: τ interval closed;
+<code class="docutils literal notranslate"><span class="pre">p_present</span></code>, <code class="docutils literal notranslate"><span class="pre">sup_score</span></code>: test of a recovery at all (sup-score
+over the τ grid, Davies 1987 bound; use this, not the amplitude p,
+to decide whether there is a recovery); warnings at
 the grid edge, <code class="docutils literal notranslate"><span class="pre">|corr|</span> <span class="pre">&gt;</span> <span class="pre">0.9</span></code>, log τmax ≥ record),
 <code class="docutils literal notranslate"><span class="pre">tau_sensitivity</span></code> (DataFrame indexed by recovery and τ: <code class="docutils literal notranslate"><span class="pre">step</span></code>,
 <code class="docutils literal notranslate"><span class="pre">amplitude</span></code>, <code class="docutils literal notranslate"><span class="pre">drop</span></code>), <code class="docutils literal notranslate"><span class="pre">harmonics</span></code> (DataFrame per period:
@@ -4445,13 +4501,22 @@ close to its standard error),
 <p><code class="docutils literal notranslate"><span class="pre">method=&quot;pelt&quot;</span></code>: the optimal partition with an L2 cost and a penalty per
 break (the PELT objective, Killick et al. 2012; solved exactly, NumPy only);
 <code class="docutils literal notranslate"><span class="pre">method=&quot;ruptures&quot;</span></code>: <code class="xref py py-class docutils literal notranslate"><span class="pre">ruptures.Pelt</span></code> (Truong et al. 2020) if
-installed. <em>penalty</em>: <code class="docutils literal notranslate"><span class="pre">&quot;bic&quot;</span></code> = 2 σ² f ln n, with σ² and the lag-1
-autocorrelation φ of an AR(1) noise estimated robustly from the first
-differences (a step moves only one of them) and f = (1 + φ)/(1 − φ)
-(correlated days otherwise make spurious breaks; φ capped at 0.8, as a decay
-after an event also looks persistent); or a number. Series more persistent
-than φ = 0.8 still give spurious breaks. Breaks remain candidates: check
-them.
+installed. <em>penalty</em>: <code class="docutils literal notranslate"><span class="pre">&quot;bic&quot;</span></code>, or a number. <code class="docutils literal notranslate"><span class="pre">&quot;bic&quot;</span></code> scales the
+penalty by the long-run variance of the noise, so that persistent series
+and moving stacks (MSNoise dv/v) do not make spurious breaks: a first,
+deliberately liberal segmentation (AR(1) from the first differences, φ ≤
+0.8: penalty 2 σ² (1 + φ)/(1 − φ) ln n), then up to five passes with
+penalty 2.5 L ln n, L the long-run variance of the residuals about the
+segment means (Bartlett kernel after AR(1) prewhitening, as in
+<a class="reference internal" href="#msnoise.core.tsa.robust_trend" title="msnoise.core.tsa.robust_trend"><code class="xref py py-func docutils literal notranslate"><span class="pre">robust_trend()</span></code></a>), until the breaks no longer change.</p>
+<p>Measured on two-year daily noise-only series (300 runs): a false break in
+0.3 % (white), 1 % (AR(1) φ 0.9), 7 % (φ 0.95), 1.3 % (30-day moving
+stack) of the series; a 3σ step is found within ±30 days in 93–100 %.
+Limits: one year of φ ≥ 0.95 or of a 30-day moving stack gives 14–20 %
+false-break series (warning when fewer than 15 independent values);
+near a random walk (φ ≥ 0.97) breaks are unreliable (warning). A moving
+stack is detected and reported (break dates uncertain by its length).
+Breaks remain candidates: check them.
 <em>min_size</em>: shortest segment (in <em>freq</em> steps). <em>deseason</em>: remove the
 median profile of that group first (<code class="docutils literal notranslate"><span class="pre">&quot;weekday&quot;</span></code>: the weekly cycle of
 daily values, which would otherwise make weekends look like breaks;
@@ -4459,7 +4524,9 @@ daily values, which would otherwise make weekends look like breaks;
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>DataFrame of segments (<code class="docutils literal notranslate"><span class="pre">start</span></code>, <code class="docutils literal notranslate"><span class="pre">end</span></code>, <code class="docutils literal notranslate"><span class="pre">level</span></code>, <code class="docutils literal notranslate"><span class="pre">n</span></code>);
-the breaks are the <code class="docutils literal notranslate"><span class="pre">start</span></code> of every segment but the first.</p>
+the breaks are the <code class="docutils literal notranslate"><span class="pre">start</span></code> of every segment but the first.
+<code class="docutils literal notranslate"><span class="pre">attrs</span></code>: <code class="docutils literal notranslate"><span class="pre">penalty</span></code>, <code class="docutils literal notranslate"><span class="pre">lrv</span></code>, <code class="docutils literal notranslate"><span class="pre">rho</span></code>, <code class="docutils literal notranslate"><span class="pre">n_eff0</span></code> (independent
+values without breaks), <code class="docutils literal notranslate"><span class="pre">iterations</span></code>, <code class="docutils literal notranslate"><span class="pre">ma_length</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -4512,14 +4579,31 @@ check that the lag makes physical sense.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa.granger">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa.</span></span><span class="sig-name descname"><span class="pre">granger</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_lag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'1D'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">diff</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><span class="pre">DataFrame</span></a></span></span><a class="headerlink" href="#msnoise.core.tsa.granger" title="Link to this definition"></a></dt>
-<dd><p>Does <em>x</em> help predict <em>y</em>? Granger (1969) F-test for lags 1…<em>max_lag</em>.</p>
-<p>Compares an autoregression of <em>y</em> on its own <em>p</em> lags with one that adds <em>p</em>
-lags of <em>x</em> (ordinary least squares). The series should be stationary:
-<em>diff</em> tests the first differences (default). A small p is predictive
-information, not proof of physical causation (a common driver, e.g. a
-season, gives the same result). <code class="docutils literal notranslate"><span class="pre">freq=None</span></code>: the rows as they are (lags
-are rows, not time: use only on regular series without gaps).</p>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa.</span></span><span class="sig-name descname"><span class="pre">granger</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'1D'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_lag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'bic'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/2.7/library/stdtypes.html#dict" title="(in Python v2.7)"><span class="pre">dict</span></a></span></span><a class="headerlink" href="#msnoise.core.tsa.granger" title="Link to this definition"></a></dt>
+<dd><p>Does <em>x</em> help predict <em>y</em>? Granger (1969) test, Toda–Yamamoto form.</p>
+<p><em>y</em> is regressed (OLS, levels) on a constant and p + 1 lags of itself
+and of <em>x</em>; the F (Wald) test of the first p lags of <em>x</em> is valid for
+stationary and for integrated series alike (Toda &amp; Yamamoto 1995: one
+extra lag, d_max = 1), so the series are not differenced. <em>lags</em>:
+<code class="docutils literal notranslate"><span class="pre">&quot;bic&quot;</span></code> (p minimising n ln(RSS/n) + k ln n, p ≤ min(<em>max_lag</em>,
+n/10)) or a number.</p>
+<p>Moving stacks (MSNoise dv/v, smoothed series) overlap: consecutive
+values share data and the test rejects too often (10–18 % at 5 % for
+independent 30-day stacks; also with BIC lags or HAC). <em>step</em>:
+<code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> detects a moving average (k samples, from the differences)
+and tests every k-th sample (warning); a number: test every <em>step</em>-th
+sample (give the stack length in <em>freq</em> steps); 1: all. Lags shorter
+than the stack cannot be tested. Ljung–Box p of the residuals
+(<code class="docutils literal notranslate"><span class="pre">lb_p</span></code>): below 0.01 (warning) the p is unreliable.</p>
+<p>A small p is predictive information, not proof of physical causation
+(a common driver, e.g. a season, gives the same result). <code class="docutils literal notranslate"><span class="pre">freq=None</span></code>:
+the rows as they are (lags are rows: regular series without gaps).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict <code class="docutils literal notranslate"><span class="pre">lag</span></code> (p), <code class="docutils literal notranslate"><span class="pre">F</span></code>, <code class="docutils literal notranslate"><span class="pre">p</span></code>, <code class="docutils literal notranslate"><span class="pre">n</span></code>, <code class="docutils literal notranslate"><span class="pre">step</span></code>, <code class="docutils literal notranslate"><span class="pre">lb_p</span></code>,
+<code class="docutils literal notranslate"><span class="pre">df</span></code> (numerator, denominator).</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -4749,10 +4833,10 @@ the lag-1 autocorrelation of the residual directions.</p>
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa_circular.</span></span><span class="sig-name descname"><span class="pre">circ_change_points</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">360.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'1D'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">7</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">penalty</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'bic'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.tsa_circular.circ_change_points" title="Link to this definition"></a></dt>
 <dd><p>Changes of the mean direction: changes of the mean of the unit vectors
 (cos kθ, sin kθ) of the <em>freq</em> phasor means, exact optimal partitioning
-(as <a class="reference internal" href="#msnoise.core.tsa.change_points" title="msnoise.core.tsa.change_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.tsa.change_points()</span></code></a>; penalty summed over the two
-components, each with its AR(1) noise from the first differences). Series
-more persistent than φ ≈ 0.8 still give spurious breaks; seasonal swings
-of the direction are approximated by steps: breaks remain candidates.</p>
+(as <a class="reference internal" href="#msnoise.core.tsa.change_points" title="msnoise.core.tsa.change_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.tsa.change_points()</span></code></a>: a liberal first pass, then a
+penalty from the long-run variance of the residuals of the two
+components, summed). Seasonal swings of the direction are approximated by
+steps: breaks remain candidates.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>DataFrame of segments (<code class="docutils literal notranslate"><span class="pre">start</span></code>, <code class="docutils literal notranslate"><span class="pre">end</span></code>, <code class="docutils literal notranslate"><span class="pre">mean</span></code>, <code class="docutils literal notranslate"><span class="pre">R</span></code>, <code class="docutils literal notranslate"><span class="pre">n</span></code>).</p>
@@ -5807,7 +5891,7 @@ first of several arguments (<code class="docutils literal notranslate"><span cla
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-15 07:29.
+      <span class="lastupdated">Last updated on 2026-12-15 07:45.
       </span></p>
   </div>
 
