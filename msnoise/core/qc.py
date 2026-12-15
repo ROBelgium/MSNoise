@@ -4,14 +4,17 @@ One power per window and component (the zero lag of a windowed
 autocorrelation, or the mean PSD power in a band), compared with two
 references:
 
-- the median of the same component **that day**: transients (earthquakes,
-  spikes, a passing truck), ``ratio_day``;
+- its neighbours of the same component **that day** (running median over
+  ±2 h): transients (earthquakes, spikes, a passing truck), flagged by the
+  robust rule of :func:`msnoise.core.hvsr.reject_transients` (a daily
+  cycle of the noise level is not a transient); ``ratio_day`` is the power
+  over the day's median, for reading;
 - the median of the same component **over the whole period**: days or weeks
   that are wrong as a whole (gain change, clipping, a channel swap, a dead
   channel), which a daily median does not see, ``ratio_all``.
 
-A window is flagged when ``ratio_day > k_day`` or ``ratio_all > k_all`` or
-``ratio_all < 1 / k_all`` (on any component). Use the list to look at the raw
+A window is flagged as a transient (score above *k_day*, see above) or when
+``ratio_all > k_all`` or ``ratio_all < 1 / k_all`` (on any component). Use the list to look at the raw
 data before excluding anything: :func:`daily_summary` gives the days to check.
 """
 from __future__ import annotations
@@ -70,7 +73,9 @@ def flag_windows(power, k_day=3.0, k_all=100.0):
     """Windows whose power is far from the usual level.
 
     :param power: DataFrame (window times × components) of window powers.
-    :param k_day: flag above *k_day* × the component's median of that day.
+    :param k_day: transient threshold, in robust standard deviations of
+        log power above the running median of the neighbours (±2 h), with
+        the power also > 2 × that median.
     :param k_all: flag above *k_all* × or below 1 / *k_all* × the component's
         median over the whole period.
     :returns: DataFrame, one row per flagged window and component:
@@ -82,8 +87,17 @@ def flag_windows(power, k_day=3.0, k_all=100.0):
     ratio_day = p / day_median
     ratio_all = p / p.median()
     rows = []
+    from .hvsr import reject_transients
+    transient = pd.DataFrame(False, index=p.index, columns=p.columns)
+    for _day, sub in p.groupby(p.index.floor("1D")):
+        for comp in p.columns:
+            v = sub[comp].values
+            ok = np.isfinite(v) & (v > 0)
+            if ok.sum() >= 3:
+                kept = reject_transients(v[ok], k_day, times=sub.index[ok])
+                transient.loc[sub.index[ok][~kept], comp] = True
     for comp in p.columns:
-        checks = (("transient", ratio_day[comp] > k_day),
+        checks = (("transient", transient[comp]),
                   ("loud period", ratio_all[comp] > k_all),
                   ("quiet period", ratio_all[comp] < 1.0 / k_all))
         for reason, mask in checks:

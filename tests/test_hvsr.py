@@ -73,6 +73,30 @@ def test_reject_transients_any_component():
     assert list(np.flatnonzero(~keep)) == [2, 5, 7]
 
 
+@pytest.mark.parametrize("ratio", [1.0, 10.0, 30.0])
+def test_reject_transients_daily_cycle(ratio):
+    """A day/night power cycle is not a transient: the former k × day-median
+    rule dropped 34 % of daytime windows at a ×10 cycle and none at night."""
+    rng = np.random.default_rng(int(ratio))
+    h = (np.arange(48) + 0.5) / 2
+    day = (h >= 8) & (h < 20)
+    times = pd.date_range("2016-01-04", periods=48, freq="30min")
+    cov = np.full((3, 3), 0.8) + 0.2 * np.eye(3)
+    dd, dn, hit = [], [], 0
+    for _ in range(200):
+        g = (np.log(ratio) / 2 * np.cos(2 * np.pi * (h - 14) / 24)[:, None]
+             + 0.3 * rng.multivariate_normal(np.zeros(3), cov, 48))
+        k = H.reject_transients(np.exp(g), 3.0, times=times)
+        dd.append(1 - k[day].mean())
+        dn.append(1 - k[~day].mean())
+        i = rng.integers(48)
+        g[i] += np.log(10)
+        hit += not H.reject_transients(np.exp(g), 3.0, times=times)[i]
+    assert np.mean(dd) <= 0.05 and np.mean(dn) <= 0.05
+    assert abs(np.mean(dd) - np.mean(dn)) <= 0.03
+    assert hit / 200 >= 0.9
+
+
 # --- MSNoiseResult.get_hvsr on fake outputs --------------------------------
 
 STA = "XX.AAA.--"
