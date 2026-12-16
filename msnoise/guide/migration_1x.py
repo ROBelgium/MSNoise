@@ -14,7 +14,9 @@ stretching, dv/v) but organises a project differently. This page maps the
    A 1.x database cannot be upgraded in place: ``msnoise db upgrade`` only
    upgrades 2.x projects. Create a new project in a new folder
    (:doc:`getting_started`), set the same parameters with
-   ``msnoise config set`` (table below) and import the stations again. Keep
+   ``msnoise config set`` (the 1.x names that changed are in the command
+   map and in "What computes differently" below) and import the stations
+   again. Keep
    the 1.x folder to compare results.
 
    :doc:`comparison` shows what to expect: the same long-term dv/v, NaN

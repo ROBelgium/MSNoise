@@ -195,7 +195,8 @@ Less database traffic with the ``hpc`` parameter
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The workers read their parameters once, not at each call. This lets MSNoise
-run on an HPC cluster with one remote MySQL database.
+run on an HPC cluster with one remote database server (PostgreSQL, e.g. through
+MSNoiseDB, or MySQL).
 
 The parameter ``global.hpc`` tells MSNoise that it runs on such a cluster.
 With ``hpc = Y``, the jobs of a step are marked Done when finished, but the
@@ -215,8 +216,9 @@ Commands and actions with ``hpc`` = N :
 
 .. tip::
 
-    With ``hpc = N``, :ref:`run_workflow` runs all the steps in order:
-    ``msnoise utils run-workflow -t 16``.
+    :ref:`run_workflow` runs all the steps in order in either case
+    (``msnoise utils run-workflow -t 16``): it always works as with
+    ``hpc = Y`` and runs ``msnoise new-jobs --after <step>`` between steps.
 
 Commands and actions with ``hpc`` = Y :
 
@@ -237,20 +239,24 @@ Set up the HPC
 ~~~~~~~~~~~~~~
 
 MSNoise does not use MPI or other parallel computing tools: it runs many
-independent workers. You need a MySQL server that accepts hundreds or
-thousands of connections. In our setup, the MySQL server runs on a computing
-blade, and its ``my.cnf`` allows 1000 users or connections and listens on all
-its IP addresses.
+independent workers. You need a database server that accepts hundreds or
+thousands of connections, reachable from the compute nodes: PostgreSQL
+(MSNoiseDB, see :doc:`installation`, sets one up in a folder you own) or
+MySQL. Run it on a node that stays up for the whole processing (a login or
+service node, or a computing blade), allow about 1000 connections
+(``max_connections``) and let it listen on the cluster network.
 
 A simple setup (check with your system administrator) is to:
 
 * install miniconda on your home directory and make miniconda's python
   executable your default python (I add the paths to .profile).
 * Then install the requirements and finally MSNoise.
-* As usual, create a project folder and ``msnoise db init`` there, choose MySQL
-  and provide the hostname of the machine running the MySQL server.
+* As usual, create a project folder and ``msnoise db init`` there, choose
+  PostgreSQL (or MySQL) and give the hostname of the machine running the
+  database server.
 
-The project is then ready. Run ``msnoise populate`` and
+The project is then ready. Import the stations
+(``msnoise utils import-stationxml``, see :doc:`getting_started`) and run
 ``msnoise scan-archive`` on an interactive node of the cluster. With the PBS
 scheduler, this command
 
