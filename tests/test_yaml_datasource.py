@@ -39,7 +39,7 @@ def test_roundtrip(tmp_path):
     assert _ds_of(db2) == {"A": "local", "B": "remote"}
 
 
-def test_station_file_next_to_the_project_file(tmp_path):
+def test_station_file_next_to_the_project_file(tmp_path, monkeypatch):
     # station_endpoint: a relative StationXML path is read next to the YAML,
     # not in the project folder (MRP entries ship corrected metadata)
     from obspy import UTCDateTime
@@ -58,5 +58,6 @@ def test_station_file_next_to_the_project_file(tmp_path):
                                   '  startdate: "2020-01-01"\n  enddate: "2020-01-10"\n'
                                   'stations:\n  station_endpoint: wiz.xml\n')
     db, _ = _make_project_db(tmp_path / "proj")
+    monkeypatch.chdir(tmp_path / "proj")    # the responses are saved here
     create_project_from_yaml(db, str(paper / "p.yaml"))
     assert [(s.net, s.sta) for s in db.query(DbStation)] == [("NZ", "WIZ")]
