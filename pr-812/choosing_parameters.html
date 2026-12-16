@@ -317,7 +317,14 @@ radial / transverse (<a class="reference internal" href="workflow_ccf/006d_rotat
 (<a class="reference internal" href="config_reference.html#confval-cc.cc_type_single_station_AC"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.cc_type_single_station_AC</span></code></a>); check their spectra first
 (<a class="reference internal" href="workflow_ccf/005_compute_cc.html#step-cc"><span class="std std-ref">Cross-correlation: daily CCFs</span></a>).</p></td>
 </tr>
-<tr class="row-even"><td><p>Very large arrays</p></td>
+<tr class="row-even"><td><p>Volcano, few stations close together</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CC</span></code> between all stations, plus <code class="docutils literal notranslate"><span class="pre">AC</span></code> / <code class="docutils literal notranslate"><span class="pre">SC</span></code> if fewer than about
+five: autocorrelations sample right under each station, but their
+coda follows the local source spectrum (tremor, a peaked microseism)
+more than cross-correlations do; compare both. Worked cases:
+<a class="reference internal" href="notebooks/index.html"><span class="doc">Example notebooks</span></a> (Case studies).</p></td>
+</tr>
+<tr class="row-odd"><td><p>Very large arrays</p></td>
 <td><p>Limit the pairs with <code class="docutils literal notranslate"><span class="pre">max_distance</span></code> and read
 <a class="reference internal" href="how_tos.html#large-arrays"><span class="std std-ref">Large arrays (hundreds of stations, nodes)</span></a>.</p></td>
 </tr>
@@ -357,7 +364,8 @@ dv/v is then a change against the previous days, not an absolute curve
 <h2><a class="toc-backref" href="#id10" role="doc-backlink">5. Normalisation and whitening</a><a class="headerlink" href="#normalisation-and-whitening" title="Link to this heading"></a></h2>
 <p>The defaults follow Bensen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-bensen2007" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>: clip at 3 × RMS before
 whitening (<a class="reference internal" href="config_reference.html#confval-cc.time_norm_before_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.time_norm_before_whiten</span></code></a>), whiten every
-cross-correlation (<code class="docutils literal notranslate"><span class="pre">whitening</span> <span class="pre">=</span> <span class="pre">A</span></code>, brutal), then running-absolute-mean
+cross-correlation (<code class="docutils literal notranslate"><span class="pre">whitening</span> <span class="pre">=</span> <span class="pre">A</span></code>, with <code class="docutils literal notranslate"><span class="pre">whitening_type</span> <span class="pre">=</span> <span class="pre">B</span></code>: unit
+amplitude in the band), then running-absolute-mean
 normalisation per band (<a class="reference internal" href="config_reference.html#confval-cc.time_norm_after_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.time_norm_after_whiten</span></code></a> = -2). Change
 them only with a reason: one-bit (<a class="reference internal" href="how_tos.html#recipe-onebit"><span class="std std-ref">One-bit or RAMN normalisation</span></a>), no whitening for
 rotated components, PSD whitening. <a class="reference internal" href="workflow_ccf/005_compute_cc.html#step-cc"><span class="std std-ref">Cross-correlation: daily CCFs</span></a> explains each option.</p>
@@ -396,7 +404,7 @@ window (<code class="docutils literal notranslate"><span class="pre">*_lag</span
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-16 21:00.
+      <span class="lastupdated">Last updated on 2026-12-16 21:11.
       </span></p>
   </div>
 

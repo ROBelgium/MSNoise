@@ -60,7 +60,8 @@ Start here
 - **New to MSNoise?**
 
   Run the :doc:`Quickstart notebook <notebooks/nb_quickstart_demo>` (a
-  complete project on synthetic data, 15 minutes, nothing to download). Then
+  complete project on three days of real data, downloaded once, ~180 MB;
+  about 15 minutes). Then
   :doc:`installation` and :doc:`getting_started`: from an empty folder to a
   dv/v curve in ten steps. :doc:`workflow_concepts` explains the ideas behind
   them (config sets, lineages, jobs) when you need them.

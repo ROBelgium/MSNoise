@@ -362,7 +362,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-preprocess.response_prefilt">
 <span class="sig-name descname"><span class="pre">preprocess.response_prefilt</span></span><a class="headerlink" href="#confval-preprocess.response_prefilt" title="Link to this definition"></a></dt>
 <dd><p>Hz · eval · default <code class="docutils literal notranslate"><span class="pre">(0.005,</span> <span class="pre">0.006,</span> <span class="pre">30.0,</span> <span class="pre">35.0)</span></code></p>
-<p>Remove instrument correction pre-filter (in Hz, see &lt;a href=’<a class="reference external" href="https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html">https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html</a>’ target=”_blank”&gt;ObsPy Doc&lt;/a&gt; for what it means.) The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners.</p>
+<p>Remove instrument correction pre-filter (four corners in Hz, as in ObsPy’s Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners.</p>
 <p><em>Used when remove_response = Y.</em></p>
 </dd></dl>
 
@@ -1861,7 +1861,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-16 21:00.
+      <span class="lastupdated">Last updated on 2026-12-16 21:11.
       </span></p>
   </div>
 

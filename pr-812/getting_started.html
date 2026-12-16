@@ -185,6 +185,7 @@ step and its parameters in detail.</p>
 msnoise<span class="w"> </span>utils<span class="w"> </span>bugreport<span class="w"> </span>-s<span class="w"> </span>-m
 </pre></div>
 </div>
+<p>Unknown word? <a class="reference internal" href="glossary.html"><span class="doc">Glossary</span></a> (CCF, lineage, config set, REF…).</p>
 </section>
 <section id="create-the-project">
 <h2>2. Create the project<a class="headerlink" href="#create-the-project" title="Link to this heading"></a></h2>
@@ -212,7 +213,7 @@ msnoise<span class="w"> </span>datasource<span class="w"> </span>list
 <p class="admonition-title">Data on an FDSN or EIDA server</p>
 <p>Point the default data source to the web service instead (<code class="docutils literal notranslate"><span class="pre">fdsn://</span></code> +
 the address of the service; <code class="docutils literal notranslate"><span class="pre">eida://</span></code> for EIDA with a token):</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>datasource<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="m">1</span><span class="w"> </span>--uri<span class="w"> </span>fdsn://https://eida.orfeus-eu.org
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>datasource<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="nb">local</span><span class="w"> </span>--uri<span class="w"> </span>fdsn://https://eida.orfeus-eu.org
 </pre></div>
 </div>
 <p>Steps 4 and 6 have an FDSN variant below; the rest does not change.
@@ -375,7 +376,7 @@ the case studies.</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-16 21:00.
+      <span class="lastupdated">Last updated on 2026-12-16 21:11.
       </span></p>
   </div>
 

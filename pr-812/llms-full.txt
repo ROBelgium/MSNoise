@@ -401,6 +401,8 @@ Follow installation, then check the installation:
 msnoise --version
 msnoise utils bugreport -s -m
 
+Unknown word? glossary (CCF, lineage, config set, REF…).
+
 2. Create the project
 
 One folder per project. This guide uses SQLite (--tech 1: a single file
@@ -428,7 +430,7 @@ Data on an FDSN or EIDA server
 Point the default data source to the web service instead (fdsn:// +
 the address of the service; eida:// for EIDA with a token):
 
-msnoise datasource set 1 --uri fdsn://https://eida.orfeus-eu.org
+msnoise datasource set local --uri fdsn://https://eida.orfeus-eu.org
 
 Steps 4 and 6 have an FDSN variant below; the rest does not change.
 Details: workflow_000/002c_fdsn_download, credentials in
@@ -854,7 +856,7 @@ msnoise config explain NAME gives the meaning of any 2.x name.
 
 data_folder, data_structure
 
-msnoise datasource set 1 --uri PATH --structure SDS
+msnoise datasource set local --uri PATH --structure SDS
 
 SDS
 
@@ -1193,7 +1195,7 @@ msnoise cc rotate lists what is wrong and refuses otherwise
 (--force to run anyway).
 
 Time-domain normalisation: 1.x windsorizing is
-cc.time_norm_before_whiten (same values: k > 0 clip at k σ, -1
+cc.time_norm_before_whiten (same values: k > 0 clip at k × RMS, -1
 one-bit, -2 RAMN, 0 none). cc.time_norm_after_whiten normalises again
 per filter, after the whitening (or the band-pass for autocorrelations).
 
@@ -1421,7 +1423,7 @@ preprocess.remove_response — Y: remove the instrument response (files in globa
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
 
-preprocess.response_prefilt — Remove instrument correction pre-filter (in Hz, see <a href='https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html' target="_blank">ObsPy Doc</a> for what it means.) The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
+preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
 preprocess.preprocess_components — Components to preprocess: Z only is enough for ZZ Cross-Correlation (CC) jobs, while E,N,Z is needed if e.g. SC jobs are desired. Channels named 1, 2: 1,2,Z with rotate_to_zne (they come out as N and E). (default=E,N,Z)
 
@@ -1653,8 +1655,8 @@ AI assistants (chat models, coding agents) are good at explaining a
 parameter, writing a project YAML, reading an error or writing analysis code
 with MSNoiseResult. Their weak point: most of what
 they learned about MSNoise is the 1.x series (2013–2024). Left alone they
-propose msnoise install, compute_cc, config set key=value or a
-filters table, which do not exist in 2.x. The fix is to give them the
+propose the 1.x commands (install, compute_cc), config set
+key=value or a filters table, which do not exist in 2.x. The fix is to give them the
 code and the documentation of the version you run.
 
 Give it the source: clone MSNoise
@@ -1753,7 +1755,7 @@ msnoise utils run-workflow --dry-run before running.
 
 Every parameter name must exist: msnoise config explain NAME.
 
-Try new settings on a small period or the demo first
+Try new settings on a small period or the Quickstart dataset first
 (Quickstart notebook), then reset
 and run the real project (reprocess_data).
 
@@ -1978,7 +1980,7 @@ preprocess.remove_response — Y: remove the instrument response (files in globa
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
 
-preprocess.response_prefilt — Remove instrument correction pre-filter (in Hz, see <a href='https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html' target="_blank">ObsPy Doc</a> for what it means.) The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
+preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
 preprocess.preprocess_components — Components to preprocess: Z only is enough for ZZ Cross-Correlation (CC) jobs, while E,N,Z is needed if e.g. SC jobs are desired. Channels named 1, 2: 1,2,Z with rotate_to_zne (they come out as N and E). (default=E,N,Z)
 
@@ -2495,7 +2497,7 @@ preprocess.remove_response — Y: remove the instrument response (files in globa
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
 
-preprocess.response_prefilt — Remove instrument correction pre-filter (in Hz, see <a href='https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html' target="_blank">ObsPy Doc</a> for what it means.) The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
+preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
 preprocess.preprocess_components — Components to preprocess: Z only is enough for ZZ Cross-Correlation (CC) jobs, while E,N,Z is needed if e.g. SC jobs are desired. Channels named 1, 2: 1,2,Z with rotate_to_zne (they come out as N and E). (default=E,N,Z)
 
@@ -2735,6 +2737,8 @@ Adding a second filter band
 
 Adding a second MWCS config set
 
+Adding a second reference
+
 Checking what was created
 
 Resetting jobs after a config change
@@ -2783,6 +2787,18 @@ mwcs_3 runs on every stack/refstack pair that mwcs_1 runs on. To use
 a set only after some steps (e.g. mwcs_dtt_2 only after stack_2), see
 link scopes (msnoise config link … --via).
 
+Adding a second reference
+
+A second refstack set is wired like the first one: every dv/v step then
+runs once per reference (one lineage each, …/stack_1/refstack_2/…). Use
+it for a reference after a large event (recipe_large_earthquake) or
+to compare a fixed and a rolling reference:
+
+msnoise config create-set refstack
+msnoise config set refstack.2.ref_begin 2019-07-21
+msnoise config set refstack.2.ref_end 2019-08-10
+msnoise new-jobs --after cc && msnoise utils run-workflow
+
 Checking what was created
 
 msnoise config list-sets          # all categories and set numbers
@@ -2797,14 +2813,36 @@ for s in get_workflow_steps(db):
 
 Resetting jobs after a config change
 
-If you add a config set after the data were processed, reset the step it
-comes after, with every step after it, so that the new branch is processed:
+If you add a config set after the data were processed, create the jobs of
+the new branch, then run:
 
-msnoise reset stack -a -d        # e.g. a new refstack or MWCS set
-msnoise utils run-workflow
 
-A new filter needs msnoise reset cc -a -d (a cc job computes all filters
-at once). reprocess_data gives the step to reset for each parameter.
+
+
+
+New set
+
+Then
+
+filter (config add-band)
+
+msnoise reset cc -a -d (a cc job computes all filters at once)
+
+refstack (a second reference)
+
+msnoise new-jobs --after cc (creates its reference jobs; the dv/v
+jobs follow)
+
+mwcs, stretching, wavelet
+
+msnoise reset refstack -a -d
+
+mwcs_dtt, wavelet_dtt, *_dvv
+
+msnoise reset mwcs -a -d / wavelet (the step before it)
+
+then msnoise utils run-workflow. To recompute after a change of
+parameters instead: reprocess_data.
 
 
 
@@ -3203,7 +3241,7 @@ preprocess.remove_response — Y: remove the instrument response (files in globa
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
 
-preprocess.response_prefilt — Remove instrument correction pre-filter (in Hz, see <a href='https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html' target="_blank">ObsPy Doc</a> for what it means.) The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
+preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
 preprocess.preprocess_components — Components to preprocess: Z only is enough for ZZ Cross-Correlation (CC) jobs, while E,N,Z is needed if e.g. SC jobs are desired. Channels named 1, 2: 1,2,Z with rotate_to_zne (they come out as N and E). (default=E,N,Z)
 
@@ -3762,7 +3800,7 @@ preprocess.remove_response — Y: remove the instrument response (files in globa
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
 
-preprocess.response_prefilt — Remove instrument correction pre-filter (in Hz, see <a href='https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html' target="_blank">ObsPy Doc</a> for what it means.) The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
+preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
 preprocess.preprocess_components — Components to preprocess: Z only is enough for ZZ Cross-Correlation (CC) jobs, while E,N,Z is needed if e.g. SC jobs are desired. Channels named 1, 2: 1,2,Z with rotate_to_zne (they come out as N and E). (default=E,N,Z)
 
@@ -4468,7 +4506,7 @@ response_prefilt
 
 (0.005, 0.006, 30.0, 35.0) Hz
 
-Remove instrument correction pre-filter (in Hz, see <a href=’https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html’ target=”_blank”>ObsPy Doc</a> for what it means.) The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners.
+Remove instrument correction pre-filter (four corners in Hz, as in ObsPy’s Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners.
 
 preprocess_store
 
@@ -4896,7 +4934,7 @@ Bensen et al.2), computed in the frequency domain
 Each window is normalised in time to keep earthquakes and glitches from
 dominating (Bensen et al.2), at two stages, each optional:
 cc.time_norm_before_whiten once on the broadband trace, before
-the whitening and the band-pass (default: clip at 3σ), and
+the whitening and the band-pass (default: clip at 3 × RMS), and
 cc.time_norm_after_whiten per filter, on the trace whitened in
 that band, or band-passed when there is no whitening (autocorrelations,
 whitening = N), then limited to the band again (default: RAMN). Both
@@ -4939,9 +4977,9 @@ strongly correlated (same or close stations) the arcsine law copies that
 band to 3f_0, 5f_0, \dots with its lags
 (Van Vleck and Middleton3; Hanasoge and Branicki4).
 The whitening, filters and stacks that follow are linear and cannot remove
-them. Clipping at 3σ creates no measurable harmonics. Evidence (synthetics,
+them. Clipping at 3 × RMS creates no measurable harmonics. Evidence (synthetics,
 Ridgecrest, Axial Seamount): /notebooks/nb_tutorial_onebit and
-project_checks (cc.normalisation_band).
+project_checks (check code cc.normalisation_band).
 
 Then the window is tapered (cosine, cc.cc_taper_fraction of its
 length at each end) and band-passed once per filter (Butterworth, order 4).
@@ -4949,7 +4987,7 @@ After the whitening, cc.time_norm_after_whiten normalises the
 trace of each band and the result is limited to the band again (one-bit
 spreads about a quarter of the power into odd harmonics outside the band).
 
-The default does both: a light clip before (3σ) keeps a transient from
+The default does both: a light clip before (3 × RMS) keeps a transient from
 setting the whitening of its window (the whitening spreads a spike over the
 window, where no later clip can find it), and RAMN after equalises the
 amplitudes in the band (ramn_window = 0: a quarter of the longest period
@@ -7183,7 +7221,10 @@ refcc – the reference trace.
 
 str_range – \varepsilon_\text{max} (one side).
 
-nstr – number of stretch factors.
+nstr – number of stretch factors. The step passes
+stretching.stretching_max and
+stretching.stretching_nsteps (0.02 and 1000 by default);
+the defaults here only serve direct calls.
 
 keep – mask of the samples to compute (coda_keep()), the others
 are 0; None: all.
@@ -9397,7 +9438,7 @@ preprocess.remove_response — Y: remove the instrument response (files in globa
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
 
-preprocess.response_prefilt — Remove instrument correction pre-filter (in Hz, see <a href='https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html' target="_blank">ObsPy Doc</a> for what it means.) The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
+preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
 preprocess.preprocess_components — Components to preprocess: Z only is enough for ZZ Cross-Correlation (CC) jobs, while E,N,Z is needed if e.g. SC jobs are desired. Channels named 1, 2: 1,2,Z with rotate_to_zne (they come out as N and E). (default=E,N,Z)
 
@@ -11640,7 +11681,7 @@ preprocess.remove_response — Y: remove the instrument response (files in globa
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
 
-preprocess.response_prefilt — Remove instrument correction pre-filter (in Hz, see <a href='https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html' target="_blank">ObsPy Doc</a> for what it means.) The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
+preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
 preprocess.preprocess_components — Components to preprocess: Z only is enough for ZZ Cross-Correlation (CC) jobs, while E,N,Z is needed if e.g. SC jobs are desired. Channels named 1, 2: 1,2,Z with rotate_to_zne (they come out as N and E). (default=E,N,Z)
 
@@ -12362,7 +12403,7 @@ Paste its output when you report an issue.
 One-bit or RAMN normalisation
 
 Time normalisation runs at two stages: cc.time_norm_before_whiten
-(broadband, default clip at 3σ) and cc.time_norm_after_whiten (per
+(broadband, default clip at 3 × RMS) and cc.time_norm_after_whiten (per
 filter, default RAMN). For one-bit, keep the clip before and put one-bit
 after:
 
@@ -12642,7 +12683,7 @@ preprocess.remove_response — Y: remove the instrument response (files in globa
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
 
-preprocess.response_prefilt — Remove instrument correction pre-filter (in Hz, see <a href='https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html' target="_blank">ObsPy Doc</a> for what it means.) The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
+preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
 preprocess.preprocess_components — Components to preprocess: Z only is enough for ZZ Cross-Correlation (CC) jobs, while E,N,Z is needed if e.g. SC jobs are desired. Channels named 1, 2: 1,2,Z with rotate_to_zne (they come out as N and E). (default=E,N,Z)
 
@@ -13065,6 +13106,14 @@ ZZ,EE,NN. Autocorrelations use PCC by default
 (cc.cc_type_single_station_AC); check their spectra first
 (step_cc).
 
+Volcano, few stations close together
+
+CC between all stations, plus AC / SC if fewer than about
+five: autocorrelations sample right under each station, but their
+coda follows the local source spectrum (tremor, a peaked microseism)
+more than cross-correlations do; compare both. Worked cases:
+notebooks/index (Case studies).
+
 Very large arrays
 
 Limit the pairs with max_distance and read
@@ -13106,7 +13155,8 @@ a second reference after a large event: a second refstack set
 
 The defaults follow Bensen et al.1: clip at 3 × RMS before
 whitening (cc.time_norm_before_whiten), whiten every
-cross-correlation (whitening = A, brutal), then running-absolute-mean
+cross-correlation (whitening = A, with whitening_type = B: unit
+amplitude in the band), then running-absolute-mean
 normalisation per band (cc.time_norm_after_whiten = -2). Change
 them only with a reason: one-bit (recipe_onebit), no whitening for
 rotated components, PSD whitening. step_cc explains each option.
@@ -13446,6 +13496,10 @@ of pairs.
 
 Seasonal term removed or compared before interpreting.
 
+Then test the change itself: tsa_significance (compare_periods
+gives the change between two periods with a 95 % interval that accounts for
+the day-to-day persistence; robust_trend fits a step or a recovery).
+
 ==============================================================================
 Troubleshooting  (troubleshooting.html)
 ==============================================================================
@@ -13474,7 +13528,10 @@ msnoise reset mwcs_1          # Failed (and In progress) jobs of mwcs_1
 msnoise utils run-workflow
 
 When a batch crashes, its jobs are marked Failed and the worker goes on with
-the next jobs. One bad pair does not stop the step.
+the next jobs. One bad pair does not stop the step. Exit codes, for scripts:
+a worker command (msnoise cc stack …) exits 0 even when some of its jobs
+failed; msnoise utils run-workflow exits 1 when any step left Failed
+jobs. Check msnoise info -j (Failed counts) in unattended runs.
 
 Jobs stay In progress
 
@@ -16493,7 +16550,7 @@ preprocess.remove_response — Y: remove the instrument response (files in globa
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
 
-preprocess.response_prefilt — Remove instrument correction pre-filter (in Hz, see <a href='https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html' target="_blank">ObsPy Doc</a> for what it means.) The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
+preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
 preprocess.preprocess_components — Components to preprocess: Z only is enough for ZZ Cross-Correlation (CC) jobs, while E,N,Z is needed if e.g. SC jobs are desired. Channels named 1, 2: 1,2,Z with rotate_to_zne (they come out as N and E). (default=E,N,Z)
 
@@ -17334,7 +17391,7 @@ preprocess.remove_response — Y: remove the instrument response (files in globa
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
 
-preprocess.response_prefilt — Remove instrument correction pre-filter (in Hz, see <a href='https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html' target="_blank">ObsPy Doc</a> for what it means.) The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
+preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
 preprocess.preprocess_components — Components to preprocess: Z only is enough for ZZ Cross-Correlation (CC) jobs, while E,N,Z is needed if e.g. SC jobs are desired. Channels named 1, 2: 1,2,Z with rotate_to_zne (they come out as N and E). (default=E,N,Z)
 
@@ -19123,7 +19180,7 @@ preprocess.remove_response — Y: remove the instrument response (files in globa
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
 
-preprocess.response_prefilt — Remove instrument correction pre-filter (in Hz, see <a href='https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html' target="_blank">ObsPy Doc</a> for what it means.) The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
+preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
 preprocess.preprocess_components — Components to preprocess: Z only is enough for ZZ Cross-Correlation (CC) jobs, while E,N,Z is needed if e.g. SC jobs are desired. Channels named 1, 2: 1,2,Z with rotate_to_zne (they come out as N and E). (default=E,N,Z)
 
@@ -19622,7 +19679,7 @@ preprocess.remove_response — Y: remove the instrument response (files in globa
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
 
-preprocess.response_prefilt — Remove instrument correction pre-filter (in Hz, see <a href='https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html' target="_blank">ObsPy Doc</a> for what it means.) The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
+preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
 preprocess.preprocess_components — Components to preprocess: Z only is enough for ZZ Cross-Correlation (CC) jobs, while E,N,Z is needed if e.g. SC jobs are desired. Channels named 1, 2: 1,2,Z with rotate_to_zne (they come out as N and E). (default=E,N,Z)
 
@@ -20126,9 +20183,11 @@ compare the CCFs (msnoise cc plot interferogram) and the dv/v.
 
 Reproduce one window by hand
 
-The tutorials call the package functions step by step on real data:
-notebooks/nb_tutorial_preprocessing (preprocessing),
-notebooks/nb_tutorial_cc_pcc (one CC window, CC and PCC).
+The tutorials write each operation out in a few lines (simplified versions
+of the package functions, named in their text), then run MSNoise itself on
+real data: notebooks/nb_tutorial_preprocessing (normalisation and
+whitening), notebooks/nb_tutorial_cc_pcc (CC and PCC; PCC with the
+package function).
 notebooks/nb_unit_99_end_to_end runs the whole chain on synthetics
 with a known dv/v and compares each output to the answer. Read the
 intermediate files with MSNoiseResult
@@ -21073,7 +21132,7 @@ preprocess.response_prefilt
 
 Hz · eval · default (0.005, 0.006, 30.0, 35.0)
 
-Remove instrument correction pre-filter (in Hz, see <a href=’https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html’ target=”_blank”>ObsPy Doc</a> for what it means.) The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners.
+Remove instrument correction pre-filter (four corners in Hz, as in ObsPy’s Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners.
 
 Used when remove_response = Y.
 
@@ -23604,7 +23663,7 @@ preprocess.remove_response — Y: remove the instrument response (files in globa
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
 
-preprocess.response_prefilt — Remove instrument correction pre-filter (in Hz, see <a href='https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html' target="_blank">ObsPy Doc</a> for what it means.) The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
+preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
 preprocess.preprocess_components — Components to preprocess: Z only is enough for ZZ Cross-Correlation (CC) jobs, while E,N,Z is needed if e.g. SC jobs are desired. Channels named 1, 2: 1,2,Z with rotate_to_zne (they come out as N and E). (default=E,N,Z)
 
@@ -24116,7 +24175,7 @@ preprocess.remove_response — Y: remove the instrument response (files in globa
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
 
-preprocess.response_prefilt — Remove instrument correction pre-filter (in Hz, see <a href='https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html' target="_blank">ObsPy Doc</a> for what it means.) The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
+preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
 preprocess.preprocess_components — Components to preprocess: Z only is enough for ZZ Cross-Correlation (CC) jobs, while E,N,Z is needed if e.g. SC jobs are desired. Channels named 1, 2: 1,2,Z with rotate_to_zne (they come out as N and E). (default=E,N,Z)
 
@@ -24975,7 +25034,7 @@ preprocess.remove_response — Y: remove the instrument response (files in globa
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
 
-preprocess.response_prefilt — Remove instrument correction pre-filter (in Hz, see <a href='https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html' target="_blank">ObsPy Doc</a> for what it means.) The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
+preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
 preprocess.preprocess_components — Components to preprocess: Z only is enough for ZZ Cross-Correlation (CC) jobs, while E,N,Z is needed if e.g. SC jobs are desired. Channels named 1, 2: 1,2,Z with rotate_to_zne (they come out as N and E). (default=E,N,Z)
 
@@ -25363,7 +25422,8 @@ and after the whitening (cc.time_norm_before_whiten,
 cc.time_norm_after_whiten; default: clip at 3 × RMS, then RAMN);
 autocorrelations use PCC and an order-4 band-pass.
 
-Stacks (IMPACT): Wiener filter stack.wiener_mode
+Stacks (IMPACT when used): the Wiener filter (stack.wienerfilt,
+off by default, as in 1.x) works in stack.wiener_mode
 adaptive by default.
 
 Changes per step
@@ -25781,7 +25841,7 @@ preprocess.remove_response — Y: remove the instrument response (files in globa
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
 
-preprocess.response_prefilt — Remove instrument correction pre-filter (in Hz, see <a href='https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html' target="_blank">ObsPy Doc</a> for what it means.) The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
+preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
 preprocess.preprocess_components — Components to preprocess: Z only is enough for ZZ Cross-Correlation (CC) jobs, while E,N,Z is needed if e.g. SC jobs are desired. Channels named 1, 2: 1,2,Z with rotate_to_zne (they come out as N and E). (default=E,N,Z)
 
@@ -26797,7 +26857,7 @@ preprocess.remove_response — Y: remove the instrument response (files in globa
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
 
-preprocess.response_prefilt — Remove instrument correction pre-filter (in Hz, see <a href='https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html' target="_blank">ObsPy Doc</a> for what it means.) The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
+preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
 preprocess.preprocess_components — Components to preprocess: Z only is enough for ZZ Cross-Correlation (CC) jobs, while E,N,Z is needed if e.g. SC jobs are desired. Channels named 1, 2: 1,2,Z with rotate_to_zne (they come out as N and E). (default=E,N,Z)
 
@@ -28596,7 +28656,7 @@ preprocess.remove_response — Y: remove the instrument response (files in globa
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
 
-preprocess.response_prefilt — Remove instrument correction pre-filter (in Hz, see <a href='https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html' target="_blank">ObsPy Doc</a> for what it means.) The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
+preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
 preprocess.preprocess_components — Components to preprocess: Z only is enough for ZZ Cross-Correlation (CC) jobs, while E,N,Z is needed if e.g. SC jobs are desired. Channels named 1, 2: 1,2,Z with rotate_to_zne (they come out as N and E). (default=E,N,Z)
 

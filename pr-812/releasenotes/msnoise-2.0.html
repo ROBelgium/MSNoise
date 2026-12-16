@@ -316,7 +316,8 @@ weighted mean.</p></li>
 and after the whitening (<a class="reference internal" href="../config_reference.html#confval-cc.time_norm_before_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.time_norm_before_whiten</span></code></a>,
 <a class="reference internal" href="../config_reference.html#confval-cc.time_norm_after_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.time_norm_after_whiten</span></code></a>; default: clip at 3 × RMS, then RAMN);
 autocorrelations use PCC and an order-4 band-pass.</p></li>
-<li><p><strong>Stacks</strong> (IMPACT): Wiener filter <a class="reference internal" href="../config_reference.html#confval-stack.wiener_mode"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.wiener_mode</span></code></a>
+<li><p><strong>Stacks</strong> (IMPACT when used): the Wiener filter (<a class="reference internal" href="../config_reference.html#confval-stack.wienerfilt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.wienerfilt</span></code></a>,
+off by default, as in 1.x) works in <a class="reference internal" href="../config_reference.html#confval-stack.wiener_mode"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.wiener_mode</span></code></a>
 <code class="docutils literal notranslate"><span class="pre">adaptive</span></code> by default.</p></li>
 </ul>
 </section>
@@ -497,7 +498,7 @@ everyone who tested the development versions and reported problems.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-16 21:00.
+      <span class="lastupdated">Last updated on 2026-12-16 21:11.
       </span></p>
   </div>
 

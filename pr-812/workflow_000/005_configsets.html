@@ -178,11 +178,12 @@ window lengths.</p>
 <li><p><a class="reference internal" href="#default-project-one-branch" id="id1">Default project (one branch)</a></p></li>
 <li><p><a class="reference internal" href="#adding-a-second-filter-band" id="id2">Adding a second filter band</a></p></li>
 <li><p><a class="reference internal" href="#adding-a-second-mwcs-config-set" id="id3">Adding a second MWCS config set</a></p></li>
-<li><p><a class="reference internal" href="#checking-what-was-created" id="id4">Checking what was created</a></p></li>
-<li><p><a class="reference internal" href="#resetting-jobs-after-a-config-change" id="id5">Resetting jobs after a config change</a></p></li>
-<li><p><a class="reference internal" href="#initialising-from-a-project-yaml" id="id6">Initialising from a project YAML</a></p>
+<li><p><a class="reference internal" href="#adding-a-second-reference" id="id4">Adding a second reference</a></p></li>
+<li><p><a class="reference internal" href="#checking-what-was-created" id="id5">Checking what was created</a></p></li>
+<li><p><a class="reference internal" href="#resetting-jobs-after-a-config-change" id="id6">Resetting jobs after a config change</a></p></li>
+<li><p><a class="reference internal" href="#initialising-from-a-project-yaml" id="id7">Initialising from a project YAML</a></p>
 <ul>
-<li><p><a class="reference internal" href="#exporting-an-existing-project" id="id7">Exporting an existing project</a></p></li>
+<li><p><a class="reference internal" href="#exporting-an-existing-project" id="id8">Exporting an existing project</a></p></li>
 </ul>
 </li>
 </ul>
@@ -233,8 +234,21 @@ msnoise<span class="w"> </span>reset<span class="w"> </span>refstack<span class=
 a set only after some steps (e.g. <code class="docutils literal notranslate"><span class="pre">mwcs_dtt_2</span></code> only after <code class="docutils literal notranslate"><span class="pre">stack_2</span></code>), see
 <a class="reference internal" href="../workflow_concepts.html#concepts-steps-links"><span class="std std-ref">link scopes</span></a> (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">link</span> <span class="pre">…</span> <span class="pre">--via</span></code>).</p>
 </section>
+<section id="adding-a-second-reference">
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">Adding a second reference</a><a class="headerlink" href="#adding-a-second-reference" title="Link to this heading"></a></h2>
+<p>A second <code class="docutils literal notranslate"><span class="pre">refstack</span></code> set is wired like the first one: every dv/v step then
+runs once per reference (one lineage each, <code class="docutils literal notranslate"><span class="pre">…/stack_1/refstack_2/…</span></code>). Use
+it for a reference after a large event (<a class="reference internal" href="../how_tos.html#recipe-large-earthquake"><span class="std std-ref">dv/v across a large earthquake</span></a>) or
+to compare a fixed and a rolling reference:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>config<span class="w"> </span>create-set<span class="w"> </span>refstack
+msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>refstack.2.ref_begin<span class="w"> </span><span class="m">2019</span>-07-21
+msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>refstack.2.ref_end<span class="w"> </span><span class="m">2019</span>-08-10
+msnoise<span class="w"> </span>new-jobs<span class="w"> </span>--after<span class="w"> </span>cc<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>msnoise<span class="w"> </span>utils<span class="w"> </span>run-workflow
+</pre></div>
+</div>
+</section>
 <section id="checking-what-was-created">
-<h2><a class="toc-backref" href="#id4" role="doc-backlink">Checking what was created</a><a class="headerlink" href="#checking-what-was-created" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id5" role="doc-backlink">Checking what was created</a><a class="headerlink" href="#checking-what-was-created" title="Link to this heading"></a></h2>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>config<span class="w"> </span>list-sets<span class="w">          </span><span class="c1"># all categories and set numbers</span>
 msnoise<span class="w"> </span>admin<span class="w">                     </span><span class="c1"># web interface: Parameters and Workflow pages</span>
 </pre></div>
@@ -248,18 +262,40 @@ msnoise<span class="w"> </span>admin<span class="w">                     </span>
 </div>
 </section>
 <section id="resetting-jobs-after-a-config-change">
-<h2><a class="toc-backref" href="#id5" role="doc-backlink">Resetting jobs after a config change</a><a class="headerlink" href="#resetting-jobs-after-a-config-change" title="Link to this heading"></a></h2>
-<p>If you add a config set after the data were processed, reset the step it
-comes after, with every step after it, so that the new branch is processed:</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>reset<span class="w"> </span>stack<span class="w"> </span>-a<span class="w"> </span>-d<span class="w">        </span><span class="c1"># e.g. a new refstack or MWCS set</span>
-msnoise<span class="w"> </span>utils<span class="w"> </span>run-workflow
-</pre></div>
-</div>
-<p>A new filter needs <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">cc</span> <span class="pre">-a</span> <span class="pre">-d</span></code> (a cc job computes all filters
-at once). <a class="reference internal" href="../how_tos.html#reprocess-data"><span class="std std-ref">Reprocess data</span></a> gives the step to reset for each parameter.</p>
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">Resetting jobs after a config change</a><a class="headerlink" href="#resetting-jobs-after-a-config-change" title="Link to this heading"></a></h2>
+<p>If you add a config set after the data were processed, create the jobs of
+the new branch, then run:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 40.0%" />
+<col style="width: 60.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>New set</p></th>
+<th class="head"><p>Then</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">filter</span></code> (<code class="docutils literal notranslate"><span class="pre">config</span> <span class="pre">add-band</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">cc</span> <span class="pre">-a</span> <span class="pre">-d</span></code> (a cc job computes all filters at once)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">refstack</span></code> (a second reference)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new-jobs</span> <span class="pre">--after</span> <span class="pre">cc</span></code> (creates its reference jobs; the dv/v
+jobs follow)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mwcs</span></code>, <code class="docutils literal notranslate"><span class="pre">stretching</span></code>, <code class="docutils literal notranslate"><span class="pre">wavelet</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">refstack</span> <span class="pre">-a</span> <span class="pre">-d</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mwcs_dtt</span></code>, <code class="docutils literal notranslate"><span class="pre">wavelet_dtt</span></code>, <code class="docutils literal notranslate"><span class="pre">*_dvv</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">mwcs</span> <span class="pre">-a</span> <span class="pre">-d</span></code> / <code class="docutils literal notranslate"><span class="pre">wavelet</span></code> (the step before it)</p></td>
+</tr>
+</tbody>
+</table>
+<p>then <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run-workflow</span></code>. To recompute after a change of
+parameters instead: <a class="reference internal" href="../how_tos.html#reprocess-data"><span class="std std-ref">Reprocess data</span></a>.</p>
 </section>
 <section id="initialising-from-a-project-yaml">
-<span id="workflow-project-yaml"></span><h2><a class="toc-backref" href="#id6" role="doc-backlink">Initialising from a project YAML</a><a class="headerlink" href="#initialising-from-a-project-yaml" title="Link to this heading"></a></h2>
+<span id="workflow-project-yaml"></span><h2><a class="toc-backref" href="#id7" role="doc-backlink">Initialising from a project YAML</a><a class="headerlink" href="#initialising-from-a-project-yaml" title="Link to this heading"></a></h2>
 <p>To reproduce a project, for example the setup of a paper, write its config
 sets, workflow links, data source and stations in one project YAML file and
 apply it with one command:</p>
@@ -408,7 +444,7 @@ describes a whole project.</p></li>
 <p>See <a class="reference internal" href="../core/configuration_and_parameters.html#msnoise.core.config.create_project_from_yaml" title="msnoise.core.config.create_project_from_yaml"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_project_from_yaml()</span></code></a> for the full import API
 and <a class="reference internal" href="../core/configuration_and_parameters.html#msnoise.core.config.export_project_to_yaml" title="msnoise.core.config.export_project_to_yaml"><code class="xref py py-func docutils literal notranslate"><span class="pre">export_project_to_yaml()</span></code></a> for the export API.</p>
 <section id="exporting-an-existing-project">
-<h3><a class="toc-backref" href="#id7" role="doc-backlink">Exporting an existing project</a><a class="headerlink" href="#exporting-an-existing-project" title="Link to this heading"></a></h3>
+<h3><a class="toc-backref" href="#id8" role="doc-backlink">Exporting an existing project</a><a class="headerlink" href="#exporting-an-existing-project" title="Link to this heading"></a></h3>
 <p>To save a configured project as a project YAML:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>db<span class="w"> </span>export-yaml<span class="w"> </span>project.yaml<span class="w">               </span><span class="c1"># only non-default values</span>
 msnoise<span class="w"> </span>db<span class="w"> </span>export-yaml<span class="w"> </span>project_full.yaml<span class="w"> </span>--all-values
@@ -443,7 +479,7 @@ or skip. If the dates keep their defaults (<code class="docutils literal notrans
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-16 21:00.
+      <span class="lastupdated">Last updated on 2026-12-16 21:11.
       </span></p>
   </div>
 

@@ -167,8 +167,8 @@
 parameter, writing a project YAML, reading an error or writing analysis code
 with <a class="reference internal" href="results.html#msnoise.results.MSNoiseResult" title="msnoise.results.MSNoiseResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseResult</span></code></a>. Their weak point: most of what
 they learned about MSNoise is the 1.x series (2013–2024). Left alone they
-propose <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">install</span></code>, <code class="docutils literal notranslate"><span class="pre">compute_cc</span></code>, <code class="docutils literal notranslate"><span class="pre">config</span> <span class="pre">set</span> <span class="pre">key=value</span></code> or a
-<code class="docutils literal notranslate"><span class="pre">filters</span></code> table, which do not exist in 2.x. The fix is to give them the
+propose the 1.x commands (<code class="docutils literal notranslate"><span class="pre">install</span></code>, <code class="docutils literal notranslate"><span class="pre">compute_cc</span></code>), <code class="docutils literal notranslate"><span class="pre">config</span> <span class="pre">set</span>
+<span class="pre">key=value</span></code> or a <code class="docutils literal notranslate"><span class="pre">filters</span></code> table, which do not exist in 2.x. The fix is to give them the
 code and the documentation of the version you run.</p>
 <nav class="contents local" id="contents">
 <ul class="simple">
@@ -262,7 +262,7 @@ an error: a quick test of a name the assistant proposes)</p></td>
 <li><p>Run <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> after any change of parameters, and
 <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run-workflow</span> <span class="pre">--dry-run</span></code> before running.</p></li>
 <li><p>Every parameter name must exist: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">explain</span> <span class="pre">NAME</span></code>.</p></li>
-<li><p>Try new settings on a small period or the demo first
+<li><p>Try new settings on a small period or the Quickstart dataset first
 (<a class="reference internal" href="notebooks/nb_quickstart_demo.html"><span class="doc">Quickstart notebook</span></a>), then reset
 and run the real project (<a class="reference internal" href="how_tos.html#reprocess-data"><span class="std std-ref">Reprocess data</span></a>).</p></li>
 <li><p>A claim about the method should come with a page or a file: the step page
@@ -286,7 +286,7 @@ output paths (they follow the lineage, <a class="reference internal" href="workf
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-16 21:00.
+      <span class="lastupdated">Last updated on 2026-12-16 21:11.
       </span></p>
   </div>
 

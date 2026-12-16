@@ -124,7 +124,8 @@ Results that differ from 1.x
   and after the whitening (:confval:`cc.time_norm_before_whiten`,
   :confval:`cc.time_norm_after_whiten`; default: clip at 3 × RMS, then RAMN);
   autocorrelations use PCC and an order-4 band-pass.
-- **Stacks** (IMPACT): Wiener filter :confval:`stack.wiener_mode`
+- **Stacks** (IMPACT when used): the Wiener filter (:confval:`stack.wienerfilt`,
+  off by default, as in 1.x) works in :confval:`stack.wiener_mode`
   ``adaptive`` by default.
 
 

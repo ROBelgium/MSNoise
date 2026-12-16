@@ -201,7 +201,7 @@ Configuration set category: ``preprocess``
 
    Hz · eval · default ``(0.005, 0.006, 30.0, 35.0)``
 
-   Remove instrument correction pre-filter (in Hz, see <a href='https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html' target="_blank">ObsPy Doc</a> for what it means.) The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners.
+   Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners.
 
    *Used when remove_response = Y.*
 
