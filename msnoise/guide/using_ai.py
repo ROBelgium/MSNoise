@@ -95,7 +95,7 @@ Check what it proposes
 - Run ``msnoise config check`` after any change of parameters, and
   ``msnoise utils run-workflow --dry-run`` before running.
 - Every parameter name must exist: ``msnoise config explain NAME``.
-- Try new settings on a small period or the demo first
+- Try new settings on a small period or the Quickstart dataset first
   (:doc:`Quickstart notebook <notebooks/nb_quickstart_demo>`), then reset
   and run the real project (:ref:`reprocess_data`).
 - A claim about the method should come with a page or a file: the step page

@@ -83,7 +83,8 @@ p.config_set("refstack.2.ref_begin", -10)
 p.config_set("refstack.2.ref_end", -6)
 log = p.run_workflow()
 print(next(line for line in log.splitlines() if "Run complete" in line))
-# every job must be Done: a step that fails its jobs still exits with 0
+# every job must be Done: the worker of a step exits 0 even when some jobs
+# fail (run-workflow exits 1 then, see Troubleshooting): check the counts
 jobs = p.info()
 assert "Failed: 0" in jobs, jobs
 

@@ -137,6 +137,12 @@ N) and ``AC`` (autocorrelation, N).
        ``ZZ,EE,NN``. Autocorrelations use PCC by default
        (:confval:`cc.cc_type_single_station_AC`); check their spectra first
        (:ref:`step_cc`).
+   * - Volcano, few stations close together
+     - ``CC`` between all stations, plus ``AC`` / ``SC`` if fewer than about
+       five: autocorrelations sample right under each station, but their
+       coda follows the local source spectrum (tremor, a peaked microseism)
+       more than cross-correlations do; compare both. Worked cases:
+       :doc:`notebooks/index` (Case studies).
    * - Very large arrays
      - Limit the pairs with ``max_distance`` and read
        :ref:`large_arrays`.
@@ -180,7 +186,8 @@ By default the reference is the stack of the whole period
 
 The defaults follow :footcite:t:`Bensen2007`: clip at 3 × RMS before
 whitening (:confval:`cc.time_norm_before_whiten`), whiten every
-cross-correlation (``whitening = A``, brutal), then running-absolute-mean
+cross-correlation (``whitening = A``, with ``whitening_type = B``: unit
+amplitude in the band), then running-absolute-mean
 normalisation per band (:confval:`cc.time_norm_after_whiten` = -2). Change
 them only with a reason: one-bit (:ref:`recipe_onebit`), no whitening for
 rotated components, PSD whitening. :ref:`step_cc` explains each option.

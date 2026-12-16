@@ -108,7 +108,7 @@ The classic ambient-noise cross-correlation (:footcite:t:`ShapiroCampillo2004`;
 Each window is normalised in time to keep earthquakes and glitches from
 dominating (:footcite:t:`Bensen2007`), at two stages, each optional:
 :confval:`cc.time_norm_before_whiten` once on the broadband trace, before
-the whitening and the band-pass (default: clip at 3σ), and
+the whitening and the band-pass (default: clip at 3 × RMS), and
 :confval:`cc.time_norm_after_whiten` per filter, on the trace whitened in
 that band, or band-passed when there is no whitening (autocorrelations,
 ``whitening = N``), then limited to the band again (default: RAMN). Both
@@ -146,9 +146,9 @@ strongly correlated (same or close stations) the arcsine law copies that
 band to :math:`3f_0, 5f_0, \dots` with its lags
 (:footcite:t:`VanVleckMiddleton1966`; :footcite:t:`HanasogeBranicki2013`).
 The whitening, filters and stacks that follow are linear and cannot remove
-them. Clipping at 3σ creates no measurable harmonics. Evidence (synthetics,
+them. Clipping at 3 × RMS creates no measurable harmonics. Evidence (synthetics,
 Ridgecrest, Axial Seamount): :doc:`/notebooks/nb_tutorial_onebit` and
-:ref:`project_checks` (``cc.normalisation_band``).
+:ref:`project_checks` (check code ``cc.normalisation_band``).
 
 Then the window is tapered (cosine, :confval:`cc.cc_taper_fraction` of its
 length at each end) and band-passed once per filter (Butterworth, order 4).
@@ -156,7 +156,7 @@ After the whitening, :confval:`cc.time_norm_after_whiten` normalises the
 trace of each band and the result is limited to the band again (one-bit
 spreads about a quarter of the power into odd harmonics outside the band).
 
-The default does both: a light clip before (3σ) keeps a transient from
+The default does both: a light clip before (3 × RMS) keeps a transient from
 setting the whitening of its window (the whitening spreads a spike over the
 window, where no later clip can find it), and RAMN after equalises the
 amplitudes in the band (``ramn_window = 0``: a quarter of the longest period

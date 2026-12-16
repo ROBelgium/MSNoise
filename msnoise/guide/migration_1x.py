@@ -395,7 +395,7 @@ Pitfalls
   ``msnoise cc rotate`` lists what is wrong and refuses otherwise
   (``--force`` to run anyway).
 * **Time-domain normalisation:** 1.x ``windsorizing`` is
-  ``cc.time_norm_before_whiten`` (same values: k > 0 clip at k σ, -1
+  ``cc.time_norm_before_whiten`` (same values: k > 0 clip at k × RMS, -1
   one-bit, -2 RAMN, 0 none). ``cc.time_norm_after_whiten`` normalises again
   per filter, after the whitening (or the band-pass for autocorrelations).
 * **run_workflow** reports jobs that end Failed (e.g. a pair without

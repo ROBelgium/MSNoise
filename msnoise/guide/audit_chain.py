@@ -164,9 +164,11 @@ compare the CCFs (``msnoise cc plot interferogram``) and the dv/v.
 Reproduce one window by hand
 ----------------------------
 
-The tutorials call the package functions step by step on real data:
-:doc:`notebooks/nb_tutorial_preprocessing` (preprocessing),
-:doc:`notebooks/nb_tutorial_cc_pcc` (one CC window, CC and PCC).
+The tutorials write each operation out in a few lines (simplified versions
+of the package functions, named in their text), then run MSNoise itself on
+real data: :doc:`notebooks/nb_tutorial_preprocessing` (normalisation and
+whitening), :doc:`notebooks/nb_tutorial_cc_pcc` (CC and PCC; PCC with the
+package function).
 :doc:`notebooks/nb_unit_99_end_to_end` runs the whole chain on synthetics
 with a known dv/v and compares each output to the answer. Read the
 intermediate files with :class:`~msnoise.results.MSNoiseResult`

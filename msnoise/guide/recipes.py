@@ -493,7 +493,7 @@ One-bit or RAMN normalisation
 -----------------------------
 
 Time normalisation runs at two stages: ``cc.time_norm_before_whiten``
-(broadband, default clip at 3σ) and ``cc.time_norm_after_whiten`` (per
+(broadband, default clip at 3 × RMS) and ``cc.time_norm_after_whiten`` (per
 filter, default RAMN). For one-bit, keep the clip before and put one-bit
 after:
 

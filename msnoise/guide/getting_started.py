@@ -24,6 +24,8 @@ Follow :doc:`installation`, then check the installation:
     msnoise --version
     msnoise utils bugreport -s -m
 
+Unknown word? :doc:`glossary` (CCF, lineage, config set, REF…).
+
 2. Create the project
 ---------------------
 
@@ -60,7 +62,7 @@ Other layouts: ``BUD``, ``IDDS``, ``PDF`` or a custom pattern.
 
    .. code-block:: sh
 
-       msnoise datasource set 1 --uri fdsn://https://eida.orfeus-eu.org
+       msnoise datasource set local --uri fdsn://https://eida.orfeus-eu.org
 
    Steps 4 and 6 have an FDSN variant below; the rest does not change.
    Details: :doc:`workflow_000/002c_fdsn_download`, credentials in
