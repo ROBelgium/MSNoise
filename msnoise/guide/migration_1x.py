@@ -28,7 +28,8 @@ What changed, in five points
    step category has numbered parameter sets: ``cc_1``, ``filter_1``,
    ``filter_2``, ``stack_1``, ``mwcs_1``… A second frequency band is a new
    branch (``msnoise config add-band FMIN FMAX``), not a row in
-   a ``filters`` table.
+   a ``filters`` table. :doc:`/workflow_000/005_configsets` shows how to
+   add bands and sets.
 2. **A workflow graph.** Steps are linked (``preprocess_1 → cc_1 →
    filter_1 → stack_1 / refstack_1 → mwcs_1 → …``); results are stored per
    *lineage* (the path through the graph), so several parameter branches

@@ -183,6 +183,9 @@ Pairs are written ``NET.STA.LOC:NET.STA.LOC``.
 Learn more
 ----------
 
+- Is the curve right? :doc:`choose_dvv_method` (which method for your data),
+  :doc:`result_quality` (a checklist for a dv/v curve) and
+  :doc:`troubleshooting`.
 - :doc:`notebooks/index`: the tutorials (start with Tutorial 1, from noise
   records to a correlation function), then the benchmarks, the methods and
   the case studies.

@@ -48,6 +48,10 @@ as the data you want to read::
                                    mwcs=1, mwcs_dtt=1, mwcs_dtt_dvv=1)
     ds = r_dvv.get_dvv(pair_type="CC", components="ZZ", mov_stack=("1D", "1D"))
 
+    # ----- to pandas / CSV (any get_* result) -----
+    df = MSNoiseResult.to_dataframe(ds)   # index: times
+    df.to_csv("dvv_CC_ZZ_1D.csv")
+
     # Only methods valid for this lineage are visible: on a lineage
     # ending at filter, get_ccf raises AttributeError, get_ccf_raw works.
 

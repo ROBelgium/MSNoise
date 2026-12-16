@@ -88,13 +88,16 @@ From Python:
 Resetting jobs after a config change
 ------------------------------------
 
-If you add a config set after the data were processed, reset the steps it
-depends on, so that the new branch is processed:
+If you add a config set after the data were processed, reset the step it
+comes after, with every step after it, so that the new branch is processed:
 
 .. code-block:: sh
 
-    msnoise reset stack_1 --all      # set all stack jobs back to Todo
-    msnoise new-jobs --after cc      # create the jobs again from cc downwards
+    msnoise reset stack -a -d        # e.g. a new refstack or MWCS set
+    msnoise utils run-workflow
+
+A new filter needs ``msnoise reset cc -a -d`` (a cc job computes all filters
+at once). :ref:`reprocess_data` gives the step to reset for each parameter.
 
 .. _workflow_project_yaml:
 
