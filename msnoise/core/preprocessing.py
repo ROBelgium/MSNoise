@@ -14,11 +14,6 @@ import traceback
 from obspy.core import UTCDateTime, Stream, read
 from .stations import get_waveform_path
 
-try:
-    from scikits.samplerate import resample
-except Exception:  # noqa: BLE001 - optional: only for resampling_method = Resample
-    resample = None
-
 from .db import connect, get_logger
 import logging as _logging
 from .stations import get_data_availability
@@ -149,16 +144,7 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
         if trace.stats.sampling_rate != cc_sr:
             # flow: Low-pass (preprocess_lowpass), then resample (resampling_method)
             trace.data = _sosfiltfilt(_sos_lp, trace.data)
-            if resamp_method == "Resample":
-                if resample is None:
-                    raise RuntimeError(
-                        "resampling_method = Resample needs the "
-                        "scikits.samplerate package; install it or use "
-                        "Lanczos or Decimate.")
-                trace.data = resample(
-                    trace.data, cc_sr / trace.stats.sampling_rate,
-                    "sinc_fastest")
-            elif resamp_method == "Decimate":
+            if resamp_method == "Decimate":
                 factor = trace.stats.sampling_rate / cc_sr
                 # a header rate of 100.0001 Hz is 100 Hz: tolerate 1e-4
                 if abs(factor - round(factor)) <= 1e-4 * factor:

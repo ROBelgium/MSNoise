@@ -121,8 +121,9 @@ of the bandwidth and :math:`e(t)` the energy envelope of the reference
 formula; the envelope weighting accounts for a decaying coda and the sum for
 the two sides (:func:`~msnoise.s10_stretching.weaver_error`). The error
 falls with a later, longer window, a higher frequency and a higher
-correlation. On synthetic coda the reported error is 0.8–1.7 times the
-actual scatter (about 1.2: slightly conservative). It is the weight of each
+correlation. On synthetic coda the rms of the reported errors is about 1.4
+times the actual scatter from SNR 1 to 5: slightly conservative
+(:ref:`methods_errors`). It is the weight of each
 pair in :confval:`stretching_dvv.dvv_weighted_mean`. Weaver's formula is a
 small-perturbation result: at low ``Coeff`` (below about 0.5) the
 :math:`CC(\varepsilon)` peak is broad and noisy and the error is a lower
