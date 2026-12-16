@@ -3,7 +3,10 @@
 Which dv/v method?
 ==================
 
-MSNoise measures dv/v with three methods. All three run on the same moving
+MSNoise measures dv/v in the coda with three methods: stretching, MWCS and
+wavelet coherence (WCT). A fourth, spectroscopy df/f
+(:ref:`step_spectro`, newer and not compared here), measures it on the
+spectrum of the whole CCF. All of them run on the same moving
 stacks and reference, so you can run two or three of them and compare: that
 costs little next to the cross-correlation. This page says what each method
 assumes and where it does well. :ref:`physics` explains the measurement;

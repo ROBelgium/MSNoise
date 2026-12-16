@@ -186,8 +186,12 @@ step. It is stored as step names separated by ``/``:
 
 .. code-block:: text
 
-    preprocess_1/cc_1/filter_1/refstack_1                  # refstack (next to stack)
+    preprocess_1/cc_1/filter_1/refstack_1                  # the reference itself
     preprocess_1/cc_1/filter_1/stack_1/refstack_1/mwcs_1   # mwcs: both parents
+
+The reference is computed once per filter, so its own files sit next to
+``stack_1`` (first line). The steps after it need both the moving stacks and
+the reference, so their lineage holds both (second line).
 
 Every job has a lineage ID that points to this string. The lineage has two
 uses:
@@ -197,10 +201,13 @@ uses:
 
        OUTPUT/preprocess_1/cc_1/filter_1/stack_1/refstack_1/mwcs_1/_output/
 
-   and the same step on the ``filter_2`` branch writes to::
+   and, when ``stack_1`` is also linked after ``filter_2``, the same step on
+   that branch writes to::
 
        OUTPUT/preprocess_1/cc_1/filter_2/stack_1/refstack_1/mwcs_1/_output/
 
+   (``msnoise config add-band`` instead copies the whole branch, so its
+   outputs land under ``filter_2/stack_2/…``; see :doc:`/workflow_000/005_configsets`.)
    Two branches therefore never overwrite each other.
 
 2. Parameters: a worker reads the parameters of every step in its lineage,

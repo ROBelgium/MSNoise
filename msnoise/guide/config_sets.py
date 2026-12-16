@@ -126,6 +126,7 @@ Minimal example::
 
     cc_1:
       after: preprocess_1
+      components_to_compute_single_station: ZZ
       cc_type_single_station_AC: PCC
       whitening: "N"
 
@@ -141,24 +142,49 @@ Minimal example::
       freqmax: 1.0
       AC: "Y"
 
+    # one branch per band, as ``msnoise config add-band`` builds it
     stack_1:
-      after: [filter_1, filter_2]
-      mov_stack: "(('2D','1D'))"
+      after: filter_1
+      mov_stack: "(('2D','1D'),)"
 
     refstack_1:
-      after: [filter_1, filter_2]   # sibling of stack, not child
+      after: filter_1               # sibling of stack, not child
       ref_begin: "2013-04-01"
       ref_end:   "2014-10-31"
 
     mwcs_1:
       after: [stack_1, refstack_1]  # join condition: requires both parents
-      freqmin: 1.0
+      freqmin: 1.0                  # = the band of filter_1
       freqmax: 2.0
 
     mwcs_dtt_1:
       after: mwcs_1
       dtt_minlag: 5.0
       dtt_width:  30.0
+
+    stack_2:
+      after: filter_2
+      mov_stack: "(('2D','1D'),)"
+
+    refstack_2:
+      after: filter_2
+      ref_begin: "2013-04-01"
+      ref_end:   "2014-10-31"
+
+    mwcs_2:
+      after: [stack_2, refstack_2]
+      freqmin: 0.5                  # = the band of filter_2
+      freqmax: 1.0
+
+    mwcs_dtt_2:
+      after: mwcs_2
+      dtt_minlag: 5.0
+      dtt_width:  30.0
+
+Outputs land under ``filter_1/stack_1/…`` and ``filter_2/stack_2/…``.
+One ``stack_1`` after both filters (``after: [filter_1, filter_2]``) is also
+valid, but then the MWCS sets after it run on both bands: give MWCS a band
+that suits both, or limit each with ``via:`` (below).
 
 List only the values that differ from the defaults. The whole file is checked
 before anything is created: an unknown key, an invalid value or an ``after``
