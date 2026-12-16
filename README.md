@@ -24,16 +24,19 @@ MSNoise 2.0 quick start
 pip install git+https://github.com/ROBelgium/MSNoise.git   # 2.0 (master), Python >= 3.14
 mkdir myproject && cd myproject
 msnoise db init --tech 1 -y               # SQLite project, default workflow
-msnoise datasource set local --uri /path/to/SDS --structure SDS
-msnoise utils import-stationxml /path/to/stationxml/*.xml
+msnoise datasource set local --uri /path/to/SDS --structure SDS   # or --uri fdsn://https://...
+msnoise utils import-stationxml /path/to/stationxml/*.xml         # or an FDSN station query URL
 msnoise config check                      # parameters wrong together?
 msnoise scan-archive --init && msnoise new-jobs --init
 msnoise utils run-workflow                # preprocess -> CC -> stacks -> dv/v (MWCS, stretching, WCT)
 msnoise admin                             # web interface (opens with the printed token)
 ```
 
-Full walk-through: [Getting started](https://robelgium.github.io/MSNoise/master/getting_started.html).
-Coming from 1.x: [migration guide](https://robelgium.github.io/MSNoise/master/migration_1x.html).
+Full walk-through (local archive or FDSN): [Getting started](https://robelgium.github.io/MSNoise/master/getting_started.html).
+Which band, pairs, stacks, reference: [Choosing parameters](https://robelgium.github.io/MSNoise/master/choosing_parameters.html).
+Coming from 1.x: [migration guide](https://robelgium.github.io/MSNoise/master/migration_1x.html) (command and parameter maps).
+Every operation of the chain, and what can be switched off: [Audit the processing chain](https://robelgium.github.io/MSNoise/master/audit_chain.html).
+With an AI assistant: give it this repository at the version you run ([how](https://robelgium.github.io/MSNoise/master/using_ai.html)).
 Published studies to reproduce (project files, results): [MSNoise Reproducible Papers](https://robelgium.github.io/MSNoise_Reproducible_Papers/).
 
 
@@ -50,7 +53,7 @@ History
 * 2019: MSNoise 1.6: Optimisation of the workflow (one job type per step), HPC support, faster *compute_cc* step, PSD-whitening, DB optimisations ([Release Notes](http://msnoise.org/doc/releasenotes/msnoise-1.6.html))
 * 2019-2024: MSNoise dev: lots of work, lots of tests, lots of improvements, but no time to release a version ... 
 * 2025: MSNoise 2.0 is really coming: Massive optimisation of all steps (xarray-based), sub-daily dv/v computation, PSD QC calculation, ... Already available if you install the "dev" version (could be unstable!).
-* 2026: MSNoise 2.0 in preparation: workflow of config sets and lineages, three dv/v methods (MWCS, stretching, wavelet coherence), rolling references, project archives and reproducible papers, documentation rewritten with benchmarks.
+* 2026: MSNoise 2.0 in preparation: workflow of config sets and lineages, four dv/v methods (MWCS, stretching, wavelet coherence, spectroscopy), rolling references, project archives and reproducible papers, documentation rewritten with benchmarks.
 
 
 Documentation
@@ -66,6 +69,13 @@ Installation
 Please follow the instructions in the documentation: https://robelgium.github.io/MSNoise/master/installation.html
 
 Remember, always consider the current GitHub *master* as not stable!
+
+
+Contributing
+------------
+
+Read [ARCHITECTURE.md](ARCHITECTURE.md) (workflow, jobs, lineages, where the documentation lives) and the
+[Writing the documentation](https://robelgium.github.io/MSNoise/master/writing_docs.html) page.
 
 
 Getting Help
