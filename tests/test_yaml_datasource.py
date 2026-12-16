@@ -37,3 +37,26 @@ def test_roundtrip(tmp_path):
     db2, tmp2 = _make_project_db(tmp_path / "b")
     create_project_from_yaml(db2, str(tmp / "out.yaml"))
     assert _ds_of(db2) == {"A": "local", "B": "remote"}
+
+
+def test_station_file_next_to_the_project_file(tmp_path):
+    # station_endpoint: a relative StationXML path is read next to the YAML,
+    # not in the project folder (MRP entries ship corrected metadata)
+    from obspy import UTCDateTime
+    from obspy.core.inventory import Channel, Inventory, Network, Station
+    from msnoise.core.config import create_project_from_yaml
+    from msnoise.msnoise_table_def import Station as DbStation
+    (tmp_path / "proj").mkdir()
+    paper = tmp_path / "paper"
+    paper.mkdir()
+    t0 = UTCDateTime(2020, 1, 1)
+    ch = Channel("HHN", "10", -37.5, 177.2, 0, 0, azimuth=23.5, dip=0, start_date=t0)
+    Inventory([Network("NZ", stations=[Station("WIZ", -37.5, 177.2, 0, channels=[ch],
+                                                start_date=t0)])],
+              source="test").write(str(paper / "wiz.xml"), format="STATIONXML")
+    (paper / "p.yaml").write_text('msnoise_project_version: 1\nglobal_1:\n'
+                                  '  startdate: "2020-01-01"\n  enddate: "2020-01-10"\n'
+                                  'stations:\n  station_endpoint: wiz.xml\n')
+    db, _ = _make_project_db(tmp_path / "proj")
+    create_project_from_yaml(db, str(paper / "p.yaml"))
+    assert [(s.net, s.sta) for s in db.query(DbStation)] == [("NZ", "WIZ")]
