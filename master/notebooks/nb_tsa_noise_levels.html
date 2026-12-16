@@ -679,6 +679,15 @@ change by hour of day (%), after the lockdown:
 <div class="nboutput docutils container">
 <div class="prompt empty docutils container">
 </div>
+<div class="output_area stderr docutils container">
+<div class="highlight"><pre>
+/tmp/ipykernel_3485/967289570.py:1: UserWarning: change_points: about 3 independent values: up to ~20 % of such series show a false break; treat breaks as candidates
+  seg = tsa.change_points(rsam, log=True, deseason=None, min_size=3)
+</pre></div></div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
        start        end  level   n
@@ -686,15 +695,6 @@ change by hour of day (%), after the lockdown:
 1 2019-07-05 2019-07-11  221.0   7
 2 2019-07-12 2019-07-19   51.2   8
 3 2019-07-20 2019-08-10   16.0  22
-</pre></div></div>
-</div>
-<div class="nboutput docutils container">
-<div class="prompt empty docutils container">
-</div>
-<div class="output_area stderr docutils container">
-<div class="highlight"><pre>
-/tmp/ipykernel_3749/967289570.py:1: UserWarning: change_points: about 3 independent values: up to ~20 % of such series show a false break; treat breaks as candidates
-  seg = tsa.change_points(rsam, log=True, deseason=None, min_size=3)
 </pre></div></div>
 </div>
 <div class="nboutput docutils container">
@@ -762,7 +762,7 @@ Freq: 7D
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-15 22:01.
+      <span class="lastupdated">Last updated on 2026-12-16 13:47.
       </span></p>
   </div>
 
