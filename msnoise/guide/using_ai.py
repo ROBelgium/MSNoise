@@ -9,8 +9,8 @@ AI assistants (chat models, coding agents) are good at explaining a
 parameter, writing a project YAML, reading an error or writing analysis code
 with :class:`~msnoise.results.MSNoiseResult`. Their weak point: most of what
 they learned about MSNoise is the 1.x series (2013–2024). Left alone they
-propose ``msnoise install``, ``compute_cc``, ``config set key=value`` or a
-``filters`` table, which do not exist in 2.x. The fix is to give them the
+propose the 1.x commands (``install``, ``compute_cc``), ``config set
+key=value`` or a ``filters`` table, which do not exist in 2.x. The fix is to give them the
 code and the documentation of the version you run.
 
 .. contents::

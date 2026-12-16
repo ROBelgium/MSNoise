@@ -1016,7 +1016,7 @@ def db_execute(ctx, sql_command, outfile=None, show=True):
 
 @db.command(name="upgrade")
 def db_upgrade():
-    """Upgrade the database from a previous version.
+    """Upgrade a 2.x project database to this version (not a 1.x one: see the 1.x migration page).
 
     Ensures every parameter defined in the config CSV files is present in the
     database with its default value.  Covers all categories (global, cc, mwcs,

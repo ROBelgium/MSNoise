@@ -172,7 +172,7 @@ The 1.x parameters, where they are in 2.x, and the defaults of 1.6.5 and
      - 1.6.5 default
      - 2.0 default
    * - ``data_folder``, ``data_structure``
-     - ``msnoise datasource set 1 --uri PATH --structure SDS``
+     - ``msnoise datasource set local --uri PATH --structure SDS``
      - SDS
      - same
    * - ``network``, ``channels``
