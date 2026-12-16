@@ -145,6 +145,8 @@ Also used: :confval:`stack.mov_stack`, :confval:`refstack.ref_begin`,
 :confval:`refstack.ref_end`, :confval:`cc.maxlag`, :confval:`filter.freqmin`,
 :confval:`filter.freqmax`.
 
+**Rerun after a change of these parameters:** ``msnoise reset spectro -a -d``, then ``msnoise utils run-workflow`` (:ref:`reprocess_data`).
+
 Outputs
 -------
 

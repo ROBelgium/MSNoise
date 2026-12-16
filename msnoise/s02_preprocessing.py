@@ -26,6 +26,8 @@ Parameters
 
 Also used: :confval:`global.response_path`, :confval:`global.fdsn_keep_raw`.
 
+**Rerun after a change of these parameters:** ``msnoise reset preprocess -a -d``, then ``msnoise utils run-workflow`` (:ref:`reprocess_data`).
+
 Outputs
 -------
 

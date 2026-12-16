@@ -181,6 +181,7 @@ def track_peak(data, band, dim=None, period=None, log=False, max_jump=None, pena
         a synthetic test with ``penalty=1``, 7 % with 3, 3 % with 10; the
         ``jump`` column marks the switches). Raise *penalty* when a stronger
         neighbour is present.
+
     Example: ``track_peak(r.get_hvsr("OV.CRPO.--"), (1.7, 2.4), log=True,
     max_jump=0.05)``.
 

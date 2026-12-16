@@ -61,7 +61,11 @@ def spectrum(x, fs=FS):
 
 
 def cc(a, b, maxlag):
-    """Classical cross-correlation, normalised by the energies (lags ±maxlag samples)."""
+    """Classical cross-correlation, normalised by the energies (lags ±maxlag samples).
+
+    A short version of msnoise.core.compute.myCorr2 (zero padded here),
+    written out to show the operation; part 2 runs the package on real data.
+    """
     n = a.size + maxlag
     c = irfft(np.conj(rfft(a, n)) * rfft(b, n), n)
     c = np.concatenate([c[-maxlag:], c[:maxlag + 1]])

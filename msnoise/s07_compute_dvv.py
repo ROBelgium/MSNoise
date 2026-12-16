@@ -30,6 +30,8 @@ Wavelet only:
 .. msnoise-params:: wavelet_dtt_dvv
    :only: dvv_freqmin, dvv_freqmax, dvv_freq_agg
 
+**Rerun after a change of these parameters:** ``msnoise reset mwcs_dtt_dvv -a -d`` (``stretching_dvv``, ``wavelet_dtt_dvv``, ``spectro_dvv`` for the other methods), then ``msnoise utils run-workflow`` (:ref:`reprocess_data`).
+
 Outputs
 -------
 

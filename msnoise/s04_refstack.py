@@ -32,6 +32,8 @@ Parameters
 
 .. msnoise-params:: refstack
 
+**Rerun after a change of these parameters:** ``msnoise reset refstack -a -d``, then ``msnoise utils run-workflow`` (:ref:`reprocess_data`).
+
 Outputs
 -------
 

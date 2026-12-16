@@ -2276,9 +2276,9 @@ def cc_refstack(ctx):
 
     Reads ref_begin/ref_end from the refstack configset:
 
-    - Absolute date / 1970-01-01  -> Mode A: writes a mean REF file to disk.
+    - Absolute dates (fixed reference): writes a mean REF file to disk.
 
-    - Negative integer (e.g. -5)  -> Mode B: no file written; rolling reference
+    - Negative values (rolling reference, e.g. -5): no file written; the reference is
       computed on-the-fly inside the MWCS/stretching/WCT workers.
 
     Documentation: https://docs.msnoise.org/latest/workflow_ccf/006c_refstack.html

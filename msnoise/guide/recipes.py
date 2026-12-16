@@ -99,6 +99,8 @@ not create the jobs of the next step, and ``msnoise new-jobs --after
 
     msnoise utils run-workflow -t 20
 
+.. _large_arrays:
+
 Large arrays (hundreds of stations, nodes)
 ------------------------------------------
 
@@ -187,6 +189,8 @@ accept. Two ways:
 With the tile layout, keep ``preprocess_store = Y``: with N, every station
 is downloaded once per tile it is in (``tile_blocks`` times a day);
 ``msnoise config check`` warns about it.
+
+.. _hpc_cluster:
 
 Run MSNoise on many cores of an HPC cluster
 -------------------------------------------
@@ -414,6 +418,8 @@ Stations use the default data source (``local``) unless set otherwise:
 ``msnoise station set "XX.*" source=archive2``.
 
 
+.. _db_dump:
+
 Copy or dump the MSNoise configuration
 --------------------------------------
 
@@ -423,7 +429,8 @@ To export all tables of the current database, run
 
     msnoise db dump
 
-This creates one CSV file per table of the database.
+This creates one CSV file per table of the database. To share only the
+parameters, a project YAML is lighter (:doc:`share_project`).
 
 Then, in another place, create a new MSNoise project and import the tables
 one by one:
@@ -502,78 +509,13 @@ into the band above it. Why, with synthetics and real data:
 :doc:`notebooks/nb_tutorial_onebit`. ``msnoise config check`` flags these
 cases.
 
-.. _recipe_band:
+.. _recipe_band_pointer:
 
 Work in another frequency band
 ------------------------------
 
-The defaults are set for 0.1–1 Hz (microseism) at 20 Hz. The parameters in
-seconds do not follow the band: change them with it. Starting points
-(check them on your CCFs and with the benchmark notebooks):
-
-.. list-table::
-   :header-rows: 1
-
-   * - band (Hz)
-     - ``cc_sampling_rate`` / ``preprocess_lowpass`` (Hz)
-     - ``mwcs_wlen`` / ``mwcs_step`` (s)
-     - ``dtt_ac_minlag`` (s)
-     - ``dtt_width``, ``stretching_width`` (s)
-     - ``ramn_window`` (s)
-   * - 0.02–0.2
-     - 5 / 1.5
-     - 60 / 10
-     - 25
-     - 200
-     - 12–25
-   * - 0.1–1 (defaults)
-     - 20 / 8
-     - 12 / 2
-     - 5
-     - 30
-     - 2.5–5
-   * - 0.5–2
-     - 20 / 8
-     - 6 / 1
-     - 4
-     - 30
-     - 0.5–1
-   * - 1–4
-     - 20 / 8
-     - 4 / 0.7
-     - 2
-     - 20
-     - 0.25–0.5
-   * - 2–8
-     - 40 / 15
-     - 3 / 0.5
-     - 1
-     - 15
-     - 0.1–0.25
-
-Rules behind the table:
-
-- sampling rate ≥ 2.5 × ``freqmax``, ``preprocess_lowpass`` between
-  ``freqmax`` and the Nyquist frequency;
-- ``mwcs_wlen`` ≥ 1 period of ``mwcs.freqmin`` (3 is safer), ``mwcs_step``
-  ≈ ``mwcs_wlen`` / 6;
-- lag window: after the direct wave (``dtt_lag = dynamic`` starts at
-  distance / ``dtt_v``; at the default 1 km/s that is already after the
-  surface waves, so ``dtt_minlag`` = 0; autocorrelations start at
-  ``dtt_ac_minlag``), as long as the coda is above the noise
-  (``msnoise cc plot interferogram``), at least 3 periods of ``freqmin`` and
-  3 MWCS windows;
-- ``ramn_window`` ≈ a quarter of the longest period (Bensen et al., 2007),
-  which ``ramn_window = 0`` (auto) uses for each filter band;
-- ``maxlag`` ≥ the end of the lag window, ``corr_duration`` ≥ 2 ×
-  ``maxlag``.
-
-What follows the band without change: the WCT (grid ``wct_vpo`` per octave, smoothing in
-octaves and wavelet scales; only its minimum lag window,
-``wct_codacycles``, is in periods),
-``dtt_maxerr_cycles``, ``dtt_maxdtt`` / ``stretching_max`` (fractions), the
-whitening tapers (fractions of the band) and all error estimates.
-``msnoise config check`` flags the parameters that do not fit the band.
+The parameters in seconds do not follow the band: :ref:`recipe_band` (in
+:doc:`choosing_parameters`) gives a table of starting values per band.
 
 .. _recipe_large_earthquake:
 
@@ -618,50 +560,7 @@ M6.4 and M7.1, 0.5–2 Hz).
 Config-set recipes
 ------------------
 
-Two filter frequency bands
-~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-.. code-block:: sh
-
-    msnoise config add-band 1.0 5.0
-    msnoise reset cc -a -d && msnoise utils run-workflow
-
-    msnoise config remove-band 2          # delete it again (filter_2 and its own steps)
-
-Two MWCS window lengths
-~~~~~~~~~~~~~~~~~~~~~~~
-
-.. code-block:: sh
-
-    msnoise config copy-set mwcs 1 mwcs 3    # mwcs_3, next to mwcs_1
-    msnoise config set mwcs.3.mwcs_wlen 20
-    msnoise reset refstack -a -d && msnoise utils run-workflow
-
-Multiple moving stack windows
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-All moving stacks are set in one ``stack`` config set, as a tuple of tuples.
-No other config set is needed:
-
-.. code-block:: sh
-
-    msnoise config set stack.mov_stack "(('1D','1D'),('7D','1D'),('30D','1D'))"
-
-Checking the workflow graph
-~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-.. code-block:: sh
-
-    msnoise admin   # opens the web interface at http://localhost:5000
-    # then Workflow, Steps / Links
-
-or from Python:
-
-.. code-block:: python
-
-    from msnoise.plugins import connect, get_workflow_steps, get_workflow_chains
-    db = connect()
-    for step in get_workflow_steps(db):
-        print(step.step_name, step.category, step.set_number)
-    print(get_workflow_chains())   # all categories and their links
+Two bands, a second MWCS set, a second reference, checking the graph:
+:doc:`/workflow_000/005_configsets`. Several moving-stack windows:
+:ref:`choose_mov_stack`.
 '''

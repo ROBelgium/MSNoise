@@ -26,6 +26,8 @@ Parameters
 .. msnoise-params:: cc
    :only: rotation_components, rotation_azimuth_single_station
 
+**Rerun after a change of these parameters:** ``msnoise reset stack -a -d`` (the rotation runs on the stacks), then ``msnoise utils run-workflow`` (:ref:`reprocess_data`).
+
 Outputs
 -------
 

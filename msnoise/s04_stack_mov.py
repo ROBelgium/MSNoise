@@ -26,6 +26,8 @@ Parameters
 Also used: :confval:`cc.components_to_compute`, :confval:`cc.keep_all`,
 :confval:`cc.corr_duration`.
 
+**Rerun after a change of these parameters:** ``msnoise reset stack -a -d``, then ``msnoise utils run-workflow`` (:ref:`reprocess_data`).
+
 Outputs
 -------
 

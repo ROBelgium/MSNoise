@@ -8,7 +8,9 @@ MSNoise 2 workflow concepts
 
 This page explains the four ideas behind an MSNoise project: config sets,
 workflow steps, lineages and jobs. The rest of the documentation uses them
-everywhere.
+everywhere. You do not need them for a first project
+(:doc:`getting_started`); come back when you add a band or a method.
+Link scopes, parameter rules and the plugin API are in :doc:`advanced`.
 
 .. include:: workflow_graphs.hrst
 
@@ -53,18 +55,10 @@ Creating and inspecting config sets
 Parameter notation uses dots: ``category.set_number.param_name``.
 For set 1 (the default), the set number can be omitted: ``mwcs.freqmin``.
 
-Some parameters only matter for some values of another one of the same set:
-``pws_power`` only with ``stack_method`` = pws or tfpws, ``dtt_minlag`` only
-with ``dtt_lag`` = static, the reference stack method only for a fixed
-reference. The parameter reference says "Used when …"; the web form greys
-these parameters out, ``config list`` and ``config explain`` mark them "no
-effect", ``config set`` says when a change turns others on or off, and
-``config check --all`` lists changed values that have no effect.
-
-The rules are in the ``depends`` column of ``msnoise/config/config_*.csv``
-(plugins can use it too): ``stack_method=pws|tfpws`` (equals one of),
-``whitening!=N`` (none of), ``rotation_components!=`` (is set), ``!ref_begin<0``
-(not negative); ``;`` joins conditions that must all hold.
+Some parameters only matter for some values of another one (``pws_power``
+only with ``stack_method`` = pws): the parameter reference says "Used when …"
+and ``msnoise config check --all`` lists changed values that have no effect
+(rules: :ref:`advanced_depends`).
 
 Example: two filter bands
 -------------------------
@@ -147,38 +141,6 @@ stacks of stack_N with the reference of refstack_M". The dv/v steps then
 work on that pair, and their results are stored under
 ``…/filter_1/stack_1/refstack_1/mwcs_1/…``.
 
-Link scopes
------------
-
-Results are stored per lineage, one path through the graph
-(:ref:`concepts_lineages`). By default every link is used by every lineage that reaches it, so the number
-of results is the product of the branches: 2 stacks × 2 ``mwcs_dtt`` sets
-give 4 dv/v. When only some combinations make sense, give the link a
-*scope*: it is then used only by lineages that go through one of the scope
-steps.
-
-.. code-block:: sh
-
-    # mwcs_dtt_1 only after stack_1, mwcs_dtt_2 only after stack_2: 2 dv/v
-    msnoise config link mwcs_1 mwcs_dtt_1 --via stack_1
-    msnoise config link mwcs_1 mwcs_dtt_2 --via stack_2
-    msnoise config links                     # list links and their scopes
-    msnoise config link mwcs_1 mwcs_dtt_1 --all   # remove the scope
-
-The same is available on the web Workflow page (click an arrow) and in the
-project YAML (``via: [stack_1]`` next to ``after:``). Jobs of lineages a
-scope excludes are deleted when the scope is set; result files stay on disk.
-
-Steps are created from the config sets. The web interface
-(``msnoise admin``) shows the workflow graph and lets you edit it.
-
-Pass-through categories
------------------------
-
-Some categories (``filter``, ``global``) are *pass-through* steps: they have
-no worker and no jobs. They only hold parameters. When jobs are created for
-the next steps, MSNoise goes through them to the steps after them.
-
 
 .. _concepts_lineages:
 
@@ -217,19 +179,6 @@ uses:
 2. Parameters: a worker reads the parameters of every step in its lineage,
    in one ``MSNoiseParams`` object. ``params.mwcs.freqmin`` is therefore the
    value of the config set of this branch.
-
-Reading lineages
-----------------
-
-.. code-block:: python
-
-    from msnoise.plugins import connect, get_next_lineage_batch
-
-    db = connect()
-    batch = get_next_lineage_batch(db, "mwcs", group_by="pair_lineage")
-    print(batch["lineage_str"])        # e.g. "preprocess_1/.../mwcs_1"
-    print(batch["lineage_names"])      # ["preprocess_1", "cc_1", ..., "mwcs_1"]
-    print(batch["params"].mwcs.freqmin)   # correct for this branch
 
 
 .. _concepts_jobs:
@@ -350,63 +299,6 @@ of ``1/cc_sampling_rate`` (since 1970-01-01), so the samples of all stations
 are simultaneous.
 
 
-.. _whitening_dvv:
-
-Whitening before dv/v
-=====================
-
-With ``mwcs_whiten``, ``stretching_whiten`` or ``wct_whiten`` = Y (off by
-default), the REF and every moving stack are whitened just before the dv/v
-measurement: each trace is divided, in the frequency domain, by its own
-amplitude spectrum, smoothed over ``*_whiten_smooth`` × the band (default
-10 %), inside the band of the method (MWCS and WCT bands; the filter band
-for stretching).
-
-*Why the result is not changed.* The operator is real and positive at
-every frequency (zero phase): a delay or a dilation of the coda is kept
-exactly; only the spectral shape is removed.
-
-*Why it helps.*
-
-* MWCS and WCT measure a phase in a short window (taper, wavelet). That
-  window mixes neighbouring frequencies; with a peaked or sloped spectrum
-  the mix is dominated by the energetic ones, and the phase read at
-  frequency *f* belongs to another frequency: dt is underestimated (about
-  20 % on synthetic CCFs peaked at 0.17 Hz with 12 s windows). A flat
-  spectrum removes this.
-* Stretching compares waveforms: a change of the noise spectrum changes
-  the dominant period of the coda and looks like a dilation
-  :footcite:p:`Zhan2013`. On synthetics, a spectral tilt with no velocity
-  change gave ±1 % of spurious dv/v; ±0.01 % once whitened. On real
-  correlations with a known dv/v added (:ref:`test data <test_data>`), the
-  day-to-day error of stretching fell from 0.17 % to 0.01 %.
-
-.. figure:: /.static/benchmarks/unit_08_spectral_change.png
-   :width: 100%
-   :alt: Spurious dv/v over 60 days without whitening (left), up to 0.58 % for
-         stretching, and with whitening (right), near zero.
-
-   No dv/v, but the noise spectrum tilts with a seasonal cycle over 60 days
-   (Benchmark 08). Left: spurious dv/v without whitening, up to 0.579 % for
-   stretching. Right: with ``*_whiten = Y``, 0.002 % for stretching, 0.045 % for
-   WCT.
-
-*Single-station pairs* (autocorrelations, cross-components): their
-zero-lag peak is the source and instrument spectrum, not coda. It is muted
-before whitening (lags shorter than ``mwcs_whiten_mute``, the stretching
-lag start, or the earliest WCT lag start), otherwise it sets the spectrum
-and, whitened, rings into the lag window.
-
-*Limits.* Whitening removes spectral changes that affect the whole coda
-alike; changes in the noise source distribution remain
-:footcite:p:`Daskalakis2016`. Every frequency of the band gets the same
-weight: keep the band where the correlations have signal. Cross-correlations
-are often whitened already at the CC step (``whitening``); whitening the
-stacks again keeps them flat after stacking and is needed for
-autocorrelations, which are never whitened at the CC step.
-
-.. footbibliography::
-
 
 .. _concepts_reading_results:
 
@@ -415,25 +307,7 @@ Reading the results
 
 Read every output with :class:`~msnoise.results.MSNoiseResult` (one object per
 lineage, ``get_*`` methods returning xarray objects): see
-:ref:`msnoise_result`.
+:ref:`msnoise_result`. Whitening the stacks before dv/v (``*_whiten``) is
+explained in :ref:`whitening_dvv`.
 
-.. _test_data:
-
-How the numbers in this documentation were obtained
-===================================================
-
-*Synthetics*: correlations from :mod:`msnoise.demo.synth` (band-limited
-coda with an exponential decay, a known stretch, band-limited noise at a
-given signal-to-noise ratio in the lag window), 60–480 realisations per
-case.
-
-*Real data* (the test data): two weeks of 1-day and 5-day stacks of five
-stations in California (2019, 0.5–2 Hz, before a large earthquake), with a known
-dv/v (a 0.3 % sine over the period) added to the stacks. The dv/v measured
-with and without it gives the recovered fraction. This tests the
-measurement, not the medium: stretching the whole correlation also
-stretches what does not come from the medium.
-
-The numbers hold for these tests; other data, bands or windows can give
-other values. The synthetic tests are in the notebooks of the documentation.
 '''

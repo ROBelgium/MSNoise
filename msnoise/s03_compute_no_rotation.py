@@ -29,6 +29,8 @@ Also used: the ``filter`` bands (:confval:`filter.freqmin`,
 :confval:`filter.freqmax`, :confval:`filter.CC`, :confval:`filter.SC`,
 :confval:`filter.AC`).
 
+**Rerun after a change of these parameters:** ``msnoise reset cc -a -d`` (a cc job computes all filters: also after a new band), then ``msnoise utils run-workflow`` (:ref:`reprocess_data`).
+
 Outputs
 -------
 
@@ -193,7 +195,12 @@ the FFTs are not padded (as in MSNoise 1.x).
 The windows sit on a grid from 00:00 (``corr_duration`` long, every
 ``corr_duration · (1 - overlap)``) and are labelled by the end of their grid
 slot. A window cut by the start or the end of the data is correlated only if
-it holds at least 90 % of its samples; it then weighs as one window.
+it holds at least 90 % of its samples; it then weighs as one window. A trace
+with a gap inside the window, or shorter than the others, is left out of
+that window; a constant (dead) trace too. Each window is demeaned (not
+detrended: the preprocessing already removed a linear trend from the whole
+trace) before the time normalisation and the taper
+(:confval:`cc.cc_taper_fraction`, a cosine on each end).
 
 Without whitening (:confval:`cc.whitening` = ``N``), the cross-spectrum is
 :math:`C_{ij}[k] = X_i^*[k]\, X_j[k]` with :math:`X_i` the spectrum of the

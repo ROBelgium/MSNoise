@@ -25,6 +25,16 @@ lockdown from 16 March 2020 that lowers the daytime noise, a Monday holiday on
 13 April, a gap in February, a small semi-diurnal tide). Worked examples:
 :doc:`/notebooks/nb_tsa_noise_levels`.
 
+.. admonition:: Is my dv/v change significant?
+   :class: tip
+
+   On a dv/v series (e.g. the ``median`` of
+   :meth:`~msnoise.results.MSNoiseResult.get_dvv` as a pandas Series), :func:`~msnoise.core.tsa.compare_periods` gives the change of the
+   median between two periods with a 95 % interval that accounts for the
+   day-to-day persistence, and :func:`~msnoise.core.tsa.robust_trend` fits a
+   step or a recovery (:ref:`tsa_significance`, :ref:`tsa_trends`). Check the
+   curve first: :doc:`/result_quality`.
+
 .. contents::
    :local:
    :depth: 1
@@ -171,6 +181,8 @@ outages, weather.
     from msnoise.plots import tsa as tp
     tp.decomposition(synthetic_noise_levels(), log=True, scale=1e9, unit="nm")
 
+.. _tsa_trends:
+
 Breaks and trends
 -----------------
 
@@ -272,6 +284,8 @@ about a year.
     from msnoise.demo.data import synthetic_noise_levels
     from msnoise.plots import tsa as tp
     tp.periodogram(synthetic_noise_levels(), min_period="10h", max_period="10D")
+
+.. _tsa_significance:
 
 Statistics: is the difference real?
 -----------------------------------

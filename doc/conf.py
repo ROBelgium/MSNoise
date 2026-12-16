@@ -44,12 +44,10 @@ for _fn in sorted(_glob.glob(os.path.join(_config_dir, "config_*.csv"))):
             _dflt = _row.get("default", "").strip()
             _unit = (_row.get("unit") or "").strip()
             _alias = f"{_cat}.{_name}"
+            _meta = ", ".join(x for x in (_unit, f"default={_dflt}" if _dflt else "") if x)
             _alias_lines.append(
                 f".. |{_alias}| replace:: :confval:`{_alias}` — {_defn}"
-                + (f" ({_unit}" if _unit else " (")
-                + (f", default={_dflt})" if _dflt and _unit else
-                   f"default={_dflt})" if _dflt else ")" if _unit else "")
-            )
+                + (f" ({_meta})" if _meta else ""))
 with open("configs.hrst", "w", encoding="utf-8") as _fh:
     _fh.write("\n".join(_alias_lines) + "\n")
 # ?? Generate config_reference.rst ????????????????????????????????????????????
@@ -777,7 +775,7 @@ def _group_params(app, what, name, obj, options, lines):
 # belongs to the part whose toctree includes it (directly or below). Written
 # at build time into the breadcrumbs and into <html data-part> (a one-line
 # script in <head>, before the first paint: no flash of the default colour).
-_PARTS = ["start", "workflows", "results", "methods", "reference", "about"]
+_PARTS = ["start", "workflows", "choose", "results", "methods", "reference", "about"]
 
 
 def _part_map(env, root):
@@ -807,8 +805,60 @@ def _page_part(app, pagename, templatename, context, doctree):
     context["msnoise_part_caption"] = caption
 
 
+
+def _write_llms_txt(app, exc):
+    """llms.txt (pages by sidebar section) and llms-full.txt (their text,
+    without the notebooks, the API pages and the command reference) in the
+    HTML output, for AI assistants (see using_ai)."""
+    if exc is not None or app.builder.format != "html":
+        return
+    env = app.env
+    parts = _part_map(env, app.config.root_doc)
+    order = {}
+    for doc, (slug, cap) in parts.items():
+        order.setdefault(cap, []).append(doc)
+    caps = [c for _, c in sorted({(_PARTS.index(s), c) for s, c in parts.values()})]
+    title = lambda d: env.titles[d].astext() if d in env.titles else d
+    lines = ["# MSNoise", "",
+             "> Ambient seismic noise processing: cross-correlations, dv/v "
+             "(MWCS, stretching, wavelet, spectroscopy), noise statistics. "
+             "Documentation of MSNoise 2 (not 1.x). Source: "
+             "https://github.com/ROBelgium/MSNoise (read it, at the version "
+             "you run, for exact answers).", ""]
+    full = list(lines)
+    seq = []                       # documents in sidebar (toctree) order
+    def walk(d):
+        if d in seq:
+            return
+        seq.append(d)
+        for c in env.toctree_includes.get(d, []):
+            walk(c)
+    walk(app.config.root_doc)
+    rank = {d: i for i, d in enumerate(seq)}
+    skip_full = ("core/", "clickhelp/", "api", "core", "references")
+    for cap in caps:
+        lines += [f"## {cap}", ""]
+        for doc in sorted(order[cap], key=lambda d: rank.get(d, 10**6)):
+            if ((doc.startswith("notebooks/") and doc != "notebooks/index")
+                    or doc in skip_full or doc.startswith(skip_full[:2])):
+                lines.append(f"- [{title(doc)}]({doc}.html)")
+                continue
+            lines.append(f"- [{title(doc)}]({doc}.html)")
+            try:
+                text = env.get_doctree(doc).astext()
+            except Exception:
+                continue
+            full += ["", "=" * 78, f"{title(doc)}  ({doc}.html)", "=" * 78, "", text]
+        lines.append("")
+    out = app.outdir
+    with open(os.path.join(out, "llms.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+    with open(os.path.join(out, "llms-full.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(full))
+
 def setup(app):
     app.connect("html-page-context", _page_part)
+    app.connect("build-finished", _write_llms_txt)
     app.add_directive("msnoise-params", _ParamsDirective)
     app.add_directive("msnoise-flow", _FlowDirective)
     app.add_directive("msnoise-checks", _ChecksDirective)
