@@ -315,6 +315,8 @@ Todo, In progress and Done jobs.
     are welcome.
 
 
+.. _reprocess_data:
+
 Reprocess data
 --------------
 
@@ -329,7 +331,9 @@ the workflow:
     msnoise utils run-workflow
 
 ``<step>`` is a category (``mwcs``: all ``mwcs_N``) or one step (``mwcs_2``).
-The web Jobs page does the same ("Recompute", with "+ downstream").
+The web Jobs page does the same ("Recompute", with "+ downstream"). To add a
+band, a reference or a second set of a method to a finished project, see
+:doc:`/workflow_000/005_configsets`.
 
 What to reset after a change:
 

@@ -83,6 +83,10 @@ job computes all filters at once). They give separate stacked CCFs, MWCS
 results and dv/v curves, written to separate folders under ``OUTPUT/``. The web
 interface does the same from its Workflow page ("Add a frequency band").
 
+:doc:`/workflow_000/005_configsets` walks through it on a real project: a
+second band, a second MWCS set, the jobs to reset, and a whole project in one
+YAML file.
+
 
 .. _concepts_steps_links:
 
