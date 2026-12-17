@@ -799,17 +799,17 @@ Configuration set category: ``mwcs``
 
 .. confval:: mwcs.mwcs_wlen
 
-   s · float · default ``12.0`` · essential
+   s · float · essential
 
-   Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of ``freqmin`` (12 s for the default 0.1 Hz).
+   Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of ``freqmin`` (12 s for the default 0.1 Hz). Empty (default): 12 s × 0.1 Hz / ``mwcs.freqmin``, so 12 s at 0.1 Hz and 1.2 s at 1 Hz, at least 5 / (``freqmax`` − ``freqmin``).
 
 .. _param-mwcs-mwcs_step:
 
 .. confval:: mwcs.mwcs_step
 
-   s · float · default ``2.0`` · essential
+   s · float · essential
 
-   Step between MWCS windows (s). Smaller than ``mwcs_wlen`` for overlapping windows.
+   Step between MWCS windows (s). Smaller than ``mwcs_wlen`` for overlapping windows. Empty (default): ``mwcs_wlen`` / 6.
 
 .. _param-mwcs-mwcs_whiten:
 
@@ -833,9 +833,9 @@ Configuration set category: ``mwcs``
 
 .. confval:: mwcs.mwcs_whiten_mute
 
-   s · float · default ``5.0``
+   s · float
 
-   Autocorrelations and single-station pairs: lags shorter than this are muted before whitening (zero-lag peak). Keep it ≤ ``dtt_ac_minlag``.
+   Autocorrelations and single-station pairs: lags shorter than this are muted before whitening (zero-lag peak). Keep it ≤ ``dtt_ac_minlag``. Empty (default): 5 s × 0.1 Hz / ``mwcs.freqmin``, so 5 s at 0.1 Hz and 0.5 s at 1 Hz.
 
    *Used when mwcs_whiten = Y.*
 
@@ -875,17 +875,17 @@ Configuration set category: ``mwcs_dtt``
 
 .. confval:: mwcs_dtt.dtt_ac_minlag
 
-   s · float · default ``5.0`` · essential
+   s · float · essential
 
-   Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak.
+   Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak. Empty (default): 5 s × 0.1 Hz / ``mwcs.freqmin``, so 5 s at 0.1 Hz and 0.5 s at 1 Hz.
 
 .. _param-mwcs_dtt-dtt_width:
 
 .. confval:: mwcs_dtt.dtt_width
 
-   s · float · default ``30.0`` · essential
+   s · float · essential
 
-   Length of the lag window (s), from its start.
+   Length of the lag window (s), from its start. Empty (default): 30 s × 0.1 Hz / ``mwcs.freqmin``, so 30 s at 0.1 Hz and 3 s at 1 Hz, at least 2.5 × ``mwcs_wlen``.
 
 .. _param-mwcs_dtt-dtt_lag:
 
@@ -1107,9 +1107,9 @@ Configuration set category: ``stretching``
 
 .. confval:: stretching.stretching_width
 
-   s · float · default ``30.0`` · essential
+   s · float · essential
 
-   Length of the lag window (s), from its start.
+   Length of the lag window (s), from its start. Empty (default): 30 s × 0.1 Hz / ``filter.freqmin``, so 30 s at 0.1 Hz and 3 s at 1 Hz.
 
 .. _param-stretching-stretching_lag:
 
@@ -1623,9 +1623,9 @@ Configuration set category: ``wavelet_dtt``
 
 .. confval:: wavelet_dtt.wct_width
 
-   s · float · default ``30.0`` · essential
+   s · float · essential
 
-   Length of the lag window, in seconds, at every frequency (as mwcs_dtt.dtt_width); at least wct_codacycles periods. The window starts one period after wct_minlag.
+   Length of the lag window, in seconds, at every frequency (as mwcs_dtt.dtt_width); at least wct_codacycles periods. The window starts one period after wct_minlag. Empty (default): 30 s × 0.1 Hz / ``wct_dtt_freqmin``, so 30 s at 0.1 Hz and 3 s at 1 Hz.
 
 .. _param-wavelet_dtt-wct_min_nonzero:
 

@@ -218,12 +218,12 @@ the <code class="docutils literal notranslate"><span class="pre">mwcs_dtt</span>
 <td><p>High end of the MWCS band (Hz). Empty (default): the filter’s freqmax. Inside the filter band.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_wlen"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_wlen</span></code></a></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">12.0</span></code> s</p></td>
-<td><p>Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of <code class="docutils literal notranslate"><span class="pre">freqmin</span></code> (12 s for the default 0.1 Hz).</p></td>
+<td><p>s</p></td>
+<td><p>Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of <code class="docutils literal notranslate"><span class="pre">freqmin</span></code> (12 s for the default 0.1 Hz). Empty (default): 12 s × 0.1 Hz / <code class="docutils literal notranslate"><span class="pre">mwcs.freqmin</span></code>, so 12 s at 0.1 Hz and 1.2 s at 1 Hz, at least 5 / (<code class="docutils literal notranslate"><span class="pre">freqmax</span></code> − <code class="docutils literal notranslate"><span class="pre">freqmin</span></code>).</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_step"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_step</span></code></a></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">2.0</span></code> s</p></td>
-<td><p>Step between MWCS windows (s). Smaller than <code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code> for overlapping windows.</p></td>
+<td><p>s</p></td>
+<td><p>Step between MWCS windows (s). Smaller than <code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code> for overlapping windows. Empty (default): <code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code> / 6.</p></td>
 </tr>
 </tbody>
 </table>
@@ -250,8 +250,8 @@ the <code class="docutils literal notranslate"><span class="pre">mwcs_dtt</span>
 <td><p>Width of the spectral smoothing and of the band edges, as a fraction of the MWCS band.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_whiten_mute"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_whiten_mute</span></code></a></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">5.0</span></code> s</p></td>
-<td><p>Autocorrelations and single-station pairs: lags shorter than this are muted before whitening (zero-lag peak). Keep it ≤ <code class="docutils literal notranslate"><span class="pre">dtt_ac_minlag</span></code>.</p></td>
+<td><p>s</p></td>
+<td><p>Autocorrelations and single-station pairs: lags shorter than this are muted before whitening (zero-lag peak). Keep it ≤ <code class="docutils literal notranslate"><span class="pre">dtt_ac_minlag</span></code>. Empty (default): 5 s × 0.1 Hz / <code class="docutils literal notranslate"><span class="pre">mwcs.freqmin</span></code>, so 5 s at 0.1 Hz and 0.5 s at 1 Hz.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_coh_smoothing"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_coh_smoothing</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">7.0</span></code> × 1/wlen</p></td>
@@ -452,7 +452,7 @@ divided by their smoothed amplitude spectra (<a class="reference internal" href=
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 15:34.
+      <span class="lastupdated">Last updated on 2026-12-17 15:50.
       </span></p>
   </div>
 

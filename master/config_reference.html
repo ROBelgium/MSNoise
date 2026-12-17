@@ -850,15 +850,15 @@ Grouped by workflow category in pipeline order.</p>
 <dl class="std confval" id="param-mwcs-mwcs-wlen">
 <dt class="sig sig-object std" id="confval-mwcs.mwcs_wlen">
 <span class="sig-name descname"><span class="pre">mwcs.mwcs_wlen</span></span><a class="headerlink" href="#confval-mwcs.mwcs_wlen" title="Link to this definition"></a></dt>
-<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">12.0</span></code> · essential</p>
-<p>Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of <code class="docutils literal notranslate"><span class="pre">freqmin</span></code> (12 s for the default 0.1 Hz).</p>
+<dd><p>s · float · essential</p>
+<p>Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of <code class="docutils literal notranslate"><span class="pre">freqmin</span></code> (12 s for the default 0.1 Hz). Empty (default): 12 s × 0.1 Hz / <code class="docutils literal notranslate"><span class="pre">mwcs.freqmin</span></code>, so 12 s at 0.1 Hz and 1.2 s at 1 Hz, at least 5 / (<code class="docutils literal notranslate"><span class="pre">freqmax</span></code> − <code class="docutils literal notranslate"><span class="pre">freqmin</span></code>).</p>
 </dd></dl>
 
 <dl class="std confval" id="param-mwcs-mwcs-step">
 <dt class="sig sig-object std" id="confval-mwcs.mwcs_step">
 <span class="sig-name descname"><span class="pre">mwcs.mwcs_step</span></span><a class="headerlink" href="#confval-mwcs.mwcs_step" title="Link to this definition"></a></dt>
-<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">2.0</span></code> · essential</p>
-<p>Step between MWCS windows (s). Smaller than <code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code> for overlapping windows.</p>
+<dd><p>s · float · essential</p>
+<p>Step between MWCS windows (s). Smaller than <code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code> for overlapping windows. Empty (default): <code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code> / 6.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-mwcs-mwcs-whiten">
@@ -879,8 +879,8 @@ Grouped by workflow category in pipeline order.</p>
 <dl class="std confval" id="param-mwcs-mwcs-whiten-mute">
 <dt class="sig sig-object std" id="confval-mwcs.mwcs_whiten_mute">
 <span class="sig-name descname"><span class="pre">mwcs.mwcs_whiten_mute</span></span><a class="headerlink" href="#confval-mwcs.mwcs_whiten_mute" title="Link to this definition"></a></dt>
-<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">5.0</span></code></p>
-<p>Autocorrelations and single-station pairs: lags shorter than this are muted before whitening (zero-lag peak). Keep it ≤ <code class="docutils literal notranslate"><span class="pre">dtt_ac_minlag</span></code>.</p>
+<dd><p>s · float</p>
+<p>Autocorrelations and single-station pairs: lags shorter than this are muted before whitening (zero-lag peak). Keep it ≤ <code class="docutils literal notranslate"><span class="pre">dtt_ac_minlag</span></code>. Empty (default): 5 s × 0.1 Hz / <code class="docutils literal notranslate"><span class="pre">mwcs.freqmin</span></code>, so 5 s at 0.1 Hz and 0.5 s at 1 Hz.</p>
 <p><em>Used when mwcs_whiten = Y.</em></p>
 </dd></dl>
 
@@ -912,15 +912,15 @@ Grouped by workflow category in pipeline order.</p>
 <dl class="std confval" id="param-mwcs-dtt-dtt-ac-minlag">
 <dt class="sig sig-object std" id="confval-mwcs_dtt.dtt_ac_minlag">
 <span class="sig-name descname"><span class="pre">mwcs_dtt.dtt_ac_minlag</span></span><a class="headerlink" href="#confval-mwcs_dtt.dtt_ac_minlag" title="Link to this definition"></a></dt>
-<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">5.0</span></code> · essential</p>
-<p>Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak.</p>
+<dd><p>s · float · essential</p>
+<p>Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak. Empty (default): 5 s × 0.1 Hz / <code class="docutils literal notranslate"><span class="pre">mwcs.freqmin</span></code>, so 5 s at 0.1 Hz and 0.5 s at 1 Hz.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-mwcs-dtt-dtt-width">
 <dt class="sig sig-object std" id="confval-mwcs_dtt.dtt_width">
 <span class="sig-name descname"><span class="pre">mwcs_dtt.dtt_width</span></span><a class="headerlink" href="#confval-mwcs_dtt.dtt_width" title="Link to this definition"></a></dt>
-<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">30.0</span></code> · essential</p>
-<p>Length of the lag window (s), from its start.</p>
+<dd><p>s · float · essential</p>
+<p>Length of the lag window (s), from its start. Empty (default): 30 s × 0.1 Hz / <code class="docutils literal notranslate"><span class="pre">mwcs.freqmin</span></code>, so 30 s at 0.1 Hz and 3 s at 1 Hz, at least 2.5 × <code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code>.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-mwcs-dtt-dtt-lag">
@@ -1106,8 +1106,8 @@ Grouped by workflow category in pipeline order.</p>
 <dl class="std confval" id="param-stretching-stretching-width">
 <dt class="sig sig-object std" id="confval-stretching.stretching_width">
 <span class="sig-name descname"><span class="pre">stretching.stretching_width</span></span><a class="headerlink" href="#confval-stretching.stretching_width" title="Link to this definition"></a></dt>
-<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">30.0</span></code> · essential</p>
-<p>Length of the lag window (s), from its start.</p>
+<dd><p>s · float · essential</p>
+<p>Length of the lag window (s), from its start. Empty (default): 30 s × 0.1 Hz / <code class="docutils literal notranslate"><span class="pre">filter.freqmin</span></code>, so 30 s at 0.1 Hz and 3 s at 1 Hz.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-stretching-stretching-lag">
@@ -1535,8 +1535,8 @@ Grouped by workflow category in pipeline order.</p>
 <dl class="std confval" id="param-wavelet-dtt-wct-width">
 <dt class="sig sig-object std" id="confval-wavelet_dtt.wct_width">
 <span class="sig-name descname"><span class="pre">wavelet_dtt.wct_width</span></span><a class="headerlink" href="#confval-wavelet_dtt.wct_width" title="Link to this definition"></a></dt>
-<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">30.0</span></code> · essential</p>
-<p>Length of the lag window, in seconds, at every frequency (as mwcs_dtt.dtt_width); at least wct_codacycles periods. The window starts one period after wct_minlag.</p>
+<dd><p>s · float · essential</p>
+<p>Length of the lag window, in seconds, at every frequency (as mwcs_dtt.dtt_width); at least wct_codacycles periods. The window starts one period after wct_minlag. Empty (default): 30 s × 0.1 Hz / <code class="docutils literal notranslate"><span class="pre">wct_dtt_freqmin</span></code>, so 30 s at 0.1 Hz and 3 s at 1 Hz.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-wavelet-dtt-wct-min-nonzero">
@@ -1861,7 +1861,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 15:34.
+      <span class="lastupdated">Last updated on 2026-12-17 15:50.
       </span></p>
   </div>
 
