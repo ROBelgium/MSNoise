@@ -134,7 +134,7 @@ bound; :confval:`stretching_dvv.dvv_quality_min` leaves those days out.
 The reference is stretched by :math:`1+\varepsilon` and ``Delta − 1``
 reads as dv/v. The exact relation is
 :math:`dv/v = \varepsilon/(1+\varepsilon)`: the difference is
-:math:`\varepsilon^2`, below 0.04 % of dv/v at 2 % — negligible.
+:math:`\varepsilon^2`, below 0.04 % of dv/v at 2 %: negligible.
 
 On synthetic codas (dv/v 0.1 %, 0.1–8 Hz, SNR 0.5–5, the same noise for
 +dv/v and −dv/v) stretching recovered 1.00 of the dv/v, also with a noisy
@@ -257,8 +257,8 @@ def hwhm_to_dvv(hwhm, str_range, nstr):
     Error as the uncertainty on ``Delta - 1``, so the two must share a unit.
 
     :param hwhm: Half-width in stretch-index units (scalar or array).
-    :param str_range: ``stretching_max`` — the one-sided stretch range.
-    :param nstr: ``stretching_nsteps`` — number of stretch steps.
+    :param str_range: ``stretching_max``: the one-sided stretch range.
+    :param nstr: ``stretching_nsteps``: number of stretch steps.
     :returns: The same value expressed in dv/v units.
     """
     return hwhm * (2.0 * float(str_range) / (nstr - 1))

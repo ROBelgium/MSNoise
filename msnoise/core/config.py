@@ -1046,7 +1046,7 @@ def get_config_categories_definition():
     """Return ordered display metadata for all workflow categories.
 
     Each entry is a ``(category_key, display_name, level)`` tuple where *level*
-    is the DAG depth (global=0, preprocess/psd=1 — both branch off global, …).
+    is the DAG depth (global=0, preprocess/psd=1 as both branch off global, …).
 
     Derived from :func:`~msnoise.core.workflow.get_category_display_info` so
     plugin-added categories appear automatically.  The list is ordered for UI

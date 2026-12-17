@@ -133,16 +133,16 @@ component and filter::
 
     filter_N/_output/tiles/<daily|all>/<comp>/T<bi>_<bj>/<YYYY-MM-DD>__<part>.nc
 
-* **Files**: 1 000 stations, B = 16: 136 files per day instead of 500 000.
-* **Workers**: each file has a single writer (one tile per batch), so any
+* Files: 1 000 stations, B = 16: 136 files per day instead of 500 000.
+* Workers: each file has a single writer (one tile per batch), so any
   number of workers or HPC nodes can run at once, without locks.
-* **Crash safety**: a file is written to a temp file, then renamed; a killed
+* Crash safety: a file is written to a temp file, then renamed; a killed
   worker leaves no partial file (its temp file is removed later). A re-run
   of some pairs writes a new part; the newest part holding a pair wins.
-* **Stack and reference**: they claim one tile at a time and read each
+* Stack and reference: they claim one tile at a time and read each
   tile-day file once for all its pairs. Their outputs (and everything after)
   stay one file per pair. Results and plots read either layout.
-* **Choosing B**: about N/B stations per block, N²/(2B²) pairs per tile.
+* Choosing B: about N/B stations per block, N²/(2B²) pairs per tile.
   Each station is read and FFT'd in B batches per day: aim for about 50
   stations per block (B ≈ N/50; 16 for ~800 stations), more blocks only
   for less memory per worker or more parallel jobs. Use the tile layout
@@ -525,7 +525,7 @@ dv/v across a large earthquake
 Worked example: :doc:`notebooks/nb_case_large_earthquake` (Ridgecrest 2019,
 M6.4 and M7.1, 0.5–2 Hz).
 
-- **The aftershocks replace the noise source.** After a large event the
+- The aftershocks replace the noise source. After a large event the
   daily CCFs may no longer look like the pre-event reference, in every lag
   window: at Ridgecrest the correlation drops from 0.6–0.8 to about 0. Then
   MWCS and stretching return NaN against that reference (quality gates): the
@@ -535,7 +535,7 @@ M6.4 and M7.1, 0.5–2 Hz).
   one-bit normalisation do not bring the match back; the clustering example
   (:doc:`notebooks/nb_clustering_ridgecrest`) shows the switch of wavefield
   window by window.
-- **Add a reference after the event** in a second ``refstack`` config set.
+- Add a reference after the event in a second ``refstack`` config set.
   It is wired like the first one, and every dv/v step then runs once per
   reference (one lineage each):
 
@@ -545,13 +545,13 @@ M6.4 and M7.1, 0.5–2 Hz).
       msnoise config set refstack.2.ref_begin 2019-07-21
       msnoise config set refstack.2.ref_end 2019-08-10
 
-- **Read the two curves together.** Against the post-event reference dv/v
+- Read the two curves together. Against the post-event reference dv/v
   shows the recovery. The coseismic change is the offset between the two
   references, meaningful only once the stacks resemble the pre-event
   reference again; with 5 Ridgecrest stations and a reference in October
   the offset is 0.25–0.5 % with all three methods, while the stacks still
   correlate with the pre-event reference at only 0.1–0.15.
-- **Count the values.** Read ``n_pairs`` with the network dv/v: right after
+- Count the values. Read ``n_pairs`` with the network dv/v: right after
   the event few pairs pass the tests (at Ridgecrest 1–4 of 10 against the
   pre-event reference). The low end of the band keeps more of the noise
   wavefield; the WCT per frequency

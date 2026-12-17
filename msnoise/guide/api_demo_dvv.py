@@ -8,9 +8,9 @@ Thin wrappers around the kernels of the workflow steps, with the MSNoise
 default parameters unless given, to compare methods on the same input
 (benchmark notebooks). Each returns dv/v in **percent**.
 
-- :func:`mwcs` — ``mwcs`` + ``mwcs_dtt`` (slope ``m``, with intercept).
-- :func:`stretching` — ``stretching``.
-- :func:`wct` — ``wavelet`` + ``wavelet_dtt``, averaged over the band (as the
+- :func:`mwcs`: ``mwcs`` + ``mwcs_dtt`` (slope ``m``, with intercept).
+- :func:`stretching`: ``stretching``.
+- :func:`wct`: ``wavelet`` + ``wavelet_dtt``, averaged over the band (as the
   aggregation step with ``dvv_freq_agg=mean``).
 
 ``distance`` (km) places the lag window as in the steps: distance /

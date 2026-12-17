@@ -11,7 +11,7 @@ Extending MSNoise with plugins
 .. versionchanged:: 2.0 Stable import surface via :mod:`msnoise.plugins`.
    The workflow topology is fixed; the 1.x job-type entry point is gone.
 
-MSNoise supports plugins — external Python packages that add ``msnoise
+MSNoise supports plugins: external Python packages that add ``msnoise
 plugin`` commands and their own config table. Plugins work on the outputs of
 the built-in ``preprocess → CC → stack → mwcs/stretching/wavelet → dv/v``
 workflow; they cannot add workflow categories.

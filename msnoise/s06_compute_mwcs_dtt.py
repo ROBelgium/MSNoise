@@ -125,11 +125,11 @@ residuals :math:`\chi^2 = \sum_j w_j^2 r_j^2` over :math:`n` windows,
 (``em0``, ``em``, ``ea``). A fit through two windows is exact: ``m`` and
 ``em`` are then NaN. Two corrections make them standard deviations:
 
-- **floor**: with few windows the residuals underestimate the scatter, so
+- floor: with few windows the residuals underestimate the scatter, so
   each error is at least the one propagated from the window errors
   ``EM`` (calibrated, :mod:`msnoise.s05_compute_mwcs`), e.g.
   :math:`\sigma_{m_0} \ge S_{tt}^{-1/2}`;
-- **overlap**: windows every :confval:`mwcs.mwcs_step` overlap when the
+- overlap: windows every :confval:`mwcs.mwcs_step` overlap when the
   step is shorter than :confval:`mwcs.mwcs_wlen` and share data: the errors
   are multiplied by :math:`\sqrt{F}`, :math:`F = \sum_k \rho(k\,\Delta)`
   with :math:`\rho` the overlap of the squared tapers of two windows
@@ -159,7 +159,7 @@ Huber factor (:footcite:t:`Huber1964`)
 and the errors are the sandwich (M-estimator) errors
 :math:`s^2 A^{-1} B A^{-1}`, :math:`A = \sum \psi'(u) x x^T`,
 :math:`B = \sum \psi(u)^2 x x^T`. A window far from the
-line — a late window near the noise level, a cycle slip — loses weight
+line (a late window near the noise level, a cycle slip) loses weight
 instead of pulling the slope; the late windows have the largest lever arm
 :math:`t_j^2`, so with ``ls`` a few of them bias dv/v towards zero at low SNR.
 

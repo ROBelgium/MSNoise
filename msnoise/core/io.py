@@ -313,7 +313,7 @@ def _pair_output_path(root, lineage, step_name, mov_stack, components,
 
     Saves include *step_name* (callers pass ``lineage_names`` which is the
     full path including the current step).  Gets omit it (callers pass
-    ``lineage_names_upstream`` which excludes the current step — the path
+    ``lineage_names_upstream`` which excludes the current step: the path
     therefore points to where the save wrote the file).
 
     :param step_name: Step name string for save paths, or ``None`` for get
@@ -394,7 +394,7 @@ def xr_get_ccf(root, lineage, station1, station2, components, mov_stack, taxis):
 def xr_save_ccf_daily(root, lineage, step_name, station1, station2, components, date, taxis, corr):
     """Save a single daily-stacked CCF as a per-day NetCDF file.
 
-    One file per calendar day — safe for concurrent workers since each worker
+    One file per calendar day: safe for concurrent workers since each worker
     owns exactly one day.
 
     Path layout::
@@ -798,15 +798,15 @@ def xr_save_ccf_all(root, lineage, step_name, station1, station2,
     """Save all windowed CCFs for one day as a single NetCDF file.
 
     Replaces the legacy HDF5-based ``export_allcorr``.  One file per calendar
-    day — safe for concurrent workers since each worker owns exactly one day.
+    day: safe for concurrent workers since each worker owns exactly one day.
 
     Path layout::
 
         <root>/<lineage>/<step_name>/_output/all/<components>/<sta1>_<sta2>/<date>.nc
 
     :param window_times: 1-D array of window start times (datetime strings or
-        datetime objects) — the ``times`` dimension.
-    :param taxis: 1-D lag-time axis array — the ``taxis`` dimension.
+        datetime objects): the ``times`` dimension.
+    :param taxis: 1-D lag-time axis array: the ``taxis`` dimension.
     :param corrs: 2-D numpy array ``(n_windows, n_taxis)`` of CCF data.
     """
     _refuse_pair_write(os.path.join(root, *lineage, step_name, "_output"))
@@ -1827,7 +1827,7 @@ def psd_ppsd_to_dataset(ppsd):
     """Convert an ObsPy PPSD object to an :class:`xarray.Dataset`.
 
     Returns an
-    ``xr.Dataset`` with a ``PSD`` variable of dims ``(times, periods)`` —
+    ``xr.Dataset`` with a ``PSD`` variable of dims ``(times, periods)``:
     ready to pass directly to :func:`xr_save_psd` without a DataFrame
     round-trip.
 

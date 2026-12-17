@@ -1,4 +1,4 @@
-"""MSNoise core computation functions — cross-correlation, whitening, MWCS.
+"""MSNoise core computation functions: cross-correlation, whitening, MWCS.
 
 Moved from ``msnoise/move2obspy.py``.
 """

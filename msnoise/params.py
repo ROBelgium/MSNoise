@@ -52,7 +52,7 @@ class MSNoiseParams:
         ``params.global_`` maps to the ``"global"`` layer (avoids the Python
         keyword ``global``).
 
-        No fallback search across layers — access must be explicit.
+        No fallback search across layers: access must be explicit.
         Use ``params.global_.hpc``, ``params.cc.freqmin``, etc.
         """
         layers = object.__getattribute__(self, "_layers")
@@ -72,7 +72,7 @@ class MSNoiseParams:
         )
 
     def __getitem__(self, category: str):
-        """``params["mwcs_dtt"]`` — bracket-style category access."""
+        """``params["mwcs_dtt"]``: bracket-style category access."""
         layers = object.__getattribute__(self, "_layers")
         if category in layers:
             return layers[category]
@@ -175,7 +175,7 @@ class MSNoiseParams:
     def from_yaml(cls, path: str) -> "MSNoiseParams":
         """Reconstruct a :class:`MSNoiseParams` from a YAML file.
 
-        Does *not* require a database connection — useful for offline
+        Does *not* require a database connection: useful for offline
         reproducibility checks.
 
         :param path: Path to a YAML file written by :meth:`to_yaml`.

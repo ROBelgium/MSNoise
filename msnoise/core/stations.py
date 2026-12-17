@@ -195,7 +195,7 @@ def check_stations_uniqueness(session, station):
 def distance_from_coords(x1, y1, x2, y2, coordinates="DEG"):
     """Compute interstation distance in km from raw coordinate values.
 
-    Pure function — no ORM objects required.  Used internally by
+    Pure function: no ORM objects required.  Used internally by
     :func:`get_interstation_distance` and by :meth:`MSNoiseResult.get_distance`
     in DB-free archive mode.
 
@@ -750,9 +750,8 @@ def read_waveforms_from_availability(session, da_records, t_start, t_end, logger
     sliced to ``[t_start, t_end]`` using ObsPy.  Files that cannot be read
     are silently skipped with a debug log.
 
-    This is the canonical "DA records → waveform Stream" helper that any
-    worker (PSD, future steps) should use instead of hand-rolling
-    ``os.path.join(f.path, f.file)``.
+    It turns data availability records into a waveform Stream; workers (PSD,
+    new steps) use it instead of building ``os.path.join(f.path, f.file)``.
 
     :param da_records: Iterable of DataAvailability ORM objects.
     :param t_start: :class:`~obspy.core.utcdatetime.UTCDateTime` start.
@@ -803,7 +802,7 @@ def populate_stations(db, loglevel="INFO"):
 
     Walks the archive directory according to the configured ``data_structure``
     (SDS, BUD, IDDS, PDF, or a custom format).  Station coordinates are
-    initialised to zero — use :func:`import_stationxml` afterwards to set
+    initialised to zero: use :func:`import_stationxml` afterwards to set
     real coordinates.  Existing non-zero coordinates are never reset to
     zero by a scan (#463).
 

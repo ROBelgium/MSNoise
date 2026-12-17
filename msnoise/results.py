@@ -157,7 +157,7 @@ class MSNoiseResult:
         """Gate registered methods whose required category is absent from the lineage.
 
         Must use __getattribute__ (not __getattr__) because the get_* methods
-        ARE defined on the class — __getattr__ is only the fallback for missing
+        ARE defined on the class: __getattr__ is only the fallback for missing
         attributes and would never be called for them.
         """
         if name in _METHOD_CATEGORIES:
@@ -1667,7 +1667,7 @@ def _build_datasource_provenance(db, station_ids: list) -> tuple:
 
     :param db: SQLAlchemy session.
     :param station_ids: List of ``"NET.STA"`` strings involved in the result.
-    :returns: Tuple ``(data_sources_yaml, stations_yaml)`` — YAML strings.
+    :returns: Tuple ``(data_sources_yaml, stations_yaml)``: YAML strings.
     """
     import yaml
     from .core.stations import resolve_data_source, get_station

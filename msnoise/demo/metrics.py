@@ -4,11 +4,11 @@ dv/v series are only defined up to a constant (the reference), so the
 series are compared after removing their means over the common valid
 samples.
 
-- **slope**: least-squares slope of the estimate against the truth through
+- slope: least-squares slope of the estimate against the truth through
   the origin (1 = exact amplitude; < 1 = attenuated, e.g. MWCS at low SNR).
-- **rms**: root-mean-square difference.
-- **corr**: correlation coefficient (shape).
-- **bias**: mean difference (for a single value, e.g. a constant dv/v).
+- rms: root-mean-square difference.
+- corr: correlation coefficient (shape).
+- bias: mean difference (for a single value, e.g. a constant dv/v).
 """
 import numpy as np
 import pandas as pd

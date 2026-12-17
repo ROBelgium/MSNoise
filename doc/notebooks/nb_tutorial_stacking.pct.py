@@ -22,9 +22,9 @@ averages the rest away. This tutorial shows the law behind it, then measures
 it on real data, and compares the linear stack with the phase-weighted ones
 (`pws`, `tfpws`).
 
-1. **Synthetic**: the $\sqrt{N}$ law, what phase-weighted stacking does
+1. Synthetic: the $\sqrt{N}$ law, what phase-weighted stacking does
    to it, and the three stack methods against a known answer.
-2. **Real records** (Ridgecrest 2019, 14 days before the M6.4, 30-minute
+2. Real records (Ridgecrest 2019, 14 days before the M6.4, 30-minute
    windows): how fast the CCF converges, and which stack gets there first.
 
 Parameters: `stack.stack_method`, `refstack.stack_method`,

@@ -3,8 +3,8 @@
 Plot themes
 ===========
 
-Every MSNoise figure — the ``msnoise … plot`` commands, the plots of
-:mod:`msnoise.plots`, the figures of this documentation — takes its look from
+Every MSNoise figure (the ``msnoise … plot`` commands, the plots of
+:mod:`msnoise.plots`, the figures of this documentation) takes its look from
 a **theme**: fonts, colours, axes, grid and colour maps. The plots themselves
 hold no colours of their own; they ask the theme for *tokens* (``ink``,
 ``muted``, ``alert``, the ``div`` colour map…), the way a web page takes its

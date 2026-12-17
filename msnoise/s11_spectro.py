@@ -58,14 +58,14 @@ What the paper claims
 Limitations stated in the paper
 -------------------------------
 
-- **Separation of source and medium** needs a source shorter than the Green's
+- Separation of source and medium needs a source shorter than the Green's
   function: "narrow-band resonant sources or unstructured, homogeneous
   propagation media impede the clear separation". Tremor with spectral
   lines, or a weakly scattering medium, breaks it.
-- **Outside volcanoes** the method meets the same difficulties as
+- Outside volcanoes the method meets the same difficulties as
   interferometry: weak scattering and low frequencies need longer averaging,
   hence lower time resolution.
-- **Spatially varying changes** are harder; then the source-averaged
+- Spatially varying changes are harder; then the source-averaged
   cross-spectrum should be used.
 - The fluctuating part is not exactly the amplitude spectrum of the Green's
   function (it can be negative); the paper argues this does not matter for
@@ -100,21 +100,21 @@ In MSNoise: differences from the paper
 Checked here
 ------------
 
-- **Synthetic media** (point scatterers, noise-free autocorrelations, band
+- Synthetic media (point scatterers, noise-free autocorrelations, band
   at the filter corners): with an unchanged source df/f is exact (±2 %).
   With a changed source (spectral tilt f^±1, peak shift −20…+30 %) the
   average over pairs stays within ±5 %, but single pairs scatter by ±35 %
   with q 1–5 s and ±5 % with q 2–15 s (``tests/test_spectro.py``). Plain
   stretching of the whole spectrum is biased by 20–100 % there.
-- **Error**: on synthetic finite stacks the reported error is 0.75–1.6 ×
+- Error: on synthetic finite stacks the reported error is 0.75–1.6 ×
   the actual scatter (depending on the medium) for about 13 independent
   spectral values, 0.95–1.15 × for N ≳ 80. Not validated on overlapping
   moving stacks.
-- **History**: before December 2026 the fluctuations of the current and of
+- History: before December 2026 the fluctuations of the current and of
   the reference spectrum had different weights (not eqs 12–13): with a
   changed source and a band reaching the filter roll-off, df/f could be NaN
   or −1.2…+2.6 × the truth, with a high Coeff. Recompute older results.
-- **Not checked yet**: the error on real stacks (noise correlated along
+- Not checked yet: the error on real stacks (noise correlated along
   frequency, and consecutive moving stacks sharing data).
 - **Poás (CRPO, 0.7–3 Hz, 10-day stacks, whitened cross-component
   CCFs)**: df/f follows the timing of the coda dv/v (wavelet method), but

@@ -6,7 +6,7 @@ Rotation of the 3x3 cross-correlation tensor into R/T coordinates.
 
 Cross-correlation is bilinear in the two traces and stacking is linear, so
 rotating the *stacked* CCF tensor is equivalent to rotating the traces
-before correlating — provided preprocessing is linear and component-uniform
+before correlating: provided preprocessing is linear and component-uniform
 (response removal and bandpass are fine; clipping, one-bit/RAMN,
 per-component whitening, the Wiener filter and non-linear stacks are not).
 Rotation also assumes the same gain on E and N (response removed, or

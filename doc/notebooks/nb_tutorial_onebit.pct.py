@@ -362,7 +362,7 @@ plt.show()
 
 # %% [markdown]
 r"""
-## 4 · "More stable dv/v" — of the wrong thing
+## 4 · "More stable dv/v", of the wrong thing
 
 30 days. From day 15 the 0.5–2 Hz medium slows down: dv/v = −0.5 %
 (the Green's function is stretched). The microseism path does not change.

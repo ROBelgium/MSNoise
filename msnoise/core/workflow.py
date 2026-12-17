@@ -3003,7 +3003,7 @@ def _strip_refstack_from_lineage(lineage_names):
     """Return a copy of ``lineage_names`` with any ``refstack_*`` entries removed.
 
     Used internally by :func:`get_next_lineage_batch` to build
-    ``lineage_names_mov`` — the path for :func:`xr_get_ccf`, which lives
+    ``lineage_names_mov``: the path for :func:`xr_get_ccf`, which lives
     under the ``stack_N`` step folder rather than under ``refstack_M``.
 
     Example::

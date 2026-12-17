@@ -131,13 +131,16 @@ The readers are seismologists.
 - Each command shown must exist (``tests/test_docs.py`` checks).
   Every image has ``:alt:`` text that says what it shows.
 
-Before a pull request, look at each hit of:
+Before a pull request, check the changed files:
 
 .. code-block:: sh
 
-    grep -nP '—|→|\*\*[^*]+\*\*\s*[—:-]|\b(robust|seamless|leverag|comprehensive|fully|enables|ensures|simply|just)\b' <changed files>
+    python tools/style_check.py <changed files>
 
-Every hit needs a reason to stay.
+It lists em dashes, arrows in prose, "- **Term**: text" bullets and the words
+above, in the rendered text only (not in code blocks or code comments).
+Readers associate these marks with machine-written text. Every hit needs a
+reason to stay.
 
 Examples:
 

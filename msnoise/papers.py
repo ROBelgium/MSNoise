@@ -205,7 +205,7 @@ class MRP:
         """Delete downloaded archives from the local cache.
 
         Registry cache (``registry.yaml``) and metadata files are *never*
-        deleted — only ``.tar.zst`` archives.
+        deleted: only ``.tar.zst`` archives.
 
         :param paper_id: Delete archives for this paper only.  ``None``
                          (default) deletes all paper archives.
@@ -236,7 +236,7 @@ class MRP:
 class MRPPaper:
     """Represents a single paper in the MRP registry.
 
-    Not constructed directly — obtain via :meth:`MRP.get_paper`.
+    Not constructed directly: obtain via :meth:`MRP.get_paper`.
     """
 
     def __init__(self, paper_id: str, cache_dir: Path, mrp: MRP,
