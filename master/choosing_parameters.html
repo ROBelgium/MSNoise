@@ -207,8 +207,14 @@ explain each choice.</p>
 <p>Lower frequencies sample deeper and are more stable (the microseism, about
 0.1–0.5 Hz, is strong everywhere); higher frequencies sample the shallow
 part, with a weaker and more variable noise source, so they need more
-stacking. The band sets <code class="docutils literal notranslate"><span class="pre">filter.freqmin</span></code> / <code class="docutils literal notranslate"><span class="pre">freqmax</span></code> and the band of
-the dv/v methods (<code class="docutils literal notranslate"><span class="pre">mwcs.freqmin</span></code> …). Check the noise content first:
+stacking. The band is <code class="docutils literal notranslate"><span class="pre">filter.freqmin</span></code> / <code class="docutils literal notranslate"><span class="pre">freqmax</span></code>. The dv/v methods
+follow it: an empty (or 0) band parameter takes the band of the step before
+it, so <code class="docutils literal notranslate"><span class="pre">mwcs.freqmin</span></code>, <code class="docutils literal notranslate"><span class="pre">wavelet.wct_freqmin</span></code>,
+<code class="docutils literal notranslate"><span class="pre">wavelet_dtt.wct_dtt_freqmin</span></code> and <code class="docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.dvv_freqmin</span></code> are
+empty by default and change with the filter. Set them to measure in a
+narrower band; <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> then lists them, and
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">follow-band</span> <span class="pre">filter_1</span></code> (or the button on the step page of
+the web admin) empties them again. Check the noise content first:
 <a class="reference internal" href="workflow_psd/0000_intro.html"><span class="doc">Workflow: single-station statistics (stats)</span></a> computes PSDs of the raw data. Several
 bands: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">add-band</span></code> (<a class="reference internal" href="workflow_000/005_configsets.html"><span class="doc">Setting up a multi-branch project</span></a>).</p>
 <section id="parameters-in-seconds-per-band">
@@ -404,7 +410,7 @@ window (<code class="docutils literal notranslate"><span class="pre">*_lag</span
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 15:09.
+      <span class="lastupdated">Last updated on 2026-12-17 15:34.
       </span></p>
   </div>
 

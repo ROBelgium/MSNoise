@@ -142,6 +142,27 @@ msnoise config explain
       --help  Show this message and exit.
 
 
+msnoise config follow-band
+--------------------------
+.. code-block:: text
+
+    msnoise config follow-band --help
+
+    Usage: msnoise config follow-band [OPTIONS] STEPS...
+    
+      Make the band of STEPS follow the filter (empty band parameters).
+    
+      A filter_N stands for every MWCS and wavelet step of its branch. An empty
+      band is read from the step before it: MWCS and wavelet from the filter,
+      wavelet dt/t from the wavelet step, wavelet dv/v from wavelet dt/t.
+    
+      Example:
+        msnoise config follow-band filter_1
+    
+    Options:
+      --help  Show this message and exit.
+
+
 msnoise config get
 ------------------
 .. code-block:: text

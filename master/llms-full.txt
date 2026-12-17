@@ -550,8 +550,9 @@ msnoise config check
 msnoise reset cc -a -d              # the cross-correlation step applies the filters
 msnoise utils run-workflow
 
-add-band copies the whole branch of filter_1 and sets every band
-parameter (MWCS, wavelet, dv/v) of the copy to 1–2 Hz.
+add-band copies the whole branch of filter_1 with the filter at
+1–2 Hz. The MWCS, wavelet and dv/v bands follow the filter unless they
+were set by hand, in which case the copies get 1–2 Hz.
 msnoise config remove-band 2 deletes it again.
 
 Check the parameters at any time with msnoise config check: it
@@ -1351,9 +1352,9 @@ global.fdsn_min_coverage — Minimum fraction of the requested time window that 
 
 global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
 
-mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the filter band. (Hz, default=0.1)
+mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-mwcs.freqmax — High end of the MWCS band (Hz). Inside the filter band. (Hz, default=1.0)
+mwcs.freqmax — High end of the MWCS band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 mwcs.mwcs_wlen — Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of freqmin (12 s for the default 0.1 Hz). (s, default=12.0)
 
@@ -1583,9 +1584,9 @@ stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: 
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
-wavelet.wct_freqmin — Low end of the wavelet band (Hz). Inside the filter band. (Hz, default=0.1)
+wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-wavelet.wct_freqmax — High end of the wavelet band (Hz). Inside the filter band. (Hz, default=1.0)
+wavelet.wct_freqmax — High end of the wavelet band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 wavelet.wct_ns_octaves — Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence & Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f). (octaves, default=0.6)
 
@@ -1603,9 +1604,9 @@ wavelet.wct_whiten — Divide each correlation function (the REF and every stack
 
 wavelet.wct_whiten_smooth — Width of the spectral smoothing and of the band edges, as a fraction of the wavelet band. (fraction, default=0.1)
 
-wavelet_dtt.wct_dtt_freqmin — The lower frequency bound to compute the dv/v from the WCT (Hz, default=0.1)
+wavelet_dtt.wct_dtt_freqmin — Low end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmin. (Hz)
 
-wavelet_dtt.wct_dtt_freqmax — The upper frequency bound to compute the dv/v from the WCT (Hz, default=1.0)
+wavelet_dtt.wct_dtt_freqmax — High end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmax. (Hz)
 
 wavelet_dtt.wct_minlag — Start of the lag window (s) for station pairs: with wct_lag = dynamic (default), the margin after the direct wave (window starts at distance / wct_v + this); with static, the start itself. Single-station pairs use wct_ac_minlag. (s, default=0.0)
 
@@ -1908,9 +1909,9 @@ global.fdsn_min_coverage — Minimum fraction of the requested time window that 
 
 global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
 
-mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the filter band. (Hz, default=0.1)
+mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-mwcs.freqmax — High end of the MWCS band (Hz). Inside the filter band. (Hz, default=1.0)
+mwcs.freqmax — High end of the MWCS band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 mwcs.mwcs_wlen — Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of freqmin (12 s for the default 0.1 Hz). (s, default=12.0)
 
@@ -2140,9 +2141,9 @@ stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: 
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
-wavelet.wct_freqmin — Low end of the wavelet band (Hz). Inside the filter band. (Hz, default=0.1)
+wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-wavelet.wct_freqmax — High end of the wavelet band (Hz). Inside the filter band. (Hz, default=1.0)
+wavelet.wct_freqmax — High end of the wavelet band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 wavelet.wct_ns_octaves — Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence & Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f). (octaves, default=0.6)
 
@@ -2160,9 +2161,9 @@ wavelet.wct_whiten — Divide each correlation function (the REF and every stack
 
 wavelet.wct_whiten_smooth — Width of the spectral smoothing and of the band edges, as a fraction of the wavelet band. (fraction, default=0.1)
 
-wavelet_dtt.wct_dtt_freqmin — The lower frequency bound to compute the dv/v from the WCT (Hz, default=0.1)
+wavelet_dtt.wct_dtt_freqmin — Low end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmin. (Hz)
 
-wavelet_dtt.wct_dtt_freqmax — The upper frequency bound to compute the dv/v from the WCT (Hz, default=1.0)
+wavelet_dtt.wct_dtt_freqmax — High end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmax. (Hz)
 
 wavelet_dtt.wct_minlag — Start of the lag window (s) for station pairs: with wct_lag = dynamic (default), the margin after the direct wave (window starts at distance / wct_v + this); with static, the start itself. Single-station pairs use wct_ac_minlag. (s, default=0.0)
 
@@ -2425,9 +2426,9 @@ global.fdsn_min_coverage — Minimum fraction of the requested time window that 
 
 global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
 
-mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the filter band. (Hz, default=0.1)
+mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-mwcs.freqmax — High end of the MWCS band (Hz). Inside the filter band. (Hz, default=1.0)
+mwcs.freqmax — High end of the MWCS band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 mwcs.mwcs_wlen — Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of freqmin (12 s for the default 0.1 Hz). (s, default=12.0)
 
@@ -2657,9 +2658,9 @@ stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: 
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
-wavelet.wct_freqmin — Low end of the wavelet band (Hz). Inside the filter band. (Hz, default=0.1)
+wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-wavelet.wct_freqmax — High end of the wavelet band (Hz). Inside the filter band. (Hz, default=1.0)
+wavelet.wct_freqmax — High end of the wavelet band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 wavelet.wct_ns_octaves — Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence & Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f). (octaves, default=0.6)
 
@@ -2677,9 +2678,9 @@ wavelet.wct_whiten — Divide each correlation function (the REF and every stack
 
 wavelet.wct_whiten_smooth — Width of the spectral smoothing and of the band edges, as a fraction of the wavelet band. (fraction, default=0.1)
 
-wavelet_dtt.wct_dtt_freqmin — The lower frequency bound to compute the dv/v from the WCT (Hz, default=0.1)
+wavelet_dtt.wct_dtt_freqmin — Low end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmin. (Hz)
 
-wavelet_dtt.wct_dtt_freqmax — The upper frequency bound to compute the dv/v from the WCT (Hz, default=1.0)
+wavelet_dtt.wct_dtt_freqmax — High end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmax. (Hz)
 
 wavelet_dtt.wct_minlag — Start of the lag window (s) for station pairs: with wct_lag = dynamic (default), the margin after the direct wave (window starts at distance / wct_v + this); with static, the start itself. Single-station pairs use wct_ac_minlag. (s, default=0.0)
 
@@ -2768,8 +2769,9 @@ The processing runs as a single chain of steps.
 Adding a second filter band
 
 Add the band. This copies filter_1 and every step after it (stack,
-refstack, MWCS, …), sets the band on the copies (filter, MWCS and wavelet
-frequencies) and wires them as a new branch:
+refstack, MWCS, …), sets the band on the new filter (the MWCS and wavelet
+bands follow it when they are empty, the default) and wires them as a new
+branch:
 
 msnoise config add-band 1.0 5.0
 msnoise config check
@@ -3173,9 +3175,9 @@ global.fdsn_min_coverage — Minimum fraction of the requested time window that 
 
 global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
 
-mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the filter band. (Hz, default=0.1)
+mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-mwcs.freqmax — High end of the MWCS band (Hz). Inside the filter band. (Hz, default=1.0)
+mwcs.freqmax — High end of the MWCS band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 mwcs.mwcs_wlen — Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of freqmin (12 s for the default 0.1 Hz). (s, default=12.0)
 
@@ -3405,9 +3407,9 @@ stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: 
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
-wavelet.wct_freqmin — Low end of the wavelet band (Hz). Inside the filter band. (Hz, default=0.1)
+wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-wavelet.wct_freqmax — High end of the wavelet band (Hz). Inside the filter band. (Hz, default=1.0)
+wavelet.wct_freqmax — High end of the wavelet band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 wavelet.wct_ns_octaves — Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence & Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f). (octaves, default=0.6)
 
@@ -3425,9 +3427,9 @@ wavelet.wct_whiten — Divide each correlation function (the REF and every stack
 
 wavelet.wct_whiten_smooth — Width of the spectral smoothing and of the band edges, as a fraction of the wavelet band. (fraction, default=0.1)
 
-wavelet_dtt.wct_dtt_freqmin — The lower frequency bound to compute the dv/v from the WCT (Hz, default=0.1)
+wavelet_dtt.wct_dtt_freqmin — Low end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmin. (Hz)
 
-wavelet_dtt.wct_dtt_freqmax — The upper frequency bound to compute the dv/v from the WCT (Hz, default=1.0)
+wavelet_dtt.wct_dtt_freqmax — High end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmax. (Hz)
 
 wavelet_dtt.wct_minlag — Start of the lag window (s) for station pairs: with wct_lag = dynamic (default), the margin after the direct wave (window starts at distance / wct_v + this); with static, the start itself. Single-station pairs use wct_ac_minlag. (s, default=0.0)
 
@@ -3732,9 +3734,9 @@ global.fdsn_min_coverage — Minimum fraction of the requested time window that 
 
 global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
 
-mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the filter band. (Hz, default=0.1)
+mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-mwcs.freqmax — High end of the MWCS band (Hz). Inside the filter band. (Hz, default=1.0)
+mwcs.freqmax — High end of the MWCS band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 mwcs.mwcs_wlen — Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of freqmin (12 s for the default 0.1 Hz). (s, default=12.0)
 
@@ -3964,9 +3966,9 @@ stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: 
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
-wavelet.wct_freqmin — Low end of the wavelet band (Hz). Inside the filter band. (Hz, default=0.1)
+wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-wavelet.wct_freqmax — High end of the wavelet band (Hz). Inside the filter band. (Hz, default=1.0)
+wavelet.wct_freqmax — High end of the wavelet band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 wavelet.wct_ns_octaves — Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence & Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f). (octaves, default=0.6)
 
@@ -3984,9 +3986,9 @@ wavelet.wct_whiten — Divide each correlation function (the REF and every stack
 
 wavelet.wct_whiten_smooth — Width of the spectral smoothing and of the band edges, as a fraction of the wavelet band. (fraction, default=0.1)
 
-wavelet_dtt.wct_dtt_freqmin — The lower frequency bound to compute the dv/v from the WCT (Hz, default=0.1)
+wavelet_dtt.wct_dtt_freqmin — Low end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmin. (Hz)
 
-wavelet_dtt.wct_dtt_freqmax — The upper frequency bound to compute the dv/v from the WCT (Hz, default=1.0)
+wavelet_dtt.wct_dtt_freqmax — High end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmax. (Hz)
 
 wavelet_dtt.wct_minlag — Start of the lag window (s) for station pairs: with wct_lag = dynamic (default), the margin after the direct wave (window starts at distance / wct_v + this); with static, the start itself. Single-station pairs use wct_ac_minlag. (s, default=0.0)
 
@@ -6253,15 +6255,15 @@ What it does
 
 freqmin
 
-0.1 Hz
+Hz
 
-Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the filter band.
+Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter’s freqmin. Inside the filter band.
 
 freqmax
 
-1.0 Hz
+Hz
 
-High end of the MWCS band (Hz). Inside the filter band.
+High end of the MWCS band (Hz). Empty (default): the filter’s freqmax. Inside the filter band.
 
 mwcs_wlen
 
@@ -7366,15 +7368,15 @@ What it does
 
 wct_freqmin
 
-0.1 Hz
+Hz
 
-Low end of the wavelet band (Hz). Inside the filter band.
+Low end of the wavelet band (Hz). Empty (default): the filter’s freqmin. Inside the filter band.
 
 wct_freqmax
 
-1.0 Hz
+Hz
 
-High end of the wavelet band (Hz). Inside the filter band.
+High end of the wavelet band (Hz). Empty (default): the filter’s freqmax. Inside the filter band.
 
 wct_ns_octaves
 
@@ -7655,15 +7657,15 @@ What it does
 
 wct_dtt_freqmin
 
-0.1 Hz
+Hz
 
-The lower frequency bound to compute the dv/v from the WCT
+Low end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmin.
 
 wct_dtt_freqmax
 
-1.0 Hz
+Hz
 
-The upper frequency bound to compute the dv/v from the WCT
+High end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmax.
 
 wct_minlag
 
@@ -9370,9 +9372,9 @@ global.fdsn_min_coverage — Minimum fraction of the requested time window that 
 
 global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
 
-mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the filter band. (Hz, default=0.1)
+mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-mwcs.freqmax — High end of the MWCS band (Hz). Inside the filter band. (Hz, default=1.0)
+mwcs.freqmax — High end of the MWCS band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 mwcs.mwcs_wlen — Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of freqmin (12 s for the default 0.1 Hz). (s, default=12.0)
 
@@ -9602,9 +9604,9 @@ stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: 
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
-wavelet.wct_freqmin — Low end of the wavelet band (Hz). Inside the filter band. (Hz, default=0.1)
+wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-wavelet.wct_freqmax — High end of the wavelet band (Hz). Inside the filter band. (Hz, default=1.0)
+wavelet.wct_freqmax — High end of the wavelet band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 wavelet.wct_ns_octaves — Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence & Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f). (octaves, default=0.6)
 
@@ -9622,9 +9624,9 @@ wavelet.wct_whiten — Divide each correlation function (the REF and every stack
 
 wavelet.wct_whiten_smooth — Width of the spectral smoothing and of the band edges, as a fraction of the wavelet band. (fraction, default=0.1)
 
-wavelet_dtt.wct_dtt_freqmin — The lower frequency bound to compute the dv/v from the WCT (Hz, default=0.1)
+wavelet_dtt.wct_dtt_freqmin — Low end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmin. (Hz)
 
-wavelet_dtt.wct_dtt_freqmax — The upper frequency bound to compute the dv/v from the WCT (Hz, default=1.0)
+wavelet_dtt.wct_dtt_freqmax — High end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmax. (Hz)
 
 wavelet_dtt.wct_minlag — Start of the lag window (s) for station pairs: with wct_lag = dynamic (default), the margin after the direct wave (window starts at distance / wct_v + this); with static, the start itself. Single-station pairs use wct_ac_minlag. (s, default=0.0)
 
@@ -10937,6 +10939,10 @@ Catalogue
 Generated from the code of msnoise.core.checks; … stands for values filled in
 at run time.
 
+<category>.band_fixed
+
+info — … uses its own band …–… Hz, not the band of … (…–… Hz). Fix: Leave … and … empty to follow the filter band (button on the step page of the web interface).
+
 <category>.positive
 
 error — … = … must be > 0. Fix: Set ….… to a positive value.
@@ -11619,9 +11625,9 @@ global.fdsn_min_coverage — Minimum fraction of the requested time window that 
 
 global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
 
-mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the filter band. (Hz, default=0.1)
+mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-mwcs.freqmax — High end of the MWCS band (Hz). Inside the filter band. (Hz, default=1.0)
+mwcs.freqmax — High end of the MWCS band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 mwcs.mwcs_wlen — Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of freqmin (12 s for the default 0.1 Hz). (s, default=12.0)
 
@@ -11851,9 +11857,9 @@ stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: 
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
-wavelet.wct_freqmin — Low end of the wavelet band (Hz). Inside the filter band. (Hz, default=0.1)
+wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-wavelet.wct_freqmax — High end of the wavelet band (Hz). Inside the filter band. (Hz, default=1.0)
+wavelet.wct_freqmax — High end of the wavelet band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 wavelet.wct_ns_octaves — Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence & Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f). (octaves, default=0.6)
 
@@ -11871,9 +11877,9 @@ wavelet.wct_whiten — Divide each correlation function (the REF and every stack
 
 wavelet.wct_whiten_smooth — Width of the spectral smoothing and of the band edges, as a fraction of the wavelet band. (fraction, default=0.1)
 
-wavelet_dtt.wct_dtt_freqmin — The lower frequency bound to compute the dv/v from the WCT (Hz, default=0.1)
+wavelet_dtt.wct_dtt_freqmin — Low end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmin. (Hz)
 
-wavelet_dtt.wct_dtt_freqmax — The upper frequency bound to compute the dv/v from the WCT (Hz, default=1.0)
+wavelet_dtt.wct_dtt_freqmax — High end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmax. (Hz)
 
 wavelet_dtt.wct_minlag — Start of the lag window (s) for station pairs: with wct_lag = dynamic (default), the margin after the direct wave (window starts at distance / wct_v + this); with static, the start itself. Single-station pairs use wct_ac_minlag. (s, default=0.0)
 
@@ -12621,9 +12627,9 @@ global.fdsn_min_coverage — Minimum fraction of the requested time window that 
 
 global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
 
-mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the filter band. (Hz, default=0.1)
+mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-mwcs.freqmax — High end of the MWCS band (Hz). Inside the filter band. (Hz, default=1.0)
+mwcs.freqmax — High end of the MWCS band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 mwcs.mwcs_wlen — Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of freqmin (12 s for the default 0.1 Hz). (s, default=12.0)
 
@@ -12853,9 +12859,9 @@ stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: 
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
-wavelet.wct_freqmin — Low end of the wavelet band (Hz). Inside the filter band. (Hz, default=0.1)
+wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-wavelet.wct_freqmax — High end of the wavelet band (Hz). Inside the filter band. (Hz, default=1.0)
+wavelet.wct_freqmax — High end of the wavelet band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 wavelet.wct_ns_octaves — Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence & Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f). (octaves, default=0.6)
 
@@ -12873,9 +12879,9 @@ wavelet.wct_whiten — Divide each correlation function (the REF and every stack
 
 wavelet.wct_whiten_smooth — Width of the spectral smoothing and of the band edges, as a fraction of the wavelet band. (fraction, default=0.1)
 
-wavelet_dtt.wct_dtt_freqmin — The lower frequency bound to compute the dv/v from the WCT (Hz, default=0.1)
+wavelet_dtt.wct_dtt_freqmin — Low end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmin. (Hz)
 
-wavelet_dtt.wct_dtt_freqmax — The upper frequency bound to compute the dv/v from the WCT (Hz, default=1.0)
+wavelet_dtt.wct_dtt_freqmax — High end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmax. (Hz)
 
 wavelet_dtt.wct_minlag — Start of the lag window (s) for station pairs: with wct_lag = dynamic (default), the margin after the direct wave (window starts at distance / wct_v + this); with static, the start itself. Single-station pairs use wct_ac_minlag. (s, default=0.0)
 
@@ -12975,8 +12981,14 @@ explain each choice.
 Lower frequencies sample deeper and are more stable (the microseism, about
 0.1–0.5 Hz, is strong everywhere); higher frequencies sample the shallow
 part, with a weaker and more variable noise source, so they need more
-stacking. The band sets filter.freqmin / freqmax and the band of
-the dv/v methods (mwcs.freqmin …). Check the noise content first:
+stacking. The band is filter.freqmin / freqmax. The dv/v methods
+follow it: an empty (or 0) band parameter takes the band of the step before
+it, so mwcs.freqmin, wavelet.wct_freqmin,
+wavelet_dtt.wct_dtt_freqmin and wavelet_dtt_dvv.dvv_freqmin are
+empty by default and change with the filter. Set them to measure in a
+narrower band; msnoise config check then lists them, and
+msnoise config follow-band filter_1 (or the button on the step page of
+the web admin) empties them again. Check the noise content first:
 workflow_psd/0000_intro computes PSDs of the raw data. Several
 bands: msnoise config add-band (workflow_000/005_configsets).
 
@@ -16487,9 +16499,9 @@ global.fdsn_min_coverage — Minimum fraction of the requested time window that 
 
 global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
 
-mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the filter band. (Hz, default=0.1)
+mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-mwcs.freqmax — High end of the MWCS band (Hz). Inside the filter band. (Hz, default=1.0)
+mwcs.freqmax — High end of the MWCS band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 mwcs.mwcs_wlen — Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of freqmin (12 s for the default 0.1 Hz). (s, default=12.0)
 
@@ -16719,9 +16731,9 @@ stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: 
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
-wavelet.wct_freqmin — Low end of the wavelet band (Hz). Inside the filter band. (Hz, default=0.1)
+wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-wavelet.wct_freqmax — High end of the wavelet band (Hz). Inside the filter band. (Hz, default=1.0)
+wavelet.wct_freqmax — High end of the wavelet band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 wavelet.wct_ns_octaves — Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence & Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f). (octaves, default=0.6)
 
@@ -16739,9 +16751,9 @@ wavelet.wct_whiten — Divide each correlation function (the REF and every stack
 
 wavelet.wct_whiten_smooth — Width of the spectral smoothing and of the band edges, as a fraction of the wavelet band. (fraction, default=0.1)
 
-wavelet_dtt.wct_dtt_freqmin — The lower frequency bound to compute the dv/v from the WCT (Hz, default=0.1)
+wavelet_dtt.wct_dtt_freqmin — Low end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmin. (Hz)
 
-wavelet_dtt.wct_dtt_freqmax — The upper frequency bound to compute the dv/v from the WCT (Hz, default=1.0)
+wavelet_dtt.wct_dtt_freqmax — High end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmax. (Hz)
 
 wavelet_dtt.wct_minlag — Start of the lag window (s) for station pairs: with wct_lag = dynamic (default), the margin after the direct wave (window starts at distance / wct_v + this); with static, the start itself. Single-station pairs use wct_ac_minlag. (s, default=0.0)
 
@@ -17328,9 +17340,9 @@ global.fdsn_min_coverage — Minimum fraction of the requested time window that 
 
 global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
 
-mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the filter band. (Hz, default=0.1)
+mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-mwcs.freqmax — High end of the MWCS band (Hz). Inside the filter band. (Hz, default=1.0)
+mwcs.freqmax — High end of the MWCS band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 mwcs.mwcs_wlen — Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of freqmin (12 s for the default 0.1 Hz). (s, default=12.0)
 
@@ -17560,9 +17572,9 @@ stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: 
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
-wavelet.wct_freqmin — Low end of the wavelet band (Hz). Inside the filter band. (Hz, default=0.1)
+wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-wavelet.wct_freqmax — High end of the wavelet band (Hz). Inside the filter band. (Hz, default=1.0)
+wavelet.wct_freqmax — High end of the wavelet band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 wavelet.wct_ns_octaves — Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence & Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f). (octaves, default=0.6)
 
@@ -17580,9 +17592,9 @@ wavelet.wct_whiten — Divide each correlation function (the REF and every stack
 
 wavelet.wct_whiten_smooth — Width of the spectral smoothing and of the band edges, as a fraction of the wavelet band. (fraction, default=0.1)
 
-wavelet_dtt.wct_dtt_freqmin — The lower frequency bound to compute the dv/v from the WCT (Hz, default=0.1)
+wavelet_dtt.wct_dtt_freqmin — Low end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmin. (Hz)
 
-wavelet_dtt.wct_dtt_freqmax — The upper frequency bound to compute the dv/v from the WCT (Hz, default=1.0)
+wavelet_dtt.wct_dtt_freqmax — High end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmax. (Hz)
 
 wavelet_dtt.wct_minlag — Start of the lag window (s) for station pairs: with wct_lag = dynamic (default), the margin after the direct wave (window starts at distance / wct_v + this); with static, the start itself. Single-station pairs use wct_ac_minlag. (s, default=0.0)
 
@@ -17723,8 +17735,10 @@ and msnoise config check --all lists changed values that have no effect
 Example: two filter bands
 
 A frequency band is more than a filter: the MWCS and wavelet sets after it
-have their own band too. add-band copies the filter and every step after
-it, sets the new band on the copies and links them as a new branch:
+have their own band, empty by default so that they follow the filter.
+add-band copies the filter and every step after it, sets the new band on
+the filter (and on the copies whose band was set by hand) and links them as
+a new branch:
 
 msnoise config add-band 1.0 5.0          # filter_2, mwcs_2, wavelet_2, …
 msnoise config check
@@ -19117,9 +19131,9 @@ global.fdsn_min_coverage — Minimum fraction of the requested time window that 
 
 global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
 
-mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the filter band. (Hz, default=0.1)
+mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-mwcs.freqmax — High end of the MWCS band (Hz). Inside the filter band. (Hz, default=1.0)
+mwcs.freqmax — High end of the MWCS band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 mwcs.mwcs_wlen — Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of freqmin (12 s for the default 0.1 Hz). (s, default=12.0)
 
@@ -19349,9 +19363,9 @@ stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: 
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
-wavelet.wct_freqmin — Low end of the wavelet band (Hz). Inside the filter band. (Hz, default=0.1)
+wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-wavelet.wct_freqmax — High end of the wavelet band (Hz). Inside the filter band. (Hz, default=1.0)
+wavelet.wct_freqmax — High end of the wavelet band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 wavelet.wct_ns_octaves — Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence & Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f). (octaves, default=0.6)
 
@@ -19369,9 +19383,9 @@ wavelet.wct_whiten — Divide each correlation function (the REF and every stack
 
 wavelet.wct_whiten_smooth — Width of the spectral smoothing and of the band edges, as a fraction of the wavelet band. (fraction, default=0.1)
 
-wavelet_dtt.wct_dtt_freqmin — The lower frequency bound to compute the dv/v from the WCT (Hz, default=0.1)
+wavelet_dtt.wct_dtt_freqmin — Low end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmin. (Hz)
 
-wavelet_dtt.wct_dtt_freqmax — The upper frequency bound to compute the dv/v from the WCT (Hz, default=1.0)
+wavelet_dtt.wct_dtt_freqmax — High end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmax. (Hz)
 
 wavelet_dtt.wct_minlag — Start of the lag window (s) for station pairs: with wct_lag = dynamic (default), the margin after the direct wave (window starts at distance / wct_v + this); with static, the start itself. Single-station pairs use wct_ac_minlag. (s, default=0.0)
 
@@ -19616,9 +19630,9 @@ global.fdsn_min_coverage — Minimum fraction of the requested time window that 
 
 global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
 
-mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the filter band. (Hz, default=0.1)
+mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-mwcs.freqmax — High end of the MWCS band (Hz). Inside the filter band. (Hz, default=1.0)
+mwcs.freqmax — High end of the MWCS band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 mwcs.mwcs_wlen — Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of freqmin (12 s for the default 0.1 Hz). (s, default=12.0)
 
@@ -19848,9 +19862,9 @@ stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: 
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
-wavelet.wct_freqmin — Low end of the wavelet band (Hz). Inside the filter band. (Hz, default=0.1)
+wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-wavelet.wct_freqmax — High end of the wavelet band (Hz). Inside the filter band. (Hz, default=1.0)
+wavelet.wct_freqmax — High end of the wavelet band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 wavelet.wct_ns_octaves — Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence & Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f). (octaves, default=0.6)
 
@@ -19868,9 +19882,9 @@ wavelet.wct_whiten — Divide each correlation function (the REF and every stack
 
 wavelet.wct_whiten_smooth — Width of the spectral smoothing and of the band edges, as a fraction of the wavelet band. (fraction, default=0.1)
 
-wavelet_dtt.wct_dtt_freqmin — The lower frequency bound to compute the dv/v from the WCT (Hz, default=0.1)
+wavelet_dtt.wct_dtt_freqmin — Low end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmin. (Hz)
 
-wavelet_dtt.wct_dtt_freqmax — The upper frequency bound to compute the dv/v from the WCT (Hz, default=1.0)
+wavelet_dtt.wct_dtt_freqmax — High end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmax. (Hz)
 
 wavelet_dtt.wct_minlag — Start of the lag window (s) for station pairs: with wct_lag = dynamic (default), the margin after the direct wave (window starts at distance / wct_v + this); with static, the start itself. Single-station pairs use wct_ac_minlag. (s, default=0.0)
 
@@ -21847,9 +21861,9 @@ Configuration set category: mwcs
 
 mwcs.freqmin
 
-Hz · float · default 0.1 · essential
+Hz · float · essential
 
-Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the filter band.
+Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter’s freqmin. Inside the filter band.
 
 
 
@@ -21857,9 +21871,9 @@ Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the
 
 mwcs.freqmax
 
-Hz · float · default 1.0 · essential
+Hz · float · essential
 
-High end of the MWCS band (Hz). Inside the filter band.
+High end of the MWCS band (Hz). Empty (default): the filter’s freqmax. Inside the filter band.
 
 
 
@@ -22647,9 +22661,9 @@ Configuration set category: wavelet
 
 wavelet.wct_freqmin
 
-Hz · float · default 0.1 · essential
+Hz · float · essential
 
-Low end of the wavelet band (Hz). Inside the filter band.
+Low end of the wavelet band (Hz). Empty (default): the filter’s freqmin. Inside the filter band.
 
 
 
@@ -22657,9 +22671,9 @@ Low end of the wavelet band (Hz). Inside the filter band.
 
 wavelet.wct_freqmax
 
-Hz · float · default 1.0 · essential
+Hz · float · essential
 
-High end of the wavelet band (Hz). Inside the filter band.
+High end of the wavelet band (Hz). Empty (default): the filter’s freqmax. Inside the filter band.
 
 
 
@@ -22755,9 +22769,9 @@ Configuration set category: wavelet_dtt
 
 wavelet_dtt.wct_dtt_freqmin
 
-Hz · float · default 0.1 · essential
+Hz · float · essential
 
-The lower frequency bound to compute the dv/v from the WCT
+Low end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmin.
 
 
 
@@ -22765,9 +22779,9 @@ The lower frequency bound to compute the dv/v from the WCT
 
 wavelet_dtt.wct_dtt_freqmax
 
-Hz · float · default 1.0 · essential
+Hz · float · essential
 
-The upper frequency bound to compute the dv/v from the WCT
+High end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmax.
 
 
 
@@ -23600,9 +23614,9 @@ global.fdsn_min_coverage — Minimum fraction of the requested time window that 
 
 global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
 
-mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the filter band. (Hz, default=0.1)
+mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-mwcs.freqmax — High end of the MWCS band (Hz). Inside the filter band. (Hz, default=1.0)
+mwcs.freqmax — High end of the MWCS band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 mwcs.mwcs_wlen — Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of freqmin (12 s for the default 0.1 Hz). (s, default=12.0)
 
@@ -23832,9 +23846,9 @@ stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: 
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
-wavelet.wct_freqmin — Low end of the wavelet band (Hz). Inside the filter band. (Hz, default=0.1)
+wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-wavelet.wct_freqmax — High end of the wavelet band (Hz). Inside the filter band. (Hz, default=1.0)
+wavelet.wct_freqmax — High end of the wavelet band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 wavelet.wct_ns_octaves — Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence & Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f). (octaves, default=0.6)
 
@@ -23852,9 +23866,9 @@ wavelet.wct_whiten — Divide each correlation function (the REF and every stack
 
 wavelet.wct_whiten_smooth — Width of the spectral smoothing and of the band edges, as a fraction of the wavelet band. (fraction, default=0.1)
 
-wavelet_dtt.wct_dtt_freqmin — The lower frequency bound to compute the dv/v from the WCT (Hz, default=0.1)
+wavelet_dtt.wct_dtt_freqmin — Low end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmin. (Hz)
 
-wavelet_dtt.wct_dtt_freqmax — The upper frequency bound to compute the dv/v from the WCT (Hz, default=1.0)
+wavelet_dtt.wct_dtt_freqmax — High end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmax. (Hz)
 
 wavelet_dtt.wct_minlag — Start of the lag window (s) for station pairs: with wct_lag = dynamic (default), the margin after the direct wave (window starts at distance / wct_v + this); with static, the start itself. Single-station pairs use wct_ac_minlag. (s, default=0.0)
 
@@ -24112,9 +24126,9 @@ global.fdsn_min_coverage — Minimum fraction of the requested time window that 
 
 global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
 
-mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the filter band. (Hz, default=0.1)
+mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-mwcs.freqmax — High end of the MWCS band (Hz). Inside the filter band. (Hz, default=1.0)
+mwcs.freqmax — High end of the MWCS band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 mwcs.mwcs_wlen — Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of freqmin (12 s for the default 0.1 Hz). (s, default=12.0)
 
@@ -24344,9 +24358,9 @@ stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: 
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
-wavelet.wct_freqmin — Low end of the wavelet band (Hz). Inside the filter band. (Hz, default=0.1)
+wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-wavelet.wct_freqmax — High end of the wavelet band (Hz). Inside the filter band. (Hz, default=1.0)
+wavelet.wct_freqmax — High end of the wavelet band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 wavelet.wct_ns_octaves — Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence & Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f). (octaves, default=0.6)
 
@@ -24364,9 +24378,9 @@ wavelet.wct_whiten — Divide each correlation function (the REF and every stack
 
 wavelet.wct_whiten_smooth — Width of the spectral smoothing and of the band edges, as a fraction of the wavelet band. (fraction, default=0.1)
 
-wavelet_dtt.wct_dtt_freqmin — The lower frequency bound to compute the dv/v from the WCT (Hz, default=0.1)
+wavelet_dtt.wct_dtt_freqmin — Low end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmin. (Hz)
 
-wavelet_dtt.wct_dtt_freqmax — The upper frequency bound to compute the dv/v from the WCT (Hz, default=1.0)
+wavelet_dtt.wct_dtt_freqmax — High end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmax. (Hz)
 
 wavelet_dtt.wct_minlag — Start of the lag window (s) for station pairs: with wct_lag = dynamic (default), the margin after the direct wave (window starts at distance / wct_v + this); with static, the start itself. Single-station pairs use wct_ac_minlag. (s, default=0.0)
 
@@ -24971,9 +24985,9 @@ global.fdsn_min_coverage — Minimum fraction of the requested time window that 
 
 global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
 
-mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the filter band. (Hz, default=0.1)
+mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-mwcs.freqmax — High end of the MWCS band (Hz). Inside the filter band. (Hz, default=1.0)
+mwcs.freqmax — High end of the MWCS band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 mwcs.mwcs_wlen — Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of freqmin (12 s for the default 0.1 Hz). (s, default=12.0)
 
@@ -25203,9 +25217,9 @@ stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: 
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
-wavelet.wct_freqmin — Low end of the wavelet band (Hz). Inside the filter band. (Hz, default=0.1)
+wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-wavelet.wct_freqmax — High end of the wavelet band (Hz). Inside the filter band. (Hz, default=1.0)
+wavelet.wct_freqmax — High end of the wavelet band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 wavelet.wct_ns_octaves — Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence & Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f). (octaves, default=0.6)
 
@@ -25223,9 +25237,9 @@ wavelet.wct_whiten — Divide each correlation function (the REF and every stack
 
 wavelet.wct_whiten_smooth — Width of the spectral smoothing and of the band edges, as a fraction of the wavelet band. (fraction, default=0.1)
 
-wavelet_dtt.wct_dtt_freqmin — The lower frequency bound to compute the dv/v from the WCT (Hz, default=0.1)
+wavelet_dtt.wct_dtt_freqmin — Low end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmin. (Hz)
 
-wavelet_dtt.wct_dtt_freqmax — The upper frequency bound to compute the dv/v from the WCT (Hz, default=1.0)
+wavelet_dtt.wct_dtt_freqmax — High end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmax. (Hz)
 
 wavelet_dtt.wct_minlag — Start of the lag window (s) for station pairs: with wct_lag = dynamic (default), the margin after the direct wave (window starts at distance / wct_v + this); with static, the start itself. Single-station pairs use wct_ac_minlag. (s, default=0.0)
 
@@ -25403,6 +25417,12 @@ Parameters are grouped in numbered config sets per step (cc_1,
 filter_1, filter_2…), set with msnoise config set
 category[.N].name VALUE. A second band is msnoise config add-band FMIN
 FMAX.
+
+The MWCS, wavelet, wavelet-dt/t and dv/v bands are empty by default and
+follow the filter band: change the filter and the dv/v steps after it
+measure in the new band. A band set by hand is listed by
+msnoise config check; msnoise config follow-band STEP (or a button
+on the step page of the web admin) empties it again.
 
 A negative refstack.ref_begin / refstack.ref_end
 now means a rolling reference (1.x: a fixed REF over the last days). Use
@@ -25779,9 +25799,9 @@ global.fdsn_min_coverage — Minimum fraction of the requested time window that 
 
 global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
 
-mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the filter band. (Hz, default=0.1)
+mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-mwcs.freqmax — High end of the MWCS band (Hz). Inside the filter band. (Hz, default=1.0)
+mwcs.freqmax — High end of the MWCS band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 mwcs.mwcs_wlen — Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of freqmin (12 s for the default 0.1 Hz). (s, default=12.0)
 
@@ -26011,9 +26031,9 @@ stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: 
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
-wavelet.wct_freqmin — Low end of the wavelet band (Hz). Inside the filter band. (Hz, default=0.1)
+wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-wavelet.wct_freqmax — High end of the wavelet band (Hz). Inside the filter band. (Hz, default=1.0)
+wavelet.wct_freqmax — High end of the wavelet band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 wavelet.wct_ns_octaves — Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence & Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f). (octaves, default=0.6)
 
@@ -26031,9 +26051,9 @@ wavelet.wct_whiten — Divide each correlation function (the REF and every stack
 
 wavelet.wct_whiten_smooth — Width of the spectral smoothing and of the band edges, as a fraction of the wavelet band. (fraction, default=0.1)
 
-wavelet_dtt.wct_dtt_freqmin — The lower frequency bound to compute the dv/v from the WCT (Hz, default=0.1)
+wavelet_dtt.wct_dtt_freqmin — Low end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmin. (Hz)
 
-wavelet_dtt.wct_dtt_freqmax — The upper frequency bound to compute the dv/v from the WCT (Hz, default=1.0)
+wavelet_dtt.wct_dtt_freqmax — High end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmax. (Hz)
 
 wavelet_dtt.wct_minlag — Start of the lag window (s) for station pairs: with wct_lag = dynamic (default), the margin after the direct wave (window starts at distance / wct_v + this); with static, the start itself. Single-station pairs use wct_ac_minlag. (s, default=0.0)
 
@@ -26795,9 +26815,9 @@ global.fdsn_min_coverage — Minimum fraction of the requested time window that 
 
 global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
 
-mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the filter band. (Hz, default=0.1)
+mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-mwcs.freqmax — High end of the MWCS band (Hz). Inside the filter band. (Hz, default=1.0)
+mwcs.freqmax — High end of the MWCS band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 mwcs.mwcs_wlen — Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of freqmin (12 s for the default 0.1 Hz). (s, default=12.0)
 
@@ -27027,9 +27047,9 @@ stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: 
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
-wavelet.wct_freqmin — Low end of the wavelet band (Hz). Inside the filter band. (Hz, default=0.1)
+wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-wavelet.wct_freqmax — High end of the wavelet band (Hz). Inside the filter band. (Hz, default=1.0)
+wavelet.wct_freqmax — High end of the wavelet band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 wavelet.wct_ns_octaves — Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence & Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f). (octaves, default=0.6)
 
@@ -27047,9 +27067,9 @@ wavelet.wct_whiten — Divide each correlation function (the REF and every stack
 
 wavelet.wct_whiten_smooth — Width of the spectral smoothing and of the band edges, as a fraction of the wavelet band. (fraction, default=0.1)
 
-wavelet_dtt.wct_dtt_freqmin — The lower frequency bound to compute the dv/v from the WCT (Hz, default=0.1)
+wavelet_dtt.wct_dtt_freqmin — Low end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmin. (Hz)
 
-wavelet_dtt.wct_dtt_freqmax — The upper frequency bound to compute the dv/v from the WCT (Hz, default=1.0)
+wavelet_dtt.wct_dtt_freqmax — High end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmax. (Hz)
 
 wavelet_dtt.wct_minlag — Start of the lag window (s) for station pairs: with wct_lag = dynamic (default), the margin after the direct wave (window starts at distance / wct_v + this); with static, the start itself. Single-station pairs use wct_ac_minlag. (s, default=0.0)
 
@@ -28594,9 +28614,9 @@ global.fdsn_min_coverage — Minimum fraction of the requested time window that 
 
 global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
 
-mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the filter band. (Hz, default=0.1)
+mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-mwcs.freqmax — High end of the MWCS band (Hz). Inside the filter band. (Hz, default=1.0)
+mwcs.freqmax — High end of the MWCS band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 mwcs.mwcs_wlen — Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of freqmin (12 s for the default 0.1 Hz). (s, default=12.0)
 
@@ -28826,9 +28846,9 @@ stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: 
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
-wavelet.wct_freqmin — Low end of the wavelet band (Hz). Inside the filter band. (Hz, default=0.1)
+wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
-wavelet.wct_freqmax — High end of the wavelet band (Hz). Inside the filter band. (Hz, default=1.0)
+wavelet.wct_freqmax — High end of the wavelet band (Hz). Empty (default): the filter's freqmax. Inside the filter band. (Hz)
 
 wavelet.wct_ns_octaves — Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence & Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f). (octaves, default=0.6)
 
@@ -28846,9 +28866,9 @@ wavelet.wct_whiten — Divide each correlation function (the REF and every stack
 
 wavelet.wct_whiten_smooth — Width of the spectral smoothing and of the band edges, as a fraction of the wavelet band. (fraction, default=0.1)
 
-wavelet_dtt.wct_dtt_freqmin — The lower frequency bound to compute the dv/v from the WCT (Hz, default=0.1)
+wavelet_dtt.wct_dtt_freqmin — Low end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmin. (Hz)
 
-wavelet_dtt.wct_dtt_freqmax — The upper frequency bound to compute the dv/v from the WCT (Hz, default=1.0)
+wavelet_dtt.wct_dtt_freqmax — High end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmax. (Hz)
 
 wavelet_dtt.wct_minlag — Start of the lag window (s) for station pairs: with wct_lag = dynamic (default), the margin after the direct wave (window starts at distance / wct_v + this); with static, the start itself. Single-station pairs use wct_ac_minlag. (s, default=0.0)
 

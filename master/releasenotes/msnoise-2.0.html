@@ -283,6 +283,11 @@ like ObsPy (see <a class="reference internal" href="../installation.html#support
 <code class="docutils literal notranslate"><span class="pre">filter_1</span></code>, <code class="docutils literal notranslate"><span class="pre">filter_2</span></code>…), set with <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">set</span>
 <span class="pre">category[.N].name</span> <span class="pre">VALUE</span></code>. A second band is <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">add-band</span> <span class="pre">FMIN</span>
 <span class="pre">FMAX</span></code>.</p></li>
+<li><p>The MWCS, wavelet, wavelet-dt/t and dv/v bands are empty by default and
+follow the filter band: change the filter and the dv/v steps after it
+measure in the new band. A band set by hand is listed by
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code>; <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">follow-band</span> <span class="pre">STEP</span></code> (or a button
+on the step page of the web admin) empties it again.</p></li>
 <li><p>A <strong>negative</strong> <a class="reference internal" href="../config_reference.html#confval-refstack.ref_begin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.ref_begin</span></code></a> / <a class="reference internal" href="../config_reference.html#confval-refstack.ref_end"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.ref_end</span></code></a>
 now means a <em>rolling</em> reference (1.x: a fixed REF over the last days). Use
 dates for a fixed REF.</p></li>
@@ -499,7 +504,7 @@ everyone who tested the development versions and reported problems.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 15:09.
+      <span class="lastupdated">Last updated on 2026-12-17 15:34.
       </span></p>
   </div>
 

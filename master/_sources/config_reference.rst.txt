@@ -783,17 +783,17 @@ Configuration set category: ``mwcs``
 
 .. confval:: mwcs.freqmin
 
-   Hz · float · default ``0.1`` · essential
+   Hz · float · essential
 
-   Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the filter band.
+   Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band.
 
 .. _param-mwcs-freqmax:
 
 .. confval:: mwcs.freqmax
 
-   Hz · float · default ``1.0`` · essential
+   Hz · float · essential
 
-   High end of the MWCS band (Hz). Inside the filter band.
+   High end of the MWCS band (Hz). Empty (default): the filter's freqmax. Inside the filter band.
 
 .. _param-mwcs-mwcs_wlen:
 
@@ -1451,17 +1451,17 @@ Configuration set category: ``wavelet``
 
 .. confval:: wavelet.wct_freqmin
 
-   Hz · float · default ``0.1`` · essential
+   Hz · float · essential
 
-   Low end of the wavelet band (Hz). Inside the filter band.
+   Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band.
 
 .. _param-wavelet-wct_freqmax:
 
 .. confval:: wavelet.wct_freqmax
 
-   Hz · float · default ``1.0`` · essential
+   Hz · float · essential
 
-   High end of the wavelet band (Hz). Inside the filter band.
+   High end of the wavelet band (Hz). Empty (default): the filter's freqmax. Inside the filter band.
 
 .. _param-wavelet-wct_ns_octaves:
 
@@ -1541,17 +1541,17 @@ Configuration set category: ``wavelet_dtt``
 
 .. confval:: wavelet_dtt.wct_dtt_freqmin
 
-   Hz · float · default ``0.1`` · essential
+   Hz · float · essential
 
-   The lower frequency bound to compute the dv/v from the WCT
+   Low end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmin.
 
 .. _param-wavelet_dtt-wct_dtt_freqmax:
 
 .. confval:: wavelet_dtt.wct_dtt_freqmax
 
-   Hz · float · default ``1.0`` · essential
+   Hz · float · essential
 
-   The upper frequency bound to compute the dv/v from the WCT
+   High end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmax.
 
 .. _param-wavelet_dtt-wct_minlag:
 
