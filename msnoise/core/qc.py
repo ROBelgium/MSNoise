@@ -111,9 +111,10 @@ def flag_windows(power, k_day=3.0, k_all=100.0):
 
 
 def daily_summary(power, flags):
-    """Per day: windows, flagged windows (any component), and how far the
-    flagged windows are from the period median (``max_ratio_all``,
-    ``min_ratio_all``).
+    """Per day: windows, flagged windows and their distance from the median.
+
+    Flagged on any component; the distance from the period median as
+    ``max_ratio_all``, ``min_ratio_all``.
 
     :returns: DataFrame indexed by day, days with at least one flag only,
         farthest from normal (either way, in decades) first.

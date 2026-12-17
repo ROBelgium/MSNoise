@@ -119,8 +119,9 @@ def _aggregate(y, blocks, how):
 
 
 def integrate_spectral(x, fs):
-    """Time integral of the (detrended, tapered) trace *x*: X(f) / (2πi f),
-    mean removed, then a linear detrend.
+    """Time integral of the (detrended, tapered) trace *x*.
+
+    X(f) / (2πi f), mean removed, then a linear detrend.
 
     Exact at every frequency. A cumulative sum (rectangle rule) overestimates
     by θ / sin θ, θ = π f / fs (+2 % at 12 Hz for 100 Hz data, +27 % at 15 Hz

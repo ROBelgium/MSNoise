@@ -20,8 +20,11 @@ BAND_INSET = 1.2
 
 
 def default_band(band, filter_band):
-    """Comparison band: *band* where set (> 0), else the filter band inset by
-    :data:`BAND_INSET` at each end."""
+    """Comparison band.
+
+    *band* where set (> 0), else the filter band inset by :data:`BAND_INSET` at
+    each end.
+    """
     return (band[0] or filter_band[0] * BAND_INSET, band[1] or filter_band[1] / BAND_INSET)
 
 
@@ -90,8 +93,11 @@ def fluctuations(a, ref, df, q_band, floor=1e-3):
 
 
 def _stretch_matrix(f, fs, eps):
-    """Sparse linear-interpolation matrix: row (e, j) samples a function of *f*
-    at ``fs[j] / (1 + eps[e])`` (as :func:`numpy.interp`, edges held)."""
+    """Sparse linear-interpolation matrix.
+
+    Row (e, j) samples a function of *f* at ``fs[j] / (1 + eps[e])`` (as
+    :func:`numpy.interp`, edges held).
+    """
     from scipy import sparse
     x = (fs[None, :] / (1 + eps[:, None])).ravel()
     df = f[1] - f[0]

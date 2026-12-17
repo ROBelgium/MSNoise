@@ -3284,7 +3284,7 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
         threads = (ctx.obj or {}).get("MSNOISE_threads", 1) or 1
     import subprocess
     import datetime as _dt
-    from ..core.workflow import run_workflow_plan, get_params, is_terminal_category
+    from ..core.workflow import run_workflow_plan, is_terminal_category
 
     session = project_db()
 
@@ -3356,9 +3356,11 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
             db_.close()
 
     def _next_jobs_missing(category):
-        """True when *category* has Done jobs but its next steps (through
-        filter steps, which have no jobs) have none: e.g. preprocess jobs
-        marked Done outside run-workflow."""
+        """True when *category* has Done jobs but its next steps have none.
+
+        Next steps through filter steps (no jobs); e.g. preprocess jobs marked
+        Done outside run-workflow.
+        """
         from ..msnoise_table_def import Job, WorkflowStep, WorkflowLink
         db_ = connect()
         try:
@@ -3406,8 +3408,10 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
         return msnoise_exe + ["new-jobs", "--after", category]
 
     def _propagate(category):
-        """``new-jobs --after category`` in this process (no Python start-up
-        per step); 0 if it worked."""
+        """``new-jobs --after category`` in this process (no Python start-up per step).
+
+        0 if it worked.
+        """
         from ..s02_new_jobs import main as _new_jobs
         try:
             _new_jobs(False, False, category)
@@ -3498,10 +3502,8 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
                                   stderr=subprocess.STDOUT, env=env)
             while p_.poll() is None:
                 _progress._refresh(_view, _tail)
-                try:
+                with contextlib.suppress(subprocess.TimeoutExpired):
                     p_.wait(timeout=1.0)   # returns as soon as it ends
-                except subprocess.TimeoutExpired:
-                    pass
             return p_
     else:
         def _say(msg, err=False):
@@ -3873,10 +3875,8 @@ def run():
     # a pipe on Windows uses the locale code page (cp1252): replace the
     # characters it cannot encode (✓, ✗, —) instead of crashing
     for stream in (sys.stdout, sys.stderr):
-        try:
+        with contextlib.suppress(AttributeError, ValueError):
             stream.reconfigure(errors="replace")
-        except (AttributeError, ValueError):
-            pass
     try:
         cli(obj={})
     except MSNoiseError as e:

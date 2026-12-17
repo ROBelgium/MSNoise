@@ -926,8 +926,10 @@ _REF_WCT_CACHE_SIZE = 4
 
 
 def _cached_ref_wct(trace_ref, fs, ns, nt, vpo, freqmin, freqmax, wavelet_type):
-    """:func:`prepare_ref_wct`, memoised for the last few references
-    (:func:`apply_wct` does not modify the prepared data)."""
+    """Memoised :func:`prepare_ref_wct` for the last few references.
+
+    :func:`apply_wct` does not modify the prepared data.
+    """
     import hashlib
     ref = np.ascontiguousarray(trace_ref, dtype=float)
     key = (hashlib.sha1(ref.tobytes()).hexdigest(), ref.shape, float(fs), float(ns),
@@ -1737,9 +1739,12 @@ def psd_df_rms(d, freqs, output="VEL"):
 
 
 def psd_unit(ds):
-    """Unit of a PSD Dataset of the psd step: ``"acceleration"`` (response
-    removed, dB re 1 (m/s²)²/Hz) or ``"counts"`` (dB re 1 count²/Hz).
-    Files written before ``psd_response`` existed are acceleration."""
+    """Unit of a PSD Dataset of the psd step.
+
+    ``"acceleration"`` (response removed, dB re 1 (m/s²)²/Hz) or ``"counts"``
+    (dB re 1 count²/Hz). Files written before ``psd_response`` existed are
+    acceleration.
+    """
     return str(getattr(ds, "attrs", {}).get("psd_unit", "acceleration"))
 
 

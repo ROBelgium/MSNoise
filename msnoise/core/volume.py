@@ -166,9 +166,11 @@ def estimate(session, overrides=None, n_stations=None, days=None):
 
 
 def _cc_files(p, D, stas, N):
-    """Daily CC files (``keep_days``, ``keep_all``) of one lineage: the
-    file count that matters (inode quotas); the other steps write a few per
-    pair."""
+    """Daily CC files (``keep_days``, ``keep_all``) of one lineage.
+
+    The file count that matters (inode quotas); the other steps write a few per
+    pair.
+    """
     cc = getattr(p, "cc", None)
     if cc is None:
         return 0
@@ -185,9 +187,12 @@ def _cc_files(p, D, stas, N):
 
 
 def _dvv_memory(p, D, stas):
-    """Peak memory of one dv/v aggregation: every pair series of the
-    largest group (one moving stack; all components when they are pooled),
-    dv/v and error held about three times (read, aligned, written), float64."""
+    """Peak memory of one dv/v aggregation.
+
+    Every pair series of the largest group (one moving stack; all components
+    when they are pooled), dv/v and error held about three times (read,
+    aligned, written), float64.
+    """
     cc = getattr(p, "cc", None)
     if cc is None:
         return 0.0

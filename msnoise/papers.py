@@ -158,8 +158,10 @@ class MRP:
         return self._get("papers", paper_id)
 
     def get_example(self, example_id: str) -> "MRPPaper":
-        """As :meth:`get_paper`, for an entry of ``examples/`` (case study,
-        small test or tutorial data), e.g. ``"2019_Ridgecrest"``."""
+        """As :meth:`get_paper`, for an entry of ``examples/``.
+
+        A case study, small test or tutorial data, e.g. ``"2019_Ridgecrest"``.
+        """
         return self._get("examples", example_id)
 
     def _get(self, kind: str, entry_id: str) -> "MRPPaper":
@@ -302,10 +304,11 @@ class MRPPaper:
 
     @property
     def projects(self) -> dict[str, str]:
-        """Map of project name → path of its project file: the paper run of
-        each site (the recommended run where there is no paper run, as for
-        examples). A single-site entry has key ``"default"``; papers with
-        several datasets have keys like ``"pdf"``, ``"ruapehu"``.
+        """Map of project name → path of its project file.
+
+        The paper run of each site (the recommended run where there is no paper
+        run, as for examples). A single-site entry has key ``"default"``;
+        papers with several datasets have keys like ``"pdf"``, ``"ruapehu"``.
         """
         runs = self.runs
         main = [r for r in runs if r["variant"] == "paper"] or runs

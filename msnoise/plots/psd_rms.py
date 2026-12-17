@@ -59,6 +59,7 @@ from __future__ import annotations
 
 from typing import Callable, Optional, Union
 
+import contextlib
 import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
@@ -271,10 +272,8 @@ def plot_timeseries(
         raise ValueError("data dict is empty")
     fig, ax = plt.subplots(figsize=(12, 5))
     if logo is not None:
-        try:
+        with contextlib.suppress(Exception):   # best effort
             fig.figimage(plt.imread(logo), 40, 40, alpha=0.4, zorder=1)
-        except Exception:  # noqa: S110 (best effort)
-            pass
     b0 = None
     for k, (sid, df) in enumerate(data.items()):
         b = band or df.columns[0]
