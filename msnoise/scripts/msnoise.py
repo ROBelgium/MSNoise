@@ -505,25 +505,17 @@ def datasource_add(name, uri, data_structure, auth_env, network_code, channels):
 @click.argument("name_or_id")
 def datasource_remove(name_or_id):
     """Remove a data source that no station uses (not the default, id 1)."""
-    from ..core.stations import get_data_source
-    from ..msnoise_table_def import DataSource, Station
+    from ..core.stations import get_data_source, remove_data_source
     db = project_db()
     ds = (get_data_source(db, id=int(name_or_id)) if str(name_or_id).isdigit()
           else get_data_source(db, name=name_or_id))
     if ds is None:
         raise click.BadParameter(f"No data source {name_or_id!r} "
                                  f"(see 'msnoise datasource list').")
-    if ds.ref == 1:
-        raise click.ClickException("data source 1 is the project default and "
-                                   "cannot be removed (change it with "
-                                   "'msnoise datasource set').")
-    n = db.query(Station).filter(Station.data_source_id == ds.ref).count()
-    if n:
-        raise click.ClickException(f"{n} station(s) use data source "
-                                   f"{ds.name!r}: assign them to another "
-                                   f"source first.")
-    db.query(DataSource).filter(DataSource.ref == ds.ref).delete()
-    db.commit()
+    try:
+        remove_data_source(db, ds)
+    except ValueError as e:
+        raise click.ClickException(str(e))
     click.echo(f"✓ Data source {ds.name!r} removed.")
 
 
@@ -531,63 +523,10 @@ def datasource_remove(name_or_id):
 # NET.STA patterns accept wildcards ('BE.*', '*.UCC'); matching is
 # case-insensitive. Only stations with used=Y are scanned and processed.
 
-_STATION_KEYS = {
-    "used": "used (Y/N)",
-    "loc": "location codes, comma separated, '--' = empty, '' = all",
-    "chan": "channel names, comma separated (HHZ,HHE,HHN), '' = all",
-    "x": "longitude (DEG) or easting (UTM)",
-    "y": "latitude (DEG) or northing (UTM)",
-    "altitude": "altitude, m",
-    "coordinates": "DEG or UTM",
-    "source": "data source name or id ('' = project default)",
-}
-
-
-def _match_stations(db, patterns, all_=True):
+def _match_stations(db, patterns):
     """Stations whose NET.STA matches one of *patterns* (fnmatch)."""
-    import fnmatch
-    from ..core.stations import get_stations
-    pats = [p.upper() for p in patterns]
-    return [s for s in get_stations(db, all=all_)
-            if any(fnmatch.fnmatchcase(f"{s.net}.{s.sta}".upper(), p)
-                   for p in pats)]
-
-
-def _station_value(db, key, value):
-    """Validate one ``key=value`` of 'station add/set'; return the DB value."""
-    from ..core.stations import get_data_source
-    if key == "used":
-        if value.upper() not in ("Y", "N", "1", "0", "TRUE", "FALSE"):
-            raise click.BadParameter(f"used={value!r}: use Y or N.")
-        return value.upper() in ("Y", "1", "TRUE")
-    if key in ("loc", "chan"):
-        return value.replace(" ", "") or None
-    if key in ("x", "y", "altitude"):
-        try:
-            return float(value)
-        except ValueError:
-            raise click.BadParameter(f"{key}={value!r} is not a number.")
-    if key == "coordinates":
-        if value.upper() not in ("DEG", "UTM"):
-            raise click.BadParameter("coordinates: DEG or UTM.")
-        return value.upper()
-    if key == "source":
-        if value in ("", "default"):
-            return None
-        ds = (get_data_source(db, id=int(value)) if value.isdigit()
-              else get_data_source(db, name=value))
-        if ds is None:
-            raise click.BadParameter(f"No data source {value!r} "
-                                     f"(see 'msnoise datasource list').")
-        return ds.ref
-    raise click.BadParameter(
-        f"Unknown key {key!r}. Keys: " + ", ".join(_STATION_KEYS))
-
-
-_STATION_ATTR = {"used": "used", "loc": "used_location_codes",
-                 "chan": "used_channel_names", "x": "X", "y": "Y",
-                 "altitude": "altitude", "coordinates": "coordinates",
-                 "source": "data_source_id"}
+    from ..core.stations import match_stations
+    return match_stations(db, patterns)
 
 
 @cli.group(cls=OrderedGroup)
@@ -664,27 +603,19 @@ def station_add(stations, loc, chan, x, y, altitude, coordinates, source,
     can come later from StationXML ('msnoise utils import-stationxml') or
     'msnoise station set NET.STA x=… y=…'.
     """
-    from ..msnoise_table_def import Station
+    from ..core.stations import add_station
     db = project_db()
-    src = _station_value(db, "source", source) if source else None
     added = []
     for code in stations:
-        if code.count(".") != 1 or any(c in code for c in "*?["):
-            raise click.BadParameter(f"{code!r}: expected NET.STA "
-                                     f"(no wildcard).")
-        net, sta = code.upper().split(".")
-        if db.query(Station).filter(Station.net == net,
-                                    Station.sta == sta).first():
+        try:
+            st = add_station(db, code, x=x, y=y, altitude=altitude,
+                             coordinates=coordinates, used=not unused,
+                             loc=loc, chan=chan, source=source)
+        except ValueError as e:
             raise click.ClickException(
-                f"{net}.{sta} exists: change it with "
-                f"'msnoise station set {net}.{sta} key=value'.")
-        st = Station(net, sta, x, y, altitude, coordinates, not unused)
-        st.used_location_codes = _station_value(db, "loc", loc or "")
-        st.used_channel_names = _station_value(db, "chan", chan or "")
-        st.data_source_id = src
-        db.add(st)
-        added.append(f"{net}.{sta}")
-    db.commit()
+                f"{e} Change an existing station with 'msnoise station set "
+                f"NET.STA key=value'." if "exists" in str(e) else str(e))
+        added.append(f"{st.net}.{st.sta}")
     click.echo(f"✓ Added {', '.join(added)}.")
     if x == 0.0 and y == 0.0:
         click.echo("  No coordinates: needed for distances and rotation. "
@@ -711,22 +642,17 @@ def station_set(pattern, assignments):
     if not stas:
         raise click.ClickException(f"No station matches {pattern!r} "
                                    f"(see 'msnoise station list').")
-    changes = {}
+    from ..core.stations import set_stations
+    raw = {}
     for a in assignments:
         if "=" not in a:
             raise click.BadParameter(f"{a!r}: expected key=value.")
         k, v = a.split("=", 1)
-        k = k.strip().lower()
-        changes[k] = _station_value(db, k, v.strip())
-    for s in stas:
-        for k, v in changes.items():
-            setattr(s, _STATION_ATTR[k], v)
-        if s.coordinates == "DEG" and not (-90 <= (s.Y or 0) <= 90
-                                           and -180 <= (s.X or 0) <= 180):
-            db.rollback()
-            raise click.ClickException(
-                f"{s.net}.{s.sta}: x/y are not valid longitude/latitude.")
-    db.commit()
+        raw[k.strip().lower()] = v.strip()
+    try:
+        changes = set_stations(db, stas, raw)
+    except ValueError as e:
+        raise click.ClickException(str(e))
     shown = {k: ("Y" if v else "N") if k == "used" else
              ("" if v is None else v) for k, v in changes.items()}
     click.echo(f"✓ {len(stas)} station(s) updated: "
@@ -749,28 +675,18 @@ def station_remove(patterns, force):
     'msnoise station set NET.STA used=N'. Existing jobs and results are
     not deleted.
     """
-    from ..msnoise_table_def import DataAvailability, Station
+    from ..core.stations import remove_stations
     db = project_db()
     stas = _match_stations(db, patterns)
     if not stas:
         raise click.ClickException("No station matches "
                                    + " ".join(patterns) + ".")
     names = [f"{s.net}.{s.sta}" for s in stas]
-    for s in stas:
-        q = db.query(DataAvailability).filter(
-            DataAvailability.net == s.net, DataAvailability.sta == s.sta)
-        n = q.count()
-        if n and not force:
-            db.rollback()
-            raise click.ClickException(
-                f"{s.net}.{s.sta} has {n} scanned file(s). Use "
-                f"'msnoise station set {s.net}.{s.sta} used=N', or "
-                f"--force to remove it and its data availability.")
-        if n:
-            q.delete(synchronize_session=False)
-        db.query(Station).filter(Station.ref == s.ref).delete(
-            synchronize_session=False)
-    db.commit()
+    try:
+        remove_stations(db, stas, force=force)
+    except ValueError as e:
+        raise click.ClickException(f"{e} ('msnoise station set NET.STA "
+                                   f"used=N', or --force)")
     click.echo(f"✓ Removed {', '.join(names)}.")
 
 

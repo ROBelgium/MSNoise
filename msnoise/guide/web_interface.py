@@ -39,8 +39,13 @@ Pages
        UnderVolc 2009–2011 (21 stations from FDSN): checks and progress per step.
 
 **Stations & data**
-    Data sources, a station map and the number of stations with data per
-    day.
+    Data sources, a station map, the station list and the number of stations
+    with data per day. Add, edit and remove data sources (location, archive
+    layout, network and channel filters, credentials prefix) and stations
+    (coordinates, used or not, location codes, channels, data source; one
+    click to use or drop a station, or all stations matching ``BE.*``), add
+    stations by hand, or import StationXML from a file or an FDSN station
+    query.
 
     .. figure:: /.static/web_data.png
        :width: 100%
@@ -91,8 +96,9 @@ Pages
 
        Network dv/v of the MWCS and stretching steps, one curve per moving stack.
 
-Stations, data sources and single workflow links are edited with the CLI
-(``msnoise station set``, ``msnoise datasource set``, ``msnoise config link``).
+Single workflow links are edited with the CLI (``msnoise config link``);
+stations and data sources also with ``msnoise station`` and ``msnoise
+datasource``.
 
 Checks and previews while you type
 ----------------------------------

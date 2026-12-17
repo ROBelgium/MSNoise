@@ -235,7 +235,8 @@ Workflow, CLI and web interface
 - Stations: ``msnoise utils import-stationxml`` (files or FDSN URLs,
   with filters) and ``msnoise station list | add | set | remove``.
 - Web interface (:ref:`web_interface`): ``msnoise admin``, opened with
-  the access token it prints.
+  the access token it prints. Stations and data sources are edited on the
+  Stations & data page (the 1.x table editors are gone).
 - Plugins (:doc:`../plugins`): ``msnoise plugin`` commands and a config
   table; import from :mod:`msnoise.plugins`. The workflow topology is fixed
   (the 1.x ``jobtypes`` entry point is removed).
