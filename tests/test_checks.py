@@ -233,6 +233,8 @@ def test_band_scale_info(project):
 
 def test_lag_window_periods(project):
     assert "mwcs_dtt.periods" not in _codes(project)
+    _set(project, "mwcs_dtt.dtt_width", "30")        # fixed: empty scales with the band
+    _set(project, "stretching.stretching_width", "30")
     _set(project, "filter.freqmin", "0.02")
     _set(project, "mwcs.freqmin", "0.02")
     codes = _codes(project, "info")
@@ -260,6 +262,7 @@ def test_stretching_resolution(project):
 
 def test_mwcs_bandwidth(project):
     assert "mwcs.bandwidth" not in _codes(project)       # 0.9 Hz × 12 s
+    _set(project, "mwcs.mwcs_wlen", "12")                 # fixed: empty has the floor
     _set(project, "mwcs.freqmin", "0.2")
     _set(project, "mwcs.freqmax", "0.5")                  # K = 3.6
     assert "mwcs.bandwidth" in _codes(project, "warning")

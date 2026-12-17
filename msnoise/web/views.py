@@ -423,6 +423,18 @@ def step_page(step_name, posted=None, errors=None):
                     follow = False
     elif step.category == "filter":
         follow = "filter"
+    from ..params import AUTO_SECONDS
+    sec_keys = {k: (bcat, bk) for cat, k, _, bcat, bk in AUTO_SECONDS
+                if cat == step.category}
+    for f in fields:
+        if f["name"] in sec_keys and str(f["value"]).strip() == "":
+            try:
+                v = getattr(getattr(p, step.category), f["name"])
+            except AttributeError:
+                v = None
+            bcat, bk = sec_keys[f["name"]]
+            f["auto"] = (f"empty: {v:g} s, scaled to {_step_of_cat(names, bcat)} {bk}"
+                         if isinstance(v, (int, float)) else "empty: scaled to the band")
     try:
         issues = _issues_for(step, check_project(db(), overrides=overrides))
     except Exception:

@@ -1,7 +1,7 @@
 name,default,definition,type,possible_values,unit,level,depends
 dtt_minlag,0.0,"Start of the lag window (s) for station pairs: with ``dtt_lag`` = dynamic (default), the margin after the direct wave (window starts at distance / ``dtt_v`` + this); with static, the start itself. Single-station pairs use ``dtt_ac_minlag``.",float,,s,essential,
-dtt_ac_minlag,5.0,"Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak.",float,,s,essential,
-dtt_width,30.0,"Length of the lag window (s), from its start.",float,,s,essential,
+dtt_ac_minlag,,"Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak. Empty (default): 5 s × 0.1 Hz / ``mwcs.freqmin``, so 5 s at 0.1 Hz and 0.5 s at 1 Hz.",float,,s,essential,
+dtt_width,,"Length of the lag window (s), from its start. Empty (default): 30 s × 0.1 Hz / ``mwcs.freqmin``, so 30 s at 0.1 Hz and 3 s at 1 Hz, at least 2.5 × ``mwcs_wlen``.",float,,s,essential,
 dtt_lag,dynamic,"dynamic (default): window starts at interstation distance / ``dtt_v`` + ``dtt_minlag``; static: at ``dtt_minlag``. Single-station pairs start at ``dtt_ac_minlag`` in both modes.",str,static/dynamic,,essential,
 dtt_v,1.0,Velocity of the direct (ballistic) waves the lag window skips in dynamic mode; lower is safer.,float,,km/s,essential,dtt_lag=dynamic
 dtt_sides,both,"Lags used for the fit: both, left (negative lags) or right (positive lags). Autocorrelations use right for both (their two sides are the same samples).",str,both/left/right,,essential,

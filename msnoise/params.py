@@ -26,6 +26,7 @@ class MSNoiseParams:
         object.__setattr__(self, "_layers", OrderedDict())
         object.__setattr__(self, "_lineage_names", [])
         object.__setattr__(self, "_auto_bands", {})
+        object.__setattr__(self, "_auto_seconds", {})
 
     def _add_layer(self, category: str, attrib_dict) -> None:
         """Add one step's config as a named layer.
@@ -258,6 +259,74 @@ def resolve_auto_bands(layers):
     return done
 
 
+#: Parameters in seconds that scale with the band when empty:
+#: (category, name, value at 0.1 Hz, band category, band name).
+#: Empty = value × 0.1 / freqmin (the defaults are set for 0.1–1 Hz).
+AUTO_SECONDS = (
+    ("mwcs", "mwcs_wlen", 12.0, "mwcs", "freqmin"),
+    ("mwcs", "mwcs_step", 2.0, "mwcs", "freqmin"),
+    ("mwcs", "mwcs_whiten_mute", 5.0, "mwcs", "freqmin"),
+    ("mwcs_dtt", "dtt_width", 30.0, "mwcs", "freqmin"),
+    ("mwcs_dtt", "dtt_ac_minlag", 5.0, "mwcs", "freqmin"),
+    ("stretching", "stretching_width", 30.0, "filter", "freqmin"),
+    ("wavelet_dtt", "wct_width", 30.0, "wavelet_dtt", "wct_dtt_freqmin"),
+)
+AUTO_SECONDS_REF = 0.1   # Hz, the band the values above are set for
+
+
+def _round3(x):
+    return float(f"{x:.3g}")
+
+
+def resolve_auto_seconds(layers):
+    """Fill empty parameters in seconds from the band, in place.
+
+    Empty (not 0: 0 s is a valid mute or start) means the 0.1 Hz value ×
+    0.1 / freqmin, freqmin from the band of :data:`AUTO_SECONDS` (after
+    :func:`resolve_auto_bands`). Without that band, the 0.1 Hz value.
+    Floors from ``msnoise config check``: ``mwcs_wlen`` ≥ 5 / (freqmax −
+    freqmin), ``mwcs_step`` = ``mwcs_wlen`` / 6, ``dtt_width`` ≥ 2.5 ×
+    ``mwcs_wlen`` (all equal to the defaults at 0.1–1 Hz).
+
+    :param layers: ``{category: AttribDict}`` of one lineage.
+    :returns: ``{"mwcs.mwcs_wlen": "mwcs.freqmin", …}``, what was scaled.
+    """
+    done = {}
+    for cat, k, v01, bcat, bk in AUTO_SECONDS:
+        if cat not in layers:
+            continue
+        own = layers[cat]
+        if k not in own or own.get(k) not in (None, ""):
+            continue
+        try:
+            fmin = float(layers[bcat].get(bk)) if bcat in layers else 0.0
+        except (TypeError, ValueError):
+            fmin = 0.0
+        v = v01 * AUTO_SECONDS_REF / fmin if fmin > 0 else v01
+        m = layers.get("mwcs", {})
+        if (cat, k) == ("mwcs", "mwcs_wlen"):
+            # ≥ 5 independent frequencies in the band (check mwcs.bandwidth)
+            try:
+                bw = float(m.get("freqmax")) - float(m.get("freqmin"))
+                v = max(v, 5.0 / bw) if bw > 0 else v
+            except (TypeError, ValueError):
+                pass
+        elif (cat, k) == ("mwcs", "mwcs_step"):
+            v = _f0(m.get("mwcs_wlen"), 12.0) / 6.0            # 12 s / 2 s
+        elif (cat, k) == ("mwcs_dtt", "dtt_width"):
+            v = max(v, 2.5 * _f0(m.get("mwcs_wlen"), 12.0))     # 30 s / 12 s
+        own[k] = _round3(v)
+        done[f"{cat}.{k}"] = f"{bcat}.{bk}" if fmin > 0 else "default"
+    return done
+
+
+def _f0(v, default):
+    try:
+        return float(v) if v not in (None, "") else default
+    except (TypeError, ValueError):
+        return default
+
+
 def _build_msnoise_params(
     global_attrib,
     lineage_steps: list,
@@ -321,4 +390,5 @@ def _build_msnoise_params(
         p._add_layer(cat, cfg)
 
     object.__setattr__(p, "_auto_bands", resolve_auto_bands(p._layers))
+    object.__setattr__(p, "_auto_seconds", resolve_auto_seconds(p._layers))
     return p

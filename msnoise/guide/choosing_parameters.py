@@ -52,9 +52,20 @@ bands: ``msnoise config add-band`` (:doc:`workflow_000/005_configsets`).
 Parameters in seconds, per band
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The defaults are set for 0.1–1 Hz at 20 Hz. The parameters in
-seconds do not follow the band: change them with it. Starting points
-(check them on your CCFs and with the benchmark notebooks):
+The parameters in seconds of the dv/v steps are empty by default and scale
+with the band: their value at 0.1 Hz × 0.1 / ``freqmin`` (``mwcs.freqmin``
+for MWCS, ``filter.freqmin`` for stretching, ``wct_dtt_freqmin`` for the
+wavelet), with two floors from ``msnoise config check``: ``mwcs_wlen`` ≥ 5 /
+(``freqmax`` − ``freqmin``) and ``dtt_width`` ≥ 2.5 × ``mwcs_wlen``;
+``mwcs_step`` = ``mwcs_wlen`` / 6. Scaled: ``mwcs_wlen`` (12 s at 0.1 Hz),
+``mwcs_step`` (2 s), ``mwcs_whiten_mute`` and ``dtt_ac_minlag`` (5 s),
+``dtt_width``, ``stretching_width`` and ``wct_width`` (30 s). The web admin
+shows the value in the empty field. A value you set is kept as it is.
+The sampling rate, ``ramn_window`` and the lag starts (``dtt_minlag`` …) do
+not scale this way.
+
+The table gives starting points per band (check them on your CCFs and
+with the benchmark notebooks); the scaled values are close to it:
 
 .. list-table::
    :header-rows: 1
