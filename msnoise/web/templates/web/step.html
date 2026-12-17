@@ -20,13 +20,14 @@
       {% for c in f.choices %}<option value="{{ c }}" {{ 'selected' if c == f.value }}>{{ c }}</option>{% endfor %}
     </select>
   {% elif f.kind == 'number' %}
-    <input class="form-control form-control-sm" type="number" step="any" id="f-{{ f.name }}" name="{{ f.name }}" value="{{ f.value }}">
+    <input class="form-control form-control-sm" type="number" step="any" id="f-{{ f.name }}" name="{{ f.name }}" value="{{ f.value }}"{% if f.auto %} placeholder="{{ f.auto }}"{% endif %}>
   {% elif f.kind == 'date' %}
     <input class="form-control form-control-sm" type="date" id="f-{{ f.name }}" name="{{ f.name }}" value="{{ f.value }}">
   {% else %}
     <input class="form-control form-control-sm {{ 'mono' if f.kind == 'code' }}" type="text" id="f-{{ f.name }}" name="{{ f.name }}" value="{{ f.value }}">
   {% endif %}
   </div>
+  {% if f.auto %}<div class="small muted">Follows the band before it: {{ f.auto[7:] }}.</div>{% endif %}
   <div class="err" id="err-{{ f.name }}">{{ errors.get(f.name, '') }}</div>
   <div class="unused-why"{% if not f.unused %} hidden{% endif %}>No effect: <span>{{ f.unused or '' }}</span>.</div>
   {% if f.help %}<div class="help">{{ f.help|striptags }}{% if f.used_when %} <span class="used-when">{{ f.used_when }}</span>{% endif %}</div>{% endif %}
@@ -67,6 +68,20 @@
         <span id="unsaved" class="muted small ms-auto">{% if n_changed %}{{ n_changed }} unsaved change{{ 's' if n_changed != 1 }}{% endif %}</span>
       </div>
     </form>
+    {% if follow is not none %}
+    <form method="post" action="{{ url_for('web.step_follow_band', step_name=step.step_name) }}" class="panel mt-3 d-flex flex-wrap align-items-center gap-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if follow == 'filter' %}
+      <span class="small">Bands of the MWCS and wavelet steps after this filter:</span>
+      <button class="btn btn-sm btn-outline-primary ms-auto" title="Empties their band parameters, so they follow this filter band, now and when it changes">Make them all follow this band</button>
+      {% elif follow %}
+      <span class="small muted"><i class="bi bi-link-45deg"></i> The band follows the band before it in the workflow; set values to fix it.</span>
+      {% else %}
+      <span class="small">This step has its own band.</span>
+      <button class="btn btn-sm btn-outline-primary ms-auto" title="Empties the band parameters, so the band follows the one before it in the workflow">Follow the filter band</button>
+      {% endif %}
+    </form>
+    {% endif %}
   </div>
   <div class="col-lg-7">
     <div class="sticky-col" id="live">

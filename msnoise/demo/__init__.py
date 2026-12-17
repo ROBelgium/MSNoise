@@ -17,10 +17,26 @@ def __getattr__(name):
 def defaults(category):
     """Default parameters of a config category, typed (as in a new project).
 
+    Band limits left empty (they follow the filter in a project) get the
+    default filter band, as in a new project.
+
     >>> p = defaults("mwcs")        # doctest: +SKIP
     >>> p.mwcs_wlen, p.mwcs_step    # doctest: +SKIP
     (12.0, 2.0)
     """
+    out = _raw_defaults(category)
+    from ..params import AUTO_BANDS, resolve_auto_bands
+    chain = {a[0]: a[3] for a in AUTO_BANDS}     # category -> its parent
+    if category in chain:
+        layers, c = {category: out}, category
+        while c in chain:          # the parents up to the filter, defaults too
+            c = chain[c]
+            layers[c] = _raw_defaults(c)
+        resolve_auto_bands(layers)  # AUTO_BANDS runs from the filter down
+    return out
+
+
+def _raw_defaults(category):
     import csv
     import os
     from obspy.core import AttribDict

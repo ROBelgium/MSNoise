@@ -1,6 +1,6 @@
 name,default,definition,type,possible_values,unit,level,depends
-wct_dtt_freqmin,0.1,The lower frequency bound to compute the dv/v from the WCT,float,,Hz,essential,
-wct_dtt_freqmax,1.0,The upper frequency bound to compute the dv/v from the WCT,float,,Hz,essential,
+wct_dtt_freqmin,,Low end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmin.,float,,Hz,essential,
+wct_dtt_freqmax,,High end (Hz) of the band where dv/v is computed from the WCT. Empty (default): wct_freqmax.,float,,Hz,essential,
 wct_minlag,0.0,"Start of the lag window (s) for station pairs: with ``wct_lag`` = dynamic (default), the margin after the direct wave (window starts at distance / ``wct_v`` + this); with static, the start itself. Single-station pairs use ``wct_ac_minlag``.",float,,s,essential,
 wct_ac_minlag,5.0,"Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak.",float,,s,essential,
 wct_lag,dynamic,dynamic (default): window starts at interstation distance / ``wct_v`` + ``wct_minlag``; static: at ``wct_minlag``. Single-station pairs start at ``wct_ac_minlag`` in both modes.,str,static/dynamic,,essential,

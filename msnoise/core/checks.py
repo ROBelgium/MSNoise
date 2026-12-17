@@ -655,6 +655,30 @@ def _rule_stretching(p, names, ctx):
     return out
 
 
+def _rule_band_follows(p, names, ctx):
+    """An explicit MWCS or WCT band that differs from the filter band."""
+    from ..params import AUTO_BANDS
+    auto = getattr(p, "_auto_bands", {})
+    out = []
+    for cat, lo, hi, parent, plo, phi in AUTO_BANDS:
+        if parent != "filter":
+            continue
+        own, par = _layer(p, cat), _layer(p, parent)
+        if own is None or par is None or f"{cat}.{lo}" in auto or f"{cat}.{hi}" in auto:
+            continue
+        a, b, c, d = _f(own, lo), _f(own, hi), _f(par, plo), _f(par, phi)
+        if None in (a, b, c, d) or (abs(a - c) < 1e-9 and abs(b - d) < 1e-9):
+            continue
+        st = _step_of(names, cat)
+        out.append(Issue("info", f"{cat}.band_fixed",
+                         f"{st} uses its own band {a:g}–{b:g} Hz, not the band of "
+                         f"{_step_of(names, 'filter')} ({c:g}–{d:g} Hz).",
+                         f"Leave {lo} and {hi} empty to follow the filter band "
+                         f"(button on the step page of the web interface).",
+                         (st, _step_of(names, "filter")), (f"{cat}.{lo}", f"{cat}.{hi}")))
+    return out
+
+
 def _rule_wavelet(p, names, ctx):
     w, flt = _layer(p, "wavelet"), _layer(p, "filter")
     out = []
@@ -1327,6 +1351,7 @@ LINEAGE_RULES = [
     ("filter", _rule_band_scale), ("stack", _rule_band_scale), ("refstack", _rule_band_scale),
     ("filter", _rule_normalisation),
     ("mwcs", _rule_mwcs),
+    ("mwcs", _rule_band_follows), ("wavelet", _rule_band_follows),
     ("mwcs_dtt", _rule_mwcs_dtt),
     ("stretching", _rule_stretching),
     ("spectro", _rule_spectro),

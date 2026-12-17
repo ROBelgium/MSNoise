@@ -363,6 +363,8 @@ Key columns on `Config`: `name`, `category`, `set_number`, `value` (always strin
 
 **NOT** `params.hpc` — that's `params.global_.hpc`.
 
+**Auto bands** (`params.AUTO_BANDS`): an empty or 0 band in `mwcs`, `wavelet`, `wavelet_dtt`, `wavelet_dtt_dvv` takes the band of its parent (filter → mwcs/wavelet → wavelet_dtt → wavelet_dtt_dvv). `resolve_auto_bands` fills it at the end of `_build_msnoise_params`; `params._auto_bands` maps each filled key to its source. Workers always see numbers. `follow_filter_band` (core/actions.py) empties explicit bands; `add_frequency_band` keeps empty bands empty. Check `{cat}.band_fixed` (info) lists explicit bands that differ from the filter.
+
 Config CSV files in `msnoise/config/config_<category>.csv` define defaults and the documentation of every parameter. Columns: `name`, `default`, `definition`, `type`, `possible_values`, `unit`, `level` (essential/advanced), `depends` (e.g. `mwcs_whiten=Y`). The docs render them as `confval` objects and with `.. msnoise-params::`.
 
 **Two YAML schemas — do not confuse them**:

@@ -196,8 +196,9 @@ Pairs are written ``NET.STA.LOC:NET.STA.LOC``.
       msnoise reset cc -a -d              # the cross-correlation step applies the filters
       msnoise utils run-workflow
 
-  ``add-band`` copies the whole branch of ``filter_1`` and sets every band
-  parameter (MWCS, wavelet, dv/v) of the copy to 1–2 Hz.
+  ``add-band`` copies the whole branch of ``filter_1`` with the filter at
+  1–2 Hz. The MWCS, wavelet and dv/v bands follow the filter unless they
+  were set by hand, in which case the copies get 1–2 Hz.
   ``msnoise config remove-band 2`` deletes it again.
 * Check the parameters at any time with ``msnoise config check``: it
   reports bands outside their filter, lag windows longer than ``maxlag``,

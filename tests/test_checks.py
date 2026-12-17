@@ -125,10 +125,20 @@ def test_add_frequency_band_is_independent_and_clean(project):
     assert (ids["filter_2"], ids["stack_2"]) in links
     assert (ids["refstack_2"], ids["mwcs_2"]) in links
     assert (ids["refstack_1"], ids["mwcs_2"]) not in links   # independent
-    from msnoise.core.config import get_config
-    assert float(get_config(project, "freqmin", category="mwcs", set_number=2)) == 1.0
-    assert float(get_config(project, "wct_dtt_freqmax", category="wavelet_dtt",
-                            set_number=2)) == 2.0
+    from msnoise.core.config import (get_config, get_params,
+                                     get_merged_params_for_lineage)
+    from msnoise.core.workflow import get_lineages_to_step_id
+    # the band follows the new filter: empty (auto) in the copies, or set
+    # to the new band where the original had an explicit band
+    for cat, name, n in (("mwcs", "freqmin", 2), ("wavelet_dtt", "wct_dtt_freqmax", 2)):
+        v = get_config(project, name, category=cat, set_number=n)
+        assert v in ("", None) or float(v) in (1.0, 2.0)
+    for step, cat, attr, want in (("mwcs_2", "mwcs", "freqmin", 1.0),
+                                  ("wavelet_dtt_2", "wavelet_dtt", "wct_dtt_freqmax", 2.0)):
+        st = project.query(WorkflowStep).filter_by(step_name=step).one()
+        path = get_lineages_to_step_id(project, st.step_id, include_self=True)[0]
+        _, _, p = get_merged_params_for_lineage(project, get_params(project), {}, path)
+        assert getattr(getattr(p, cat), attr) == want
 
 
 def test_cli_explain(project):
