@@ -200,6 +200,7 @@ notebook.</p></div><section id="Case-study:-three-component-records">
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.plots.theme</span><span class="w"> </span><span class="kn">import</span> <span class="n">tok</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.ticker</span><span class="w"> </span><span class="kn">import</span> <span class="n">NullFormatter</span><span class="p">,</span> <span class="n">ScalarFormatter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.signal.windows</span><span class="w"> </span><span class="kn">import</span> <span class="n">parzen</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span><span class="p">,</span> <span class="n">display</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.project</span><span class="w"> </span><span class="kn">import</span> <span class="n">MSNoiseProject</span>
@@ -340,9 +341,9 @@ Downloading file &#39;3C/resp/PF.FOR.xml&#39; from &#39;https://github.com/ROBel
 ⚠ Single-station autocorrelations ZZ, EE, NN are in components_to_compute_single_station but filter.AC = N: they are not computed, and the stack and reference steps report them missing. [filter_1, cc_1]
     → Set filter.AC = Y, or remove ZZ, EE, NN from components_to_compute_single_station.
 
-2026-12-17 08:41:55 INFO    [cc_rotate 3423] PF.CSS.00:PF.FJS.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
-2026-12-17 08:41:55 INFO    [cc_rotate 3423] PF.CSS.00:PF.FOR.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
-2026-12-17 08:41:55 INFO    [cc_rotate 3423] PF.FJS.00:PF.FOR.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
+2026-12-17 20:50:47 INFO    [cc_rotate 2849] PF.CSS.00:PF.FJS.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
+2026-12-17 20:50:48 INFO    [cc_rotate 2849] PF.CSS.00:PF.FOR.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
+2026-12-17 20:50:48 INFO    [cc_rotate 2849] PF.FJS.00:PF.FOR.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
 </pre></div></div>
 </div>
 </section>
@@ -639,7 +640,7 @@ bands: [np.str_(&#39;0.1-1.0&#39;), np.str_(&#39;1.0-4.0&#39;), np.str_(&#39;4.0
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-&lt;matplotlib.colorbar.Colorbar at 0x75acb84856a0&gt;
+&lt;matplotlib.colorbar.Colorbar at 0x7b6485d40ad0&gt;
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -657,7 +658,7 @@ bands: [np.str_(&#39;0.1-1.0&#39;), np.str_(&#39;1.0-4.0&#39;), np.str_(&#39;4.0
 <ol class="arabic simple">
 <li><p>An autocorrelation <span class="math notranslate nohighlight">\(c(\tau)\)</span> is real and even, <span class="math notranslate nohighlight">\(c(-\tau) = c(\tau)\)</span>, so its Fourier transform is real: the power spectrum <span class="math notranslate nohighlight">\(P(f) = \sum_\tau w(\tau)\, c(\tau)\, e^{-2\pi i f \tau}\)</span>.</p></li>
 <li><p>MSNoise stores lags from −<code class="docutils literal notranslate"><span class="pre">maxlag</span></code> to +<code class="docutils literal notranslate"><span class="pre">maxlag</span></code>, lag 0 in the middle. The FFT expects lag 0 first: the positive lags go to the start of the buffer, the negative lags wrap to its end. The real part of the FFT is <span class="math notranslate nohighlight">\(P(f)\)</span> (the imaginary part is zero, up to rounding).</p></li>
-<li><p><span class="math notranslate nohighlight">\(w(\tau) = 1 - |\tau| / \mathrm{maxlag}\)</span> (Bartlett window) keeps <span class="math notranslate nohighlight">\(P(f) \ge 0\)</span>: this is the Blackman–Tukey estimate of the power spectrum. <code class="docutils literal notranslate"><span class="pre">maxlag</span></code> = 120 s sets the frequency resolution to about 1/120 Hz.</p></li>
+<li><p><span class="math notranslate nohighlight">\(w(\tau)\)</span>, a Parzen window over ±<code class="docutils literal notranslate"><span class="pre">maxlag</span></code>, keeps <span class="math notranslate nohighlight">\(P(f) \ge 0\)</span> and does not leak the strong microseism into the weak bands: this is the Blackman–Tukey estimate of the power spectrum. <code class="docutils literal notranslate"><span class="pre">maxlag</span></code> = 120 s sets the frequency resolution to about 1/120 Hz.</p></li>
 <li><p><span class="math notranslate nohighlight">\(H/V = \sqrt{(P_E + P_N) / P_Z}\)</span>, at each frequency.</p></li>
 </ol>
 <p>The FFT is linear: the spectrum of a linear stack is the mean of the spectra of its windows, so <code class="docutils literal notranslate"><span class="pre">estimator=&quot;mean&quot;</span></code> on windows and the H/V of a linear stack are the same thing. The next cell does steps 1–4 by hand for one stack and compares with <code class="docutils literal notranslate"><span class="pre">get_hvsr</span></code>.</p>
@@ -686,7 +687,7 @@ bands: [np.str_(&#39;0.1-1.0&#39;), np.str_(&#39;1.0-4.0&#39;), np.str_(&#39;4.0
 <span class="k">for</span> <span class="n">comp</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"ZZ"</span><span class="p">,</span> <span class="s2">"EE"</span><span class="p">,</span> <span class="s2">"NN"</span><span class="p">):</span>
     <span class="n">stacks</span> <span class="o">=</span> <span class="n">ac</span><span class="o">.</span><span class="n">get_ccf</span><span class="p">(</span><span class="n">pair</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">sta</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">sta</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">components</span><span class="o">=</span><span class="n">comp</span><span class="p">,</span> <span class="n">mov_stack</span><span class="o">=</span><span class="p">(</span><span class="s2">"1D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">))</span>
     <span class="n">c</span> <span class="o">=</span> <span class="n">stacks</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">times</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">values</span>                   <span class="c1"># lags −maxlag … +maxlag</span>
-    <span class="n">c</span> <span class="o">=</span> <span class="n">c</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">bartlett</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">c</span><span class="p">))</span>                       <span class="c1"># step 3</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="n">c</span> <span class="o">*</span> <span class="n">parzen</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">c</span><span class="p">))</span>                            <span class="c1"># step 3</span>
     <span class="n">m</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>                                   <span class="c1"># index of lag 0</span>
     <span class="n">buf</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">nfft</span><span class="p">)</span>
     <span class="n">buf</span><span class="p">[:</span><span class="n">m</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">c</span><span class="p">[</span><span class="n">m</span><span class="p">:]</span>                               <span class="c1"># lags 0 … +maxlag</span>
@@ -706,7 +707,7 @@ bands: [np.str_(&#39;0.1-1.0&#39;), np.str_(&#39;1.0-4.0&#39;), np.str_(&#39;4.0
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-largest relative difference: 5.9461184198639216e-08
+largest relative difference: 5.917813772349234e-08
 </pre></div></div>
 </div>
 <div class="nbinput docutils container">
@@ -733,7 +734,7 @@ largest relative difference: 5.9461184198639216e-08
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-&lt;matplotlib.colorbar.Colorbar at 0x75acb8265160&gt;
+&lt;matplotlib.colorbar.Colorbar at 0x7b648590d7f0&gt;
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -894,7 +895,7 @@ PF.FJS.00:PF.FOR.00: 3.6 km
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 15:50.
+      <span class="lastupdated">Last updated on 2026-12-17 20:51.
       </span></p>
   </div>
 

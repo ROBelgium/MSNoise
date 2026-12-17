@@ -261,7 +261,7 @@ at run time.</p>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">cc.maxlag</span></code></dt><dd><ul class="simple">
-<li><p><strong>warning</strong> — corr_duration (… s) is shorter than twice maxlag (… s): the longest lags are estimated from very little overlap. <em>Fix:</em> Use corr_duration ≥ … s or a smaller maxlag.</p></li>
+<li><p><strong>error</strong> — corr_duration (… s) is not longer than twice maxlag (… s): every window is skipped and the cross-correlation step writes nothing. <em>Fix:</em> Use corr_duration &gt; … s or maxlag &lt; … s.</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">cc.normalisation_band</span></code></dt><dd><ul class="simple">
@@ -721,7 +721,7 @@ disk space (counts the jobs: not for live checks); a dict from
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 15:50.
+      <span class="lastupdated">Last updated on 2026-12-17 20:51.
       </span></p>
   </div>
 

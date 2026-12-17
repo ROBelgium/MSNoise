@@ -10999,7 +10999,7 @@ error — Components … are correlated but not preprocessed (preprocess_compone
 
 cc.maxlag
 
-warning — corr_duration (… s) is shorter than twice maxlag (… s): the longest lags are estimated from very little overlap. Fix: Use corr_duration ≥ … s or a smaller maxlag.
+error — corr_duration (… s) is not longer than twice maxlag (… s): every window is skipped and the cross-correlation step writes nothing. Fix: Use corr_duration > … s or maxlag < … s.
 
 cc.normalisation_band
 
@@ -14514,10 +14514,9 @@ whatever the site: this method raises (force=True to override)
 and msnoise config check warns (rule hvsr.amplitudes).
 
 Resolution (AC route): the lags (±``cc.maxlag``) are tapered by a
-Bartlett window, which smooths the spectrum over ≈ 1/maxlag Hz. A
+Parzen window, which smooths the spectrum over ≈ 2/maxlag Hz. A
 peak of quality Q at f0 loses < 5 % of its amplitude when
-maxlag ≥ 3.2 Q / f0 (loss ≈ Q / (2π f0 maxlag) beyond); e.g. f0 =
-0.5 Hz, Q = 5 needs maxlag ≥ 32 s.
+maxlag ≥ 3 Q / f0; e.g. f0 = 0.5 Hz, Q = 5 needs maxlag ≥ 30 s.
 
 Convention: √((P_E + P_N) / P_Z) is √2 × the “squared average” H/V
 of Geopsy (see msnoise.core.hvsr).
@@ -25553,6 +25552,11 @@ H/V (get_hvsr, msnoise.core.hvsr): diffuse-field H/V
 or windows selected by time of day and cleaned of transients) or from the
 PSD windows; mean or median, octave smoothing, grouped by day or any
 period. Processed in blocks, in parallel (n_jobs).
+The autocorrelation lags are tapered by a Parzen window: a Bartlett
+window leaked the microseism into the higher bands (H/V −14 % at 5.5 Hz
+on a synthetic, a peak at 0.8 Hz flattened). Benchmarked against Geopsy
+and hvsrpy on a synthetic and on four BE stations: same f0; Geopsy and
+hvsrpy are biased up by 17 % and 6 % (see msnoise.core.hvsr).
 
 Peak tracking (msnoise.core.peaks.track_peak()): follows one
 peak (an H/V f0, a spectral line) through time with a Viterbi path, with
