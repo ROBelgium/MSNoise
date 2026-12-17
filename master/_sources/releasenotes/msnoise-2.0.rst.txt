@@ -85,7 +85,7 @@ Upgrading from 1.x
 - A 1.x database cannot be upgraded: create a new project in a new folder,
   set the parameters and import the stations again; keep the 1.x folder to
   compare. ``msnoise db upgrade`` only upgrades 2.x projects.
-- Python ≥ 3.14. Minimum versions of the core dependencies follow SPEC 0,
+- Python ≥ 3.13 (SPEC 0). Minimum versions of the core dependencies follow SPEC 0,
   like ObsPy (see :ref:`supported_versions`).
 - Parameters are grouped in numbered **config sets** per step (``cc_1``,
   ``filter_1``, ``filter_2``…), set with ``msnoise config set
