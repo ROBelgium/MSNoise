@@ -1,31 +1,9 @@
 """H/V spectral ratio (diffuse field) from autocorrelations or PSDs.
 
-Under the diffuse-field assumption (Sánchez-Sesma et al. 2011) the H/V ratio
-of the noise power is
-
-.. math:: H/V(f) = \\sqrt{\\frac{P_E(f) + P_N(f)}{P_Z(f)}}
-
-with :math:`P_c` the power of component *c*: the spectrum of its
-autocorrelation (:func:`ac_power`) or its PSD in linear units.
-
-Convention: this is the "total horizontal energy" ratio of Geopsy and
-hvsrpy (Sánchez-Sesma et al. 2011, eq. 4). It is √2 times the "squared
-average" :math:`\\sqrt{(P_E + P_N)/2}/\\sqrt{P_Z}` that Geopsy shows by
-default: divide by √2 to compare.
-
-Geopsy and hvsrpy combine the horizontals at each frequency sample of a
-window, before the smoothing, on amplitudes of noise: that biases their
-curves up. On Gaussian noise the bias is exp(½(ψ(2) − ln 2 − ψ(1))) ≈ 1.17
-for Geopsy (Konno–Ohmachi on log amplitudes, its default) and
-Γ(5/2) / (√2 Γ(3/2)) ≈ 1.06 for hvsrpy (linear smoothing). MSNoise sums the
-powers after the smoothing: unbiased. A synthetic with a known H/V (3.5 at
-5.5 Hz) gives Geopsy 3.98, hvsrpy 3.59, MSNoise 3.43 (AC) and 3.46 (PSD);
-on BE stations MSNoise / √2 matches Geopsy / 1.17 and hvsrpy / 1.06 within
-3 %, with the same f0.
-
-Functions used by :meth:`msnoise.results.MSNoiseResult.get_hvsr`: power of
-autocorrelations, window selection by time of day and by transients,
-estimators over windows, and the 1/n-octave smoothing of ObsPy's PPSD.
+H/V = √((P_E + P_N) / P_Z), P the power of each component: the spectrum of
+its autocorrelation (:func:`ac_power`) or its PSD. √2 × Geopsy's "squared
+average"; conventions and the benchmark against Geopsy and hvsrpy:
+:doc:`/core/hvsr`. Used by :meth:`msnoise.results.MSNoiseResult.get_hvsr`.
 """
 import numpy as np
 import pandas as pd
@@ -104,15 +82,9 @@ def _parzen(n):
 def ac_power(ac, fs, nfft=None):
     """Power spectrum of two-sided autocorrelations ``(..., lags)``.
 
-    Lag 0 is in the middle (MSNoise CCF layout). It is moved to index 0, the
-    negative lags wrapped to the end: the FFT of an even function is real,
-    so the real part is the power (Blackman–Tukey). A Parzen window over
-    the lags keeps it positive (its transform is ≥ 0) and its side lobes
-    decay as 1/f⁴: a strong band (the microseism) does not leak into the
-    weak bands of the spectrum. A Bartlett window (side lobes in 1/f²) did:
-    on a synthetic with H/V = 3.5 at 5.5 Hz and a microseism 3·10⁴ times
-    stronger on Z, it gave 2.9 (Parzen: 3.4, the smoothed truth). NaN
-    samples count as 0.
+    Blackman–Tukey: lag 0 (middle of the MSNoise layout) moved to index 0,
+    Parzen lag window (power ≥ 0, no microseism leakage: :doc:`/core/hvsr`),
+    real part of the FFT. NaN samples count as 0.
 
     :param nfft: FFT length (≥ number of lags); default the next power of 2.
     :returns: ``(freqs, power)``, power ``(..., nfft // 2 + 1)``.

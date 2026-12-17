@@ -344,6 +344,17 @@ def check_project_yaml(doc):
     return errors
 
 
+def _yaml_relative(endpoint, yaml_path):
+    """Resolve a relative StationXML path next to the project file.
+
+    E.g. corrected azimuths shipped with it, whatever the current folder.
+    """
+    if endpoint and "://" not in str(endpoint) \
+            and not os.path.isabs(os.path.expanduser(str(endpoint))):
+        return os.path.join(os.path.dirname(os.path.abspath(yaml_path)), str(endpoint))
+    return endpoint
+
+
 def create_project_from_yaml(session, yaml_path):
     """Seed a fresh database from a project YAML.
 
@@ -452,13 +463,7 @@ def create_project_from_yaml(session, yaml_path):
     if stations_section:
         from ..core.stations import import_stationxml, update_station
         if isinstance(stations_section, dict):
-            endpoint = stations_section.get("station_endpoint")
-            if endpoint and "://" not in str(endpoint) \
-                    and not os.path.isabs(os.path.expanduser(str(endpoint))):
-                # a StationXML file next to the project file (e.g. corrected
-                # azimuths shipped with it), whatever the current folder
-                endpoint = os.path.join(os.path.dirname(os.path.abspath(yaml_path)),
-                                        str(endpoint))
+            endpoint = _yaml_relative(stations_section.get("station_endpoint"), yaml_path)
             if endpoint:
                 try:
                     created_s, updated_s, _ = import_stationxml(session, endpoint)

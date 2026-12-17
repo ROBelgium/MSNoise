@@ -691,8 +691,9 @@ def set_stations(session, stations, changes):
 
 
 def remove_stations(session, stations, force=False):
-    """Delete *stations*; with scanned files only if *force* (their data
-    availability goes too, files on disk are not touched).
+    """Delete *stations*; with scanned files only if *force*.
+
+    Their data availability goes too; files on disk are not touched.
 
     :raises ValueError: a station has scanned files and *force* is False.
     """
