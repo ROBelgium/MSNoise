@@ -201,7 +201,7 @@ Configuration set category: ``preprocess``
 
    Hz · eval · default ``(0.005, 0.006, 30.0, 35.0)``
 
-   Remove instrument correction pre-filter (in Hz, see <a href='https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html' target="_blank">ObsPy Doc</a> for what it means.) The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners.
+   Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners.
 
    *Used when remove_response = Y.*
 
@@ -273,7 +273,7 @@ Configuration set category: ``cc``
 
 .. confval:: cc.time_norm_before_whiten
 
-   × RMS · float · default ``3.0`` · essential
+   float · default ``3.0`` · essential
 
    Time-domain normalisation of the broadband trace, once, before the whitening and the band-pass (Bensen et al. 2007): k > 0 clips at k × RMS, -1 one-bit, -2 running absolute mean normalisation (RAMN), 0 none. Protects the whitening from earthquakes and glitches; one-bit or RAMN here are set by the strongest band of the record (usually the microseism).
 
@@ -281,7 +281,7 @@ Configuration set category: ``cc``
 
 .. confval:: cc.time_norm_after_whiten
 
-   × RMS · float · default ``-2.0`` · essential
+   float · default ``-2.0`` · essential
 
    Time-domain normalisation per filter, after the whitening in that band (or after the band-pass when there is no whitening), then band-limited again; same values as time_norm_before_whiten. Default -2 (RAMN). One-bit and RAMN belong here, not before the whitening (see the CC step page).
 
@@ -687,7 +687,7 @@ Configuration set category: ``refstack``
 
    str · default ``linear`` · one of ``linear/pws/tfpws`` · essential
 
-   Stack method for REF computation (Mode A only)
+   Stack method for REF computation (fixed reference only; not used with a rolling reference)
 
    *Used when ref_begin is not negative.*
 
@@ -697,7 +697,7 @@ Configuration set category: ``refstack``
 
    s · float · default ``10.0``
 
-   If stack_method=pws: smoothing width in seconds (Mode A only)
+   If stack_method=pws: smoothing width in seconds (fixed reference only; not used with a rolling reference)
 
    *Used when stack_method = pws.*
 
@@ -707,7 +707,7 @@ Configuration set category: ``refstack``
 
    float · default ``2.0``
 
-   If stack_method=pws: power of the weighting (Mode A only)
+   If stack_method=pws: power of the weighting (fixed reference only; not used with a rolling reference)
 
    *Used when stack_method = pws or tfpws.*
 
@@ -717,7 +717,7 @@ Configuration set category: ``refstack``
 
    bool · default ``N`` · one of ``Y/N``
 
-   Apply Wiener filter to daily CCFs before REF stacking (Mode A only). Y/N
+   Apply Wiener filter to daily CCFs before REF stacking (fixed reference only; not used with a rolling reference). Y/N
 
    *Used when ref_begin is not negative.*
 

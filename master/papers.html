@@ -7,7 +7,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MSNoise Reproducible Papers (MRP) client &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+  <title>Reproducible papers &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -15,7 +15,7 @@
       <link rel="stylesheet" type="text/css" href="_static/plot_directive.css" />
       <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=c83e6b79" />
       <link rel="stylesheet" type="text/css" href="_static/my-styles.css?v=8b895a45" />
-      <link rel="stylesheet" type="text/css" href="_static/vivid.css?v=1248fb8c" />
+      <link rel="stylesheet" type="text/css" href="_static/vivid.css?v=49aa5a02" />
       <link rel="stylesheet" type="text/css" href="_static/dark_mode_css/general.css?v=c0a7eb24" />
       <link rel="stylesheet" type="text/css" href="_static/dark_mode_css/dark.css?v=70edf1c7" />
 
@@ -37,8 +37,8 @@
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="From noise to dv/v: the physics" href="physics.html" />
-    <link rel="prev" title="Unified project access (MSNoiseProject)" href="project.html" /><script>document.documentElement.setAttribute("data-part", "results");</script>
+    <link rel="next" title="MSNoise 2 workflow concepts" href="workflow_concepts.html" />
+    <link rel="prev" title="Share a project" href="share_project.html" /><script>document.documentElement.setAttribute("data-part", "results");</script>
    
 
 </head>
@@ -63,12 +63,13 @@
   </form>
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <p class="caption" role="heading"><span class="caption-text">Start</span></p>
+              <p class="caption" role="heading"><span class="caption-text">Start here</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">MSNoise 2 workflow concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/nb_quickstart_demo.html">Quickstart: your first dv/v in 15 minutes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started: a first project in 10 steps</a></li>
 <li class="toctree-l1"><a class="reference internal" href="migration_1x.html">Coming from MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="using_ai.html">Using MSNoise with an AI assistant</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
 <ul>
@@ -79,6 +80,12 @@
 <li class="toctree-l1"><a class="reference internal" href="web_interface.html">The web interface</a></li>
 <li class="toctree-l1"><a class="reference internal" href="checks.html">Project checks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="how_tos.html">How-to recipes</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Choose &amp; check</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="choosing_parameters.html">Choosing parameters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="choose_dvv_method.html">Which dv/v method?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="result_quality.html">Is my result good?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Results &amp; examples</span></p>
@@ -89,22 +96,18 @@
 <li class="toctree-l1"><a class="reference internal" href="plot_themes.html">Plot themes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="tsa.html">Time-series analysis of results</a></li>
 <li class="toctree-l1"><a class="reference internal" href="project.html">Unified project access (MSNoiseProject)</a></li>
-<li class="toctree-l1 current"><a class="current reference internal" href="#">MSNoise Reproducible Papers (MRP) client</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#browsing-available-papers">Browsing available papers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#loading-a-paper">Loading a paper</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#paper-and-recommended-runs">Paper and recommended runs</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#examples">Examples</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#cache-management">Cache management</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#contributing-a-paper">Contributing a paper</a></li>
+<li class="toctree-l1"><a class="reference internal" href="share_project.html">Share a project</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Reproducible papers</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#module-msnoise.guide.papers">Python client</a></li>
 </ul>
 </li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Understand the methods</span></p>
+<p class="caption" role="heading"><span class="caption-text">Understand</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">MSNoise 2 workflow concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="physics.html">From noise to dv/v: the physics</a></li>
-<li class="toctree-l1"><a class="reference internal" href="choose_dvv_method.html">Which dv/v method?</a></li>
-<li class="toctree-l1"><a class="reference internal" href="result_quality.html">Is my result good?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="methods.html">How dv/v is measured</a></li>
+<li class="toctree-l1"><a class="reference internal" href="audit_chain.html">Audit the processing chain</a></li>
 <li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks: what each step does</a></li>
 <li class="toctree-l1"><a class="reference internal" href="comparison.html">Comparison with MSNoise 1.x</a></li>
 </ul>
@@ -115,6 +118,7 @@
 <li class="toctree-l1"><a class="reference internal" href="api.html">MSNoise API</a></li>
 <li class="toctree-l1"><a class="reference internal" href="core.html">Core modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="table_def.html">Table definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="advanced.html">Advanced workflow topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="plugins.html">Extending MSNoise with plugins</a></li>
 <li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
 <li class="toctree-l1"><a class="reference internal" href="references.html">References</a></li>
@@ -122,6 +126,7 @@
 <p class="caption" role="heading"><span class="caption-text">About &amp; contribute</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="releasenotes.html">Release notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reviewing_papers.html">Reporting and reviewing MSNoise processing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="contributors.html">Contributors</a></li>
 <li class="toctree-l1"><a class="reference internal" href="writing_docs.html">Writing the documentation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="about_db_performances.html">Databases and performance</a></li>
@@ -142,7 +147,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
       <li class="breadcrumb-item part-crumb">Results &amp; examples</li>
-      <li class="breadcrumb-item active">MSNoise Reproducible Papers (MRP) client</li>
+      <li class="breadcrumb-item active">Reproducible papers</li>
 
       <li class="wy-breadcrumbs-aside">
             <a href="_sources/papers.rst.txt" rel="nofollow"> View page source</a>
@@ -153,8 +158,29 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="module-msnoise.guide.papers">
-<span id="msnoise-reproducible-papers-mrp-client"></span><span id="msnoise-papers"></span><h1>MSNoise Reproducible Papers (MRP) client<a class="headerlink" href="#module-msnoise.guide.papers" title="Link to this heading"></a></h1>
+  <section id="reproducible-papers">
+<span id="msnoise-papers"></span><h1>Reproducible papers<a class="headerlink" href="#reproducible-papers" title="Link to this heading"></a></h1>
+<p>The <a class="reference external" href="https://robelgium.github.io/MSNoise_Reproducible_Papers/">MSNoise Reproducible Papers registry</a> (MRP) holds, for
+published studies, the MSNoise 2 project file that reproduces their
+processing (every parameter annotated with the sentence of the paper it comes
+from), and for some of them archives of the results.</p>
+<ul class="simple">
+<li><p><strong>Reproduce a paper on its data</strong>: download its <code class="docutils literal notranslate"><span class="pre">project_paper.yaml</span></code> from
+the registry, then <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">init</span> <span class="pre">--from-yaml</span> <span class="pre">project_paper.yaml</span></code> and
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run-workflow</span></code> (the data come from the FDSN service the
+file names).</p></li>
+<li><p><strong>Look at its results without processing</strong>:
+<code class="docutils literal notranslate"><span class="pre">MRP().get_paper(ID).get_project(&quot;dvv&quot;)</span></code> (below) downloads the archive
+and reads it like a local project.</p></li>
+<li><p><strong>Check how it was processed</strong>: the project file lists every value that
+differs from the defaults; <a class="reference internal" href="reviewing_papers.html"><span class="doc">Reporting and reviewing MSNoise processing</span></a> says what else to look
+at.</p></li>
+<li><p><strong>Add your paper</strong>: see “Contributing a paper” below.</p></li>
+</ul>
+<p>Worked reproductions: <a class="reference internal" href="notebooks/index.html"><span class="doc">Example notebooks</span></a> (Results and reproducible
+papers). Sharing a project of your own: <a class="reference internal" href="share_project.html"><span class="doc">Share a project</span></a>.</p>
+<section id="module-msnoise.guide.papers">
+<span id="python-client"></span><h2>Python client<a class="headerlink" href="#module-msnoise.guide.papers" title="Link to this heading"></a></h2>
 <p>MSNoise Reproducible Papers (MRP) client.</p>
 <p>Provides programmatic access to the MSNoise Reproducible Papers registry — a
 curated collection of project files and optional data bundles that reproduce
@@ -177,11 +203,11 @@ examples on the <a class="reference external" href="https://robelgium.github.io/
     <span class="n">ds</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get_ccf</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>The returned <a class="reference internal" href="core.html#msnoise.project.MSNoiseProject" title="msnoise.project.MSNoiseProject"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseProject</span></code></a> is identical to one
-obtained via <a class="reference internal" href="core.html#msnoise.project.MSNoiseProject.from_archive" title="msnoise.project.MSNoiseProject.from_archive"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_archive()</span></code></a> — all
+<p>The returned <a class="reference internal" href="project.html#msnoise.project.MSNoiseProject" title="msnoise.project.MSNoiseProject"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseProject</span></code></a> is identical to one
+obtained via <a class="reference internal" href="project.html#msnoise.project.MSNoiseProject.from_archive" title="msnoise.project.MSNoiseProject.from_archive"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_archive()</span></code></a> — all
 <code class="docutils literal notranslate"><span class="pre">get_*</span></code> methods work without a database connection.</p>
 <section id="browsing-available-papers">
-<h2>Browsing available papers<a class="headerlink" href="#browsing-available-papers" title="Link to this heading"></a></h2>
+<h3>Browsing available papers<a class="headerlink" href="#browsing-available-papers" title="Link to this heading"></a></h3>
 <p><a class="reference internal" href="#msnoise.papers.MRP.list_papers" title="msnoise.papers.MRP.list_papers"><code class="xref py py-meth docutils literal notranslate"><span class="pre">MRP.list_papers()</span></code></a> prints a table of all papers in the registry:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">mrp</span> <span class="o">=</span> <span class="n">MRP</span><span class="p">()</span>
 <span class="n">mrp</span><span class="o">.</span><span class="n">list_papers</span><span class="p">()</span>
@@ -191,7 +217,7 @@ obtained via <a class="reference internal" href="core.html#msnoise.project.MSNoi
 </div>
 </section>
 <section id="loading-a-paper">
-<h2>Loading a paper<a class="headerlink" href="#loading-a-paper" title="Link to this heading"></a></h2>
+<h3>Loading a paper<a class="headerlink" href="#loading-a-paper" title="Link to this heading"></a></h3>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">paper</span> <span class="o">=</span> <span class="n">mrp</span><span class="o">.</span><span class="n">get_paper</span><span class="p">(</span><span class="s2">"2016_DePlaen_PitonDeLaFournaise"</span><span class="p">)</span>
 <span class="n">paper</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>
 <span class="c1"># Paper:   2016_DePlaen_PitonDeLaFournaise</span>
@@ -209,7 +235,7 @@ files.  Pass <code class="docutils literal notranslate"><span class="pre">projec
 </div>
 </section>
 <section id="paper-and-recommended-runs">
-<h2>Paper and recommended runs<a class="headerlink" href="#paper-and-recommended-runs" title="Link to this heading"></a></h2>
+<h3>Paper and recommended runs<a class="headerlink" href="#paper-and-recommended-runs" title="Link to this heading"></a></h3>
 <p>A paper has up to two project files per dataset: <code class="docutils literal notranslate"><span class="pre">project_paper.yaml</span></code>, the
 paper’s processing 1:1, and <code class="docutils literal notranslate"><span class="pre">project_recommended.yaml</span></code>, the same data,
 stations, period and bands with current MSNoise best practice.
@@ -223,7 +249,7 @@ with and their result:</p>
 </div>
 </section>
 <section id="examples">
-<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<h3>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">examples/</span></code> in the registry holds case studies, small test datasets and
 tutorial data that are not paper reproductions:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">mrp</span><span class="o">.</span><span class="n">list_examples</span><span class="p">()</span>
@@ -232,7 +258,7 @@ tutorial data that are not paper reproductions:</p>
 </div>
 </section>
 <section id="cache-management">
-<h2>Cache management<a class="headerlink" href="#cache-management" title="Link to this heading"></a></h2>
+<h3>Cache management<a class="headerlink" href="#cache-management" title="Link to this heading"></a></h3>
 <p>Downloaded archives are stored in the platform user-cache directory
 (<code class="docutils literal notranslate"><span class="pre">~/.cache/msnoise-mrp/</span></code> on Linux).  To free space:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">mrp</span><span class="o">.</span><span class="n">clear_cache</span><span class="p">(</span><span class="s2">"2016_DePlaen_PitonDeLaFournaise"</span><span class="p">)</span>  <span class="c1"># one paper</span>
@@ -246,7 +272,7 @@ tutorial data that are not paper reproductions:</p>
 </div>
 </section>
 <section id="contributing-a-paper">
-<h2>Contributing a paper<a class="headerlink" href="#contributing-a-paper" title="Link to this heading"></a></h2>
+<h3>Contributing a paper<a class="headerlink" href="#contributing-a-paper" title="Link to this heading"></a></h3>
 <p>See the <a class="reference external" href="https://github.com/ROBelgium/MSNoise_Reproducible_Papers/blob/main/CONTRIBUTING.md">CONTRIBUTING guide</a>
 in the registry repository.  In brief:</p>
 <ol class="arabic simple">
@@ -258,7 +284,7 @@ in the registry repository.  In brief:</p>
 <code class="docutils literal notranslate"><span class="pre">project*.yaml</span></code></p></li>
 </ol>
 </section>
-<p id="module-msnoise.papers">Reproducible papers registry (guide: <a class="reference internal" href="#msnoise-papers"><span class="std std-ref">MSNoise Reproducible Papers (MRP) client</span></a>).</p>
+<p id="module-msnoise.papers">Reproducible papers registry (guide: <a class="reference internal" href="#msnoise-papers"><span class="std std-ref">Reproducible papers</span></a>).</p>
 <dl class="py exception">
 <dt class="sig sig-object py" id="msnoise.papers.LevelNotAvailable">
 <span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.papers.</span></span><span class="sig-name descname"><span class="pre">LevelNotAvailable</span></span><a class="headerlink" href="#msnoise.papers.LevelNotAvailable" title="Link to this definition"></a></dt>
@@ -385,8 +411,8 @@ several datasets have keys like <code class="docutils literal notranslate"><span
 
 <dl class="py method">
 <dt class="sig sig-object py" id="msnoise.papers.MRPPaper.get_project">
-<span class="sig-name descname"><span class="pre">get_project</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">project</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'default'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="core.html#msnoise.project.MSNoiseProject" title="msnoise.project.MSNoiseProject"><span class="pre">MSNoiseProject</span></a></span></span><a class="headerlink" href="#msnoise.papers.MRPPaper.get_project" title="Link to this definition"></a></dt>
-<dd><p>Download archive(s) for <em>level</em> and return an <a class="reference internal" href="core.html#msnoise.project.MSNoiseProject" title="msnoise.project.MSNoiseProject"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseProject</span></code></a>.</p>
+<span class="sig-name descname"><span class="pre">get_project</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">project</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'default'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="project.html#msnoise.project.MSNoiseProject" title="msnoise.project.MSNoiseProject"><span class="pre">MSNoiseProject</span></a></span></span><a class="headerlink" href="#msnoise.papers.MRPPaper.get_project" title="Link to this definition"></a></dt>
+<dd><p>Download archive(s) for <em>level</em> and return an <a class="reference internal" href="project.html#msnoise.project.MSNoiseProject" title="msnoise.project.MSNoiseProject"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseProject</span></code></a>.</p>
 <p>Archives are downloaded once and cached permanently; subsequent calls
 return immediately (or skip already-extracted levels).  Use
 <a class="reference internal" href="#msnoise.papers.MRP.clear_cache" title="msnoise.papers.MRP.clear_cache"><code class="xref py py-meth docutils literal notranslate"><span class="pre">MRP.clear_cache()</span></code></a> to force a fresh download.</p>
@@ -415,20 +441,21 @@ not specified.</p></li>
 </dd></dl>
 
 </section>
+</section>
 
 
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="project.html" class="btn btn-neutral float-left" title="Unified project access (MSNoiseProject)" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="physics.html" class="btn btn-neutral float-right" title="From noise to dv/v: the physics" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="share_project.html" class="btn btn-neutral float-left" title="Share a project" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="workflow_concepts.html" class="btn btn-neutral float-right" title="MSNoise 2 workflow concepts" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 00:37.
+      <span class="lastupdated">Last updated on 2026-12-17 00:47.
       </span></p>
   </div>
 

@@ -113,3 +113,7 @@ Checklist
 - The change is on most pairs, with two methods, and with a steady number
   of pairs.
 - Seasonal term removed or compared before interpreting.
+
+Then test the change itself: :ref:`tsa_significance` (``compare_periods``
+gives the change between two periods with a 95 % interval that accounts for
+the day-to-day persistence; ``robust_trend`` fits a step or a recovery).

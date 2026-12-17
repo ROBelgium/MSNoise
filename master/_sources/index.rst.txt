@@ -60,15 +60,16 @@ Start here
 - **New to MSNoise?**
 
   Run the :doc:`Quickstart notebook <notebooks/nb_quickstart_demo>` (a
-  complete project on synthetic data, 15 minutes, nothing to download). Then
+  complete project on three days of real data, downloaded once, ~180 MB;
+  about 15 minutes). Then
   :doc:`installation` and :doc:`getting_started`: from an empty folder to a
   dv/v curve in ten steps. :doc:`workflow_concepts` explains the ideas behind
   them (config sets, lineages, jobs) when you need them.
 
 - **Coming from MSNoise 1.x?**
 
-  :doc:`migration_1x` maps the old commands to 2.x and lists what computes
-  differently; :doc:`releasenotes` gives every change and :doc:`comparison`
+  :doc:`migration_1x` maps the old commands and parameters to 2.x, gives the
+  settings closest to 1.x and lists what computes differently; :doc:`releasenotes` gives every change and :doc:`comparison`
   compares 2.0 with 1.x on real data.
 
 - **Adding a frequency band, a reference or a method to a project?**
@@ -82,11 +83,17 @@ Start here
   :doc:`workflow_dvv/0000_intro`, :doc:`workflow_psd/0000_intro`;
   :doc:`how_tos` and :doc:`troubleshooting` when a run needs help.
 
-- **Is my dv/v right?**
+- **Choosing parameters, checking the result?**
 
+  :doc:`choosing_parameters` (band, pairs, stacks, reference),
   :doc:`choose_dvv_method` (which method for which data),
   :doc:`result_quality` (a checklist for a dv/v curve) and
   :doc:`troubleshooting`.
+
+- **Working with an AI assistant?**
+
+  :doc:`using_ai`: what to give it so that it answers for MSNoise 2, not
+  1.x, and how to check what it proposes.
 
 - **Want to see it work?**
 
@@ -95,8 +102,10 @@ Start here
 
 - **Want to check what MSNoise does?**
 
-  Each step page has a *How it works* section with the formulas and a flow
-  chart drawn from the code. :doc:`physics` explains what the processing assumes;
+  :doc:`audit_chain` lists every operation in order, with its parameter and
+  whether it can be switched off; each step page has a *How it works*
+  section with the formulas and a flow chart drawn from the code.
+  :doc:`physics` explains what the processing assumes;
   :doc:`methods` how dv/v, its error and its significance are computed;
   :doc:`benchmarks` shows what each step does to a known input;
   :doc:`comparison` compares 2.0 with 1.x on real data.
@@ -104,31 +113,36 @@ Start here
 - **Looking something up?**
 
   :doc:`config_reference` (every parameter, also in the search box),
+  :doc:`glossary` (the words of the documentation),
   :doc:`clickhelp/msnoise` (every command), :doc:`results` (Python access to
   the outputs).
 
 How these pages are organised
 -----------------------------
 
-Start
-    The concepts (config sets, lineages, jobs), install, a first project in
-    ten steps, coming from 1.x.
+Start here
+    A first project on synthetic data, install, a first project on your data
+    (local or FDSN), coming from 1.x, working with an AI assistant.
 Workflows
     Each workflow step in order (what it does, its parameters, the command
-    and the plot that checks it), the web interface and project checks to run
-    and follow a project, how-to recipes and troubleshooting.
+    and the plot that checks it), multi-branch projects, the web interface,
+    project checks and how-to recipes.
+Choose & check
+    Which parameters for your network and target, which dv/v method, is the
+    result good, troubleshooting.
 Results & examples
-    The example notebooks, then reading the outputs in Python, plots,
-    time-series analysis, project archives and published papers.
-Understand the methods
-    The physics behind dv/v, which method to use, how good a result is, how it
-    is measured, and what each step does to a known input.
+    The example notebooks, reading the outputs in Python, plots, time-series
+    analysis, project archives, sharing a project and reproducible papers.
+Understand
+    The concepts (config sets, lineages, jobs), the physics behind dv/v, how
+    it is measured, every operation of the chain, what each step does to a
+    known input and how 2.0 compares with 1.x.
 Reference
-    Parameters, commands, Python API, database tables, plugins, glossary,
-    bibliography.
+    Parameters, commands, Python API, database tables, advanced workflow
+    topics, plugins, glossary, bibliography.
 About & contribute
-    Release notes, contributors, writing the documentation, databases and
-    performance.
+    Release notes, reporting and reviewing MSNoise processing, contributors,
+    writing the documentation, databases and performance.
 
 If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
 
@@ -138,12 +152,13 @@ If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
 .. toctree::
     :hidden:
     :maxdepth: 2
-    :caption: Start
+    :caption: Start here
 
-    workflow_concepts
+    notebooks/nb_quickstart_demo
     installation
     getting_started
     migration_1x
+    using_ai
 
 
 .. toctree::
@@ -158,6 +173,16 @@ If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
     web_interface
     checks
     how_tos
+
+
+.. toctree::
+    :hidden:
+    :maxdepth: 2
+    :caption: Choose & check
+
+    choosing_parameters
+    choose_dvv_method
+    result_quality
     troubleshooting
 
 
@@ -172,18 +197,19 @@ If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
     plot_themes
     tsa
     project
+    share_project
     papers
 
 
 .. toctree::
     :hidden:
     :maxdepth: 2
-    :caption: Understand the methods
+    :caption: Understand
 
+    workflow_concepts
     physics
-    choose_dvv_method
-    result_quality
     methods
+    audit_chain
     benchmarks
     comparison
 
@@ -198,6 +224,7 @@ If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
     api
     core
     table_def
+    advanced
     plugins
     glossary
     references
@@ -209,7 +236,7 @@ If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
     :caption: About & contribute
 
     releasenotes
+    reviewing_papers
     contributors
     writing_docs
     about_db_performances
-

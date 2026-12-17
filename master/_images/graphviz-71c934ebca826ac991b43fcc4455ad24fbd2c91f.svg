@@ -17,7 +17,7 @@
 <!-- n1 -->
 <g id="node3" class="node">
 <title>n1</title>
-<g id="a_node3"><a xlink:title="(None, &#39;s21_psd_compute_rms.py:113&#39;)">
+<g id="a_node3"><a xlink:title="(None, &#39;s21_psd_compute_rms.py:115&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="199.68,-455.03 149.76,-480.56 49.92,-480.56 0,-455.03 49.92,-429.51 149.76,-429.51 199.68,-455.03"/>
 <text xml:space="preserve" text-anchor="middle" x="99.84" y="-458.28" font-family="Helvetica,sans-Serif" font-size="10.00">next batch To do (one</text>
 <text xml:space="preserve" text-anchor="middle" x="99.84" y="-445.53" font-family="Helvetica,sans-Serif" font-size="10.00">station, some days)</text>
@@ -46,7 +46,7 @@
 <!-- n2 -->
 <g id="node4" class="node">
 <title>n2</title>
-<g id="a_node4"><a xlink:title="(None, &#39;s21_psd_compute_rms.py:116&#39;)">
+<g id="a_node4"><a xlink:title="(None, &#39;s21_psd_compute_rms.py:118&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M240.73,-396.26C240.73,-396.26 128.95,-396.26 128.95,-396.26 122.95,-396.26 116.95,-390.26 116.95,-384.26 116.95,-384.26 116.95,-372.26 116.95,-372.26 116.95,-366.26 122.95,-360.26 128.95,-360.26 128.95,-360.26 240.73,-360.26 240.73,-360.26 246.73,-360.26 252.73,-366.26 252.73,-372.26 252.73,-372.26 252.73,-384.26 252.73,-384.26 252.73,-390.26 246.73,-396.26 240.73,-396.26"/>
 <text xml:space="preserve" text-anchor="middle" x="184.84" y="-381.51" font-family="Helvetica,sans-Serif" font-size="10.00">Claim the batch, mark it</text>
 <text xml:space="preserve" text-anchor="middle" x="184.84" y="-368.76" font-family="Helvetica,sans-Serif" font-size="10.00">In progress</text>
@@ -63,7 +63,7 @@
 <!-- n3 -->
 <g id="node5" class="node">
 <title>n3</title>
-<g id="a_node5"><a xlink:title="(None, &#39;s21_psd_compute_rms.py:160&#39;)">
+<g id="a_node5"><a xlink:title="(None, &#39;s21_psd_compute_rms.py:162&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="244.89,-319.26 217.37,-337.26 162.32,-337.26 134.79,-319.26 162.32,-301.26 217.37,-301.26 244.89,-319.26"/>
 <text xml:space="preserve" text-anchor="middle" x="189.84" y="-316.13" font-family="Helvetica,sans-Serif" font-size="10.00">each channel</text>
 </a>
@@ -78,7 +78,7 @@
 <!-- n4 -->
 <g id="node6" class="node">
 <title>n4</title>
-<g id="a_node6"><a xlink:title="(None, &#39;s21_psd_compute_rms.py:166&#39;)">
+<g id="a_node6"><a xlink:title="(None, &#39;s21_psd_compute_rms.py:168&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M241.98,-268.01C241.98,-268.01 137.7,-268.01 137.7,-268.01 131.7,-268.01 125.7,-262.01 125.7,-256.01 125.7,-256.01 125.7,-244.01 125.7,-244.01 125.7,-238.01 131.7,-232.01 137.7,-232.01 137.7,-232.01 241.98,-232.01 241.98,-232.01 247.98,-232.01 253.98,-238.01 253.98,-244.01 253.98,-244.01 253.98,-256.01 253.98,-256.01 253.98,-262.01 247.98,-268.01 241.98,-268.01"/>
 <text xml:space="preserve" text-anchor="middle" x="189.84" y="-253.26" font-family="Helvetica,sans-Serif" font-size="10.00">Read the daily PSDs of</text>
 <text xml:space="preserve" text-anchor="middle" x="189.84" y="-240.51" font-family="Helvetica,sans-Serif" font-size="10.00">all the station&#39;s days</text>
@@ -95,7 +95,7 @@
 <!-- n8 -->
 <g id="node10" class="node">
 <title>n8</title>
-<g id="a_node10"><a xlink:title="(None, &#39;s21_psd_compute_rms.py:236&#39;)">
+<g id="a_node10"><a xlink:title="(None, &#39;s21_psd_compute_rms.py:238&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M395.48,-268.01C395.48,-268.01 288.2,-268.01 288.2,-268.01 282.2,-268.01 276.2,-262.01 276.2,-256.01 276.2,-256.01 276.2,-244.01 276.2,-244.01 276.2,-238.01 282.2,-232.01 288.2,-232.01 288.2,-232.01 395.48,-232.01 395.48,-232.01 401.48,-232.01 407.48,-238.01 407.48,-244.01 407.48,-244.01 407.48,-256.01 407.48,-256.01 407.48,-262.01 401.48,-268.01 395.48,-268.01"/>
 <text xml:space="preserve" text-anchor="middle" x="341.84" y="-253.26" font-family="Helvetica,sans-Serif" font-size="10.00">Mark Done (Failed after</text>
 <text xml:space="preserve" text-anchor="middle" x="341.84" y="-240.51" font-family="Helvetica,sans-Serif" font-size="10.00">an error)</text>
@@ -112,7 +112,7 @@
 <!-- n5 -->
 <g id="node7" class="node">
 <title>n5</title>
-<g id="a_node7"><a xlink:title="(None, &#39;s21_psd_compute_rms.py:199&#39;)">
+<g id="a_node7"><a xlink:title="(None, &#39;s21_psd_compute_rms.py:201&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M240.48,-209.01C240.48,-209.01 139.2,-209.01 139.2,-209.01 133.2,-209.01 127.2,-203.01 127.2,-197.01 127.2,-197.01 127.2,-185.01 127.2,-185.01 127.2,-179.01 133.2,-173.01 139.2,-173.01 139.2,-173.01 240.48,-173.01 240.48,-173.01 246.48,-173.01 252.48,-179.01 252.48,-185.01 252.48,-185.01 252.48,-197.01 252.48,-197.01 252.48,-203.01 246.48,-209.01 240.48,-209.01"/>
 <text xml:space="preserve" text-anchor="middle" x="189.84" y="-194.26" font-family="Helvetica,sans-Serif" font-size="10.00">Note the bands cut at</text>
 <text xml:space="preserve" text-anchor="middle" x="189.84" y="-181.51" font-family="Helvetica,sans-Serif" font-size="10.00">the Nyquist frequency</text>
@@ -128,7 +128,7 @@
 <!-- n6 -->
 <g id="node8" class="node">
 <title>n6</title>
-<g id="a_node8"><a xlink:title="(None, &#39;s21_psd_compute_rms.py:214&#39;)">
+<g id="a_node8"><a xlink:title="(None, &#39;s21_psd_compute_rms.py:216&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M253.23,-150.01C253.23,-150.01 126.45,-150.01 126.45,-150.01 120.45,-150.01 114.45,-144.01 114.45,-138.01 114.45,-138.01 114.45,-118 114.45,-118 114.45,-112 120.45,-106 126.45,-106 126.45,-106 253.23,-106 253.23,-106 259.23,-106 265.23,-112 265.23,-118 265.23,-118 265.23,-138.01 265.23,-138.01 265.23,-144.01 259.23,-150.01 253.23,-150.01"/>
 <text xml:space="preserve" text-anchor="middle" x="189.84" y="-137.63" font-family="Helvetica,sans-Serif" font-size="10.00">RMS in each band of</text>
 <text xml:space="preserve" text-anchor="middle" x="189.84" y="-124.88" font-family="Helvetica,sans-Serif" font-size="10.00">psd_rms_frequency_ranges</text>
@@ -145,7 +145,7 @@
 <!-- n7 -->
 <g id="node9" class="node">
 <title>n7</title>
-<g id="a_node9"><a xlink:title="(None, &#39;s21_psd_compute_rms.py:223&#39;)">
+<g id="a_node9"><a xlink:title="(None, &#39;s21_psd_compute_rms.py:225&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M234.86,-83C234.86,-83 144.83,-83 144.83,-83 138.83,-83 132.83,-77 132.83,-71 132.83,-71 132.83,-59 132.83,-59 132.83,-53 138.83,-47 144.83,-47 144.83,-47 234.86,-47 234.86,-47 240.86,-47 246.86,-53 246.86,-59 246.86,-59 246.86,-71 246.86,-71 246.86,-77 240.86,-83 234.86,-83"/>
 <text xml:space="preserve" text-anchor="middle" x="189.84" y="-68.25" font-family="Helvetica,sans-Serif" font-size="10.00">Write RMS (times ×</text>
 <text xml:space="preserve" text-anchor="middle" x="189.84" y="-55.5" font-family="Helvetica,sans-Serif" font-size="10.00">bands)</text>

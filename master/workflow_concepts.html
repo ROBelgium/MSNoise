@@ -15,7 +15,7 @@
       <link rel="stylesheet" type="text/css" href="_static/plot_directive.css" />
       <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=c83e6b79" />
       <link rel="stylesheet" type="text/css" href="_static/my-styles.css?v=8b895a45" />
-      <link rel="stylesheet" type="text/css" href="_static/vivid.css?v=1248fb8c" />
+      <link rel="stylesheet" type="text/css" href="_static/vivid.css?v=49aa5a02" />
       <link rel="stylesheet" type="text/css" href="_static/dark_mode_css/general.css?v=c0a7eb24" />
       <link rel="stylesheet" type="text/css" href="_static/dark_mode_css/dark.css?v=70edf1c7" />
 
@@ -37,8 +37,8 @@
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Installation" href="installation.html" />
-    <link rel="prev" title="MSNoise" href="index.html" /><script>document.documentElement.setAttribute("data-part", "start");</script>
+    <link rel="next" title="From noise to dv/v: the physics" href="physics.html" />
+    <link rel="prev" title="Reproducible papers" href="papers.html" /><script>document.documentElement.setAttribute("data-part", "methods");</script>
    
 
 </head>
@@ -63,23 +63,13 @@
   </form>
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <p class="caption" role="heading"><span class="caption-text">Start</span></p>
-<ul class="current">
-<li class="toctree-l1 current"><a class="current reference internal" href="#">MSNoise 2 workflow concepts</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#config-sets">Config sets</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#workflow-steps-and-links">Workflow steps and links</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#lineages">Lineages</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#jobs">Jobs</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#output-paths">Output paths</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#time-labels-and-lag-windows">Time labels and lag windows</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#whitening-before-dv-v">Whitening before dv/v</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#reading-the-results">Reading the results</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#how-the-numbers-in-this-documentation-were-obtained">How the numbers in this documentation were obtained</a></li>
-</ul>
-</li>
+              <p class="caption" role="heading"><span class="caption-text">Start here</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/nb_quickstart_demo.html">Quickstart: your first dv/v in 15 minutes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started: a first project in 10 steps</a></li>
 <li class="toctree-l1"><a class="reference internal" href="migration_1x.html">Coming from MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="using_ai.html">Using MSNoise with an AI assistant</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
 <ul>
@@ -90,6 +80,12 @@
 <li class="toctree-l1"><a class="reference internal" href="web_interface.html">The web interface</a></li>
 <li class="toctree-l1"><a class="reference internal" href="checks.html">Project checks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="how_tos.html">How-to recipes</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Choose &amp; check</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="choosing_parameters.html">Choosing parameters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="choose_dvv_method.html">Which dv/v method?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="result_quality.html">Is my result good?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Results &amp; examples</span></p>
@@ -100,14 +96,24 @@
 <li class="toctree-l1"><a class="reference internal" href="plot_themes.html">Plot themes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="tsa.html">Time-series analysis of results</a></li>
 <li class="toctree-l1"><a class="reference internal" href="project.html">Unified project access (MSNoiseProject)</a></li>
-<li class="toctree-l1"><a class="reference internal" href="papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
+<li class="toctree-l1"><a class="reference internal" href="share_project.html">Share a project</a></li>
+<li class="toctree-l1"><a class="reference internal" href="papers.html">Reproducible papers</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Understand the methods</span></p>
-<ul>
+<p class="caption" role="heading"><span class="caption-text">Understand</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">MSNoise 2 workflow concepts</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#config-sets">Config sets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#workflow-steps-and-links">Workflow steps and links</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#lineages">Lineages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#jobs">Jobs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#output-paths">Output paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#time-labels-and-lag-windows">Time labels and lag windows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#reading-the-results">Reading the results</a></li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="physics.html">From noise to dv/v: the physics</a></li>
-<li class="toctree-l1"><a class="reference internal" href="choose_dvv_method.html">Which dv/v method?</a></li>
-<li class="toctree-l1"><a class="reference internal" href="result_quality.html">Is my result good?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="methods.html">How dv/v is measured</a></li>
+<li class="toctree-l1"><a class="reference internal" href="audit_chain.html">Audit the processing chain</a></li>
 <li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks: what each step does</a></li>
 <li class="toctree-l1"><a class="reference internal" href="comparison.html">Comparison with MSNoise 1.x</a></li>
 </ul>
@@ -118,6 +124,7 @@
 <li class="toctree-l1"><a class="reference internal" href="api.html">MSNoise API</a></li>
 <li class="toctree-l1"><a class="reference internal" href="core.html">Core modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="table_def.html">Table definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="advanced.html">Advanced workflow topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="plugins.html">Extending MSNoise with plugins</a></li>
 <li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
 <li class="toctree-l1"><a class="reference internal" href="references.html">References</a></li>
@@ -125,6 +132,7 @@
 <p class="caption" role="heading"><span class="caption-text">About &amp; contribute</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="releasenotes.html">Release notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reviewing_papers.html">Reporting and reviewing MSNoise processing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="contributors.html">Contributors</a></li>
 <li class="toctree-l1"><a class="reference internal" href="writing_docs.html">Writing the documentation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="about_db_performances.html">Databases and performance</a></li>
@@ -144,7 +152,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
-      <li class="breadcrumb-item part-crumb">Start</li>
+      <li class="breadcrumb-item part-crumb">Understand</li>
       <li class="breadcrumb-item active">MSNoise 2 workflow concepts</li>
 
       <li class="wy-breadcrumbs-aside">
@@ -160,16 +168,18 @@
 <span id="workflow-concepts"></span><h1>MSNoise 2 workflow concepts<a class="headerlink" href="#msnoise-2-workflow-concepts" title="Link to this heading"></a></h1>
 <p>This page explains the four ideas behind an MSNoise project: config sets,
 workflow steps, lineages and jobs. The rest of the documentation uses them
-everywhere.</p>
-<figure class="align-center" id="id4">
+everywhere. You do not need them for a first project
+(<a class="reference internal" href="getting_started.html"><span class="doc">Getting started: a first project in 10 steps</span></a>); come back when you add a band or a method.
+Link scopes, parameter rules and the plugin API are in <a class="reference internal" href="advanced.html"><span class="doc">Advanced workflow topics</span></a>.</p>
+<figure class="align-center" id="id1">
 <div class="graphviz"><object data="_images/graphviz-3c7dbc7f6d4401279e59cd2c3b59d833a316f503.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Six boxes in one line: scan_archive, new_jobs, compute_cc, stack,
 compute_mwcs, compute_dtt.</p></object></div>
 <figcaption>
-<p><span class="caption-text">1.x ran one chain of commands with one set of parameters.</span><a class="headerlink" href="#id4" title="Link to this image"></a></p>
+<p><span class="caption-text">1.x ran one chain of commands with one set of parameters.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
 </figcaption>
 </figure>
-<figure class="align-center" id="id5">
+<figure class="align-center" id="id2">
 <div class="graphviz"><object data="_images/graphviz-6c89c38adadaa8f3dadd4e2271d9589d720cf589.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">A graph from global, preprocess and cc to two filters, each with moving
 stacks and two references, each reference feeding MWCS, stretching
@@ -180,49 +190,38 @@ branches from global.</p></object></div>
 after an event) and three dv/v methods give twelve lineages, each
 computed and stored on its own (spectroscopy, df/f, is a fourth,
 opt-in method); the single-station statistics (PSD, amplitude)
-run next to it.</span><a class="headerlink" href="#id5" title="Link to this image"></a></p>
+run next to it.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <nav class="contents local" id="contents">
 <ul class="simple">
-<li><p><a class="reference internal" href="#config-sets" id="id8">Config sets</a></p>
+<li><p><a class="reference internal" href="#config-sets" id="id4">Config sets</a></p>
 <ul>
-<li><p><a class="reference internal" href="#creating-and-inspecting-config-sets" id="id9">Creating and inspecting config sets</a></p></li>
-<li><p><a class="reference internal" href="#example-two-filter-bands" id="id10">Example: two filter bands</a></p></li>
+<li><p><a class="reference internal" href="#creating-and-inspecting-config-sets" id="id5">Creating and inspecting config sets</a></p></li>
+<li><p><a class="reference internal" href="#example-two-filter-bands" id="id6">Example: two filter bands</a></p></li>
 </ul>
 </li>
-<li><p><a class="reference internal" href="#workflow-steps-and-links" id="id11">Workflow steps and links</a></p>
+<li><p><a class="reference internal" href="#workflow-steps-and-links" id="id7">Workflow steps and links</a></p></li>
+<li><p><a class="reference internal" href="#lineages" id="id8">Lineages</a></p></li>
+<li><p><a class="reference internal" href="#jobs" id="id9">Jobs</a></p>
 <ul>
-<li><p><a class="reference internal" href="#link-scopes" id="id12">Link scopes</a></p></li>
-<li><p><a class="reference internal" href="#pass-through-categories" id="id13">Pass-through categories</a></p></li>
+<li><p><a class="reference internal" href="#job-life-cycle" id="id10">Job life cycle</a></p></li>
+<li><p><a class="reference internal" href="#running" id="id11">Running</a></p></li>
 </ul>
 </li>
-<li><p><a class="reference internal" href="#lineages" id="id14">Lineages</a></p>
-<ul>
-<li><p><a class="reference internal" href="#reading-lineages" id="id15">Reading lineages</a></p></li>
-</ul>
-</li>
-<li><p><a class="reference internal" href="#jobs" id="id16">Jobs</a></p>
-<ul>
-<li><p><a class="reference internal" href="#job-life-cycle" id="id17">Job life cycle</a></p></li>
-<li><p><a class="reference internal" href="#running" id="id18">Running</a></p></li>
-</ul>
-</li>
-<li><p><a class="reference internal" href="#output-paths" id="id19">Output paths</a></p></li>
-<li><p><a class="reference internal" href="#time-labels-and-lag-windows" id="id20">Time labels and lag windows</a></p></li>
-<li><p><a class="reference internal" href="#whitening-before-dv-v" id="id21">Whitening before dv/v</a></p></li>
-<li><p><a class="reference internal" href="#reading-the-results" id="id22">Reading the results</a></p></li>
-<li><p><a class="reference internal" href="#how-the-numbers-in-this-documentation-were-obtained" id="id23">How the numbers in this documentation were obtained</a></p></li>
+<li><p><a class="reference internal" href="#output-paths" id="id12">Output paths</a></p></li>
+<li><p><a class="reference internal" href="#time-labels-and-lag-windows" id="id13">Time labels and lag windows</a></p></li>
+<li><p><a class="reference internal" href="#reading-the-results" id="id14">Reading the results</a></p></li>
 </ul>
 </nav>
 <section id="config-sets">
-<span id="concepts-configsets"></span><h2><a class="toc-backref" href="#id8" role="doc-backlink">Config sets</a><a class="headerlink" href="#config-sets" title="Link to this heading"></a></h2>
+<span id="concepts-configsets"></span><h2><a class="toc-backref" href="#id4" role="doc-backlink">Config sets</a><a class="headerlink" href="#config-sets" title="Link to this heading"></a></h2>
 <p>A <em>config set</em> is a named group of parameters for one processing category.
 Every category (<code class="docutils literal notranslate"><span class="pre">cc</span></code>, <code class="docutils literal notranslate"><span class="pre">mwcs</span></code>, <code class="docutils literal notranslate"><span class="pre">filter</span></code>, <code class="docutils literal notranslate"><span class="pre">stack</span></code>, …) can have one or
 more config sets, numbered from 1.</p>
 <p>A config set is one choice of parameters for one processing step.</p>
 <section id="creating-and-inspecting-config-sets">
-<h3><a class="toc-backref" href="#id9" role="doc-backlink">Creating and inspecting config sets</a><a class="headerlink" href="#creating-and-inspecting-config-sets" title="Link to this heading"></a></h3>
+<h3><a class="toc-backref" href="#id5" role="doc-backlink">Creating and inspecting config sets</a><a class="headerlink" href="#creating-and-inspecting-config-sets" title="Link to this heading"></a></h3>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="c1"># List all config sets</span>
 msnoise<span class="w"> </span>config<span class="w"> </span>list-sets
 
@@ -243,20 +242,13 @@ msnoise<span class="w"> </span>config<span class="w"> </span>check<span class="w
 </div>
 <p>Parameter notation uses dots: <code class="docutils literal notranslate"><span class="pre">category.set_number.param_name</span></code>.
 For set 1 (the default), the set number can be omitted: <code class="docutils literal notranslate"><span class="pre">mwcs.freqmin</span></code>.</p>
-<p>Some parameters only matter for some values of another one of the same set:
-<code class="docutils literal notranslate"><span class="pre">pws_power</span></code> only with <code class="docutils literal notranslate"><span class="pre">stack_method</span></code> = pws or tfpws, <code class="docutils literal notranslate"><span class="pre">dtt_minlag</span></code> only
-with <code class="docutils literal notranslate"><span class="pre">dtt_lag</span></code> = static, the reference stack method only for a fixed
-reference. The parameter reference says “Used when …”; the web form greys
-these parameters out, <code class="docutils literal notranslate"><span class="pre">config</span> <span class="pre">list</span></code> and <code class="docutils literal notranslate"><span class="pre">config</span> <span class="pre">explain</span></code> mark them “no
-effect”, <code class="docutils literal notranslate"><span class="pre">config</span> <span class="pre">set</span></code> says when a change turns others on or off, and
-<code class="docutils literal notranslate"><span class="pre">config</span> <span class="pre">check</span> <span class="pre">--all</span></code> lists changed values that have no effect.</p>
-<p>The rules are in the <code class="docutils literal notranslate"><span class="pre">depends</span></code> column of <code class="docutils literal notranslate"><span class="pre">msnoise/config/config_*.csv</span></code>
-(plugins can use it too): <code class="docutils literal notranslate"><span class="pre">stack_method=pws|tfpws</span></code> (equals one of),
-<code class="docutils literal notranslate"><span class="pre">whitening!=N</span></code> (none of), <code class="docutils literal notranslate"><span class="pre">rotation_components!=</span></code> (is set), <code class="docutils literal notranslate"><span class="pre">!ref_begin&lt;0</span></code>
-(not negative); <code class="docutils literal notranslate"><span class="pre">;</span></code> joins conditions that must all hold.</p>
+<p>Some parameters only matter for some values of another one (<code class="docutils literal notranslate"><span class="pre">pws_power</span></code>
+only with <code class="docutils literal notranslate"><span class="pre">stack_method</span></code> = pws): the parameter reference says “Used when …”
+and <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span> <span class="pre">--all</span></code> lists changed values that have no effect
+(rules: <a class="reference internal" href="advanced.html#advanced-depends"><span class="std std-ref">Parameters that depend on others</span></a>).</p>
 </section>
 <section id="example-two-filter-bands">
-<h3><a class="toc-backref" href="#id10" role="doc-backlink">Example: two filter bands</a><a class="headerlink" href="#example-two-filter-bands" title="Link to this heading"></a></h3>
+<h3><a class="toc-backref" href="#id6" role="doc-backlink">Example: two filter bands</a><a class="headerlink" href="#example-two-filter-bands" title="Link to this heading"></a></h3>
 <p>A frequency band is more than a filter: the MWCS and wavelet sets after it
 have their own band too. <code class="docutils literal notranslate"><span class="pre">add-band</span></code> copies the filter and every step after
 it, sets the new band on the copies and links them as a new branch:</p>
@@ -274,12 +266,12 @@ YAML file.</p>
 </section>
 </section>
 <section id="workflow-steps-and-links">
-<span id="concepts-steps-links"></span><h2><a class="toc-backref" href="#id11" role="doc-backlink">Workflow steps and links</a><a class="headerlink" href="#workflow-steps-and-links" title="Link to this heading"></a></h2>
+<span id="concepts-steps-links"></span><h2><a class="toc-backref" href="#id7" role="doc-backlink">Workflow steps and links</a><a class="headerlink" href="#workflow-steps-and-links" title="Link to this heading"></a></h2>
 <p>Every config set becomes a workflow step in the database (table
 <code class="docutils literal notranslate"><span class="pre">WorkflowStep</span></code>). Workflow links (table <code class="docutils literal notranslate"><span class="pre">WorkflowLink</span></code>) connect the steps
 into the processing graph.</p>
 <p>The default graph is:</p>
-<figure class="align-center" id="id6">
+<figure class="align-center" id="id3">
 <div class="graphviz"><object data="_images/graphviz-5e377d81302dad83ea24cfce2810371b339d747c.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">The default workflow graph. global_1 leads to preprocess_1, cc_1 and
 filter_1, and to psd_1 then psd_rms_1. filter_1 leads to stack_1 and
@@ -292,7 +284,7 @@ spectroscopy, are not shown). Dashed boxes are pass-through steps
 (parameters only, no jobs); the dashed arrow pairs the moving
 stacks with a reference. The thick path is one lineage: its
 MWCS results are in
-OUTPUT/preprocess_1/cc_1/filter_1/stack_1/refstack_1/mwcs_1/.</span><a class="headerlink" href="#id6" title="Link to this image"></a></p>
+OUTPUT/preprocess_1/cc_1/filter_1/stack_1/refstack_1/mwcs_1/.</span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p><code class="docutils literal notranslate"><span class="pre">stack_N</span></code> and <code class="docutils literal notranslate"><span class="pre">refstack_M</span></code> are both computed from the daily CCFs of the
@@ -301,36 +293,9 @@ filter: the reference is built once per filter and shared. The link from
 stacks of stack_N with the reference of refstack_M”. The dv/v steps then
 work on that pair, and their results are stored under
 <code class="docutils literal notranslate"><span class="pre">…/filter_1/stack_1/refstack_1/mwcs_1/…</span></code>.</p>
-<section id="link-scopes">
-<h3><a class="toc-backref" href="#id12" role="doc-backlink">Link scopes</a><a class="headerlink" href="#link-scopes" title="Link to this heading"></a></h3>
-<p>Results are stored per lineage, one path through the graph
-(<a class="reference internal" href="#concepts-lineages"><span class="std std-ref">Lineages</span></a>). By default every link is used by every lineage that reaches it, so the number
-of results is the product of the branches: 2 stacks × 2 <code class="docutils literal notranslate"><span class="pre">mwcs_dtt</span></code> sets
-give 4 dv/v. When only some combinations make sense, give the link a
-<em>scope</em>: it is then used only by lineages that go through one of the scope
-steps.</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="c1"># mwcs_dtt_1 only after stack_1, mwcs_dtt_2 only after stack_2: 2 dv/v</span>
-msnoise<span class="w"> </span>config<span class="w"> </span>link<span class="w"> </span>mwcs_1<span class="w"> </span>mwcs_dtt_1<span class="w"> </span>--via<span class="w"> </span>stack_1
-msnoise<span class="w"> </span>config<span class="w"> </span>link<span class="w"> </span>mwcs_1<span class="w"> </span>mwcs_dtt_2<span class="w"> </span>--via<span class="w"> </span>stack_2
-msnoise<span class="w"> </span>config<span class="w"> </span>links<span class="w">                     </span><span class="c1"># list links and their scopes</span>
-msnoise<span class="w"> </span>config<span class="w"> </span>link<span class="w"> </span>mwcs_1<span class="w"> </span>mwcs_dtt_1<span class="w"> </span>--all<span class="w">   </span><span class="c1"># remove the scope</span>
-</pre></div>
-</div>
-<p>The same is available on the web Workflow page (click an arrow) and in the
-project YAML (<code class="docutils literal notranslate"><span class="pre">via:</span> <span class="pre">[stack_1]</span></code> next to <code class="docutils literal notranslate"><span class="pre">after:</span></code>). Jobs of lineages a
-scope excludes are deleted when the scope is set; result files stay on disk.</p>
-<p>Steps are created from the config sets. The web interface
-(<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">admin</span></code>) shows the workflow graph and lets you edit it.</p>
-</section>
-<section id="pass-through-categories">
-<h3><a class="toc-backref" href="#id13" role="doc-backlink">Pass-through categories</a><a class="headerlink" href="#pass-through-categories" title="Link to this heading"></a></h3>
-<p>Some categories (<code class="docutils literal notranslate"><span class="pre">filter</span></code>, <code class="docutils literal notranslate"><span class="pre">global</span></code>) are <em>pass-through</em> steps: they have
-no worker and no jobs. They only hold parameters. When jobs are created for
-the next steps, MSNoise goes through them to the steps after them.</p>
-</section>
 </section>
 <section id="lineages">
-<span id="concepts-lineages"></span><h2><a class="toc-backref" href="#id14" role="doc-backlink">Lineages</a><a class="headerlink" href="#lineages" title="Link to this heading"></a></h2>
+<span id="concepts-lineages"></span><h2><a class="toc-backref" href="#id8" role="doc-backlink">Lineages</a><a class="headerlink" href="#lineages" title="Link to this heading"></a></h2>
 <p>A <em>lineage</em> is the path from the first step of the graph to the current
 step. It is stored as step names separated by <code class="docutils literal notranslate"><span class="pre">/</span></code>:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>preprocess_1/cc_1/filter_1/refstack_1                  # the reference itself
@@ -361,21 +326,9 @@ Two branches therefore never overwrite each other.</p>
 in one <code class="docutils literal notranslate"><span class="pre">MSNoiseParams</span></code> object. <code class="docutils literal notranslate"><span class="pre">params.mwcs.freqmin</span></code> is therefore the
 value of the config set of this branch.</p></li>
 </ol>
-<section id="reading-lineages">
-<h3><a class="toc-backref" href="#id15" role="doc-backlink">Reading lineages</a><a class="headerlink" href="#reading-lineages" title="Link to this heading"></a></h3>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.plugins</span><span class="w"> </span><span class="kn">import</span> <span class="n">connect</span><span class="p">,</span> <span class="n">get_next_lineage_batch</span>
-
-<span class="n">db</span> <span class="o">=</span> <span class="n">connect</span><span class="p">()</span>
-<span class="n">batch</span> <span class="o">=</span> <span class="n">get_next_lineage_batch</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="s2">"mwcs"</span><span class="p">,</span> <span class="n">group_by</span><span class="o">=</span><span class="s2">"pair_lineage"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">batch</span><span class="p">[</span><span class="s2">"lineage_str"</span><span class="p">])</span>        <span class="c1"># e.g. "preprocess_1/.../mwcs_1"</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">batch</span><span class="p">[</span><span class="s2">"lineage_names"</span><span class="p">])</span>      <span class="c1"># ["preprocess_1", "cc_1", ..., "mwcs_1"]</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">batch</span><span class="p">[</span><span class="s2">"params"</span><span class="p">]</span><span class="o">.</span><span class="n">mwcs</span><span class="o">.</span><span class="n">freqmin</span><span class="p">)</span>   <span class="c1"># correct for this branch</span>
-</pre></div>
-</div>
-</section>
 </section>
 <section id="jobs">
-<span id="concepts-jobs"></span><h2><a class="toc-backref" href="#id16" role="doc-backlink">Jobs</a><a class="headerlink" href="#jobs" title="Link to this heading"></a></h2>
+<span id="concepts-jobs"></span><h2><a class="toc-backref" href="#id9" role="doc-backlink">Jobs</a><a class="headerlink" href="#jobs" title="Link to this heading"></a></h2>
 <p>A <em>job</em> is one unit of work: <code class="docutils literal notranslate"><span class="pre">(day,</span> <span class="pre">pair,</span> <span class="pre">step,</span> <span class="pre">lineage)</span></code>. Jobs are stored
 in the <code class="docutils literal notranslate"><span class="pre">Job</span></code> table, with a flag:</p>
 <table class="docutils align-default">
@@ -404,7 +357,7 @@ in the <code class="docutils literal notranslate"><span class="pre">Job</span></
 </tbody>
 </table>
 <section id="job-life-cycle">
-<h3><a class="toc-backref" href="#id17" role="doc-backlink">Job life cycle</a><a class="headerlink" href="#job-life-cycle" title="Link to this heading"></a></h3>
+<h3><a class="toc-backref" href="#id10" role="doc-backlink">Job life cycle</a><a class="headerlink" href="#job-life-cycle" title="Link to this heading"></a></h3>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise new-jobs          -&gt;  creates T jobs for preprocess and psd
 worker takes a job        -&gt;  T to I   (one worker per job, safe in parallel)
 worker finishes           -&gt;  I to D
@@ -419,7 +372,7 @@ msnoise reset cc -a -d    -&gt;  cc_1 and every step after it
 </div>
 </section>
 <section id="running">
-<h3><a class="toc-backref" href="#id18" role="doc-backlink">Running</a><a class="headerlink" href="#running" title="Link to this heading"></a></h3>
+<h3><a class="toc-backref" href="#id11" role="doc-backlink">Running</a><a class="headerlink" href="#running" title="Link to this heading"></a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run-workflow</span></code> runs every step in order (<code class="docutils literal notranslate"><span class="pre">-t</span> <span class="pre">N</span></code> workers,
 <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code>, <code class="docutils literal notranslate"><span class="pre">--export-script</span></code>) in HPC mode: its workers do not create
 the next jobs and <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new-jobs</span> <span class="pre">--after</span> <span class="pre">X</span></code> runs once between steps.
@@ -428,7 +381,7 @@ the next jobs and <code class="docutils literal notranslate"><span class="pre">m
 </section>
 </section>
 <section id="output-paths">
-<span id="concepts-output-paths"></span><h2><a class="toc-backref" href="#id19" role="doc-backlink">Output paths</a><a class="headerlink" href="#output-paths" title="Link to this heading"></a></h2>
+<span id="concepts-output-paths"></span><h2><a class="toc-backref" href="#id12" role="doc-backlink">Output paths</a><a class="headerlink" href="#output-paths" title="Link to this heading"></a></h2>
 <p>All output files follow the same folder tree:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">OUTPUT</span> <span class="o">/</span> <span class="n">lineage_names_upstream</span> <span class="o">/</span> <span class="n">step_name</span> <span class="o">/</span> <span class="n">_output</span> <span class="o">/</span> <span class="n">mov_stack</span> <span class="o">/</span> <span class="n">component</span> <span class="o">/</span> <span class="n">pair</span><span class="o">.</span><span class="n">nc</span>
 </pre></div>
@@ -445,7 +398,7 @@ OUTPUT/psd_1/psd_rms_1/_output/YA.UV05.00.HHZ.nc
 </div>
 </section>
 <section id="time-labels-and-lag-windows">
-<span id="concepts-time-labels"></span><h2><a class="toc-backref" href="#id20" role="doc-backlink">Time labels and lag windows</a><a class="headerlink" href="#time-labels-and-lag-windows" title="Link to this heading"></a></h2>
+<span id="concepts-time-labels"></span><h2><a class="toc-backref" href="#id13" role="doc-backlink">Time labels and lag windows</a><a class="headerlink" href="#time-labels-and-lag-windows" title="Link to this heading"></a></h2>
 <p><strong>CC windows.</strong> Each day is cut into windows of exactly <code class="docutils literal notranslate"><span class="pre">corr_duration</span></code>
 seconds of samples, on a grid from 00:00 (<code class="docutils literal notranslate"><span class="pre">overlap</span></code> sets the step): the
 windows of a station that starts recording at 03:17 are the 03:30, 04:00…
@@ -481,87 +434,12 @@ coda.</p>
 of <code class="docutils literal notranslate"><span class="pre">1/cc_sampling_rate</span></code> (since 1970-01-01), so the samples of all stations
 are simultaneous.</p>
 </section>
-<section id="whitening-before-dv-v">
-<span id="whitening-dvv"></span><h2><a class="toc-backref" href="#id21" role="doc-backlink">Whitening before dv/v</a><a class="headerlink" href="#whitening-before-dv-v" title="Link to this heading"></a></h2>
-<p>With <code class="docutils literal notranslate"><span class="pre">mwcs_whiten</span></code>, <code class="docutils literal notranslate"><span class="pre">stretching_whiten</span></code> or <code class="docutils literal notranslate"><span class="pre">wct_whiten</span></code> = Y (off by
-default), the REF and every moving stack are whitened just before the dv/v
-measurement: each trace is divided, in the frequency domain, by its own
-amplitude spectrum, smoothed over <code class="docutils literal notranslate"><span class="pre">*_whiten_smooth</span></code> × the band (default
-10 %), inside the band of the method (MWCS and WCT bands; the filter band
-for stretching).</p>
-<p><em>Why the result is not changed.</em> The operator is real and positive at
-every frequency (zero phase): a delay or a dilation of the coda is kept
-exactly; only the spectral shape is removed.</p>
-<p><em>Why it helps.</em></p>
-<ul class="simple">
-<li><p>MWCS and WCT measure a phase in a short window (taper, wavelet). That
-window mixes neighbouring frequencies; with a peaked or sloped spectrum
-the mix is dominated by the energetic ones, and the phase read at
-frequency <em>f</em> belongs to another frequency: dt is underestimated (about
-20 % on synthetic CCFs peaked at 0.17 Hz with 12 s windows). A flat
-spectrum removes this.</p></li>
-<li><p>Stretching compares waveforms: a change of the noise spectrum changes
-the dominant period of the coda and looks like a dilation
-<a class="footnote-reference brackets" href="#footcite-zhan2013" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. On synthetics, a spectral tilt with no velocity
-change gave ±1 % of spurious dv/v; ±0.01 % once whitened. On real
-correlations with a known dv/v added (<a class="reference internal" href="#test-data"><span class="std std-ref">test data</span></a>), the
-day-to-day error of stretching fell from 0.17 % to 0.01 %.</p></li>
-</ul>
-<figure class="align-default" id="id7">
-<a class="reference internal image-reference" href="_images/unit_08_spectral_change.png"><img alt="Spurious dv/v over 60 days without whitening (left), up to 0.58 % for stretching, and with whitening (right), near zero." src="_images/unit_08_spectral_change.png" style="width: 100%;" />
-</a>
-<figcaption>
-<p><span class="caption-text">No dv/v, but the noise spectrum tilts with a seasonal cycle over 60 days
-(Benchmark 08). Left: spurious dv/v without whitening, up to 0.579 % for
-stretching. Right: with <code class="docutils literal notranslate"><span class="pre">*_whiten</span> <span class="pre">=</span> <span class="pre">Y</span></code>, 0.002 % for stretching, 0.045 % for
-WCT.</span><a class="headerlink" href="#id7" title="Link to this image"></a></p>
-</figcaption>
-</figure>
-<p><em>Single-station pairs</em> (autocorrelations, cross-components): their
-zero-lag peak is the source and instrument spectrum, not coda. It is muted
-before whitening (lags shorter than <code class="docutils literal notranslate"><span class="pre">mwcs_whiten_mute</span></code>, the stretching
-lag start, or the earliest WCT lag start), otherwise it sets the spectrum
-and, whitened, rings into the lag window.</p>
-<p><em>Limits.</em> Whitening removes spectral changes that affect the whole coda
-alike; changes in the noise source distribution remain
-<a class="footnote-reference brackets" href="#footcite-daskalakis2016" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>. Every frequency of the band gets the same
-weight: keep the band where the correlations have signal. Cross-correlations
-are often whitened already at the CC step (<code class="docutils literal notranslate"><span class="pre">whitening</span></code>); whitening the
-stacks again keeps them flat after stacking and is needed for
-autocorrelations, which are never whitened at the CC step.</p>
-<div class="docutils container" id="id3">
-<aside class="footnote-list brackets">
-<aside class="footnote brackets" id="footcite-zhan2013" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
-<p>Zhongwen Zhan, Victor C. Tsai, and Robert W. Clayton. Spurious velocity changes caused by temporal variations in ambient noise frequency content. <em>Geophysical Journal International</em>, 194(3):1574–1581, 2013.</p>
-</aside>
-<aside class="footnote brackets" id="footcite-daskalakis2016" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">2</a><span class="fn-bracket">]</span></span>
-<p>Emmanouil Daskalakis, Christos P. Evangelidis, Josselin Garnier, Nikolaos S. Melis, George Papanicolaou, and Chrysoula Tsogka. Robust seismic velocity change estimation using ambient noise recordings. <em>Geophysical Journal International</em>, 205(3):1926–1936, 2016.</p>
-</aside>
-</aside>
-</div>
-</section>
 <section id="reading-the-results">
-<span id="concepts-reading-results"></span><h2><a class="toc-backref" href="#id22" role="doc-backlink">Reading the results</a><a class="headerlink" href="#reading-the-results" title="Link to this heading"></a></h2>
+<span id="concepts-reading-results"></span><h2><a class="toc-backref" href="#id14" role="doc-backlink">Reading the results</a><a class="headerlink" href="#reading-the-results" title="Link to this heading"></a></h2>
 <p>Read every output with <a class="reference internal" href="results.html#msnoise.results.MSNoiseResult" title="msnoise.results.MSNoiseResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseResult</span></code></a> (one object per
 lineage, <code class="docutils literal notranslate"><span class="pre">get_*</span></code> methods returning xarray objects): see
-<a class="reference internal" href="results.html#msnoise-result"><span class="std std-ref">Reading outputs with MSNoiseResult</span></a>.</p>
-</section>
-<section id="how-the-numbers-in-this-documentation-were-obtained">
-<span id="test-data"></span><h2><a class="toc-backref" href="#id23" role="doc-backlink">How the numbers in this documentation were obtained</a><a class="headerlink" href="#how-the-numbers-in-this-documentation-were-obtained" title="Link to this heading"></a></h2>
-<p><em>Synthetics</em>: correlations from <a class="reference internal" href="core.html#module-msnoise.demo.synth" title="msnoise.demo.synth"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.demo.synth</span></code></a> (band-limited
-coda with an exponential decay, a known stretch, band-limited noise at a
-given signal-to-noise ratio in the lag window), 60–480 realisations per
-case.</p>
-<p><em>Real data</em> (the test data): two weeks of 1-day and 5-day stacks of five
-stations in California (2019, 0.5–2 Hz, before a large earthquake), with a known
-dv/v (a 0.3 % sine over the period) added to the stacks. The dv/v measured
-with and without it gives the recovered fraction. This tests the
-measurement, not the medium: stretching the whole correlation also
-stretches what does not come from the medium.</p>
-<p>The numbers hold for these tests; other data, bands or windows can give
-other values. The synthetic tests are in the notebooks of the documentation.</p>
+<a class="reference internal" href="results.html#msnoise-result"><span class="std std-ref">Reading outputs with MSNoiseResult</span></a>. Whitening the stacks before dv/v (<code class="docutils literal notranslate"><span class="pre">*_whiten</span></code>) is
+explained in <a class="reference internal" href="methods_whitening.html#whitening-dvv"><span class="std std-ref">Whitening before dv/v</span></a>.</p>
 </section>
 </section>
 
@@ -569,15 +447,15 @@ other values. The synthetic tests are in the notebooks of the documentation.</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="index.html" class="btn btn-neutral float-left" title="MSNoise" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="installation.html" class="btn btn-neutral float-right" title="Installation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="papers.html" class="btn btn-neutral float-left" title="Reproducible papers" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="physics.html" class="btn btn-neutral float-right" title="From noise to dv/v: the physics" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 00:37.
+      <span class="lastupdated">Last updated on 2026-12-17 00:47.
       </span></p>
   </div>
 
