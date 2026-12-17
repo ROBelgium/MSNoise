@@ -240,6 +240,10 @@ Stations and data sources can be declared in the same file::
       # Fetch all stations with full response (saved to response_path automatically):
       station_endpoint: "http://ws.resif.fr/fdsnws/station/1/query?network=YA&level=response&starttime=2013-04-01&endtime=2014-10-31"
 
+``station_endpoint`` can also be a StationXML file; a relative path is read
+next to the project file (e.g. metadata with corrected azimuths shipped with
+it, for :confval:`preprocess.rotate_to_zne`).
+
 Or, when data are not on a public FDSN service, list stations explicitly
 (same format as the provenance block exported by ``MSNoiseResult``)::
 

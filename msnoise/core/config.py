@@ -18,6 +18,7 @@ __all__ = [
     "update_config",
 ]
 
+import os
 import traceback
 
 from .db import get_logger
@@ -452,6 +453,12 @@ def create_project_from_yaml(session, yaml_path):
         from ..core.stations import import_stationxml, update_station
         if isinstance(stations_section, dict):
             endpoint = stations_section.get("station_endpoint")
+            if endpoint and "://" not in str(endpoint) \
+                    and not os.path.isabs(os.path.expanduser(str(endpoint))):
+                # a StationXML file next to the project file (e.g. corrected
+                # azimuths shipped with it), whatever the current folder
+                endpoint = os.path.join(os.path.dirname(os.path.abspath(yaml_path)),
+                                        str(endpoint))
             if endpoint:
                 try:
                     created_s, updated_s, _ = import_stationxml(session, endpoint)
