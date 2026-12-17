@@ -1,0 +1,220 @@
+<ns0:svg xmlns:ns0="http://www.w3.org/2000/svg" xmlns:ns1="http://www.w3.org/1999/xlink" width="590pt" height="217pt" viewBox="0.00 0.00 590.00 217.00">
+<ns0:g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 213.4)">
+<ns0:title>workflow</ns0:title>
+<ns0:g id="clust1" class="cluster">
+<ns0:title>cluster_stats</ns0:title>
+<ns0:g id="a_clust1"><ns0:a ns1:href="../workflow_psd/0000_intro.html" ns1:title="msnoise stats">
+<ns0:path fill="none" stroke="#4a7ab5" stroke-dasharray="5,2" d="M84,-8C84,-8 203.77,-8 203.77,-8 209.77,-8 215.77,-14 215.77,-20 215.77,-20 215.77,-104 215.77,-104 215.77,-110 209.77,-116 203.77,-116 203.77,-116 84,-116 84,-116 78,-116 72,-110 72,-104 72,-104 72,-20 72,-20 72,-14 78,-8 84,-8" />
+<ns0:text xml:space="preserve" text-anchor="middle" x="114.12" y="-102.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#4a7ab5">msnoise stats</ns0:text>
+</ns0:a>
+</ns0:g>
+</ns0:g>
+
+<ns0:g id="node1" class="node">
+<ns0:title>archive</ns0:title>
+<ns0:g id="a_node1"><ns0:a ns1:href="../workflow_000/0000_intro.html" ns1:title="Seismic\narchive" target="_top">
+<ns0:path fill="#ffffff" stroke="#4a7ab5" d="M43.56,-87.66C43.56,-87.66 10.44,-87.66 10.44,-87.66 5.22,-87.66 0,-82.44 0,-77.22 0,-77.22 0,-66.78 0,-66.78 0,-61.56 5.22,-56.34 10.44,-56.34 10.44,-56.34 43.56,-56.34 43.56,-56.34 48.78,-56.34 54,-61.56 54,-66.78 54,-66.78 54,-77.22 54,-77.22 54,-82.44 48.78,-87.66 43.56,-87.66" />
+<ns0:text xml:space="preserve" text-anchor="middle" x="27" y="-75.05" font-family="Helvetica,sans-Serif" font-size="11.00">Seismic</ns0:text>
+<ns0:text xml:space="preserve" text-anchor="middle" x="27" y="-61.55" font-family="Helvetica,sans-Serif" font-size="11.00">archive</ns0:text>
+</ns0:a>
+</ns0:g>
+</ns0:g>
+
+<ns0:g id="node2" class="node">
+<ns0:title>pre</ns0:title>
+<ns0:g id="a_node2"><ns0:a ns1:href="../workflow_ccf/004b_preprocess.html" ns1:title="Preprocess" target="_top">
+<ns0:path fill="#e8f0fa" stroke="#4a7ab5" d="M170.42,-152.4C170.42,-152.4 117.35,-152.4 117.35,-152.4 112.55,-152.4 107.75,-147.6 107.75,-142.8 107.75,-142.8 107.75,-133.2 107.75,-133.2 107.75,-128.4 112.55,-123.6 117.35,-123.6 117.35,-123.6 170.42,-123.6 170.42,-123.6 175.22,-123.6 180.02,-128.4 180.02,-133.2 180.02,-133.2 180.02,-142.8 180.02,-142.8 180.02,-147.6 175.22,-152.4 170.42,-152.4" />
+<ns0:text xml:space="preserve" text-anchor="middle" x="143.88" y="-134.3" font-family="Helvetica,sans-Serif" font-size="11.00">Preprocess</ns0:text>
+</ns0:a>
+</ns0:g>
+</ns0:g>
+
+<ns0:g id="edge1" class="edge">
+<ns0:title>archive-&gt;pre</ns0:title>
+<ns0:path fill="none" stroke="#4a7ab5" d="M39.45,-87.74C47.51,-97.76 59.12,-110.26 72,-118 80.64,-123.2 90.69,-127.09 100.45,-129.99" />
+<ns0:polygon fill="#4a7ab5" stroke="#4a7ab5" points="99.68,-131.95 106.02,-131.52 100.8,-127.91 99.68,-131.95" />
+</ns0:g>
+
+<ns0:g id="node11" class="node">
+<ns0:title>psd</ns0:title>
+<ns0:g id="a_node11"><ns0:a ns1:href="../workflow_psd/009_compute_psd.html" ns1:title="PSD &#8594; RMS\nnoise levels" target="_top">
+<ns0:path fill="#e8f0fa" stroke="#4a7ab5" d="M171.83,-87.66C171.83,-87.66 115.94,-87.66 115.94,-87.66 110.72,-87.66 105.5,-82.44 105.5,-77.22 105.5,-77.22 105.5,-66.78 105.5,-66.78 105.5,-61.56 110.72,-56.34 115.94,-56.34 115.94,-56.34 171.83,-56.34 171.83,-56.34 177.05,-56.34 182.27,-61.56 182.27,-66.78 182.27,-66.78 182.27,-77.22 182.27,-77.22 182.27,-82.44 177.05,-87.66 171.83,-87.66" />
+<ns0:text xml:space="preserve" text-anchor="middle" x="143.88" y="-75.05" font-family="Helvetica,sans-Serif" font-size="11.00">PSD &#8594; RMS</ns0:text>
+<ns0:text xml:space="preserve" text-anchor="middle" x="143.88" y="-61.55" font-family="Helvetica,sans-Serif" font-size="11.00">noise levels</ns0:text>
+</ns0:a>
+</ns0:g>
+</ns0:g>
+
+<ns0:g id="edge12" class="edge">
+<ns0:title>archive-&gt;psd</ns0:title>
+<ns0:path fill="none" stroke="#4a7ab5" d="M54.36,-72C67.34,-72 83.35,-72 98.17,-72" />
+<ns0:polygon fill="#4a7ab5" stroke="#4a7ab5" points="97.82,-74.1 103.82,-72 97.82,-69.9 97.82,-74.1" />
+</ns0:g>
+
+<ns0:g id="node12" class="node">
+<ns0:title>amp</ns0:title>
+<ns0:g id="a_node12"><ns0:a ns1:href="../workflow_psd/020_compute_amplitude.html" ns1:title="Amplitude: RSAM,\nDSAR, SARA, classes" target="_top">
+<ns0:path fill="#e8f0fa" stroke="#4a7ab5" d="M197.33,-47.66C197.33,-47.66 90.44,-47.66 90.44,-47.66 85.22,-47.66 80,-42.44 80,-37.22 80,-37.22 80,-26.78 80,-26.78 80,-21.56 85.22,-16.34 90.44,-16.34 90.44,-16.34 197.33,-16.34 197.33,-16.34 202.55,-16.34 207.77,-21.56 207.77,-26.78 207.77,-26.78 207.77,-37.22 207.77,-37.22 207.77,-42.44 202.55,-47.66 197.33,-47.66" />
+<ns0:text xml:space="preserve" text-anchor="middle" x="143.88" y="-35.05" font-family="Helvetica,sans-Serif" font-size="11.00">Amplitude: RSAM,</ns0:text>
+<ns0:text xml:space="preserve" text-anchor="middle" x="143.88" y="-21.55" font-family="Helvetica,sans-Serif" font-size="11.00">DSAR, SARA, classes</ns0:text>
+</ns0:a>
+</ns0:g>
+</ns0:g>
+
+<ns0:g id="edge13" class="edge">
+<ns0:title>archive-&gt;amp</ns0:title>
+<ns0:path fill="none" stroke="#4a7ab5" d="M54.25,-59.28C60.03,-56.71 66.17,-54.13 72,-52 73.35,-51.51 74.72,-51.02 76.1,-50.53" />
+<ns0:polygon fill="#4a7ab5" stroke="#4a7ab5" points="76.67,-52.56 81.68,-48.64 75.32,-48.58 76.67,-52.56" />
+</ns0:g>
+
+<ns0:g id="node3" class="node">
+<ns0:title>cc</ns0:title>
+<ns0:g id="a_node3"><ns0:a ns1:href="../workflow_ccf/005_compute_cc.html" ns1:title="Cross-\ncorrelate" target="_top">
+<ns0:path fill="#e8f0fa" stroke="#4a7ab5" d="M284.35,-153.66C284.35,-153.66 244.21,-153.66 244.21,-153.66 238.99,-153.66 233.77,-148.44 233.77,-143.22 233.77,-143.22 233.77,-132.78 233.77,-132.78 233.77,-127.56 238.99,-122.34 244.21,-122.34 244.21,-122.34 284.35,-122.34 284.35,-122.34 289.57,-122.34 294.79,-127.56 294.79,-132.78 294.79,-132.78 294.79,-143.22 294.79,-143.22 294.79,-148.44 289.57,-153.66 284.35,-153.66" />
+<ns0:text xml:space="preserve" text-anchor="middle" x="264.28" y="-141.05" font-family="Helvetica,sans-Serif" font-size="11.00">Cross-</ns0:text>
+<ns0:text xml:space="preserve" text-anchor="middle" x="264.28" y="-127.55" font-family="Helvetica,sans-Serif" font-size="11.00">correlate</ns0:text>
+</ns0:a>
+</ns0:g>
+</ns0:g>
+
+<ns0:g id="edge2" class="edge">
+<ns0:title>pre-&gt;cc</ns0:title>
+<ns0:path fill="none" stroke="#4a7ab5" d="M180.41,-138C194.79,-138 211.41,-138 225.97,-138" />
+<ns0:polygon fill="#4a7ab5" stroke="#4a7ab5" points="225.86,-140.1 231.86,-138 225.86,-135.9 225.86,-140.1" />
+</ns0:g>
+
+<ns0:g id="node4" class="node">
+<ns0:title>stk</ns0:title>
+<ns0:g id="a_node4"><ns0:a ns1:href="../workflow_ccf/006_stack.html" ns1:title="Moving stacks\n+ reference" target="_top">
+<ns0:path fill="#e8f0fa" stroke="#4a7ab5" d="M393.62,-153.66C393.62,-153.66 324.23,-153.66 324.23,-153.66 319.01,-153.66 313.79,-148.44 313.79,-143.22 313.79,-143.22 313.79,-132.78 313.79,-132.78 313.79,-127.56 319.01,-122.34 324.23,-122.34 324.23,-122.34 393.62,-122.34 393.62,-122.34 398.84,-122.34 404.06,-127.56 404.06,-132.78 404.06,-132.78 404.06,-143.22 404.06,-143.22 404.06,-148.44 398.84,-153.66 393.62,-153.66" />
+<ns0:text xml:space="preserve" text-anchor="middle" x="358.92" y="-141.05" font-family="Helvetica,sans-Serif" font-size="11.00">Moving stacks</ns0:text>
+<ns0:text xml:space="preserve" text-anchor="middle" x="358.92" y="-127.55" font-family="Helvetica,sans-Serif" font-size="11.00">+ reference</ns0:text>
+</ns0:a>
+</ns0:g>
+</ns0:g>
+
+<ns0:g id="edge3" class="edge">
+<ns0:title>cc-&gt;stk</ns0:title>
+<ns0:path fill="none" stroke="#4a7ab5" d="M295.1,-138C298.65,-138 302.34,-138 306.09,-138" />
+<ns0:polygon fill="#4a7ab5" stroke="#4a7ab5" points="305.8,-140.1 311.8,-138 305.8,-135.9 305.8,-140.1" />
+</ns0:g>
+
+<ns0:g id="node5" class="node">
+<ns0:title>mwcs</ns0:title>
+<ns0:g id="a_node5"><ns0:a ns1:href="../workflow_dvv/007_compute_mwcs.html" ns1:title="MWCS &#8594; dt/t" target="_top">
+<ns0:path fill="#e8f0fa" stroke="#4a7ab5" d="M497.73,-209.4C497.73,-209.4 434.16,-209.4 434.16,-209.4 429.36,-209.4 424.56,-204.6 424.56,-199.8 424.56,-199.8 424.56,-190.2 424.56,-190.2 424.56,-185.4 429.36,-180.6 434.16,-180.6 434.16,-180.6 497.73,-180.6 497.73,-180.6 502.53,-180.6 507.33,-185.4 507.33,-190.2 507.33,-190.2 507.33,-199.8 507.33,-199.8 507.33,-204.6 502.53,-209.4 497.73,-209.4" />
+<ns0:text xml:space="preserve" text-anchor="middle" x="465.94" y="-191.3" font-family="Helvetica,sans-Serif" font-size="11.00">MWCS &#8594; dt/t</ns0:text>
+</ns0:a>
+</ns0:g>
+</ns0:g>
+
+<ns0:g id="edge4" class="edge">
+<ns0:title>stk-&gt;mwcs</ns0:title>
+<ns0:path fill="none" stroke="#4a7ab5" d="M385.04,-154.03C396.46,-161.08 410.26,-169.28 423.06,-176 423.65,-176.31 424.24,-176.62 424.84,-176.93" />
+<ns0:polygon fill="#4a7ab5" stroke="#4a7ab5" points="423.74,-178.72 430.04,-179.53 425.62,-174.97 423.74,-178.72" />
+</ns0:g>
+
+<ns0:g id="node6" class="node">
+<ns0:title>str</ns0:title>
+<ns0:g id="a_node6"><ns0:a ns1:href="../workflow_dvv/011_compute_stretching.html" ns1:title="Stretching" target="_top">
+<ns0:path fill="#e8f0fa" stroke="#4a7ab5" d="M490.23,-171.4C490.23,-171.4 441.66,-171.4 441.66,-171.4 436.86,-171.4 432.06,-166.6 432.06,-161.8 432.06,-161.8 432.06,-152.2 432.06,-152.2 432.06,-147.4 436.86,-142.6 441.66,-142.6 441.66,-142.6 490.23,-142.6 490.23,-142.6 495.03,-142.6 499.83,-147.4 499.83,-152.2 499.83,-152.2 499.83,-161.8 499.83,-161.8 499.83,-166.6 495.03,-171.4 490.23,-171.4" />
+<ns0:text xml:space="preserve" text-anchor="middle" x="465.94" y="-153.3" font-family="Helvetica,sans-Serif" font-size="11.00">Stretching</ns0:text>
+</ns0:a>
+</ns0:g>
+</ns0:g>
+
+<ns0:g id="edge6" class="edge">
+<ns0:title>stk-&gt;str</ns0:title>
+<ns0:path fill="none" stroke="#4a7ab5" d="M404.46,-146.06C411.2,-147.28 418.11,-148.53 424.74,-149.73" />
+<ns0:polygon fill="#4a7ab5" stroke="#4a7ab5" points="424.04,-151.73 430.32,-150.74 424.79,-147.6 424.04,-151.73" />
+</ns0:g>
+
+<ns0:g id="node7" class="node">
+<ns0:title>wct</ns0:title>
+<ns0:g id="a_node7"><ns0:a ns1:href="../workflow_dvv/010_compute_wct.html" ns1:title="Wavelet\ncoherence" target="_top">
+<ns0:path fill="#e8f0fa" stroke="#4a7ab5" d="M489.76,-133.66C489.76,-133.66 442.12,-133.66 442.12,-133.66 436.9,-133.66 431.68,-128.44 431.68,-123.22 431.68,-123.22 431.68,-112.78 431.68,-112.78 431.68,-107.56 436.9,-102.34 442.12,-102.34 442.12,-102.34 489.76,-102.34 489.76,-102.34 494.98,-102.34 500.2,-107.56 500.2,-112.78 500.2,-112.78 500.2,-123.22 500.2,-123.22 500.2,-128.44 494.98,-133.66 489.76,-133.66" />
+<ns0:text xml:space="preserve" text-anchor="middle" x="465.94" y="-121.05" font-family="Helvetica,sans-Serif" font-size="11.00">Wavelet</ns0:text>
+<ns0:text xml:space="preserve" text-anchor="middle" x="465.94" y="-107.55" font-family="Helvetica,sans-Serif" font-size="11.00">coherence</ns0:text>
+</ns0:a>
+</ns0:g>
+</ns0:g>
+
+<ns0:g id="edge8" class="edge">
+<ns0:title>stk-&gt;wct</ns0:title>
+<ns0:path fill="none" stroke="#4a7ab5" d="M404.46,-129.52C411.11,-128.25 417.94,-126.95 424.5,-125.7" />
+<ns0:polygon fill="#4a7ab5" stroke="#4a7ab5" points="424.5,-127.84 430.01,-124.65 423.72,-123.71 424.5,-127.84" />
+</ns0:g>
+
+<ns0:g id="node8" class="node">
+<ns0:title>spc</ns0:title>
+<ns0:g id="a_node8"><ns0:a ns1:href="../workflow_dvv/013_compute_spectro.html" ns1:title="Spectroscopy\ndf/f" target="_top">
+<ns0:path fill="#e8f0fa" stroke="#4a7ab5" d="M498.39,-93.66C498.39,-93.66 433.5,-93.66 433.5,-93.66 428.28,-93.66 423.06,-88.44 423.06,-83.22 423.06,-83.22 423.06,-72.78 423.06,-72.78 423.06,-67.56 428.28,-62.34 433.5,-62.34 433.5,-62.34 498.39,-62.34 498.39,-62.34 503.61,-62.34 508.83,-67.56 508.83,-72.78 508.83,-72.78 508.83,-83.22 508.83,-83.22 508.83,-88.44 503.61,-93.66 498.39,-93.66" />
+<ns0:text xml:space="preserve" text-anchor="middle" x="465.94" y="-81.05" font-family="Helvetica,sans-Serif" font-size="11.00">Spectroscopy</ns0:text>
+<ns0:text xml:space="preserve" text-anchor="middle" x="465.94" y="-67.55" font-family="Helvetica,sans-Serif" font-size="11.00">df/f</ns0:text>
+</ns0:a>
+</ns0:g>
+</ns0:g>
+
+<ns0:g id="edge10" class="edge">
+<ns0:title>stk-&gt;spc</ns0:title>
+<ns0:path fill="none" stroke="#4a7ab5" d="M383.8,-121.93C395.45,-114.33 409.77,-105.35 423.06,-98 423.36,-97.83 423.66,-97.67 423.96,-97.5" />
+<ns0:polygon fill="#4a7ab5" stroke="#4a7ab5" points="424.83,-99.42 429.15,-94.75 422.87,-95.71 424.83,-99.42" />
+</ns0:g>
+
+<ns0:g id="node9" class="node">
+<ns0:title>hv</ns0:title>
+<ns0:g id="a_node9"><ns0:a ns1:href="../notebooks/nb_hvsr_psd.html" ns1:title="H/V" target="_top">
+<ns0:path fill="#24467f" stroke="#4a7ab5" d="M376.32,-86.4C376.32,-86.4 341.52,-86.4 341.52,-86.4 336.72,-86.4 331.92,-81.6 331.92,-76.8 331.92,-76.8 331.92,-67.2 331.92,-67.2 331.92,-62.4 336.72,-57.6 341.52,-57.6 341.52,-57.6 376.32,-57.6 376.32,-57.6 381.12,-57.6 385.92,-62.4 385.92,-67.2 385.92,-67.2 385.92,-76.8 385.92,-76.8 385.92,-81.6 381.12,-86.4 376.32,-86.4" />
+<ns0:text xml:space="preserve" text-anchor="middle" x="358.92" y="-68.3" font-family="Helvetica,sans-Serif" font-size="11.00" fill="white">H/V</ns0:text>
+</ns0:a>
+</ns0:g>
+</ns0:g>
+
+<ns0:g id="edge14" class="edge">
+<ns0:title>stk-&gt;hv</ns0:title>
+<ns0:path fill="none" stroke="#4a7ab5" d="M358.92,-122.01C358.92,-113.59 358.92,-103.14 358.92,-93.97" />
+<ns0:polygon fill="#4a7ab5" stroke="#4a7ab5" points="361.03,-94.16 358.93,-88.16 356.83,-94.16 361.03,-94.16" />
+<ns0:text xml:space="preserve" text-anchor="middle" x="350.3" y="-101.45" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#4a7ab5">autocorr.</ns0:text>
+</ns0:g>
+
+<ns0:g id="node10" class="node">
+<ns0:title>dvv</ns0:title>
+<ns0:g id="a_node10"><ns0:a ns1:href="../workflow_dvv/009_compute_dvv.html" ns1:title="dv/v" target="_top">
+<ns0:path fill="#24467f" stroke="#4a7ab5" d="M572.23,-145.4C572.23,-145.4 537.43,-145.4 537.43,-145.4 532.63,-145.4 527.83,-140.6 527.83,-135.8 527.83,-135.8 527.83,-126.2 527.83,-126.2 527.83,-121.4 532.63,-116.6 537.43,-116.6 537.43,-116.6 572.23,-116.6 572.23,-116.6 577.03,-116.6 581.83,-121.4 581.83,-126.2 581.83,-126.2 581.83,-135.8 581.83,-135.8 581.83,-140.6 577.03,-145.4 572.23,-145.4" />
+<ns0:text xml:space="preserve" text-anchor="middle" x="554.83" y="-127.3" font-family="Helvetica,sans-Serif" font-size="11.00" fill="white">dv/v</ns0:text>
+</ns0:a>
+</ns0:g>
+</ns0:g>
+
+<ns0:g id="edge5" class="edge">
+<ns0:title>mwcs-&gt;dvv</ns0:title>
+<ns0:path fill="none" stroke="#4a7ab5" d="M502.21,-180.16C504.5,-178.84 506.73,-177.45 508.83,-176 519.06,-168.92 529,-159.36 536.92,-150.87" />
+<ns0:polygon fill="#4a7ab5" stroke="#4a7ab5" points="538.07,-152.72 540.56,-146.87 534.97,-149.9 538.07,-152.72" />
+</ns0:g>
+
+<ns0:g id="edge7" class="edge">
+<ns0:title>str-&gt;dvv</ns0:title>
+<ns0:path fill="none" stroke="#4a7ab5" d="M500.29,-147.02C506.9,-145.04 513.83,-142.97 520.44,-140.99" />
+<ns0:polygon fill="#4a7ab5" stroke="#4a7ab5" points="520.86,-143.06 526,-139.33 519.65,-139.04 520.86,-143.06" />
+</ns0:g>
+
+<ns0:g id="edge9" class="edge">
+<ns0:title>wct-&gt;dvv</ns0:title>
+<ns0:path fill="none" stroke="#4a7ab5" d="M500.29,-122.99C506.9,-123.98 513.83,-125.02 520.44,-126" />
+<ns0:polygon fill="#4a7ab5" stroke="#4a7ab5" points="519.71,-128.02 525.96,-126.83 520.33,-123.86 519.71,-128.02" />
+</ns0:g>
+
+<ns0:g id="edge11" class="edge">
+<ns0:title>spc-&gt;dvv</ns0:title>
+<ns0:path fill="none" stroke="#4a7ab5" d="M501.95,-94.1C504.3,-95.37 506.62,-96.68 508.83,-98 515.83,-102.19 523.1,-107.19 529.69,-112.02" />
+<ns0:polygon fill="#4a7ab5" stroke="#4a7ab5" points="528.26,-113.57 534.33,-115.48 530.77,-110.21 528.26,-113.57" />
+</ns0:g>
+
+<ns0:g id="edge15" class="edge">
+<ns0:title>psd-&gt;hv</ns0:title>
+<ns0:path fill="none" stroke="#4a7ab5" d="M182.48,-72C222.57,-72 285.49,-72 324.08,-72" />
+<ns0:polygon fill="#4a7ab5" stroke="#4a7ab5" points="323.95,-74.1 329.95,-72 323.95,-69.9 323.95,-74.1" />
+<ns0:text xml:space="preserve" text-anchor="middle" x="264.28" y="-74.7" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#4a7ab5">PSD</ns0:text>
+</ns0:g>
+</ns0:g>
+</ns0:svg>

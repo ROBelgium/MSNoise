@@ -1,0 +1,444 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FDSN and EIDA data access &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=8b895a45" />
+      <link rel="stylesheet" type="text/css" href="../_static/vivid.css?v=49aa5a02" />
+      <link rel="stylesheet" type="text/css" href="../_static/dark_mode_css/general.css?v=c0a7eb24" />
+      <link rel="stylesheet" type="text/css" href="../_static/dark_mode_css/dark.css?v=70edf1c7" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=30d551ce"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script src="../_static/theme-auto.js?v=1296d7e7"></script>
+      <script src="../_static/versions.js?v=4dba8bf9"></script>
+      <script src="../_static/a11y.js?v=39f38ce3"></script>
+      <script src="../_static/dark_mode_js/default_light.js?v=c2e647ce"></script>
+      <script src="../_static/dark_mode_js/theme_switcher.js?v=358d3910"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Rotation" href="rotation.html" />
+    <link rel="prev" title="Stations and data sources" href="stations_and_data_sources.html" /><script>document.documentElement.setAttribute("data-part", "reference");</script>
+   
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            MSNoise
+              <img src="../_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Start here</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/nb_quickstart_demo.html">Quickstart: your first dv/v in 15 minutes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../using_ai.html">Using MSNoise with an AI assistant</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Choose &amp; check</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../choosing_parameters.html">Choosing parameters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../choose_dvv_method.html">Which dv/v method?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../result_quality.html">Is my result good?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Results &amp; examples</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example notebooks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plot_themes.html">Plot themes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tsa.html">Time-series analysis of results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../share_project.html">Share a project</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">Reproducible papers</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">MSNoise 2 workflow concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../methods.html">How dv/v is measured</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../audit_chain.html">Audit the processing chain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../comparison.html">Comparison with MSNoise 1.x</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration parameter reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../core.html">Core modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="database_and_connection.html">Database and connection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="configuration_and_parameters.html">Configuration and parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="workflow_and_jobs.html">Workflow and jobs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="logging_and_progress.html">Logging and progress</a></li>
+<li class="toctree-l2"><a class="reference internal" href="io.html">I/O</a></li>
+<li class="toctree-l2"><a class="reference internal" href="signal_processing.html">Signal processing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="computation.html">Computation (CC / MWCS / WCT)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="preprocessing.html">Preprocessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="stations_and_data_sources.html">Stations and data sources</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">FDSN and EIDA data access</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rotation.html">Rotation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="hvsr.html">H/V spectral ratio</a></li>
+<li class="toctree-l2"><a class="reference internal" href="peak_tracking.html">Peak tracking</a></li>
+<li class="toctree-l2"><a class="reference internal" href="window_quality_control.html">Window quality control</a></li>
+<li class="toctree-l2"><a class="reference internal" href="project_io.html">Project archive I/O</a></li>
+<li class="toctree-l2"><a class="reference internal" href="time_series_analysis.html">Time-series analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot_themes.html">Plot theme functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="benchmarks_and_synthetics.html">Benchmarks and synthetics (<code class="docutils literal notranslate"><span class="pre">msnoise.demo</span></code>)</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced.html">Advanced workflow topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with plugins</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">About &amp; contribute</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reviewing_papers.html">Reporting and reviewing MSNoise processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">Databases and performance</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item part-crumb">Reference</li>
+          <li class="breadcrumb-item"><a href="../core.html">Core modules</a></li>
+      <li class="breadcrumb-item active">FDSN and EIDA data access</li>
+
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/core/fdsn_and_eida_data_access.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-msnoise.guide.api_fdsn">
+<span id="fdsn-and-eida-data-access"></span><h1>FDSN and EIDA data access<a class="headerlink" href="#module-msnoise.guide.api_fdsn" title="Link to this heading"></a></h1>
+<p>FDSN/EIDA waveform fetching and bulk SDS download for MSNoise.</p>
+<p>This module is the <strong>only</strong> place in MSNoise that makes network calls to
+external data services.  It provides two distinct modes of data access:</p>
+<dl class="simple">
+<dt><strong>On-the-fly fetch</strong> (used by the preprocess step)</dt><dd><p><a class="reference internal" href="#msnoise.core.fdsn.fetch_and_preprocess" title="msnoise.core.fdsn.fetch_and_preprocess"><code class="xref py py-func docutils literal notranslate"><span class="pre">fetch_and_preprocess()</span></code></a> / <a class="reference internal" href="#msnoise.core.fdsn.fetch_raw_waveforms" title="msnoise.core.fdsn.fetch_raw_waveforms"><code class="xref py py-func docutils literal notranslate"><span class="pre">fetch_raw_waveforms()</span></code></a>:
+called per station per day during the preprocess worker loop.
+Streams waveforms directly from FDSN into the processing pipeline
+without writing a local archive.</p>
+</dd>
+<dt><strong>Bulk download</strong> (<a class="reference internal" href="#msnoise.core.fdsn.mass_download" title="msnoise.core.fdsn.mass_download"><code class="xref py py-func docutils literal notranslate"><span class="pre">mass_download()</span></code></a>)</dt><dd><p>Wraps ObsPy’s <code class="xref py py-class docutils literal notranslate"><span class="pre">MassDownloader</span></code>
+to fetch all waveforms for the full project date range in one call,
+routing them into a day-aligned local SDS archive.  Station gating is
+done server-side via an ObsPy
+<code class="xref py py-class docutils literal notranslate"><span class="pre">Inventory</span></code> built from the MSNoise station
+table: avoiding any NSLC cartesian blowup. The stations left on a remote
+source are then pointed to the archive (a local data source is added if
+none has that path).</p>
+</dd>
+</dl>
+<p>Typical bulk-download sequence:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">msnoise</span> <span class="n">db</span> <span class="n">init</span> <span class="o">--</span><span class="n">from</span><span class="o">-</span><span class="n">yaml</span> <span class="n">project</span><span class="o">.</span><span class="n">yaml</span>
+<span class="n">msnoise</span> <span class="n">utils</span> <span class="n">import</span><span class="o">-</span><span class="n">stationxml</span> <span class="n">https</span><span class="p">:</span><span class="o">//...</span>   <span class="c1"># populates locs/chans</span>
+<span class="n">msnoise</span> <span class="n">utils</span> <span class="n">download</span>                        <span class="c1"># calls mass_download()</span>
+<span class="n">msnoise</span> <span class="n">scan</span><span class="o">-</span><span class="n">archive</span> <span class="o">--</span><span class="n">init</span> <span class="o">&amp;&amp;</span> <span class="n">msnoise</span> <span class="n">new</span><span class="o">-</span><span class="n">jobs</span> <span class="o">--</span><span class="n">init</span>
+<span class="n">msnoise</span> <span class="n">utils</span> <span class="n">run</span><span class="o">-</span><span class="n">workflow</span>
+</pre></div>
+</div>
+<p>SDS root resolution (in order):</p>
+<ol class="arabic simple">
+<li><p>Explicit <code class="docutils literal notranslate"><span class="pre">--sds-path</span></code> CLI option.</p></li>
+<li><p>The single unambiguous local SDS DataSource URI in the database.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">./SDS</span></code> (with a warning).</p></li>
+</ol>
+<p>StationXML files are written to <code class="docutils literal notranslate"><span class="pre">&lt;sds_root&gt;/../stationxml/</span></code> and never</p>
+<p id="module-msnoise.core.fdsn">FDSN/EIDA fetching and bulk SDS download.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.fdsn.build_client">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.fdsn.</span></span><span class="sig-name descname"><span class="pre">build_client</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ds</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.fdsn.build_client" title="Link to this definition"></a></dt>
+<dd><p>Build an ObsPy client for the given DataSource.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ds</strong> – <a class="reference internal" href="../table_def.html#msnoise.msnoise_table_def.DataSource" title="msnoise.msnoise_table_def.DataSource"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataSource</span></code></a> ORM object.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>An ObsPy client with a <code class="docutils literal notranslate"><span class="pre">get_waveforms_bulk</span></code> method.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.fdsn.fetch_and_preprocess">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.fdsn.</span></span><span class="sig-name descname"><span class="pre">fetch_and_preprocess</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">db</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">jobs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">goal_day</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">responses</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">loglevel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'INFO'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">client</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.fdsn.fetch_and_preprocess" title="Link to this definition"></a></dt>
+<dd><p>Fetch waveforms from FDSN/EIDA for a batch of stations on one day.</p>
+<p>Groups jobs by DataSource (all jobs in a batch share the same
+<code class="docutils literal notranslate"><span class="pre">data_source_id</span></code> when <code class="docutils literal notranslate"><span class="pre">group_by=&quot;day_lineage_datasource&quot;</span></code> is used),
+issues one <code class="docutils literal notranslate"><span class="pre">get_waveforms_bulk</span></code> call, splits the result by station,
+and optionally writes raw files.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>db</strong> – SQLAlchemy session.</p></li>
+<li><p><strong>jobs</strong> – List of Job ORM objects (all same day, same DataSource).</p></li>
+<li><p><strong>goal_day</strong> – Date string <code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span></code>.</p></li>
+<li><p><strong>params</strong> – <a class="reference internal" href="configuration_and_parameters.html#msnoise.params.MSNoiseParams" title="msnoise.params.MSNoiseParams"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseParams</span></code></a> for this lineage.</p></li>
+<li><p><strong>responses</strong> – ObsPy Inventory for instrument response removal, or None.</p></li>
+<li><p><strong>loglevel</strong> – Logging level string.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Tuple <code class="docutils literal notranslate"><span class="pre">(stream,</span> <span class="pre">done_jobs,</span> <span class="pre">failed_jobs)</span></code> where stream contains
+preprocessed traces for all successfully fetched stations.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.fdsn.fetch_raw_waveforms">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.fdsn.</span></span><span class="sig-name descname"><span class="pre">fetch_raw_waveforms</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">db</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">jobs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">goal_day</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t_start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t_end</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">client</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.fdsn.fetch_raw_waveforms" title="Link to this definition"></a></dt>
+<dd><p>Raw waveforms of the stations of <em>jobs</em> for <em>goal_day</em>.</p>
+<p>One DataSource; <code class="docutils literal notranslate"><span class="pre">get_waveforms_bulk</span></code> requests of at most
+<code class="docutils literal notranslate"><span class="pre">global.fdsn_bulk_channels</span></code> channels; cached on disk with
+<code class="docutils literal notranslate"><span class="pre">fdsn_keep_raw</span></code>. No data: empty Stream. Any other server error raises
+(the batch is marked Failed and can be retried), instead of returning
+an empty Stream that marked the stations’ day Done without data.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>t_start</strong><strong>,</strong><strong>​t_end</strong> – window (default: the day).</p></li>
+<li><p><strong>components</strong> – component letters to fetch (<code class="docutils literal notranslate"><span class="pre">&quot;Z&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">[&quot;E&quot;,</span> <span class="pre">&quot;N&quot;,</span> <span class="pre">&quot;Z&quot;]</span></code>);
+<code class="docutils literal notranslate"><span class="pre">None</span></code>: every channel of the station.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Stream, empty on failure.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.fdsn.fetch_waveforms_bulk">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.fdsn.</span></span><span class="sig-name descname"><span class="pre">fetch_waveforms_bulk</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">client</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bulk_request</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">retries</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.fdsn.fetch_waveforms_bulk" title="Link to this definition"></a></dt>
+<dd><p>Issue a bulk waveform request with retry logic.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>client</strong> – ObsPy FDSN/EIDA client.</p></li>
+<li><p><strong>bulk_request</strong> – List of <code class="docutils literal notranslate"><span class="pre">(net,</span> <span class="pre">sta,</span> <span class="pre">loc,</span> <span class="pre">chan,</span> <span class="pre">t1,</span> <span class="pre">t2)</span></code> tuples.</p></li>
+<li><p><strong>retries</strong> – Number of retry attempts for transient errors.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.obspy.org/packages/autogen/obspy.core.stream.Stream.html#obspy.core.stream.Stream" title="(in ObsPy v1.5.2)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Stream</span></code></a>.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p>auth errors and no-data exceptions immediately;
+<a class="reference internal" href="#msnoise.core.fdsn.FDSNConnectionError" title="msnoise.core.fdsn.FDSNConnectionError"><code class="xref py py-class docutils literal notranslate"><span class="pre">FDSNConnectionError</span></code></a> or the last error after <em>retries</em>
+attempts (it returned an empty Stream: the day was then marked
+Done without data after a transient server error).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.fdsn.is_remote_source">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.fdsn.</span></span><span class="sig-name descname"><span class="pre">is_remote_source</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">uri</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="headerlink" href="#msnoise.core.fdsn.is_remote_source" title="Link to this definition"></a></dt>
+<dd><p>Return True if the DataSource URI points to a remote service.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.fdsn.parse_datasource_scheme">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.fdsn.</span></span><span class="sig-name descname"><span class="pre">parse_datasource_scheme</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">uri</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="headerlink" href="#msnoise.core.fdsn.parse_datasource_scheme" title="Link to this definition"></a></dt>
+<dd><p>Return the scheme of a DataSource URI.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>uri</strong> – DataSource.uri string.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>One of <code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;sds&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;fdsn&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;eida&quot;</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.fdsn.get_auth">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.fdsn.</span></span><span class="sig-name descname"><span class="pre">get_auth</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">auth_env</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span></span><a class="headerlink" href="#msnoise.core.fdsn.get_auth" title="Link to this definition"></a></dt>
+<dd><p>Read credentials from environment variables for the given prefix.</p>
+<p>Looks up:
+- <code class="docutils literal notranslate"><span class="pre">{auth_env}_FDSN_USER</span></code>
+- <code class="docutils literal notranslate"><span class="pre">{auth_env}_FDSN_PASSWORD</span></code>
+- <code class="docutils literal notranslate"><span class="pre">{auth_env}_FDSN_TOKEN</span></code>  (path to EIDA token file, or token string)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>auth_env</strong> – Env var prefix (e.g. <code class="docutils literal notranslate"><span class="pre">&quot;MSNOISE&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;IRIS&quot;</span></code>).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Dict with keys <code class="docutils literal notranslate"><span class="pre">user</span></code>, <code class="docutils literal notranslate"><span class="pre">password</span></code>, <code class="docutils literal notranslate"><span class="pre">token</span></code> (any may be None).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.fdsn.mass_download">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.fdsn.</span></span><span class="sig-name descname"><span class="pre">mass_download</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">schema</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sds_root</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">startdate_override</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">enddate_override</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">connections</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.fdsn.mass_download" title="Link to this definition"></a></dt>
+<dd><p>Download waveforms for all remote DataSources into an SDS archive.</p>
+<p>Builds an ObsPy <code class="xref py py-class docutils literal notranslate"><span class="pre">Inventory</span></code> from the station
+table and passes it as <code class="docutils literal notranslate"><span class="pre">limit_stations_to_inventory</span></code>: the
+MassDownloader gates at station level server-side, avoiding any NSLC
+cartesian blowup.  Channel codes are the union of all <code class="docutils literal notranslate"><span class="pre">Station.chans()</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">chunklength_in_sec=86400</span></code> produces day-aligned SDS files.  StationXML
+is stored under <code class="docutils literal notranslate"><span class="pre">&lt;sds_root&gt;/../stationxml/</span></code> and never overwritten.
+<code class="docutils literal notranslate"><span class="pre">sanitize=False</span></code> prevents discarding traces for missing response.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>schema</strong> – Declared schema object (from <code class="docutils literal notranslate"><span class="pre">declare_tables()</span></code>).</p></li>
+<li><p><strong>sds_root</strong> – SDS write root as <a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></a>, or <code class="docutils literal notranslate"><span class="pre">None</span></code>
+to auto-resolve (see <code class="xref py py-func docutils literal notranslate"><span class="pre">_resolve_sds_root()</span></code>).</p></li>
+<li><p><strong>startdate_override</strong> – Override project startdate (<code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span></code>).</p></li>
+<li><p><strong>enddate_override</strong> – Override project enddate (<code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span></code>).</p></li>
+<li><p><strong>connections</strong> – parallel connections per data source
+(<code class="docutils literal notranslate"><span class="pre">threads_per_client</span></code> of the MassDownloader).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the SDS root written to.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If no remote DataSource or no valid stations found.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="msnoise.core.fdsn.FDSNConnectionError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.core.fdsn.</span></span><span class="sig-name descname"><span class="pre">FDSNConnectionError</span></span><a class="headerlink" href="#msnoise.core.fdsn.FDSNConnectionError" title="Link to this definition"></a></dt>
+<dd><p>Raised when an FDSN request fails due to a connection-level error.</p>
+<p>Distinct from <code class="xref py py-class docutils literal notranslate"><span class="pre">FDSNNoDataException</span></code>
+(no matching data) and auth errors (wrong credentials).  Callers that
+cache client objects should catch this, invalidate the cache, rebuild
+the client, and retry.</p>
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="stations_and_data_sources.html" class="btn btn-neutral float-left" title="Stations and data sources" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="rotation.html" class="btn btn-neutral float-right" title="Rotation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-17 07:34.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>
