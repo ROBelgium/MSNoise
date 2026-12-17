@@ -1,0 +1,753 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Signal processing &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=8b895a45" />
+      <link rel="stylesheet" type="text/css" href="../_static/vivid.css?v=49aa5a02" />
+      <link rel="stylesheet" type="text/css" href="../_static/dark_mode_css/general.css?v=c0a7eb24" />
+      <link rel="stylesheet" type="text/css" href="../_static/dark_mode_css/dark.css?v=70edf1c7" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=30d551ce"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      <script src="../_static/theme-auto.js?v=1296d7e7"></script>
+      <script src="../_static/versions.js?v=4dba8bf9"></script>
+      <script src="../_static/a11y.js?v=39f38ce3"></script>
+      <script src="../_static/dark_mode_js/default_light.js?v=c2e647ce"></script>
+      <script src="../_static/dark_mode_js/theme_switcher.js?v=358d3910"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Computation (CC / MWCS / WCT)" href="computation.html" />
+    <link rel="prev" title="I/O" href="io.html" /><script>document.documentElement.setAttribute("data-part", "reference");</script>
+   
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            MSNoise
+              <img src="../_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Start here</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/nb_quickstart_demo.html">Quickstart: your first dv/v in 15 minutes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../using_ai.html">Using MSNoise with an AI assistant</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Choose &amp; check</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../choosing_parameters.html">Choosing parameters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../choose_dvv_method.html">Which dv/v method?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../result_quality.html">Is my result good?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Results &amp; examples</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example notebooks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plot_themes.html">Plot themes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tsa.html">Time-series analysis of results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../share_project.html">Share a project</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">Reproducible papers</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">MSNoise 2 workflow concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../methods.html">How dv/v is measured</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../audit_chain.html">Audit the processing chain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../comparison.html">Comparison with MSNoise 1.x</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration parameter reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../core.html">Core modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="database_and_connection.html">Database and connection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="configuration_and_parameters.html">Configuration and parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="workflow_and_jobs.html">Workflow and jobs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="logging_and_progress.html">Logging and progress</a></li>
+<li class="toctree-l2"><a class="reference internal" href="io.html">I/O</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Signal processing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="computation.html">Computation (CC / MWCS / WCT)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="preprocessing.html">Preprocessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="stations_and_data_sources.html">Stations and data sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fdsn_and_eida_data_access.html">FDSN and EIDA data access</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rotation.html">Rotation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="hvsr.html">H/V spectral ratio</a></li>
+<li class="toctree-l2"><a class="reference internal" href="peak_tracking.html">Peak tracking</a></li>
+<li class="toctree-l2"><a class="reference internal" href="window_quality_control.html">Window quality control</a></li>
+<li class="toctree-l2"><a class="reference internal" href="project_io.html">Project archive I/O</a></li>
+<li class="toctree-l2"><a class="reference internal" href="time_series_analysis.html">Time-series analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot_themes.html">Plot theme functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="benchmarks_and_synthetics.html">Benchmarks and synthetics (<code class="docutils literal notranslate"><span class="pre">msnoise.demo</span></code>)</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced.html">Advanced workflow topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with plugins</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">About &amp; contribute</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reviewing_papers.html">Reporting and reviewing MSNoise processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">Databases and performance</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item part-crumb">Reference</li>
+          <li class="breadcrumb-item"><a href="../core.html">Core modules</a></li>
+      <li class="breadcrumb-item active">Signal processing</li>
+
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/core/signal_processing.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-msnoise.guide.api_signal">
+<span id="signal-processing"></span><h1>Signal processing<a class="headerlink" href="#module-msnoise.guide.api_signal" title="Link to this heading"></a></h1>
+<p>Signal processing used by the workers: stacking, gaps, wavelets, PSD.</p>
+<ul class="simple">
+<li><p>stacking: <a class="reference internal" href="#msnoise.core.signal.stack" title="msnoise.core.signal.stack"><code class="xref py py-func docutils literal notranslate"><span class="pre">stack()</span></code></a> (linear, phase-weighted <code class="docutils literal notranslate"><span class="pre">pws</span></code>, time-frequency
+<code class="docutils literal notranslate"><span class="pre">tfpws</span></code>), <code class="xref py py-func docutils literal notranslate"><span class="pre">rolling_stack()</span></code> (moving stacks), <a class="reference internal" href="#msnoise.core.signal.wiener_filt" title="msnoise.core.signal.wiener_filt"><code class="xref py py-func docutils literal notranslate"><span class="pre">wiener_filt()</span></code></a>
+(2-D Wiener denoising of the CCF image)</p></li>
+<li><p>preprocessing helpers: <a class="reference internal" href="#msnoise.core.signal.winsorizing" title="msnoise.core.signal.winsorizing"><code class="xref py py-func docutils literal notranslate"><span class="pre">winsorizing()</span></code></a>, <a class="reference internal" href="#msnoise.core.signal.getGaps" title="msnoise.core.signal.getGaps"><code class="xref py py-func docutils literal notranslate"><span class="pre">getGaps()</span></code></a>,
+<a class="reference internal" href="#msnoise.core.signal.check_and_phase_shift" title="msnoise.core.signal.check_and_phase_shift"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_and_phase_shift()</span></code></a>,
+<a class="reference internal" href="#msnoise.core.signal.preload_instrument_responses" title="msnoise.core.signal.preload_instrument_responses"><code class="xref py py-func docutils literal notranslate"><span class="pre">preload_instrument_responses()</span></code></a></p></li>
+<li><p>wavelet coherence (WCT): <a class="reference internal" href="#msnoise.core.signal.xwt" title="msnoise.core.signal.xwt"><code class="xref py py-func docutils literal notranslate"><span class="pre">xwt()</span></code></a>, <a class="reference internal" href="#msnoise.core.signal.apply_wct" title="msnoise.core.signal.apply_wct"><code class="xref py py-func docutils literal notranslate"><span class="pre">apply_wct()</span></code></a>,
+<a class="reference internal" href="#msnoise.core.signal.compute_wct_dtt" title="msnoise.core.signal.compute_wct_dtt"><code class="xref py py-func docutils literal notranslate"><span class="pre">compute_wct_dtt()</span></code></a>, <a class="reference internal" href="#msnoise.core.signal.get_wct_avgcoh" title="msnoise.core.signal.get_wct_avgcoh"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_wct_avgcoh()</span></code></a></p></li>
+<li><p>coherence and windows: <a class="reference internal" href="#msnoise.core.signal.getCoherence" title="msnoise.core.signal.getCoherence"><code class="xref py py-func docutils literal notranslate"><span class="pre">getCoherence()</span></code></a>, <a class="reference internal" href="#msnoise.core.signal.get_window" title="msnoise.core.signal.get_window"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_window()</span></code></a>,
+<a class="reference internal" href="#msnoise.core.signal.nextpow2" title="msnoise.core.signal.nextpow2"><code class="xref py py-func docutils literal notranslate"><span class="pre">nextpow2()</span></code></a></p></li>
+<li><p>PSD RMS: <a class="reference internal" href="#msnoise.core.signal.psd_rms" title="msnoise.core.signal.psd_rms"><code class="xref py py-func docutils literal notranslate"><span class="pre">psd_rms()</span></code></a>, <a class="reference internal" href="#msnoise.core.signal.psd_df_rms" title="msnoise.core.signal.psd_df_rms"><code class="xref py py-func docutils literal notranslate"><span class="pre">psd_df_rms()</span></code></a></p></li>
+</ul>
+<p>The cross-correlation itself and MWCS are in <a class="reference internal" href="computation.html#module-msnoise.core.compute" title="msnoise.core.compute"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.compute</span></code></a>.</p>
+<p id="module-msnoise.core.signal">Signal processing: stacking, whitening, WCT, PSD RMS.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.check_and_phase_shift">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">check_and_phase_shift</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trace</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pad_seconds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.check_and_phase_shift" title="Link to this definition"></a></dt>
+<dd><p>Shift a trace by a fraction of a sample, in place.</p>
+<p>So its samples fall on whole multiples of <code class="docutils literal notranslate"><span class="pre">delta</span></code> (before merging and
+decimating).</p>
+<p>Phase rotation in the frequency domain; the linear trend is removed
+and put back (offsets between chunks kept) and the ends are extended
+by odd reflection (<em>pad_seconds</em>, at most the trace length) instead
+of tapered, so the joins between chunks keep their amplitude.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.compute_wct_dtt">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">compute_wct_dtt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freqs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tvec</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">WXamp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Wcoh</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delta_t</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lag_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coda_cycles</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mincoh</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maxdtt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.02</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_nonzero</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.25</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sides</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'both'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.25</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'phasor'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kappa</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lagmap</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ns</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.6</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.compute_wct_dtt" title="Link to this definition"></a></dt>
+<dd><p>dt/t and error per frequency from one WCT time step (Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>).</p>
+<p>Fit of the delays against lag, with the phase-consistency test. Method,
+weights, errors and tests: <a class="reference internal" href="../workflow_dvv/010b_compute_wct_dtt.html#module-msnoise.s09_compute_wct_dtt" title="msnoise.s09_compute_wct_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s09_compute_wct_dtt</span></code></a>,
+<a class="reference internal" href="../methods_phasor.html#methods-phasor"><span class="std std-ref">The WCT phasor fit</span></a>, <a class="reference internal" href="../methods_errors.html"><span class="doc">Error bars</span></a>, <a class="reference internal" href="../methods_tests.html"><span class="doc">Significance tests</span></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>WXamp</strong><strong>,</strong><strong>​Wcoh</strong><strong>,</strong><strong>​delta_t</strong> – <code class="docutils literal notranslate"><span class="pre">(freqs,</span> <span class="pre">lags)</span></code> amplitude, coherence, delay.</p></li>
+<li><p><strong>lag_min</strong> – start of the lag window (s); each frequency starts one
+period later.</p></li>
+<li><p><strong>coda_cycles</strong><strong>,</strong><strong>​width</strong> – lag window: at least <em>coda_cycles</em> periods,
+<em>width</em> s (0: <em>coda_cycles</em> periods).</p></li>
+<li><p><strong>kappa</strong> – <code class="xref py py-func docutils literal notranslate"><span class="pre">wct_kappa()</span></code>, the delays are fitted against <code class="docutils literal notranslate"><span class="pre">t/kappa</span></code>.</p></li>
+<li><p><strong>lagmap</strong> – <code class="xref py py-func docutils literal notranslate"><span class="pre">wct_lagmap()</span></code>, lags of the error residuals.</p></li>
+<li><p><strong>maxdtt</strong> – largest <code class="docutils literal notranslate"><span class="pre">|dt/t|</span></code>: search range of the phasor fit,
+rejection for the straight-line fits.</p></li>
+<li><p><strong>fit</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> (phasor where a delay in <em>maxdtt</em> can wrap, Huber
+elsewhere), <code class="docutils literal notranslate"><span class="pre">&quot;phasor&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;huber&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;ls&quot;</span></code>.</p></li>
+<li><p><strong>pmax</strong> – largest p-value of the phase test; 0 or <code class="docutils literal notranslate"><span class="pre">None</span></code>: no test.</p></li>
+<li><p><strong>nt</strong><strong>,</strong><strong>​ns</strong> – time and scale smoothing of the WCT, for the errors and the test.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(dt/t,</span> <span class="pre">err,</span> <span class="pre">weights)</span></code> per frequency: <strong>dt/t</strong>, not dv/v
+(<code class="docutils literal notranslate"><span class="pre">dv/v</span> <span class="pre">=</span> <span class="pre">-dt/t</span></code>).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.wct_independent_frequencies">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">wct_independent_frequencies</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ns</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.wct_independent_frequencies" title="Link to this definition"></a></dt>
+<dd><p>Number of independent frequencies of a Morlet WCT.</p>
+<p>Morlet ω0 = 6, between <em>fmin</em> and <em>fmax</em> (at least 1):
+<span class="math notranslate nohighlight">\(\ln(f_{max}/f_{min}) / \Delta\)</span>, <span class="math notranslate nohighlight">\(\Delta = \sqrt{0.46^2 +
+(n_s \ln 2)^2}\)</span>.</p>
+<p>0.46 is the correlation length of the wavelet in <span class="math notranslate nohighlight">\(\ln f\)</span>; the
+scale smoothing over <em>ns</em> octaves (<code class="docutils literal notranslate"><span class="pre">wct_ns_octaves</span></code>) widens it. With
+0.46 alone, the band errors were 0.8–0.9 of the scatter at
+<code class="docutils literal notranslate"><span class="pre">ns</span> <span class="pre">=</span> <span class="pre">0.6</span></code> and 0.8 at 1 octave (synthetics, 0.1–2 Hz); with
+<span class="math notranslate nohighlight">\(\Delta\)</span>, 1.0–1.1.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.find_segments_times">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">find_segments_times</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">row_spacing</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gap_threshold</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.find_segments_times" title="Link to this definition"></a></dt>
+<dd><p>Split row indices into continuous segments based on actual timestamps.</p>
+<p>Splits on the real time axis:
+a missing span of at least <em>gap_threshold</em> between two data rows starts a
+new segment; shorter spans are bridged.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>times</strong> – sorted datetime64 array, one value per data row.</p></li>
+<li><p><strong>row_spacing</strong> – nominal spacing between rows (<code class="docutils literal notranslate"><span class="pre">pd.Timedelta</span></code>-like).</p></li>
+<li><p><strong>gap_threshold</strong> – minimum missing span that splits segments.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>list of integer index arrays into <em>times</em>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.getCoherence">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">getCoherence</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dcs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ds1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ds2</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.getCoherence" title="Link to this definition"></a></dt>
+<dd><p>Coherence <code class="docutils literal notranslate"><span class="pre">|X|</span> <span class="pre">/</span> <span class="pre">(A1</span> <span class="pre">A2)</span></code> of two spectra.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dcs</strong> – smoothed cross-spectrum magnitude <code class="docutils literal notranslate"><span class="pre">|X|</span></code> (1-D, length <em>n</em>).</p></li>
+<li><p><strong>ds1</strong> – amplitude spectrum of signal 1: the square root of its
+smoothed power spectrum (not the power spectrum itself).</p></li>
+<li><p><strong>ds2</strong> – amplitude spectrum of signal 2, likewise.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>complex array of length <em>n</em> (0 where an amplitude is 0),
+clipped to <code class="docutils literal notranslate"><span class="pre">|coh|</span> <span class="pre">&lt;=</span> <span class="pre">1</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.getGaps">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">getGaps</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stream</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_gap</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_gap</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.getGaps" title="Link to this definition"></a></dt>
+<dd><p>Gaps and overlaps between consecutive traces of the same id.</p>
+<p>Like <a class="reference external" href="https://docs.obspy.org/packages/autogen/obspy.core.stream.Stream.get_gaps.html#obspy.core.stream.Stream.get_gaps" title="(in ObsPy v1.5.2)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">obspy.core.stream.Stream.get_gaps()</span></code></a>, without printing.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list of <code class="docutils literal notranslate"><span class="pre">[i,</span> <span class="pre">i+1,</span> <span class="pre">net,</span> <span class="pre">sta,</span> <span class="pre">loc,</span> <span class="pre">cha,</span> <span class="pre">t_end,</span> <span class="pre">t_start_next,</span>
+<span class="pre">duration,</span> <span class="pre">n_samples]</span></code> (<code class="docutils literal notranslate"><span class="pre">i</span></code>: trace index in the sorted stream;
+negative duration for overlaps), filtered by <code class="docutils literal notranslate"><span class="pre">min_gap</span></code> /
+<code class="docutils literal notranslate"><span class="pre">max_gap</span></code> (seconds) when given. The stream order is restored.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.get_preprocessed_stream">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">get_preprocessed_stream</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">output_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">goal_day</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stations</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.get_preprocessed_stream" title="Link to this definition"></a></dt>
+<dd><p>Read preprocessed files of <em>stations</em> into one Stream.</p>
+<p>Files of <a class="reference internal" href="#msnoise.core.signal.save_preprocessed_streams" title="msnoise.core.signal.save_preprocessed_streams"><code class="xref py py-func docutils literal notranslate"><span class="pre">save_preprocessed_streams()</span></code></a>, <em>stations</em> <code class="docutils literal notranslate"><span class="pre">&quot;NET.STA.LOC&quot;</span></code>;
+missing stations are skipped.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.get_wavelet_type">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">get_wavelet_type</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">wavelet_type</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.get_wavelet_type" title="Link to this definition"></a></dt>
+<dd><p>Return an internal wavelet object for the given type/parameter pair.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>wavelet_type</strong> – Tuple <code class="docutils literal notranslate"><span class="pre">(name,</span> <span class="pre">param)</span></code> or <code class="docutils literal notranslate"><span class="pre">(name,)</span></code>.
+Supported names: <code class="docutils literal notranslate"><span class="pre">&quot;Morlet&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;Paul&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;DOG&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;MexicanHat&quot;</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Corresponding wavelet instance (_Morlet, _Paul, _DOG, _MexicanHat).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.get_wct_avgcoh">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">get_wct_avgcoh</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freqs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tvec</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wcoh</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lag_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coda_cycles</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sides</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'both'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.get_wct_avgcoh" title="Link to this definition"></a></dt>
+<dd><p>Calculate average wavelet coherence over a frequency range and coda window.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>freqs</strong> – Frequency array.</p></li>
+<li><p><strong>tvec</strong> – Time axis.</p></li>
+<li><p><strong>wcoh</strong> – Wavelet coherence array (freqs × taxis).</p></li>
+<li><p><strong>freqmin</strong> – Lower frequency bound.</p></li>
+<li><p><strong>freqmax</strong> – Upper frequency bound.</p></li>
+<li><p><strong>lag_min</strong> – Minimum coda lag in seconds.</p></li>
+<li><p><strong>coda_cycles</strong> – Minimum length of the lag window, in periods.</p></li>
+<li><p><strong>width</strong> – Length of the lag window in seconds (see
+<a class="reference internal" href="#msnoise.core.signal.compute_wct_dtt" title="msnoise.core.signal.compute_wct_dtt"><code class="xref py py-func docutils literal notranslate"><span class="pre">compute_wct_dtt()</span></code></a>).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Average coherence per frequency bin within [freqmin, freqmax].</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.get_window">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">get_window</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">window</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'boxcar'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">half_win</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.get_window" title="Link to this definition"></a></dt>
+<dd><p>Sum-normalised complex <code class="docutils literal notranslate"><span class="pre">boxcar</span></code> or <code class="docutils literal notranslate"><span class="pre">hanning</span></code> window.</p>
+<p><code class="docutils literal notranslate"><span class="pre">2*half_win</span> <span class="pre">+</span> <span class="pre">1</span></code> samples (MWCS smoothing).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.nextpow2">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">nextpow2</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.nextpow2" title="Link to this definition"></a></dt>
+<dd><p>Exponent of the next power of 2 of <cite>x</cite> (MATLAB <code class="docutils literal notranslate"><span class="pre">nextpow2</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>x</strong> – any non-zero value</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">p</span></code> with <code class="docutils literal notranslate"><span class="pre">2**p</span> <span class="pre">&gt;=</span> <span class="pre">abs(x)</span></code>, e.g. <code class="docutils literal notranslate"><span class="pre">nextpow2(100)</span> <span class="pre">==</span> <span class="pre">7.0</span></code></p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – for <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">==</span> <span class="pre">0</span></code></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.odd_window">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">odd_window</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.odd_window" title="Link to this definition"></a></dt>
+<dd><p>Nearest odd window length &gt;= 1 (an even box is not centred).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.preload_instrument_responses">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">preload_instrument_responses</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'dataframe'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.preload_instrument_responses" title="Link to this definition"></a></dt>
+<dd><p>Read every inventory file of <code class="docutils literal notranslate"><span class="pre">response_path</span></code> (anything ObsPy reads).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>return_format</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;dataframe&quot;</span></code> (one row per channel: seed id,
+dates, poles and zeros) or <code class="docutils literal notranslate"><span class="pre">&quot;inventory&quot;</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.prepare_abs_positive_fft">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">prepare_abs_positive_fft</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">line</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sampling_rate</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.prepare_abs_positive_fft" title="Link to this definition"></a></dt>
+<dd><p>Return the positive-frequency part of the absolute FFT of <em>line</em>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>line</strong> – 1-D signal array.</p></li>
+<li><p><strong>sampling_rate</strong> – Sampling rate in Hz.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(freq,</span> <span class="pre">val)</span></code> - positive-frequency vector and absolute FFT values.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.psd_df_rms">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">psd_df_rms</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">d</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'VEL'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.psd_df_rms" title="Link to this definition"></a></dt>
+<dd><p>Compute per-frequency-band RMS from PSD data.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>d</strong> – <code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.Dataset</span></code> with a <code class="docutils literal notranslate"><span class="pre">PSD</span></code> variable and dims
+<code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">periods)</span></code>, as returned by <a class="reference internal" href="io.html#msnoise.core.io.xr_load_psd" title="msnoise.core.io.xr_load_psd"><code class="xref py py-func docutils literal notranslate"><span class="pre">xr_load_psd()</span></code></a>.</p></li>
+<li><p><strong>freqs</strong> – List of <code class="docutils literal notranslate"><span class="pre">(fmin,</span> <span class="pre">fmax)</span></code> tuples defining frequency bands.
+The PSD stops at the Nyquist frequency of the raw data: a band reaching
+above it is integrated up to Nyquist (its label is kept), a band
+entirely above it is left out.</p></li>
+<li><p><strong>output</strong> – Physical unit - <code class="docutils literal notranslate"><span class="pre">&quot;VEL&quot;</span></code> (default), <code class="docutils literal notranslate"><span class="pre">&quot;ACC&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;DISP&quot;</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.Dataset</span></code> with one <code class="docutils literal notranslate"><span class="pre">RMS</span></code> variable and dims
+<code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">bands)</span></code>, ready for <a class="reference internal" href="io.html#msnoise.core.io.xr_save_rms" title="msnoise.core.io.xr_save_rms"><code class="xref py py-func docutils literal notranslate"><span class="pre">xr_save_rms()</span></code></a>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.psd_rms">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">psd_rms</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">f</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.psd_rms" title="Link to this definition"></a></dt>
+<dd><p>Compute RMS from a power spectrum array and frequency array.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>s</strong> – Power spectral density values (1-D array).</p></li>
+<li><p><strong>f</strong> – Frequency values (1-D array, same length as <em>s</em>).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Float - square-root of the integrated power.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.save_preprocessed_streams">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">save_preprocessed_streams</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stream</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">goal_day</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.save_preprocessed_streams" title="Link to this definition"></a></dt>
+<dd><p>Write one file per station.</p>
+<p><code class="docutils literal notranslate"><span class="pre">&lt;output_dir&gt;/&lt;step_name&gt;/_output/&lt;goal_day&gt;/&lt;NET.STA.LOC&gt;.mseed</span></code> (no
+shared file between workers). Returns the paths.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.smoothCFS">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">smoothCFS</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scales</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ns</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nt</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.smoothCFS" title="Link to this definition"></a></dt>
+<dd><p>Smooth CWT coefficients in time and scale.</p>
+<p>MATLAB <code class="docutils literal notranslate"><span class="pre">wcoherence</span></code> <code class="docutils literal notranslate"><span class="pre">smoothCFS</span></code> (Torrence and Webster<a class="footnote-reference brackets" href="#footcite-torrencewebster1999" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>,
+Grinsted <em>et al.</em><a class="footnote-reference brackets" href="#footcite-grinsted2004" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>).</p>
+<p>Time: Gaussian of sd <code class="docutils literal notranslate"><span class="pre">sqrt(2·nt)·s</span></code> (Torrence &amp; Webster: <code class="docutils literal notranslate"><span class="pre">nt</span> <span class="pre">=</span> <span class="pre">0.5</span></code>).
+Scale: boxcar of <em>ns</em> rows of the log grid (a fixed width in octaves),
+reflected edges; <em>ns</em> ≤ 1: none.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cfs</strong> – <code class="docutils literal notranslate"><span class="pre">(n_scales,</span> <span class="pre">n_times)</span></code>.</p></li>
+<li><p><strong>dt</strong> – sampling interval (s).</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.stack">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">stack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stack_method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'linear'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pws_timegate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pws_power</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">goal_sampling_rate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tfpws_nscales</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.stack" title="Link to this definition"></a></dt>
+<dd><p>Stack CCFs (rows of <em>data</em>).</p>
+<p><code class="docutils literal notranslate"><span class="pre">linear</span></code>, <code class="docutils literal notranslate"><span class="pre">pws</span></code> or <code class="docutils literal notranslate"><span class="pre">tfpws</span></code> (Schimmel and Paulssen<a class="footnote-reference brackets" href="#footcite-schimmel1997" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>,
+Schimmel and Gallart<a class="footnote-reference brackets" href="#footcite-schimmel2007" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>; method: <a class="reference internal" href="../workflow_ccf/006_stack.html#stacking-methods"><span class="std std-ref">Stacking methods</span></a>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pws_timegate</strong> – smoothing of the PWS coherence (s), <code class="docutils literal notranslate"><span class="pre">pws</span></code> only.</p></li>
+<li><p><strong>pws_power</strong> – exponent of the coherence weight (<code class="docutils literal notranslate"><span class="pre">pws</span></code>, <code class="docutils literal notranslate"><span class="pre">tfpws</span></code>).</p></li>
+<li><p><strong>goal_sampling_rate</strong> – sampling rate of <em>data</em> (Hz).</p></li>
+<li><p><strong>freqmin</strong><strong>,</strong><strong>​freqmax</strong><strong>,</strong><strong>​tfpws_nscales</strong> – CWT scales, <code class="docutils literal notranslate"><span class="pre">tfpws</span></code> only.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>1-D stack, or <code class="docutils literal notranslate"><span class="pre">[]</span></code> if every row is NaN.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.validate_stack_data">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">validate_stack_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stack_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'reference'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.validate_stack_data" title="Link to this definition"></a></dt>
+<dd><p>Validates stack data before processing.</p>
+<dl class="simple">
+<dt>Parameters:</dt><dd><p>dataset: xarray Dataset to validate
+stack_type: Type of stack (“reference” or “moving”) for error messages</p>
+</dd>
+<dt>Returns:</dt><dd><p>(is_valid, message) tuple</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.wiener2d">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">wiener2d</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">im</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">size</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">noise</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.wiener2d" title="Link to this definition"></a></dt>
+<dd><p>Adaptive 2-D Wiener filter (as <code class="docutils literal notranslate"><span class="pre">scipy.signal.wiener</span></code>).</p>
+<p>Centred odd box, reflected edges.</p>
+<p>Ported from asyates/alec-stable <code class="docutils literal notranslate"><span class="pre">wiener.py</span></code>: the box is always odd
+(an even box in <code class="docutils literal notranslate"><span class="pre">scipy.signal.wiener</span></code> shifts the output by half a
+sample) and edges are padded by reflection instead of zeros, so the
+local mean is not pulled towards zero at segment/lag ends.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>im</strong> – 2-D array (times × lag).</p></li>
+<li><p><strong>size</strong> – (M, N) box size, each made odd via <a class="reference internal" href="#msnoise.core.signal.odd_window" title="msnoise.core.signal.odd_window"><code class="xref py py-func docutils literal notranslate"><span class="pre">odd_window()</span></code></a>.</p></li>
+<li><p><strong>noise</strong> – noise level; defaults to the mean local variance.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.wiener_filt">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">wiener_filt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">M</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">N</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gap_threshold</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'scipy'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">row_spacing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">segment_by_time</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.wiener_filt" title="Link to this definition"></a></dt>
+<dd><p>2-D Wiener filter of the (time × lag) CCFs, block by block.</p>
+<p>(Hadziioannou <em>et al.</em><a class="footnote-reference brackets" href="#footcite-hadziioannou2011" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a>). Rows on both sides of a gap (missing,
+all-NaN or partly NaN row) are never mixed; such rows are left as they are.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> – Dataset with a <code class="docutils literal notranslate"><span class="pre">CCF</span></code> variable (times × taxis).</p></li>
+<li><p><strong>M</strong><strong>,</strong><strong>​N</strong> – window along time and lag.</p></li>
+<li><p><strong>gap_threshold</strong> – shortest missing span that splits blocks (a
+duration with <em>row_spacing</em>; default half of it). Without
+<em>row_spacing</em>: a number of rows (default 1).</p></li>
+<li><p><strong>mode</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;scipy&quot;</span></code> (<code class="docutils literal notranslate"><span class="pre">scipy.signal.wiener</span></code>) or <code class="docutils literal notranslate"><span class="pre">&quot;adaptive&quot;</span></code>
+(<a class="reference internal" href="#msnoise.core.signal.wiener2d" title="msnoise.core.signal.wiener2d"><code class="xref py py-func docutils literal notranslate"><span class="pre">wiener2d()</span></code></a>, needs <em>row_spacing</em>).</p></li>
+<li><p><strong>row_spacing</strong> – nominal spacing of the rows (the CC step).</p></li>
+<li><p><strong>segment_by_time</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;scipy&quot;</span></code> mode: split on timestamps
+(<a class="reference internal" href="#msnoise.core.signal.find_segments_times" title="msnoise.core.signal.find_segments_times"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_segments_times()</span></code></a>), for absent rather than NaN rows.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>copy of <em>data</em>, <code class="docutils literal notranslate"><span class="pre">CCF</span></code> filtered.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.winsorizing">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">winsorizing</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'timeseries'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nfft</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eqfilt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ramn_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">npts</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.winsorizing" title="Link to this definition"></a></dt>
+<dd><p>Clip or normalise each row in time.</p>
+<p>Clip or normalise each row in time (<code class="docutils literal notranslate"><span class="pre">cc.time_norm_before_whiten</span></code>,
+<code class="docutils literal notranslate"><span class="pre">cc.time_norm_after_whiten</span></code>): <em>mode</em> &gt; 0 clip at <em>mode</em> × RMS, -1
+one-bit, -2 RAMN (<code class="xref py py-func docutils literal notranslate"><span class="pre">_ramn()</span></code>, needs <em>params</em>; <code class="docutils literal notranslate"><span class="pre">cc.ramn_eqfilt</span></code> with
+<em>eqfilt</em>, the broadband stage; <em>ramn_s</em>: half-window in s, see
+<a class="reference internal" href="#msnoise.core.signal.ramn_seconds" title="msnoise.core.signal.ramn_seconds"><code class="xref py py-func docutils literal notranslate"><span class="pre">ramn_seconds()</span></code></a>), 0 none. <code class="docutils literal notranslate"><span class="pre">input=&quot;fft&quot;</span></code>: <em>data</em> are FFTs (<code class="docutils literal notranslate"><span class="pre">nfft</span></code>,
+or the <code class="docutils literal notranslate"><span class="pre">rfft</span></code> half), processed in the time domain and transformed back;
+<em>npts</em>: samples of the trace before zero-padding (the clip RMS is taken
+on them, not diluted by the padding).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.xwt">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">xwt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trace_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trace_current</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ns</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.6</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.25</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vpo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">8</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">8.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wavelet_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('Morlet',</span> <span class="pre">6.0)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_kappa</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_lagmap</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.xwt" title="Link to this definition"></a></dt>
+<dd><p>Wavelet coherence transform of two traces.</p>
+<p>Grinsted <em>et al.</em><a class="footnote-reference brackets" href="#footcite-grinsted2004" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>; delays: Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.
+<a class="reference internal" href="#msnoise.core.signal.prepare_ref_wct" title="msnoise.core.signal.prepare_ref_wct"><code class="xref py py-func docutils literal notranslate"><span class="pre">prepare_ref_wct()</span></code></a> + <a class="reference internal" href="#msnoise.core.signal.apply_wct" title="msnoise.core.signal.apply_wct"><code class="xref py py-func docutils literal notranslate"><span class="pre">apply_wct()</span></code></a> (call
+those in loops over a fixed reference). The last few prepared references
+are kept (keyed by the reference samples and the parameters): calling
+<a class="reference internal" href="#msnoise.core.signal.xwt" title="msnoise.core.signal.xwt"><code class="xref py py-func docutils literal notranslate"><span class="pre">xwt()</span></code></a> in a loop over current traces with the same reference does not
+prepare it again (the step itself calls <a class="reference internal" href="#msnoise.core.signal.prepare_ref_wct" title="msnoise.core.signal.prepare_ref_wct"><code class="xref py py-func docutils literal notranslate"><span class="pre">prepare_ref_wct()</span></code></a> once per
+pair).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ns</strong> – scale smoothing (octaves).</p></li>
+<li><p><strong>nt</strong> – time smoothing (Gaussian sd <code class="docutils literal notranslate"><span class="pre">sqrt(2·nt)</span></code> × scale).</p></li>
+<li><p><strong>vpo</strong> – voices per octave.</p></li>
+<li><p><strong>wavelet_type</strong> – <code class="docutils literal notranslate"><span class="pre">(name,</span> <span class="pre">param)</span></code> for <a class="reference internal" href="#msnoise.core.signal.get_wavelet_type" title="msnoise.core.signal.get_wavelet_type"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_wavelet_type()</span></code></a>.</p></li>
+<li><p><strong>return_kappa</strong><strong>,</strong><strong>​return_lagmap</strong> – also return <code class="xref py py-func docutils literal notranslate"><span class="pre">wct_kappa()</span></code>,
+then <code class="xref py py-func docutils literal notranslate"><span class="pre">wct_lagmap()</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(WXamp,</span> <span class="pre">WXspec,</span> <span class="pre">WXangle,</span> <span class="pre">Wcoh,</span> <span class="pre">WXdt,</span> <span class="pre">freqs,</span> <span class="pre">coi)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.apply_wct">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">apply_wct</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ref_wct_data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trace_current</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.apply_wct" title="Link to this definition"></a></dt>
+<dd><p>WCT of one current trace against <a class="reference internal" href="#msnoise.core.signal.prepare_ref_wct" title="msnoise.core.signal.prepare_ref_wct"><code class="xref py py-func docutils literal notranslate"><span class="pre">prepare_ref_wct()</span></code></a>.</p>
+<p>(Grinsted <em>et al.</em><a class="footnote-reference brackets" href="#footcite-grinsted2004" id="id9" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>). <code class="docutils literal notranslate"><span class="pre">WXdt</span> <span class="pre">=</span> <span class="pre">phase</span> <span class="pre">/</span> <span class="pre">2πf</span></code>
+(Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id10" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>), known modulo <code class="docutils literal notranslate"><span class="pre">1/f</span></code>: the delay at the effective
+lag <code class="docutils literal notranslate"><span class="pre">t</span> <span class="pre">/</span> <span class="pre">kappa</span></code> (<code class="xref py py-func docutils literal notranslate"><span class="pre">wct_kappa()</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(WXamp,</span> <span class="pre">WXspec,</span> <span class="pre">WXangle,</span> <span class="pre">Wcoh,</span> <span class="pre">WXdt,</span> <span class="pre">freqs,</span> <span class="pre">coi)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.wct_frequencies">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">wct_frequencies</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freqmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vpo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">8</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.wct_frequencies" title="Link to this definition"></a></dt>
+<dd><p>WCT frequency grid.</p>
+<p><em>vpo</em> frequencies per octave, log-spaced from <em>freqmax</em> down to <em>freqmin</em>
+(both included), as MATLAB <code class="docutils literal notranslate"><span class="pre">wcoherence</span></code> and Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id11" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.</p>
+<p>The grid only samples a continuous transform: the number of independent
+frequencies of a band is set by the wavelet and the scale smoothing
+(<a class="reference internal" href="#msnoise.core.signal.wct_independent_frequencies" title="msnoise.core.signal.wct_independent_frequencies"><code class="xref py py-func docutils literal notranslate"><span class="pre">wct_independent_frequencies()</span></code></a>), not
+by <em>vpo</em>; 8–12 voices per octave are enough. On a log grid, a plain mean
+over frequency gives every octave the same weight.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.ppsd_max_period">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">ppsd_max_period</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ppsd_length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sampling_rate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smoothing_octaves</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.ppsd_max_period" title="Link to this definition"></a></dt>
+<dd><p>Longest period at which ObsPy’s PPSD smoothing interval holds an FFT bin.</p>
+<p><span class="math notranslate nohighlight">\((2^{w/2} - 2^{-w/2})\,T_{seg}\)</span> (<em>w</em> = smoothing octaves,
+<span class="math notranslate nohighlight">\(T_{seg}\)</span> the segment length); beyond it the PSD is NaN. Defaults
+(3600 s, 1/8 octave): ~70 s at 20 Hz.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.prepare_ref_wct">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">prepare_ref_wct</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trace_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ns</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.6</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.25</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vpo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">8</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">8.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mother</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.prepare_ref_wct" title="Link to this definition"></a></dt>
+<dd><p>CWT and smoothed power of the reference, computed once.</p>
+<p>Passed to <a class="reference internal" href="#msnoise.core.signal.apply_wct" title="msnoise.core.signal.apply_wct"><code class="xref py py-func docutils literal notranslate"><span class="pre">apply_wct()</span></code></a> for each current trace.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ns</strong> – scale smoothing (octaves, <code class="docutils literal notranslate"><span class="pre">wct_ns_octaves</span></code>).</p></li>
+<li><p><strong>nt</strong> – time smoothing (Gaussian sd <code class="docutils literal notranslate"><span class="pre">sqrt(2·nt)</span></code> × scale).</p></li>
+<li><p><strong>vpo</strong> – voices per octave.</p></li>
+<li><p><strong>mother</strong> – wavelet from <a class="reference internal" href="#msnoise.core.signal.get_wavelet_type" title="msnoise.core.signal.get_wavelet_type"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_wavelet_type()</span></code></a> (default Morlet 6).</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.whiten_ccf">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">whiten_ccf</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">taxis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smooth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mute</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.whiten_ccf" title="Link to this definition"></a></dt>
+<dd><p>Whiten CCFs (rows) before a dv/v measurement.</p>
+<p>Divide by the amplitude spectrum smoothed over <code class="docutils literal notranslate"><span class="pre">smooth</span> <span class="pre">*</span> <span class="pre">(freqmax</span> <span class="pre">-</span>
+<span class="pre">freqmin)</span></code> Hz, band-limit with cosine edges of the same width. Zero phase:
+delays and dilations are kept (<a class="reference internal" href="../methods_whitening.html#whitening-dvv"><span class="std std-ref">Whitening before dv/v</span></a>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>taxis</strong> – lags (s), zero in the middle.</p></li>
+<li><p><strong>fs</strong> – sampling rate (Hz).</p></li>
+<li><p><strong>mute</strong> – single-station CCFs: mute <code class="docutils literal notranslate"><span class="pre">|lag|</span> <span class="pre">&lt;</span> <span class="pre">mute</span></code> s first (cosine
+ramp) so the zero-lag peak neither sets the spectrum nor rings into
+the lag window; keep it at or before the lag window. <code class="docutils literal notranslate"><span class="pre">None</span></code>: whole
+trace. Rows with NaN are returned unchanged.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.ramn_seconds">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">ramn_seconds</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmin</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.ramn_seconds" title="Link to this definition"></a></dt>
+<dd><p>Half-length (s) of the RAMN window.</p>
+<p><code class="docutils literal notranslate"><span class="pre">cc.ramn_window</span></code>, or with 0 (auto) a quarter of the longest period of the
+band, <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(4</span> <span class="pre">fmin)</span></code> (a full window of half that period,
+Bensen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-bensen2007" id="id12" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>).</p>
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="io.html" class="btn btn-neutral float-left" title="I/O" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="computation.html" class="btn btn-neutral float-right" title="Computation (CC / MWCS / WCT)" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-17 07:13.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>

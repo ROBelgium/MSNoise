@@ -1,0 +1,617 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Configuration and parameters &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=8b895a45" />
+      <link rel="stylesheet" type="text/css" href="../_static/vivid.css?v=49aa5a02" />
+      <link rel="stylesheet" type="text/css" href="../_static/dark_mode_css/general.css?v=c0a7eb24" />
+      <link rel="stylesheet" type="text/css" href="../_static/dark_mode_css/dark.css?v=70edf1c7" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=30d551ce"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script src="../_static/theme-auto.js?v=1296d7e7"></script>
+      <script src="../_static/versions.js?v=4dba8bf9"></script>
+      <script src="../_static/a11y.js?v=39f38ce3"></script>
+      <script src="../_static/dark_mode_js/default_light.js?v=c2e647ce"></script>
+      <script src="../_static/dark_mode_js/theme_switcher.js?v=358d3910"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Workflow and jobs" href="workflow_and_jobs.html" />
+    <link rel="prev" title="Database and connection" href="database_and_connection.html" /><script>document.documentElement.setAttribute("data-part", "reference");</script>
+   
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            MSNoise
+              <img src="../_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Start here</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/nb_quickstart_demo.html">Quickstart: your first dv/v in 15 minutes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../using_ai.html">Using MSNoise with an AI assistant</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Choose &amp; check</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../choosing_parameters.html">Choosing parameters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../choose_dvv_method.html">Which dv/v method?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../result_quality.html">Is my result good?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Results &amp; examples</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example notebooks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plot_themes.html">Plot themes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tsa.html">Time-series analysis of results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../share_project.html">Share a project</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">Reproducible papers</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">MSNoise 2 workflow concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../methods.html">How dv/v is measured</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../audit_chain.html">Audit the processing chain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../comparison.html">Comparison with MSNoise 1.x</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration parameter reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../core.html">Core modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="database_and_connection.html">Database and connection</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Configuration and parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="workflow_and_jobs.html">Workflow and jobs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="logging_and_progress.html">Logging and progress</a></li>
+<li class="toctree-l2"><a class="reference internal" href="io.html">I/O</a></li>
+<li class="toctree-l2"><a class="reference internal" href="signal_processing.html">Signal processing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="computation.html">Computation (CC / MWCS / WCT)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="preprocessing.html">Preprocessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="stations_and_data_sources.html">Stations and data sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fdsn_and_eida_data_access.html">FDSN and EIDA data access</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rotation.html">Rotation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="hvsr.html">H/V spectral ratio</a></li>
+<li class="toctree-l2"><a class="reference internal" href="peak_tracking.html">Peak tracking</a></li>
+<li class="toctree-l2"><a class="reference internal" href="window_quality_control.html">Window quality control</a></li>
+<li class="toctree-l2"><a class="reference internal" href="project_io.html">Project archive I/O</a></li>
+<li class="toctree-l2"><a class="reference internal" href="time_series_analysis.html">Time-series analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot_themes.html">Plot theme functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="benchmarks_and_synthetics.html">Benchmarks and synthetics (<code class="docutils literal notranslate"><span class="pre">msnoise.demo</span></code>)</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced.html">Advanced workflow topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with plugins</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">About &amp; contribute</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reviewing_papers.html">Reporting and reviewing MSNoise processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">Databases and performance</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item part-crumb">Reference</li>
+          <li class="breadcrumb-item"><a href="../core.html">Core modules</a></li>
+      <li class="breadcrumb-item active">Configuration and parameters</li>
+
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/core/configuration_and_parameters.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-msnoise.guide.api_config">
+<span id="configuration-and-parameters"></span><h1>Configuration and parameters<a class="headerlink" href="#module-msnoise.guide.api_config" title="Link to this heading"></a></h1>
+<p>Configuration: parameter sets, typed values, project YAML.</p>
+<p>Parameters live in the <code class="docutils literal notranslate"><span class="pre">config</span></code> table, one row per (category, set_number,
+name). Defaults, types, choices and help come from
+<code class="docutils literal notranslate"><span class="pre">msnoise/config/config_&lt;category&gt;.csv</span></code>. <code class="docutils literal notranslate"><span class="pre">global</span></code> has one set; every other
+category can have several (<code class="docutils literal notranslate"><span class="pre">mwcs_1</span></code>, <code class="docutils literal notranslate"><span class="pre">mwcs_2</span></code>…).</p>
+<ul class="simple">
+<li><p>read: <a class="reference internal" href="#msnoise.core.config.get_params" title="msnoise.core.config.get_params"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_params()</span></code></a> (all categories, layered) and
+<a class="reference internal" href="#msnoise.core.config.get_merged_params_for_lineage" title="msnoise.core.config.get_merged_params_for_lineage"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_merged_params_for_lineage()</span></code></a> (the parameters a lineage sees: each
+step contributes its own set); <a class="reference internal" href="#msnoise.core.config.get_config" title="msnoise.core.config.get_config"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_config()</span></code></a> for one value.</p></li>
+<li><p>write: <code class="xref py py-func docutils literal notranslate"><span class="pre">set_config_value()</span></code> validates (type, choices, components,
+rates, <code class="docutils literal notranslate"><span class="pre">mov_stack</span></code> syntax) before storing; <code class="xref py py-func docutils literal notranslate"><span class="pre">cast_config_value()</span></code>
+turns a stored string into its Python value.</p></li>
+<li><p>sets: <a class="reference internal" href="#msnoise.core.config.create_config_set" title="msnoise.core.config.create_config_set"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_config_set()</span></code></a>, <code class="xref py py-func docutils literal notranslate"><span class="pre">copy_config_set()</span></code>,
+<a class="reference internal" href="#msnoise.core.config.delete_config_set" title="msnoise.core.config.delete_config_set"><code class="xref py py-func docutils literal notranslate"><span class="pre">delete_config_set()</span></code></a> (<code class="docutils literal notranslate"><span class="pre">cascade</span></code> also removes the step, its links,
+scopes and jobs; result files stay).</p></li>
+<li><p>project files: <a class="reference internal" href="#msnoise.core.config.export_project_to_yaml" title="msnoise.core.config.export_project_to_yaml"><code class="xref py py-func docutils literal notranslate"><span class="pre">export_project_to_yaml()</span></code></a> /
+<a class="reference internal" href="#msnoise.core.config.create_project_from_yaml" title="msnoise.core.config.create_project_from_yaml"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_project_from_yaml()</span></code></a> (parameters that differ from the
+defaults, the workflow <code class="docutils literal notranslate"><span class="pre">after:</span></code>/<code class="docutils literal notranslate"><span class="pre">via:</span></code> links, stations, data sources).</p></li>
+<li><p>plot names: <a class="reference internal" href="#msnoise.core.config.lineage_to_plot_tag" title="msnoise.core.config.lineage_to_plot_tag"><code class="xref py py-func docutils literal notranslate"><span class="pre">lineage_to_plot_tag()</span></code></a>, <a class="reference internal" href="#msnoise.core.config.build_plot_outfile" title="msnoise.core.config.build_plot_outfile"><code class="xref py py-func docutils literal notranslate"><span class="pre">build_plot_outfile()</span></code></a>.</p></li>
+</ul>
+<p id="module-msnoise.core.config">Configuration: parameter sets, typed values, project YAML.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.config.build_plot_outfile">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.config.</span></span><span class="sig-name descname"><span class="pre">build_plot_outfile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">outfile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plot_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineage_names</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">pair</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extra</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.config.build_plot_outfile" title="Link to this definition"></a></dt>
+<dd><p>File name of a plot.</p>
+<p><em>outfile</em> unchanged, or, when it starts with <code class="docutils literal notranslate"><span class="pre">&quot;?&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&lt;plot_name&gt;__&lt;lineage&gt;[__&lt;pair&gt;][__&lt;comp&gt;][__m&lt;ms&gt;][__&lt;extra&gt;]&lt;ext&gt;</span></code>
+(<code class="docutils literal notranslate"><span class="pre">&quot;?.png&quot;</span></code> → <code class="docutils literal notranslate"><span class="pre">ccftime__pre1-cc1-f1-stk1__…png</span></code>). <code class="docutils literal notranslate"><span class="pre">None</span></code> if empty.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>lineage_names</strong> – step names of the lineage
+(<code class="xref py py-attr docutils literal notranslate"><span class="pre">MSNoiseResult.lineage_names</span></code>).</p></li>
+<li><p><strong>pair</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;NET.STA.LOC:NET.STA.LOC&quot;</span></code> (<code class="docutils literal notranslate"><span class="pre">:</span></code> becomes <code class="docutils literal notranslate"><span class="pre">-</span></code>).</p></li>
+<li><p><strong>mov_stack</strong> – <code class="docutils literal notranslate"><span class="pre">(&quot;1D&quot;,</span> <span class="pre">&quot;1D&quot;)</span></code> → <code class="docutils literal notranslate"><span class="pre">m1D-1D</span></code>.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.config.create_config_set">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.config.</span></span><span class="sig-name descname"><span class="pre">create_config_set</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">set_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">set_number_hint</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.config.create_config_set" title="Link to this definition"></a></dt>
+<dd><p>Create a configuration set for a workflow step.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>set_name</strong> – The name of the workflow step (e.g., ‘mwcs’, ‘mwcs_dtt’, etc.)</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The set_number if set was created successfully, None otherwise</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.config.check_project_yaml">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.config.</span></span><span class="sig-name descname"><span class="pre">check_project_yaml</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">doc</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.config.check_project_yaml" title="Link to this definition"></a></dt>
+<dd><p>Every problem of a project YAML document, before anything is written.</p>
+<p>Checks the <code class="docutils literal notranslate"><span class="pre">category_N</span></code> keys, the parameter names and values, the
+<code class="docutils literal notranslate"><span class="pre">after</span></code> parents (present in the file, upstream in the workflow) and the
+<code class="docutils literal notranslate"><span class="pre">via</span></code> parents.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>doc</strong> – the parsed YAML (dict).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>list of error strings (empty when the file is valid).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.config.create_project_from_yaml">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.config.</span></span><span class="sig-name descname"><span class="pre">create_project_from_yaml</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">yaml_path</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.config.create_project_from_yaml" title="Link to this definition"></a></dt>
+<dd><p>Seed a fresh database from a project YAML.</p>
+<p><code class="docutils literal notranslate"><span class="pre">category_N</span></code> keys, <code class="docutils literal notranslate"><span class="pre">after:</span></code> parents (<a class="reference internal" href="../workflow_000/005_configsets.html#workflow-project-yaml"><span class="std std-ref">Initialising from a project YAML</span></a>).
+The whole file is checked first (<a class="reference internal" href="#msnoise.core.config.check_project_yaml" title="msnoise.core.config.check_project_yaml"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_project_yaml()</span></code></a>); nothing is
+written when it has an error.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(created_steps,</span> <span class="pre">warnings)</span></code>.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – listing every problem of the file, or a failed
+<code class="docutils literal notranslate"><span class="pre">station_endpoint</span></code> fetch.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.config.export_project_to_yaml">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.config.</span></span><span class="sig-name descname"><span class="pre">export_project_to_yaml</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">yaml_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">only_non_defaults</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.config.export_project_to_yaml" title="Link to this definition"></a></dt>
+<dd><p>Snapshot the current project DB state as a <strong>project YAML</strong> file.</p>
+<p>The inverse of <a class="reference internal" href="#msnoise.core.config.create_project_from_yaml" title="msnoise.core.config.create_project_from_yaml"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_project_from_yaml()</span></code></a>.  Reads all active
+<a class="reference internal" href="../table_def.html#msnoise.msnoise_table_def.WorkflowStep" title="msnoise.msnoise_table_def.WorkflowStep"><code class="xref py py-class docutils literal notranslate"><span class="pre">WorkflowStep</span></code></a> rows, their config sets,
+the <a class="reference internal" href="../table_def.html#msnoise.msnoise_table_def.WorkflowLink" title="msnoise.msnoise_table_def.WorkflowLink"><code class="xref py py-class docutils literal notranslate"><span class="pre">WorkflowLink</span></code></a> topology, all
+<a class="reference internal" href="../table_def.html#msnoise.msnoise_table_def.DataSource" title="msnoise.msnoise_table_def.DataSource"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataSource</span></code></a> rows, and all
+<a class="reference internal" href="../table_def.html#msnoise.msnoise_table_def.Station" title="msnoise.msnoise_table_def.Station"><code class="xref py py-class docutils literal notranslate"><span class="pre">Station</span></code></a> rows, and writes a
+<code class="docutils literal notranslate"><span class="pre">msnoise_project_version:</span> <span class="pre">1</span></code> YAML that can be re-applied with
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">init</span> <span class="pre">--from-yaml</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>yaml_path</strong> – Destination path for the YAML file.</p></li>
+<li><p><strong>only_non_defaults</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code> (default) only keys whose value
+differs from the CSV default are written, keeping the file minimal.
+Set to <code class="docutils literal notranslate"><span class="pre">False</span></code> to write every key explicitly.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Path string of the written file.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.config.delete_config_set">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.config.</span></span><span class="sig-name descname"><span class="pre">delete_config_set</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">set_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">set_number</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cascade</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.config.delete_config_set" title="Link to this definition"></a></dt>
+<dd><p>Delete a configuration set for a workflow step.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">global</span></code> set cannot be deleted. A set still referenced by a
+<a class="reference internal" href="../table_def.html#msnoise.msnoise_table_def.WorkflowStep" title="msnoise.msnoise_table_def.WorkflowStep"><code class="xref py py-class docutils literal notranslate"><span class="pre">WorkflowStep</span></code></a> is only deleted with
+<code class="docutils literal notranslate"><span class="pre">cascade=True</span></code>, which also deletes that step, its links and its jobs.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>set_name</strong> – The name of the workflow step (e.g., ‘mwcs’, ‘mwcs_dtt’, etc.)</p></li>
+<li><p><strong>set_number</strong> – The set number to delete</p></li>
+<li><p><strong>cascade</strong> – Also delete the workflow step(s), links and jobs that use
+this set.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>True if the set was deleted, False if it does not exist.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – for <code class="docutils literal notranslate"><span class="pre">global</span></code>, bad arguments, or a set still used by
+a workflow step when <code class="docutils literal notranslate"><span class="pre">cascade</span></code> is False.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.config.get_config">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.config.</span></span><span class="sig-name descname"><span class="pre">get_config</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">isbool</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plugin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'global'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">set_number</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.config.get_config" title="Link to this definition"></a></dt>
+<dd><p>Get the value of one or all config bits from the database.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> – The name of the config bit to get. If omitted, a dictionary
+with all config items will be returned</p></li>
+<li><p><strong>isbool</strong> – if True, returns True/False for config <cite>name</cite>. Defaults to
+False</p></li>
+<li><p><strong>plugin</strong> – if provided, gives the name of the Plugin config to use. E.g.
+if “Amazing” is provided, MSNoise will try to load the “AmazingConfig”
+entry point. See <a class="reference internal" href="../plugins.html"><span class="doc">Extending MSNoise with plugins</span></a> for details.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the value for <cite>name</cite> or a dict of all config values</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.config.get_config_categories_definition">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.config.</span></span><span class="sig-name descname"><span class="pre">get_config_categories_definition</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.config.get_config_categories_definition" title="Link to this definition"></a></dt>
+<dd><p>Return ordered display metadata for all workflow categories.</p>
+<p>Each entry is a <code class="docutils literal notranslate"><span class="pre">(category_key,</span> <span class="pre">display_name,</span> <span class="pre">level)</span></code> tuple where <em>level</em>
+is the DAG depth (global=0, preprocess/psd=1 — both branch off global, …).</p>
+<p>Derived from <a class="reference internal" href="workflow_and_jobs.html#msnoise.core.workflow.get_category_display_info" title="msnoise.core.workflow.get_category_display_info"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_category_display_info()</span></code></a> so
+plugin-added categories appear automatically.  The list is ordered for UI
+rendering (CC branch first, PSD branch at end).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.config.get_config_set_details">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.config.</span></span><span class="sig-name descname"><span class="pre">get_config_set_details</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">set_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">set_number</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'list'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.config.get_config_set_details" title="Link to this definition"></a></dt>
+<dd><p>Get details of a specific configuration set.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>set_name</strong> – The category name</p></li>
+<li><p><strong>set_number</strong> – The set number</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>List of config entries in the set</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.config.get_merged_params_for_lineage">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.config.</span></span><span class="sig-name descname"><span class="pre">get_merged_params_for_lineage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">db</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">orig_params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step_params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineage</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overrides</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.config.get_merged_params_for_lineage" title="Link to this definition"></a></dt>
+<dd><p>Build a <a class="reference internal" href="#msnoise.params.MSNoiseParams" title="msnoise.params.MSNoiseParams"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseParams</span></code></a> for the given lineage.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>overrides</strong> – optional <code class="docutils literal notranslate"><span class="pre">{(category,</span> <span class="pre">set_number):</span> <span class="pre">{name:</span> <span class="pre">(raw,</span>
+<span class="pre">param_type)}}</span></code> applied on top of the stored values without
+touching the database (used to preview unsaved edits).</p>
+</dd>
+</dl>
+<p>Returns <code class="docutils literal notranslate"><span class="pre">(lineage,</span> <span class="pre">lineage_names,</span> <span class="pre">MSNoiseParams)</span></code>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.config.get_params">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.config.</span></span><span class="sig-name descname"><span class="pre">get_params</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.config.get_params" title="Link to this definition"></a></dt>
+<dd><p>Build a single-layer <a class="reference internal" href="#msnoise.params.MSNoiseParams" title="msnoise.params.MSNoiseParams"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseParams</span></code></a> for global config.</p>
+<p>Queries the <code class="docutils literal notranslate"><span class="pre">Config</span></code> table directly for all <code class="docutils literal notranslate"><span class="pre">(category='global',</span>
+<span class="pre">set_number=1)</span></code> rows and casts each value to its declared <code class="docutils literal notranslate"><span class="pre">param_type</span></code>.
+Does <strong>not</strong> depend on <code class="docutils literal notranslate"><span class="pre">default.py</span></code>.</p>
+<p>For full pipeline params (per-step config included), use
+<a class="reference internal" href="#msnoise.core.config.get_merged_params_for_lineage" title="msnoise.core.config.get_merged_params_for_lineage"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_merged_params_for_lineage()</span></code></a> instead.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.config.lineage_to_plot_tag">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.config.</span></span><span class="sig-name descname"><span class="pre">lineage_to_plot_tag</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lineage_names</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.config.lineage_to_plot_tag" title="Link to this definition"></a></dt>
+<dd><p>Compact plot filename tag of a lineage.</p>
+<p>Each step abbreviated (<code class="xref py py-data docutils literal notranslate"><span class="pre">_STEP_ABBREVS</span></code>) with its set number, joined
+with <code class="docutils literal notranslate"><span class="pre">-</span></code>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">lineage_to_plot_tag</span><span class="p">([</span><span class="s2">"preprocess_1"</span><span class="p">,</span> <span class="s2">"cc_1"</span><span class="p">,</span> <span class="s2">"filter_1"</span><span class="p">,</span> <span class="s2">"stack_1"</span><span class="p">])</span>
+<span class="c1"># → "pre1-cc1-f1-stk1"</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>lineage_names</strong> – step names (<code class="xref py py-attr docutils literal notranslate"><span class="pre">MSNoiseResult.lineage_names</span></code>).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.config.list_config_sets">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.config.</span></span><span class="sig-name descname"><span class="pre">list_config_sets</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">set_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.config.list_config_sets" title="Link to this definition"></a></dt>
+<dd><p>List all configuration sets, optionally filtered by category.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>set_name</strong> – Optional category filter (e.g., ‘mwcs’, ‘mwcs_dtt’, etc.)</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>List of tuples (category, set_number, entry_count)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.config.parse_config_key">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.config.</span></span><span class="sig-name descname"><span class="pre">parse_config_key</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.config.parse_config_key" title="Link to this definition"></a></dt>
+<dd><p>Parse a dot-notation config key into <code class="docutils literal notranslate"><span class="pre">(category,</span> <span class="pre">set_number,</span> <span class="pre">name)</span></code>.</p>
+<p>Accepted forms:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>output_folder            →  ("global", 1, "output_folder")   # global shorthand
+cc.cc_sampling_rate      →  ("cc",     1, "cc_sampling_rate")
+cc.2.cc_sampling_rate    →  ("cc",     2, "cc_sampling_rate")
+mwcs.2.mwcs_wlen         →  ("mwcs",   2, "mwcs_wlen")
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – for malformed keys (too many parts, non-integer set
+number, or bare name that is not a global parameter).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.config.update_config">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.config.</span></span><span class="sig-name descname"><span class="pre">update_config</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plugin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'global'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">set_number</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.config.update_config" title="Link to this definition"></a></dt>
+<dd><p>Set one parameter of a config set or of a plugin config.</p>
+<p><em>value</em> may be <code class="docutils literal notranslate"><span class="pre">None</span></code>; the <em>category</em> set <em>set_number</em> (<code class="docutils literal notranslate"><span class="pre">None</span></code> for
+global), or the <em>plugin</em> config (entry point <code class="docutils literal notranslate"><span class="pre">&lt;plugin&gt;Config</span></code>,
+<a class="reference internal" href="../plugins.html"><span class="doc">Extending MSNoise with plugins</span></a>).</p>
+</dd></dl>
+
+<p id="module-msnoise.guide.api_params">Parameters of a lineage: <code class="docutils literal notranslate"><span class="pre">params.&lt;category&gt;.&lt;name&gt;</span></code>.</p>
+<p><a class="reference internal" href="#msnoise.params.MSNoiseParams" title="msnoise.params.MSNoiseParams"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseParams</span></code></a> holds the parameters of every step of a
+<a class="reference internal" href="../glossary.html#term-lineage"><span class="xref std std-term">lineage</span></a>, one namespace per category, so names shared by categories
+(<code class="docutils literal notranslate"><span class="pre">freqmin</span></code> in <code class="docutils literal notranslate"><span class="pre">filter</span></code> and in <code class="docutils literal notranslate"><span class="pre">mwcs</span></code>) never collide. Workers receive one
+per batch (<code class="docutils literal notranslate"><span class="pre">batch[&quot;params&quot;]</span></code>); plugins and notebooks get one from
+<a class="reference internal" href="#msnoise.core.config.get_params" title="msnoise.core.config.get_params"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_params()</span></code></a> (global only),
+<a class="reference internal" href="#msnoise.core.config.get_merged_params_for_lineage" title="msnoise.core.config.get_merged_params_for_lineage"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_merged_params_for_lineage()</span></code></a>, or
+<code class="docutils literal notranslate"><span class="pre">MSNoiseResult.params</span></code>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">params</span><span class="o">.</span><span class="n">cc</span><span class="o">.</span><span class="n">maxlag</span>            <span class="c1"># float</span>
+<span class="n">params</span><span class="o">.</span><span class="n">filter</span><span class="o">.</span><span class="n">freqmin</span>       <span class="c1"># not params.mwcs.freqmin</span>
+<span class="n">params</span><span class="o">.</span><span class="n">mwcs_dtt</span><span class="o">.</span><span class="n">dtt_minlag</span>
+<span class="n">params</span><span class="p">[</span><span class="s2">"mwcs"</span><span class="p">]</span>              <span class="c1"># the layer of one category</span>
+<span class="n">params</span><span class="o">.</span><span class="n">category</span>             <span class="c1"># innermost category, e.g. "mwcs_dtt_dvv"</span>
+<span class="n">params</span><span class="o">.</span><span class="n">category_layer</span>       <span class="c1"># its layer</span>
+
+<span class="n">params</span><span class="o">.</span><span class="n">to_yaml</span><span class="p">(</span><span class="s2">"run_params.yaml"</span><span class="p">)</span>          <span class="c1"># what a run used</span>
+<span class="n">p2</span> <span class="o">=</span> <span class="n">MSNoiseParams</span><span class="o">.</span><span class="n">from_yaml</span><span class="p">(</span><span class="s2">"run_params.yaml"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Every name is a parameter of <a class="reference internal" href="../config_reference.html#config-reference"><span class="std std-ref">Configuration parameter reference</span></a>
+(<a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_minlag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_minlag</span></code></a> …).</p>
+<p id="module-msnoise.params">Layered parameters of a lineage (MSNoiseParams).</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="msnoise.params.MSNoiseParams">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.params.</span></span><span class="sig-name descname"><span class="pre">MSNoiseParams</span></span><a class="headerlink" href="#msnoise.params.MSNoiseParams" title="Link to this definition"></a></dt>
+<dd><p>Namespaced parameter container for an MSNoise lineage.</p>
+<p>Each step in the lineage contributes one layer keyed by its category
+(e.g. <code class="docutils literal notranslate"><span class="pre">&quot;global&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;preprocess&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;cc&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;filter&quot;</span></code> …).
+Attributes on <code class="docutils literal notranslate"><span class="pre">MSNoiseParams</span></code> itself delegate to the appropriate layer;
+there is no flat merged view and no silent key collision.</p>
+<dl class="py property">
+<dt class="sig sig-object py" id="msnoise.params.MSNoiseParams.lineage_names">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">lineage_names</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#msnoise.params.MSNoiseParams.lineage_names" title="Link to this definition"></a></dt>
+<dd><p>Ordered step-name list e.g. <code class="docutils literal notranslate"><span class="pre">['preprocess_1',</span> <span class="pre">'cc_1',</span> <span class="pre">...]</span></code>.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="msnoise.params.MSNoiseParams.category">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">category</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#msnoise.params.MSNoiseParams.category" title="Link to this definition"></a></dt>
+<dd><p>Category name of the innermost (current) step.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="msnoise.params.MSNoiseParams.category_layer">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">category_layer</span></span><a class="headerlink" href="#msnoise.params.MSNoiseParams.category_layer" title="Link to this definition"></a></dt>
+<dd><p>AttribDict for the innermost step (<code class="docutils literal notranslate"><span class="pre">params[params.category]</span></code>).</p>
+<p>Used in <code class="docutils literal notranslate"><span class="pre">aggregate_dvv_pairs</span></code> where the dvv category is determined
+at runtime.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="msnoise.params.MSNoiseParams.step_name">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">step_name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#msnoise.params.MSNoiseParams.step_name" title="Link to this definition"></a></dt>
+<dd><p>Step name of the innermost step e.g. <code class="docutils literal notranslate"><span class="pre">'mwcs_dtt_1'</span></code>.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="msnoise.params.MSNoiseParams.categories">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">categories</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#msnoise.params.MSNoiseParams.categories" title="Link to this definition"></a></dt>
+<dd><p>Ordered list of all category names in this params object.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.params.MSNoiseParams.to_yaml_string">
+<span class="sig-name descname"><span class="pre">to_yaml_string</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="headerlink" href="#msnoise.params.MSNoiseParams.to_yaml_string" title="Link to this definition"></a></dt>
+<dd><p>Serialise the full lineage config chain to a YAML string.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.params.MSNoiseParams.to_yaml">
+<span class="sig-name descname"><span class="pre">to_yaml</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#msnoise.params.MSNoiseParams.to_yaml" title="Link to this definition"></a></dt>
+<dd><p>Write the full lineage config chain to a YAML file at <em>path</em>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.params.MSNoiseParams.from_yaml">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_yaml</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#msnoise.params.MSNoiseParams" title="msnoise.params.MSNoiseParams"><span class="pre">MSNoiseParams</span></a></span></span><a class="headerlink" href="#msnoise.params.MSNoiseParams.from_yaml" title="Link to this definition"></a></dt>
+<dd><p>Reconstruct a <a class="reference internal" href="#msnoise.params.MSNoiseParams" title="msnoise.params.MSNoiseParams"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseParams</span></code></a> from a YAML file.</p>
+<p>Does <em>not</em> require a database connection — useful for offline
+reproducibility checks.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> – Path to a YAML file written by <a class="reference internal" href="#msnoise.params.MSNoiseParams.to_yaml" title="msnoise.params.MSNoiseParams.to_yaml"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_yaml()</span></code></a>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Populated <a class="reference internal" href="#msnoise.params.MSNoiseParams" title="msnoise.params.MSNoiseParams"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseParams</span></code></a>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.params.MSNoiseParams.from_yaml_string">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_yaml_string</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#msnoise.params.MSNoiseParams" title="msnoise.params.MSNoiseParams"><span class="pre">MSNoiseParams</span></a></span></span><a class="headerlink" href="#msnoise.params.MSNoiseParams.from_yaml_string" title="Link to this definition"></a></dt>
+<dd><p>As <a class="reference internal" href="#msnoise.params.MSNoiseParams.from_yaml" title="msnoise.params.MSNoiseParams.from_yaml"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_yaml()</span></code></a>, from a string: e.g. the <code class="docutils literal notranslate"><span class="pre">msnoise_params</span></code>
+attribute of a dv/v file written by
+<a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult.export_dvv" title="msnoise.results.MSNoiseResult.export_dvv"><code class="xref py py-meth docutils literal notranslate"><span class="pre">export_dvv()</span></code></a>.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="database_and_connection.html" class="btn btn-neutral float-left" title="Database and connection" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="workflow_and_jobs.html" class="btn btn-neutral float-right" title="Workflow and jobs" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-17 07:13.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>

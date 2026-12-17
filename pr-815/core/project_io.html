@@ -1,0 +1,504 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project archive I/O &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=8b895a45" />
+      <link rel="stylesheet" type="text/css" href="../_static/vivid.css?v=49aa5a02" />
+      <link rel="stylesheet" type="text/css" href="../_static/dark_mode_css/general.css?v=c0a7eb24" />
+      <link rel="stylesheet" type="text/css" href="../_static/dark_mode_css/dark.css?v=70edf1c7" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=30d551ce"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script src="../_static/theme-auto.js?v=1296d7e7"></script>
+      <script src="../_static/versions.js?v=4dba8bf9"></script>
+      <script src="../_static/a11y.js?v=39f38ce3"></script>
+      <script src="../_static/dark_mode_js/default_light.js?v=c2e647ce"></script>
+      <script src="../_static/dark_mode_js/theme_switcher.js?v=358d3910"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Time-series analysis" href="time_series_analysis.html" />
+    <link rel="prev" title="Window quality control" href="window_quality_control.html" /><script>document.documentElement.setAttribute("data-part", "reference");</script>
+   
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            MSNoise
+              <img src="../_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Start here</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/nb_quickstart_demo.html">Quickstart: your first dv/v in 15 minutes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../using_ai.html">Using MSNoise with an AI assistant</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Choose &amp; check</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../choosing_parameters.html">Choosing parameters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../choose_dvv_method.html">Which dv/v method?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../result_quality.html">Is my result good?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Results &amp; examples</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example notebooks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plot_themes.html">Plot themes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tsa.html">Time-series analysis of results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../share_project.html">Share a project</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">Reproducible papers</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">MSNoise 2 workflow concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../methods.html">How dv/v is measured</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../audit_chain.html">Audit the processing chain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../comparison.html">Comparison with MSNoise 1.x</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration parameter reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../core.html">Core modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="database_and_connection.html">Database and connection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="configuration_and_parameters.html">Configuration and parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="workflow_and_jobs.html">Workflow and jobs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="logging_and_progress.html">Logging and progress</a></li>
+<li class="toctree-l2"><a class="reference internal" href="io.html">I/O</a></li>
+<li class="toctree-l2"><a class="reference internal" href="signal_processing.html">Signal processing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="computation.html">Computation (CC / MWCS / WCT)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="preprocessing.html">Preprocessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="stations_and_data_sources.html">Stations and data sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fdsn_and_eida_data_access.html">FDSN and EIDA data access</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rotation.html">Rotation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="hvsr.html">H/V spectral ratio</a></li>
+<li class="toctree-l2"><a class="reference internal" href="peak_tracking.html">Peak tracking</a></li>
+<li class="toctree-l2"><a class="reference internal" href="window_quality_control.html">Window quality control</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Project archive I/O</a></li>
+<li class="toctree-l2"><a class="reference internal" href="time_series_analysis.html">Time-series analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot_themes.html">Plot theme functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="benchmarks_and_synthetics.html">Benchmarks and synthetics (<code class="docutils literal notranslate"><span class="pre">msnoise.demo</span></code>)</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced.html">Advanced workflow topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with plugins</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">About &amp; contribute</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reviewing_papers.html">Reporting and reviewing MSNoise processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">Databases and performance</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item part-crumb">Reference</li>
+          <li class="breadcrumb-item"><a href="../core.html">Core modules</a></li>
+      <li class="breadcrumb-item active">Project archive I/O</li>
+
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/core/project_io.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-msnoise.guide.project_io">
+<span id="project-archive-i-o"></span><h1>Project archive I/O<a class="headerlink" href="#module-msnoise.guide.project_io" title="Link to this heading"></a></h1>
+<p>Low-level I/O helpers for MSNoise project archives.</p>
+<p>A <em>project archive</em> is a <code class="docutils literal notranslate"><span class="pre">.tar.zst</span></code> file containing a full MSNoise project
+at a given pipeline level (preprocess / cc / stack / dvv …).</p>
+<p>This module handles filesystem operations (extract, export, checksum, job
+reconstruction).  Higher-level logic lives in <a class="reference internal" href="../project.html#module-msnoise.project" title="msnoise.project"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.project</span></code></a>.</p>
+<section id="archive-format">
+<h2>Archive format<a class="headerlink" href="#archive-format" title="Link to this heading"></a></h2>
+<p>Every <code class="docutils literal notranslate"><span class="pre">.tar.zst</span></code> archive has this internal layout:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>meta.yaml              ← {entry_level, msnoise_version, created_at, project_name}
+MANIFEST.json          ← {path: {sha256, size_bytes}} for every file
+project.yaml           ← full config, exported from the database
+                         (global_1.output_folder: OUTPUT)
+OUTPUT/&lt;lineage&gt;/_output/...   ← outputs of the level's steps
+</pre></div>
+</div>
+<p>Extracting several levels into the same folder gives one project: their
+<code class="docutils literal notranslate"><span class="pre">_output/</span></code> folders never overlap.</p>
+</section>
+<section id="bundle-pointer-yaml-format">
+<h2><code class="docutils literal notranslate"><span class="pre">bundle_pointer.yaml</span></code> format<a class="headerlink" href="#bundle-pointer-yaml-format" title="Link to this heading"></a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">msnoise_version_min</span><span class="p">:</span> <span class="s2">"2.0.1"</span>
+<span class="n">created_at</span><span class="p">:</span> <span class="s2">"2026-04-01"</span>
+<span class="n">levels</span><span class="p">:</span>
+  <span class="n">stack</span><span class="p">:</span>
+    <span class="n">description</span><span class="p">:</span> <span class="s2">"Stacked CCFs + refstacks for all filter sets"</span>
+    <span class="n">url</span><span class="p">:</span> <span class="s2">"https://ftp.seismology.be/msnoise/study/level_stack.tar.zst"</span>
+    <span class="n">sha256</span><span class="p">:</span> <span class="s2">"a1b2c3d4…"</span>
+    <span class="n">size_gb</span><span class="p">:</span> <span class="mf">6.8</span>
+  <span class="n">dvv</span><span class="p">:</span>
+    <span class="n">description</span><span class="p">:</span> <span class="s2">"Final DVV aggregates and per-pair series"</span>
+    <span class="n">url</span><span class="p">:</span> <span class="s2">"https://zenodo.org/record/XXXXXXX/files/level_dvv.tar.zst"</span>
+    <span class="n">sha256</span><span class="p">:</span> <span class="s2">"d4e5f6…"</span>
+    <span class="n">size_gb</span><span class="p">:</span> <span class="mf">0.3</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">url</span></code> must be a plain HTTPS URL; <code class="docutils literal notranslate"><span class="pre">sha256</span></code> is the hash of the
+<code class="docutils literal notranslate"><span class="pre">.tar.zst</span></code> file itself (printed by <a class="reference internal" href="#msnoise.core.project_io.export_project" title="msnoise.core.project_io.export_project"><code class="xref py py-func docutils literal notranslate"><span class="pre">export_project()</span></code></a> on completion).</p>
+<p>Export and import, CLI and Python: <a class="reference internal" href="../project.html"><span class="doc">Unified project access (MSNoiseProject)</span></a>.</p>
+</section>
+<p id="module-msnoise.core.project_io">Export and import a project’s configuration and results.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.project_io.extract_archive">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.project_io.</span></span><span class="sig-name descname"><span class="pre">extract_archive</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">src</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">dest</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></span></span><a class="headerlink" href="#msnoise.core.project_io.extract_archive" title="Link to this definition"></a></dt>
+<dd><p>Extract a <code class="docutils literal notranslate"><span class="pre">.tar.zst</span></code> project archive into <em>dest</em>.</p>
+<p>The archive may contain files at the root or inside a single top-level
+directory — both layouts are handled transparently.  The extracted tree
+is always rooted at <em>dest</em> (no extra nesting introduced).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>src</strong> – Path to the <code class="docutils literal notranslate"><span class="pre">.tar.zst</span></code> file.</p></li>
+<li><p><strong>dest</strong> – Destination directory (created if absent).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Absolute <a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></a> to the extracted project root
+(i.e. the directory that contains <code class="docutils literal notranslate"><span class="pre">project.yaml</span></code>).</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#FileNotFoundError" title="(in Python v3.15)"><strong>FileNotFoundError</strong></a> – if <em>src</em> does not exist.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>src</em> is not a recognised archive format.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.project_io.file_sha256">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.project_io.</span></span><span class="sig-name descname"><span class="pre">file_sha256</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="headerlink" href="#msnoise.core.project_io.file_sha256" title="Link to this definition"></a></dt>
+<dd><p>Return the hex SHA-256 digest of a file (streaming, memory-efficient).</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="msnoise.core.project_io.ARCHIVE_OUTPUT">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.project_io.</span></span><span class="sig-name descname"><span class="pre">ARCHIVE_OUTPUT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'OUTPUT'</span></span><a class="headerlink" href="#msnoise.core.project_io.ARCHIVE_OUTPUT" title="Link to this definition"></a></dt>
+<dd><p>Folder name of the outputs inside an archive (<code class="docutils literal notranslate"><span class="pre">global.output_folder</span></code> of
+the archived <code class="docutils literal notranslate"><span class="pre">project.yaml</span></code>).</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="msnoise.core.project_io.LEVEL_CATEGORIES">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.project_io.</span></span><span class="sig-name descname"><span class="pre">LEVEL_CATEGORIES</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'amplitude':</span> <span class="pre">['amplitude'],</span> <span class="pre">'cc':</span> <span class="pre">['cc'],</span> <span class="pre">'dvv':</span> <span class="pre">['mwcs_dtt_dvv',</span> <span class="pre">'stretching_dvv',</span> <span class="pre">'wavelet_dtt_dvv',</span> <span class="pre">'spectro_dvv'],</span> <span class="pre">'mwcs':</span> <span class="pre">['mwcs',</span> <span class="pre">'mwcs_dtt'],</span> <span class="pre">'preprocess':</span> <span class="pre">['preprocess'],</span> <span class="pre">'psd':</span> <span class="pre">['psd',</span> <span class="pre">'psd_rms'],</span> <span class="pre">'spectro':</span> <span class="pre">['spectro'],</span> <span class="pre">'stack':</span> <span class="pre">['stack',</span> <span class="pre">'refstack'],</span> <span class="pre">'stretching':</span> <span class="pre">['stretching'],</span> <span class="pre">'wavelet':</span> <span class="pre">['wavelet',</span> <span class="pre">'wavelet_dtt']}</span></span><a class="headerlink" href="#msnoise.core.project_io.LEVEL_CATEGORIES" title="Link to this definition"></a></dt>
+<dd><p>Categories bundled in each entry level.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.project_io.load_project_yaml">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.project_io.</span></span><span class="sig-name descname"><span class="pre">load_project_yaml</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span></span><a class="headerlink" href="#msnoise.core.project_io.load_project_yaml" title="Link to this definition"></a></dt>
+<dd><p>Return the parsed <code class="docutils literal notranslate"><span class="pre">project.yaml</span></code> of <em>project_dir</em>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.project_io.output_root">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.project_io.</span></span><span class="sig-name descname"><span class="pre">output_root</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">doc</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></span></span><a class="headerlink" href="#msnoise.core.project_io.output_root" title="Link to this definition"></a></dt>
+<dd><p>Folder holding the step tree.</p>
+<p><code class="docutils literal notranslate"><span class="pre">global_1.output_folder</span></code> of <code class="docutils literal notranslate"><span class="pre">project.yaml</span></code> (default <code class="docutils literal notranslate"><span class="pre">OUTPUT</span></code>),
+relative to <em>project_dir</em>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.project_io.yaml_scopes">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.project_io.</span></span><span class="sig-name descname"><span class="pre">yaml_scopes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">doc</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span></span><a class="headerlink" href="#msnoise.core.project_io.yaml_scopes" title="Link to this definition"></a></dt>
+<dd><p>Link scopes of a <code class="docutils literal notranslate"><span class="pre">project.yaml</span></code> (its <code class="docutils literal notranslate"><span class="pre">via:</span></code> keys).</p>
+<p>In the <a class="reference internal" href="workflow_and_jobs.html#msnoise.core.workflow.get_link_scopes" title="msnoise.core.workflow.get_link_scopes"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_link_scopes()</span></code></a> format: <code class="docutils literal notranslate"><span class="pre">{(parent,</span>
+<span class="pre">child):</span> <span class="pre">{scope</span> <span class="pre">steps}}</span></code>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.project_io.scan_lineages">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.project_io.</span></span><span class="sig-name descname"><span class="pre">scan_lineages</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">category</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">scopes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#msnoise.core.project_io.scan_lineages" title="Link to this definition"></a></dt>
+<dd><p>Locate the computed lineages of <em>category</em> under the output <em>root</em>.</p>
+<p>A step folder counts when it holds an <code class="docutils literal notranslate"><span class="pre">_output</span></code> folder.  The lineage is
+the folder path relative to <em>root</em> (every part a step name <code class="docutils literal notranslate"><span class="pre">&lt;cat&gt;_N</span></code>).
+<code class="docutils literal notranslate"><span class="pre">cc</span></code> (and <code class="docutils literal notranslate"><span class="pre">filter</span></code>) return the <code class="docutils literal notranslate"><span class="pre">filter_N</span></code> folders under <code class="docutils literal notranslate"><span class="pre">cc_N</span></code>:
+the CC outputs are stored per frequency band.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>root</strong> – Output folder (<code class="docutils literal notranslate"><span class="pre">global.output_folder</span></code>).</p></li>
+<li><p><strong>category</strong> – Step category, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;stack&quot;</span></code> (exact match:
+<code class="docutils literal notranslate"><span class="pre">mwcs</span></code> does not match <code class="docutils literal notranslate"><span class="pre">mwcs_dtt</span></code>).</p></li>
+<li><p><strong>scopes</strong> – Link scopes (<a class="reference internal" href="#msnoise.core.project_io.yaml_scopes" title="msnoise.core.project_io.yaml_scopes"><code class="xref py py-func docutils literal notranslate"><span class="pre">yaml_scopes()</span></code></a>): folders of lineages
+they exclude (left over from before a scope) are skipped.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Sorted <code class="docutils literal notranslate"><span class="pre">(lineage_names,</span> <span class="pre">step_dir)</span></code> tuples, e.g.
+<code class="docutils literal notranslate"><span class="pre">([&quot;preprocess_1&quot;,</span> <span class="pre">&quot;cc_1&quot;,</span> <span class="pre">&quot;filter_1&quot;,</span> <span class="pre">&quot;stack_1&quot;],</span> <span class="pre">Path(...))</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.project_io.build_params_from_project_yaml">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.project_io.</span></span><span class="sig-name descname"><span class="pre">build_params_from_project_yaml</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">doc</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineage_names</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_folder</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.project_io.build_params_from_project_yaml" title="Link to this definition"></a></dt>
+<dd><p>Typed <a class="reference internal" href="configuration_and_parameters.html#msnoise.params.MSNoiseParams" title="msnoise.params.MSNoiseParams"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseParams</span></code></a> from a <code class="docutils literal notranslate"><span class="pre">project.yaml</span></code>.</p>
+<p>Without a database.</p>
+<p>Same layers and types as the live (DB) path: a <code class="docutils literal notranslate"><span class="pre">global</span></code> layer from
+<code class="docutils literal notranslate"><span class="pre">global_1</span></code>, then one layer per step of <em>lineage_names</em>; values missing
+from the YAML take their CSV default.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>doc</strong> – Parsed <code class="docutils literal notranslate"><span class="pre">project.yaml</span></code> dict, or its path.</p></li>
+<li><p><strong>lineage_names</strong> – Step names, e.g. <code class="docutils literal notranslate"><span class="pre">[&quot;preprocess_1&quot;,</span> <span class="pre">&quot;cc_1&quot;,</span>
+<span class="pre">&quot;filter_1&quot;,</span> <span class="pre">&quot;stack_1&quot;]</span></code> (<code class="docutils literal notranslate"><span class="pre">global_*</span></code> is ignored).</p></li>
+<li><p><strong>output_folder</strong> – Overrides <code class="docutils literal notranslate"><span class="pre">global.output_folder</span></code> (the folder
+the outputs were found in).</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.project_io.export_project">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.project_io.</span></span><span class="sig-name descname"><span class="pre">export_project</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="headerlink" href="#msnoise.core.project_io.export_project" title="Link to this definition"></a></dt>
+<dd><p>Export a project archive (<code class="docutils literal notranslate"><span class="pre">.tar.zst</span></code>) for the entry <em>level</em>.</p>
+<p>The archive holds the <code class="docutils literal notranslate"><span class="pre">_output/</span></code> folders of the level’s steps (see
+<a class="reference internal" href="#msnoise.core.project_io.LEVEL_CATEGORIES" title="msnoise.core.project_io.LEVEL_CATEGORIES"><code class="xref py py-data docutils literal notranslate"><span class="pre">LEVEL_CATEGORIES</span></code></a>) under <code class="docutils literal notranslate"><span class="pre">OUTPUT/</span></code>, a <code class="docutils literal notranslate"><span class="pre">project.yaml</span></code> freshly
+exported from the project database (<code class="docutils literal notranslate"><span class="pre">output_folder:</span> <span class="pre">OUTPUT</span></code>),
+<code class="docutils literal notranslate"><span class="pre">meta.yaml</span></code> and <code class="docutils literal notranslate"><span class="pre">MANIFEST.json</span></code>.  Nothing is written into the
+project.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>project_dir</strong> – MSNoise project root (<code class="docutils literal notranslate"><span class="pre">db.ini</span></code>, or a
+<code class="docutils literal notranslate"><span class="pre">project.yaml</span></code> when no database).</p></li>
+<li><p><strong>level</strong> – Entry level, a key of <a class="reference internal" href="#msnoise.core.project_io.LEVEL_CATEGORIES" title="msnoise.core.project_io.LEVEL_CATEGORIES"><code class="xref py py-data docutils literal notranslate"><span class="pre">LEVEL_CATEGORIES</span></code></a>.</p></li>
+<li><p><strong>output_path</strong> – Destination <code class="docutils literal notranslate"><span class="pre">.tar.zst</span></code> (overwritten).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Hex SHA-256 of the archive (for <code class="docutils literal notranslate"><span class="pre">bundle_pointer.yaml</span></code>).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.project_io.reconstruct_jobs_from_filesystem">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.project_io.</span></span><span class="sig-name descname"><span class="pre">reconstruct_jobs_from_filesystem</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">schema</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">root</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="headerlink" href="#msnoise.core.project_io.reconstruct_jobs_from_filesystem" title="Link to this definition"></a></dt>
+<dd><p>Insert <code class="docutils literal notranslate"><span class="pre">flag=D</span></code> jobs from the outputs of an imported <em>level</em>.</p>
+<p>Follows the job conventions of each step: station jobs for
+<code class="docutils literal notranslate"><span class="pre">preprocess</span></code>/<code class="docutils literal notranslate"><span class="pre">psd</span></code>/<code class="docutils literal notranslate"><span class="pre">psd_rms</span></code>/<code class="docutils literal notranslate"><span class="pre">amplitude</span></code>, pair-day jobs for CC-derived steps,
+<code class="docutils literal notranslate"><span class="pre">REF</span></code> for <code class="docutils literal notranslate"><span class="pre">refstack</span></code>, one <code class="docutils literal notranslate"><span class="pre">ALL</span></code>/<code class="docutils literal notranslate"><span class="pre">DVV</span></code> job per dv/v lineage.
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new-jobs</span> <span class="pre">--after</span> <span class="pre">&lt;step&gt;</span></code> (see <a class="reference internal" href="#msnoise.core.project_io.LEVEL_NEXT" title="msnoise.core.project_io.LEVEL_NEXT"><code class="xref py py-data docutils literal notranslate"><span class="pre">LEVEL_NEXT</span></code></a>) then
+creates the next jobs.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>schema</strong> – <code class="xref py py-func docutils literal notranslate"><span class="pre">declare_tables()</span></code> result.</p></li>
+<li><p><strong>level</strong> – Entry level (key of <a class="reference internal" href="#msnoise.core.project_io.LEVEL_CATEGORIES" title="msnoise.core.project_io.LEVEL_CATEGORIES"><code class="xref py py-data docutils literal notranslate"><span class="pre">LEVEL_CATEGORIES</span></code></a>).</p></li>
+<li><p><strong>root</strong> – Project folder (holds <code class="docutils literal notranslate"><span class="pre">project.yaml</span></code>).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Number of jobs inserted.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="msnoise.core.project_io.LEVEL_NEXT">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.project_io.</span></span><span class="sig-name descname"><span class="pre">LEVEL_NEXT</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'amplitude':</span> <span class="pre">None,</span> <span class="pre">'cc':</span> <span class="pre">'cc',</span> <span class="pre">'dvv':</span> <span class="pre">None,</span> <span class="pre">'mwcs':</span> <span class="pre">'mwcs_dtt',</span> <span class="pre">'preprocess':</span> <span class="pre">'preprocess',</span> <span class="pre">'psd':</span> <span class="pre">None,</span> <span class="pre">'spectro':</span> <span class="pre">'spectro',</span> <span class="pre">'stack':</span> <span class="pre">'refstack',</span> <span class="pre">'stretching':</span> <span class="pre">'stretching',</span> <span class="pre">'wavelet':</span> <span class="pre">'wavelet_dtt'}</span></span><a class="headerlink" href="#msnoise.core.project_io.LEVEL_NEXT" title="Link to this definition"></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new-jobs</span> <span class="pre">--after</span> <span class="pre">&lt;category&gt;</span></code> to continue from each level.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.project_io.imported_levels">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.project_io.</span></span><span class="sig-name descname"><span class="pre">imported_levels</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#msnoise.core.project_io.imported_levels" title="Link to this definition"></a></dt>
+<dd><p>Entry levels with outputs in the project folder.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.project_io.export_project_levels">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.project_io.</span></span><span class="sig-name descname"><span class="pre">export_project_levels</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">levels</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">url_base</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span></span><a class="headerlink" href="#msnoise.core.project_io.export_project_levels" title="Link to this definition"></a></dt>
+<dd><p>Export one <code class="docutils literal notranslate"><span class="pre">.tar.zst</span></code> archive per entry level and write <code class="docutils literal notranslate"><span class="pre">bundle_pointer.yaml</span></code>.</p>
+<p>Levels with no outputs are skipped.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>project_dir</strong> – MSNoise project root.</p></li>
+<li><p><strong>levels</strong> – A level, a list, or <code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code>.</p></li>
+<li><p><strong>output_dir</strong> – Folder for the archives and <code class="docutils literal notranslate"><span class="pre">bundle_pointer.yaml</span></code>.</p></li>
+<li><p><strong>url_base</strong> – URL prefix for the <code class="docutils literal notranslate"><span class="pre">url</span></code> fields (placeholders if
+empty).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">{level:</span> <span class="pre">{&quot;path&quot;:</span> <span class="pre">Path,</span> <span class="pre">&quot;sha256&quot;:</span> <span class="pre">str}}</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.project_io.import_project_archive">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.project_io.</span></span><span class="sig-name descname"><span class="pre">import_project_archive</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pointer_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">project_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></span></span><a class="headerlink" href="#msnoise.core.project_io.import_project_archive" title="Link to this definition"></a></dt>
+<dd><p>Download and extract one or more project archives from a <code class="docutils literal notranslate"><span class="pre">bundle_pointer.yaml</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pointer_path</strong> – Path to <code class="docutils literal notranslate"><span class="pre">bundle_pointer.yaml</span></code>.</p></li>
+<li><p><strong>level</strong> – Entry level(s) to import.  Pass a single string
+(e.g. <code class="docutils literal notranslate"><span class="pre">&quot;stack&quot;</span></code>), a list (<code class="docutils literal notranslate"><span class="pre">[&quot;stack&quot;,</span> <span class="pre">&quot;dvv&quot;]</span></code>), or
+<code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code> to download every level listed in the pointer.</p></li>
+<li><p><strong>project_dir</strong> – Destination directory (created if absent).  All
+archives are extracted into the <strong>same</strong> directory —
+their <code class="docutils literal notranslate"><span class="pre">_output/</span></code> trees never overlap.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Absolute path to the extracted project root.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#KeyError" title="(in Python v3.15)"><strong>KeyError</strong></a> – if a requested level is absent from <code class="docutils literal notranslate"><span class="pre">bundle_pointer.yaml</span></code>.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if a downloaded archive fails the SHA-256 check.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="window_quality_control.html" class="btn btn-neutral float-left" title="Window quality control" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="time_series_analysis.html" class="btn btn-neutral float-right" title="Time-series analysis" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-17 07:13.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>

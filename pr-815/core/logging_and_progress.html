@@ -1,0 +1,435 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Logging and progress &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=8b895a45" />
+      <link rel="stylesheet" type="text/css" href="../_static/vivid.css?v=49aa5a02" />
+      <link rel="stylesheet" type="text/css" href="../_static/dark_mode_css/general.css?v=c0a7eb24" />
+      <link rel="stylesheet" type="text/css" href="../_static/dark_mode_css/dark.css?v=70edf1c7" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=30d551ce"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script src="../_static/theme-auto.js?v=1296d7e7"></script>
+      <script src="../_static/versions.js?v=4dba8bf9"></script>
+      <script src="../_static/a11y.js?v=39f38ce3"></script>
+      <script src="../_static/dark_mode_js/default_light.js?v=c2e647ce"></script>
+      <script src="../_static/dark_mode_js/theme_switcher.js?v=358d3910"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="I/O" href="io.html" />
+    <link rel="prev" title="Workflow and jobs" href="workflow_and_jobs.html" /><script>document.documentElement.setAttribute("data-part", "reference");</script>
+   
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            MSNoise
+              <img src="../_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Start here</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/nb_quickstart_demo.html">Quickstart: your first dv/v in 15 minutes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../using_ai.html">Using MSNoise with an AI assistant</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Choose &amp; check</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../choosing_parameters.html">Choosing parameters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../choose_dvv_method.html">Which dv/v method?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../result_quality.html">Is my result good?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Results &amp; examples</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example notebooks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plot_themes.html">Plot themes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tsa.html">Time-series analysis of results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../share_project.html">Share a project</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">Reproducible papers</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">MSNoise 2 workflow concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../methods.html">How dv/v is measured</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../audit_chain.html">Audit the processing chain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../comparison.html">Comparison with MSNoise 1.x</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration parameter reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../core.html">Core modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="database_and_connection.html">Database and connection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="configuration_and_parameters.html">Configuration and parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="workflow_and_jobs.html">Workflow and jobs</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Logging and progress</a></li>
+<li class="toctree-l2"><a class="reference internal" href="io.html">I/O</a></li>
+<li class="toctree-l2"><a class="reference internal" href="signal_processing.html">Signal processing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="computation.html">Computation (CC / MWCS / WCT)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="preprocessing.html">Preprocessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="stations_and_data_sources.html">Stations and data sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fdsn_and_eida_data_access.html">FDSN and EIDA data access</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rotation.html">Rotation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="hvsr.html">H/V spectral ratio</a></li>
+<li class="toctree-l2"><a class="reference internal" href="peak_tracking.html">Peak tracking</a></li>
+<li class="toctree-l2"><a class="reference internal" href="window_quality_control.html">Window quality control</a></li>
+<li class="toctree-l2"><a class="reference internal" href="project_io.html">Project archive I/O</a></li>
+<li class="toctree-l2"><a class="reference internal" href="time_series_analysis.html">Time-series analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot_themes.html">Plot theme functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="benchmarks_and_synthetics.html">Benchmarks and synthetics (<code class="docutils literal notranslate"><span class="pre">msnoise.demo</span></code>)</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced.html">Advanced workflow topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with plugins</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">About &amp; contribute</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reviewing_papers.html">Reporting and reviewing MSNoise processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">Databases and performance</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item part-crumb">Reference</li>
+          <li class="breadcrumb-item"><a href="../core.html">Core modules</a></li>
+      <li class="breadcrumb-item active">Logging and progress</li>
+
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/core/logging_and_progress.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-msnoise.guide.api_log">
+<span id="logging-and-progress"></span><h1>Logging and progress<a class="headerlink" href="#module-msnoise.guide.api_log" title="Link to this heading"></a></h1>
+<p>Logging of the MSNoise commands and workers.</p>
+<p>One handler per process, on the <code class="docutils literal notranslate"><span class="pre">msnoise</span></code> logger (standard
+<a class="reference external" href="https://docs.python.org/3/library/logging.html#module-logging" title="(in Python v3.15)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">logging</span></code></a>): every <code class="docutils literal notranslate"><span class="pre">msnoise.*</span></code> logger, including those of the core
+modules, writes through it. <a class="reference internal" href="#msnoise.core.log.setup" title="msnoise.core.log.setup"><code class="xref py py-func docutils literal notranslate"><span class="pre">setup()</span></code></a> is called once by the command line
+(<code class="docutils literal notranslate"><span class="pre">-q</span></code>, <code class="docutils literal notranslate"><span class="pre">-v</span></code>) and once by each worker; <a class="reference internal" href="database_and_connection.html#msnoise.core.db.get_logger" title="msnoise.core.db.get_logger"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.db.get_logger()</span></code></a>
+only returns a logger.</p>
+<p>Format:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="mi">2026</span><span class="o">-</span><span class="mi">12</span><span class="o">-</span><span class="mi">08</span> <span class="mi">21</span><span class="p">:</span><span class="mi">36</span><span class="p">:</span><span class="mi">29</span> <span class="n">INFO</span>    <span class="p">[</span><span class="n">cc</span> <span class="mi">13716</span><span class="p">]</span> <span class="n">start</span> <span class="n">cc</span>
+<span class="mi">2026</span><span class="o">-</span><span class="mi">12</span><span class="o">-</span><span class="mi">08</span> <span class="mi">21</span><span class="p">:</span><span class="mi">36</span><span class="p">:</span><span class="mi">29</span> <span class="n">INFO</span>    <span class="p">[</span><span class="n">cc</span> <span class="mi">13716</span><span class="p">]</span> <span class="n">job</span> <span class="n">cc_1</span><span class="p">:</span> <span class="mi">2019</span><span class="o">-</span><span class="mi">06</span><span class="o">-</span><span class="mi">20</span><span class="p">,</span> <span class="mi">3</span> <span class="n">jobs</span>
+<span class="mi">2026</span><span class="o">-</span><span class="mi">12</span><span class="o">-</span><span class="mi">08</span> <span class="mi">21</span><span class="p">:</span><span class="mi">36</span><span class="p">:</span><span class="mi">39</span> <span class="n">INFO</span>    <span class="p">[</span><span class="n">cc</span> <span class="mi">13716</span><span class="p">]</span> <span class="n">end</span> <span class="n">cc</span><span class="p">:</span> <span class="mi">15</span> <span class="n">jobs</span> <span class="ow">in</span> <span class="mf">10.2</span> <span class="n">s</span>
+</pre></div>
+</div>
+<p>The tag is <code class="docutils literal notranslate"><span class="pre">main</span></code> for the command itself and <code class="docutils literal notranslate"><span class="pre">&lt;step&gt;</span> <span class="pre">&lt;pid&gt;</span></code> for a
+worker. Levels: INFO for the start and end of a step, one line per batch of
+jobs and the results written; DEBUG for the job bookkeeping and details;
+TRACE (5, below DEBUG) for per-window lines.</p>
+<p id="module-msnoise.core.log">Logging of the commands and workers.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.log.setup">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.log.</span></span><span class="sig-name descname"><span class="pre">setup</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'INFO'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stream</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.log.setup" title="Link to this definition"></a></dt>
+<dd><p>Configure the <code class="docutils literal notranslate"><span class="pre">msnoise</span></code> logger of this process (idempotent).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>level</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;DEBUG&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;INFO&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;WARNING&quot;</span></code>… or an int.</p></li>
+<li><p><strong>tag</strong> – shown in brackets on every line (default: keep the current
+one, <code class="docutils literal notranslate"><span class="pre">main</span></code> at first).</p></li>
+<li><p><strong>stream</strong> – default: the current one, else <code class="docutils literal notranslate"><span class="pre">sys.stdout</span></code>.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.log.set_tag">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.log.</span></span><span class="sig-name descname"><span class="pre">set_tag</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tag</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.log.set_tag" title="Link to this definition"></a></dt>
+<dd><p>Change the tag shown on every line of this process.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.log.is_configured">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.log.</span></span><span class="sig-name descname"><span class="pre">is_configured</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.log.is_configured" title="Link to this definition"></a></dt>
+<dd><p>True once <a class="reference internal" href="#msnoise.core.log.setup" title="msnoise.core.log.setup"><code class="xref py py-func docutils literal notranslate"><span class="pre">setup()</span></code></a> ran in this process (not inherited by fork).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.log.start">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.log.</span></span><span class="sig-name descname"><span class="pre">start</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">logger</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">detail</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.log.start" title="Link to this definition"></a></dt>
+<dd><p>Log <code class="docutils literal notranslate"><span class="pre">start</span> <span class="pre">&lt;step&gt;</span></code> and reset the job counters.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.log.end">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.log.</span></span><span class="sig-name descname"><span class="pre">end</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">logger</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">detail</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.log.end" title="Link to this definition"></a></dt>
+<dd><p>Log <code class="docutils literal notranslate"><span class="pre">end</span> <span class="pre">&lt;step&gt;:</span> <span class="pre">N</span> <span class="pre">jobs</span> <span class="pre">in</span> <span class="pre">T</span> <span class="pre">s</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">end</span> <span class="pre">&lt;step&gt;</span> <span class="pre">in</span> <span class="pre">T</span> <span class="pre">s</span></code> when no job was counted, e.g. scan-archive.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.log.count_jobs">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.log.</span></span><span class="sig-name descname"><span class="pre">count_jobs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.log.count_jobs" title="Link to this definition"></a></dt>
+<dd><p>Count <em>n</em> jobs handed to this worker (called per batch).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.log.count_failed">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.log.</span></span><span class="sig-name descname"><span class="pre">count_failed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.log.count_failed" title="Link to this definition"></a></dt>
+<dd><p>Count <em>n</em> jobs marked Failed by this process.</p>
+</dd></dl>
+
+<p id="module-msnoise.guide.api_progress">Progress of a run, read from the job table.</p>
+<p>The workers never draw anything: every job is a row of the <code class="docutils literal notranslate"><span class="pre">jobs</span></code> table
+with a flag (<code class="docutils literal notranslate"><span class="pre">T</span></code> to do, <code class="docutils literal notranslate"><span class="pre">I</span></code> in progress, <code class="docutils literal notranslate"><span class="pre">D</span></code> done, <code class="docutils literal notranslate"><span class="pre">F</span></code> failed), so
+the progress of any step, of any number of workers on any number of
+machines, is a count of these flags. <a class="reference internal" href="#msnoise.core.progress.snapshot" title="msnoise.core.progress.snapshot"><code class="xref py py-func docutils literal notranslate"><span class="pre">snapshot()</span></code></a> makes that count;
+<a class="reference internal" href="#msnoise.core.progress.ProgressView" title="msnoise.core.progress.ProgressView"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProgressView</span></code></a> draws one bar per step with <code class="xref py py-mod docutils literal notranslate"><span class="pre">rich</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>preprocess  ━━━━━━━━━━━━━━━━━━━━━━━━  1825/1825 jobs  done      4:12
+cc          ━━━━━━━━━━━╸━━━━━━━━━━━━   912/1825 jobs  3.1/s  ETA 4:55  2 failed
+stack       ━━━━━━━━━━━━━━━━━━━━━━━━     0/45   jobs  waiting
+</pre></div>
+</div>
+<p>Shown, when the output is a terminal, by <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run-workflow</span></code> and
+by every step command (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">compute-cc</span></code>…): the log lines then go to
+<code class="docutils literal notranslate"><span class="pre">logs/&lt;step&gt;_&lt;time&gt;.log</span></code> in the project folder; errors are printed above
+the bars, warnings are counted (the number is printed at the end of each
+step). <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">scan-archive</span></code> draws a bar of the folders scanned (log in
+<code class="docutils literal notranslate"><span class="pre">logs/scan_archive_&lt;time&gt;.log</span></code>). <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">watch</span></code> follows the
+workers of a project from another terminal. <code class="docutils literal notranslate"><span class="pre">--no-progress</span></code>, <code class="docutils literal notranslate"><span class="pre">-v</span></code> or
+<code class="docutils literal notranslate"><span class="pre">MSNOISE_PROGRESS=0</span></code> print the log lines instead.</p>
+<p id="module-msnoise.core.progress">Progress bars of a run, read from the job table.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.progress.snapshot">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.progress.</span></span><span class="sig-name descname"><span class="pre">snapshot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">db</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.progress.snapshot" title="Link to this definition"></a></dt>
+<dd><p>Job counts per step category: <code class="docutils literal notranslate"><span class="pre">{category:</span> <span class="pre">{&quot;T&quot;:</span> <span class="pre">n,</span> <span class="pre">&quot;I&quot;:</span> <span class="pre">n,</span> <span class="pre">&quot;D&quot;:</span> <span class="pre">n,</span> <span class="pre">&quot;F&quot;:</span> <span class="pre">n}}</span></code>.</p>
+<p>One <code class="docutils literal notranslate"><span class="pre">GROUP</span> <span class="pre">BY</span></code> on the jobs table (index <code class="docutils literal notranslate"><span class="pre">job_index2</span></code> on flag and
+step), whatever the number of jobs.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="msnoise.core.progress.ProgressView">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.core.progress.</span></span><span class="sig-name descname"><span class="pre">ProgressView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">categories</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">console</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">baseline</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.progress.ProgressView" title="Link to this definition"></a></dt>
+<dd><p>One bar per step category, updated from <a class="reference internal" href="#msnoise.core.progress.snapshot" title="msnoise.core.progress.snapshot"><code class="xref py py-func docutils literal notranslate"><span class="pre">snapshot()</span></code></a>.</p>
+<p>The bar of a step counts the jobs finished (done or failed) since the
+view started, out of those plus the jobs still to do or in progress:
+jobs done by an earlier run are not counted, jobs created while it runs
+(by an upstream step) extend the bar.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>categories</strong> – the steps to show, in order.</p></li>
+<li><p><strong>console</strong> – a <code class="xref py py-class docutils literal notranslate"><span class="pre">rich.console.Console</span></code> (default: stdout).</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.core.progress.ProgressView.begin">
+<span class="sig-name descname"><span class="pre">begin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">category</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.progress.ProgressView.begin" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.core.progress.ProgressView.finish">
+<span class="sig-name descname"><span class="pre">finish</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">category</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ok</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.progress.ProgressView.finish" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.core.progress.ProgressView.update">
+<span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">snap</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">now</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.progress.ProgressView.update" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.progress.follow">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.progress.</span></span><span class="sig-name descname"><span class="pre">follow</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">db_factory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">categories</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">interval</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">console</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">until_idle</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.progress.follow" title="Link to this definition"></a></dt>
+<dd><p>Draw the progress of a project until no job is to do or in progress.</p>
+<p>For <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">watch</span></code>: works for any workers, started by
+<code class="docutils literal notranslate"><span class="pre">run-workflow</span></code>, by hand or on other machines.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>db_factory</strong> – returns a new database session (e.g.
+<a class="reference internal" href="database_and_connection.html#msnoise.core.db.connect" title="msnoise.core.db.connect"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.db.connect()</span></code></a>).</p></li>
+<li><p><strong>categories</strong> – steps to show (default: those with jobs).</p></li>
+<li><p><strong>interval</strong> – seconds between two counts.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.progress.run_step">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.progress.</span></span><span class="sig-name descname"><span class="pre">run_step</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">main_func</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delay</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kwargs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">console</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.progress.run_step" title="Link to this definition"></a></dt>
+<dd><p>Run a worker in <em>threads</em> processes and draw the progress of <em>category</em>.</p>
+<p>Logs go to a file. Returns the exit codes.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.progress.wanted">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.progress.</span></span><span class="sig-name descname"><span class="pre">wanted</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx_obj</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stream</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.progress.wanted" title="Link to this definition"></a></dt>
+<dd><p>True when a progress view should replace the log lines on screen.</p>
+<p>The output is a terminal, <code class="docutils literal notranslate"><span class="pre">-v</span></code> is not set, and neither <code class="docutils literal notranslate"><span class="pre">--no-progress</span></code>
+nor <code class="docutils literal notranslate"><span class="pre">MSNOISE_PROGRESS=0</span></code> asked otherwise.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="msnoise.core.progress.LogTail">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.core.progress.</span></span><span class="sig-name descname"><span class="pre">LogTail</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.progress.LogTail" title="Link to this definition"></a></dt>
+<dd><p>New lines of a log file.</p>
+<p>Errors are shown above the bars; warnings are only counted (the count is
+printed at the end of the step). Everything stays in the file.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="msnoise.core.progress.LogTail.KEYS">
+<span class="sig-name descname"><span class="pre">KEYS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('</span> <span class="pre">WARNING</span> <span class="pre">',</span> <span class="pre">'</span> <span class="pre">ERROR</span> <span class="pre">',</span> <span class="pre">'</span> <span class="pre">CRITICAL</span> <span class="pre">',</span> <span class="pre">'Traceback',</span> <span class="pre">'Error:')</span></span><a class="headerlink" href="#msnoise.core.progress.LogTail.KEYS" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="msnoise.core.progress.LogTail.MAX_SHOWN">
+<span class="sig-name descname"><span class="pre">MAX_SHOWN</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#msnoise.core.progress.LogTail.MAX_SHOWN" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.core.progress.LogTail.reset">
+<span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.progress.LogTail.reset" title="Link to this definition"></a></dt>
+<dd><p>Start a new step; return the number of warnings not echoed.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.core.progress.LogTail.new_lines">
+<span class="sig-name descname"><span class="pre">new_lines</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.progress.LogTail.new_lines" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="workflow_and_jobs.html" class="btn btn-neutral float-left" title="Workflow and jobs" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="io.html" class="btn btn-neutral float-right" title="I/O" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-17 07:13.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>

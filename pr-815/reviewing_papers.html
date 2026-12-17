@@ -1,0 +1,347 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reporting and reviewing MSNoise processing &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="_static/plot_directive.css" />
+      <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="_static/my-styles.css?v=8b895a45" />
+      <link rel="stylesheet" type="text/css" href="_static/vivid.css?v=49aa5a02" />
+      <link rel="stylesheet" type="text/css" href="_static/dark_mode_css/general.css?v=c0a7eb24" />
+      <link rel="stylesheet" type="text/css" href="_static/dark_mode_css/dark.css?v=70edf1c7" />
+
+  
+    <link rel="shortcut icon" href="_static/favicon.png"/>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=30d551ce"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script src="_static/theme-auto.js?v=1296d7e7"></script>
+      <script src="_static/versions.js?v=4dba8bf9"></script>
+      <script src="_static/a11y.js?v=39f38ce3"></script>
+      <script src="_static/dark_mode_js/default_light.js?v=c2e647ce"></script>
+      <script src="_static/dark_mode_js/theme_switcher.js?v=358d3910"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Contributors" href="contributors.html" />
+    <link rel="prev" title="MSNoise 1.0" href="releasenotes/msnoise-1.0.html" /><script>document.documentElement.setAttribute("data-part", "about");</script>
+   
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            MSNoise
+              <img src="_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Start here</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/nb_quickstart_demo.html">Quickstart: your first dv/v in 15 minutes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migration_1x.html">Coming from MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="using_ai.html">Using MSNoise with an AI assistant</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project initialisation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="how_tos.html">How-to recipes</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Choose &amp; check</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="choosing_parameters.html">Choosing parameters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="choose_dvv_method.html">Which dv/v method?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="result_quality.html">Is my result good?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Results &amp; examples</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/index.html">Example notebooks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plot_themes.html">Plot themes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tsa.html">Time-series analysis of results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="share_project.html">Share a project</a></li>
+<li class="toctree-l1"><a class="reference internal" href="papers.html">Reproducible papers</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">MSNoise 2 workflow concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="methods.html">How dv/v is measured</a></li>
+<li class="toctree-l1"><a class="reference internal" href="audit_chain.html">Audit the processing chain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="comparison.html">Comparison with MSNoise 1.x</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="config_reference.html">Configuration parameter reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="core.html">Core modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="table_def.html">Table definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="advanced.html">Advanced workflow topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plugins.html">Extending MSNoise with plugins</a></li>
+<li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">About &amp; contribute</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="releasenotes.html">Release notes</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Reporting and reviewing MSNoise processing</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#for-authors-report-the-project-file">For authors: report the project file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#for-reviewers-what-to-check">For reviewers: what to check</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#papers-processed-with-msnoise-1-x">Papers processed with MSNoise 1.x</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_db_performances.html">Databases and performance</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item part-crumb">About &amp; contribute</li>
+      <li class="breadcrumb-item active">Reporting and reviewing MSNoise processing</li>
+
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/reviewing_papers.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="reporting-and-reviewing-msnoise-processing">
+<span id="reviewing-papers"></span><h1>Reporting and reviewing MSNoise processing<a class="headerlink" href="#reporting-and-reviewing-msnoise-processing" title="Link to this heading"></a></h1>
+<p>“Processed with MSNoise” does not say how: the result depends on a few
+dozen parameters. This page lists what a paper should report, how to get it
+in one file, and what a reviewer can check, including for papers processed
+with MSNoise 1.x.</p>
+<nav class="contents local" id="contents">
+<ul class="simple">
+<li><p><a class="reference internal" href="#for-authors-report-the-project-file" id="id1">For authors: report the project file</a></p></li>
+<li><p><a class="reference internal" href="#for-reviewers-what-to-check" id="id2">For reviewers: what to check</a></p></li>
+<li><p><a class="reference internal" href="#papers-processed-with-msnoise-1-x" id="id3">Papers processed with MSNoise 1.x</a></p></li>
+</ul>
+</nav>
+<section id="for-authors-report-the-project-file">
+<h2><a class="toc-backref" href="#id1" role="doc-backlink">For authors: report the project file</a><a class="headerlink" href="#for-authors-report-the-project-file" title="Link to this heading"></a></h2>
+<p>The project YAML holds every value that differs from the defaults, the
+workflow (bands, references, methods), the data sources and the stations:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>db<span class="w"> </span>export-yaml<span class="w"> </span>project.yaml<span class="w">     </span><span class="c1"># attach it, or add it to the MRP registry</span>
+msnoise<span class="w"> </span>--version
+</pre></div>
+</div>
+<p>Give the MSNoise version with it: defaults change between versions. Files
+written by <a class="reference internal" href="results.html#msnoise.results.MSNoiseResult.export_dvv" title="msnoise.results.MSNoiseResult.export_dvv"><code class="xref py py-meth docutils literal notranslate"><span class="pre">export_dvv()</span></code></a> carry the full
+parameters of their lineage and the version in their attributes
+(<code class="docutils literal notranslate"><span class="pre">msnoise_params</span></code>, <code class="docutils literal notranslate"><span class="pre">msnoise_version</span></code>). Publishing in the
+<a class="reference internal" href="papers.html"><span class="doc">registry</span></a> lets anyone rerun the processing with one command.</p>
+<p>In the text, state at least:</p>
+<ul class="simple">
+<li><p>data: network, stations, channels, period, sampling rate, response removed
+or not;</p></li>
+<li><p>cross-correlation: window length and overlap, time normalisation before
+and after whitening, whitening type, CC or PCC, components and pair types
+(station pairs, single-station, autocorrelations), band(s);</p></li>
+<li><p>stacks: moving-stack windows and method; reference period (fixed dates or
+rolling);</p></li>
+<li><p>dv/v: method(s), band, lag window (start, width; after the direct wave or
+fixed), quality thresholds, how pairs are combined (weighted mean, median…),
+what the error bars are.</p></li>
+</ul>
+</section>
+<section id="for-reviewers-what-to-check">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">For reviewers: what to check</a><a class="headerlink" href="#for-reviewers-what-to-check" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>The lag window.</strong> For station pairs it should start after the direct
+wave (2.0 default: distance / <code class="docutils literal notranslate"><span class="pre">*_v</span></code>); a fixed 5 s start (1.x default)
+includes surface waves on pairs further apart than a few km.</p></li>
+<li><p><strong>The reference.</strong> A reference that includes the change makes it smaller;
+a rolling reference gives changes against the previous days, not an
+absolute curve.</p></li>
+<li><p><strong>The error bars.</strong> In 2.0 they are calibrated standard deviations
+(<a class="reference internal" href="methods_errors.html#methods-errors"><span class="std std-ref">Error bars</span></a>); in 1.x they were not, and the MWCS of 1.x
+recovered about 2/3 of the dv/v at low SNR
+(<a class="reference internal" href="migration_1x.html#migration-1x-differences"><span class="std std-ref">What computes differently</span></a>).</p></li>
+<li><p><strong>The number of pairs</strong> behind each value (<code class="docutils literal notranslate"><span class="pre">n_pairs</span></code> in the dv/v files):
+after a large event few pairs pass the tests (<a class="reference internal" href="how_tos.html#recipe-large-earthquake"><span class="std std-ref">dv/v across a large earthquake</span></a>).</p></li>
+<li><p><strong>Changes of the noise source</strong>: seasonal dv/v at the period of the
+microseism, or a change at the same time as a change of the spectrum
+(<a class="reference internal" href="methods_whitening.html#whitening-dvv"><span class="std std-ref">Whitening before dv/v</span></a>, <a class="reference internal" href="result_quality.html"><span class="doc">Is my result good?</span></a>).</p></li>
+<li><p><strong>The time labels</strong>: 2.0 labels a stack by the end of its window, 1.x by
+its start: one day of difference on daily stacks
+(<a class="reference internal" href="workflow_concepts.html#concepts-time-labels"><span class="std std-ref">Time labels and lag windows</span></a>).</p></li>
+</ul>
+<p>The full list of operations and what can be switched off:
+<a class="reference internal" href="audit_chain.html"><span class="doc">Audit the processing chain</span></a>.</p>
+</section>
+<section id="papers-processed-with-msnoise-1-x">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">Papers processed with MSNoise 1.x</a><a class="headerlink" href="#papers-processed-with-msnoise-1-x" title="Link to this heading"></a></h2>
+<p>When a 1.x paper does not report a parameter, it was probably the default
+of its version. The processing defaults were the same from 1.3 to 1.6.5
+except for the rows below (checked in the released sources; 1.4 not
+checked):</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 23.0%" />
+<col style="width: 23.0%" />
+<col style="width: 24.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>1.3</p></th>
+<th class="head"><p>1.5</p></th>
+<th class="head"><p>1.6, 1.6.5</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">resampling_method</span></code></p></td>
+<td><p>Resample (scikits.samplerate), <code class="docutils literal notranslate"><span class="pre">decimation_factor</span></code> 5</p></td>
+<td><p>Lanczos (a = 1)</p></td>
+<td><p>Lanczos (a = 1)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ref_begin</span></code> / <code class="docutils literal notranslate"><span class="pre">ref_end</span></code></p></td>
+<td><p>−100 / 0 (rolling, days)</p></td>
+<td><p>1970-01-01 / 2018-01-01</p></td>
+<td><p>1970-01-01 / 2021-01-01</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">whitening</span></code></p></td>
+<td><p>always</p></td>
+<td><p>A</p></td>
+<td><p>A; <code class="docutils literal notranslate"><span class="pre">whitening_type</span></code> B</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cc_type</span></code></p></td>
+<td><p>CC</p></td>
+<td><p>CC</p></td>
+<td><p>CC (PCC available)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">stretching_max</span></code> / <code class="docutils literal notranslate"><span class="pre">nsteps</span></code></p></td>
+<td><p>—</p></td>
+<td><p>—</p></td>
+<td><p>0.01 / 1000</p></td>
+</tr>
+</tbody>
+</table>
+<p>Same in all of them: <code class="docutils literal notranslate"><span class="pre">cc_sampling_rate</span></code> 20 Hz, <code class="docutils literal notranslate"><span class="pre">corr_duration</span></code> 1800 s,
+<code class="docutils literal notranslate"><span class="pre">overlap</span></code> 0, <code class="docutils literal notranslate"><span class="pre">maxlag</span></code> 120 s, <code class="docutils literal notranslate"><span class="pre">windsorizing</span></code> 3 (clip at 3 × RMS),
+<code class="docutils literal notranslate"><span class="pre">keep_all</span></code> N, <code class="docutils literal notranslate"><span class="pre">mov_stack</span></code> 5 (days), <code class="docutils literal notranslate"><span class="pre">dtt_lag</span></code> static, <code class="docutils literal notranslate"><span class="pre">dtt_minlag</span></code>
+5 s, <code class="docutils literal notranslate"><span class="pre">dtt_width</span></code> 30 s, <code class="docutils literal notranslate"><span class="pre">dtt_sides</span></code> both, <code class="docutils literal notranslate"><span class="pre">dtt_mincoh</span></code> 0.65,
+<code class="docutils literal notranslate"><span class="pre">dtt_maxerr</span></code> 0.1, <code class="docutils literal notranslate"><span class="pre">dtt_maxdt</span></code> 0.1. The frequency bands and MWCS windows
+were in the <code class="docutils literal notranslate"><span class="pre">filters</span></code> table, without defaults.</p>
+<p>What 1.x computed differently, including its bugs, and the 2.0 settings
+closest to it: <a class="reference internal" href="migration_1x.html#migration-1x-differences"><span class="std std-ref">What computes differently</span></a> and
+<a class="reference internal" href="migration_1x.html#migration-1x-behaviour"><span class="std std-ref">Settings closest to 1.x</span></a>. On real data: <a class="reference internal" href="comparison.html"><span class="doc">Comparison with MSNoise 1.x</span></a>.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="releasenotes/msnoise-1.0.html" class="btn btn-neutral float-left" title="MSNoise 1.0" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="contributors.html" class="btn btn-neutral float-right" title="Contributors" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-17 07:13.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>

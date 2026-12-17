@@ -1,0 +1,437 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Audit the processing chain &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="_static/plot_directive.css" />
+      <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="_static/my-styles.css?v=8b895a45" />
+      <link rel="stylesheet" type="text/css" href="_static/vivid.css?v=49aa5a02" />
+      <link rel="stylesheet" type="text/css" href="_static/dark_mode_css/general.css?v=c0a7eb24" />
+      <link rel="stylesheet" type="text/css" href="_static/dark_mode_css/dark.css?v=70edf1c7" />
+
+  
+    <link rel="shortcut icon" href="_static/favicon.png"/>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=30d551ce"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script src="_static/theme-auto.js?v=1296d7e7"></script>
+      <script src="_static/versions.js?v=4dba8bf9"></script>
+      <script src="_static/a11y.js?v=39f38ce3"></script>
+      <script src="_static/dark_mode_js/default_light.js?v=c2e647ce"></script>
+      <script src="_static/dark_mode_js/theme_switcher.js?v=358d3910"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Benchmarks: what each step does" href="benchmarks.html" />
+    <link rel="prev" title="Whitening before dv/v" href="methods_whitening.html" /><script>document.documentElement.setAttribute("data-part", "methods");</script>
+   
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            MSNoise
+              <img src="_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Start here</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/nb_quickstart_demo.html">Quickstart: your first dv/v in 15 minutes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migration_1x.html">Coming from MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="using_ai.html">Using MSNoise with an AI assistant</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project initialisation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="how_tos.html">How-to recipes</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Choose &amp; check</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="choosing_parameters.html">Choosing parameters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="choose_dvv_method.html">Which dv/v method?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="result_quality.html">Is my result good?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Results &amp; examples</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/index.html">Example notebooks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plot_themes.html">Plot themes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tsa.html">Time-series analysis of results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="share_project.html">Share a project</a></li>
+<li class="toctree-l1"><a class="reference internal" href="papers.html">Reproducible papers</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">MSNoise 2 workflow concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="methods.html">How dv/v is measured</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Audit the processing chain</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#from-raw-data-to-daily-correlations">From raw data to daily correlations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#from-daily-correlations-to-dv-v">From daily correlations to dv/v</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#minimal-processing">Minimal processing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#reproduce-one-window-by-hand">Reproduce one window by hand</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="comparison.html">Comparison with MSNoise 1.x</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="config_reference.html">Configuration parameter reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="core.html">Core modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="table_def.html">Table definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="advanced.html">Advanced workflow topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plugins.html">Extending MSNoise with plugins</a></li>
+<li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">About &amp; contribute</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="releasenotes.html">Release notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reviewing_papers.html">Reporting and reviewing MSNoise processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_db_performances.html">Databases and performance</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item part-crumb">Understand</li>
+      <li class="breadcrumb-item active">Audit the processing chain</li>
+
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/audit_chain.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="audit-the-processing-chain">
+<span id="audit-chain"></span><h1>Audit the processing chain<a class="headerlink" href="#audit-the-processing-chain" title="Link to this heading"></a></h1>
+<p>Every operation between a raw day and a dv/v value, in order, with the
+parameter that controls it and whether it can be switched off. Each step page
+(<em>How it works</em>) gives the formulas and a flow chart drawn from the
+<code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments of the code; <a class="reference internal" href="benchmarks.html"><span class="doc">Benchmarks: what each step does</span></a> shows each step on a known
+input. Nothing else is done to the data.</p>
+<nav class="contents local" id="contents">
+<ul class="simple">
+<li><p><a class="reference internal" href="#from-raw-data-to-daily-correlations" id="id1">From raw data to daily correlations</a></p></li>
+<li><p><a class="reference internal" href="#from-daily-correlations-to-dv-v" id="id2">From daily correlations to dv/v</a></p></li>
+<li><p><a class="reference internal" href="#minimal-processing" id="id3">Minimal processing</a></p></li>
+<li><p><a class="reference internal" href="#reproduce-one-window-by-hand" id="id4">Reproduce one window by hand</a></p></li>
+</ul>
+</nav>
+<section id="from-raw-data-to-daily-correlations">
+<h2><a class="toc-backref" href="#id1" role="doc-backlink">From raw data to daily correlations</a><a class="headerlink" href="#from-raw-data-to-daily-correlations" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 32.0%" />
+<col style="width: 18.0%" />
+<col style="width: 20.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Operation</p></th>
+<th class="head"><p>Parameter (default)</p></th>
+<th class="head"><p>Can be off?</p></th>
+<th class="head"><p>Details</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Read the day, merge overlaps, split at gaps</p></td>
+<td><p>—</p></td>
+<td><p>no</p></td>
+<td><p><a class="reference internal" href="workflow_ccf/004b_preprocess.html#step-preprocess"><span class="std std-ref">Preprocessing</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Shift samples onto the common grid (sub-sample, frequency domain)</p></td>
+<td><p>—</p></td>
+<td><p>no</p></td>
+<td><p><a class="reference internal" href="workflow_ccf/004b_preprocess.html#step-preprocess"><span class="std std-ref">Preprocessing</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Interpolate short gaps</p></td>
+<td><p><a class="reference internal" href="config_reference.html#confval-preprocess.preprocess_max_gap"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_max_gap</span></code></a> (10 s)</p></td>
+<td><p>0 = keep every gap</p></td>
+<td><p><a class="reference internal" href="workflow_ccf/004b_preprocess.html#step-preprocess"><span class="std std-ref">Preprocessing</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Linear detrend, cosine taper</p></td>
+<td><p><a class="reference internal" href="config_reference.html#confval-preprocess.preprocess_taper_length"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_taper_length</span></code></a> (20 s)</p></td>
+<td><p>no</p></td>
+<td><p><a class="reference internal" href="workflow_ccf/004b_preprocess.html#step-preprocess"><span class="std std-ref">Preprocessing</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>High-pass, Butterworth order 4, zero phase</p></td>
+<td><p><a class="reference internal" href="config_reference.html#confval-preprocess.preprocess_highpass"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_highpass</span></code></a> (0.01 Hz)</p></td>
+<td><p>no (lower it)</p></td>
+<td><p><a class="reference internal" href="workflow_ccf/004b_preprocess.html#step-preprocess"><span class="std std-ref">Preprocessing</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Anti-alias low-pass (order 8) and resampling, only if the rate differs</p></td>
+<td><p><a class="reference internal" href="config_reference.html#confval-preprocess.preprocess_lowpass"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_lowpass</span></code></a> (8 Hz), <a class="reference internal" href="config_reference.html#confval-preprocess.resampling_method"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.resampling_method</span></code></a> (Decimate)</p></td>
+<td><p>only by recording at <code class="docutils literal notranslate"><span class="pre">cc_sampling_rate</span></code></p></td>
+<td><p><a class="reference internal" href="workflow_ccf/004b_preprocess.html#step-preprocess"><span class="std std-ref">Preprocessing</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Instrument response removal</p></td>
+<td><p><a class="reference internal" href="config_reference.html#confval-preprocess.remove_response"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.remove_response</span></code></a> (N)</p></td>
+<td><p>yes (default off)</p></td>
+<td><p><a class="reference internal" href="workflow_ccf/004b_preprocess.html#step-preprocess"><span class="std std-ref">Preprocessing</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Cut into windows on a grid from 00:00</p></td>
+<td><p><a class="reference internal" href="config_reference.html#confval-cc.corr_duration"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.corr_duration</span></code></a> (1800 s), <a class="reference internal" href="config_reference.html#confval-cc.overlap"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.overlap</span></code></a> (0)</p></td>
+<td><p>no</p></td>
+<td><p><a class="reference internal" href="workflow_ccf/005_compute_cc.html#step-cc"><span class="std std-ref">Cross-correlation: daily CCFs</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Drop traces with a gap, short or constant in the window</p></td>
+<td><p>—</p></td>
+<td><p>no</p></td>
+<td><p><a class="reference internal" href="workflow_ccf/005_compute_cc.html#step-cc"><span class="std std-ref">Cross-correlation: daily CCFs</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Demean each window</p></td>
+<td><p>—</p></td>
+<td><p>no</p></td>
+<td><p><a class="reference internal" href="workflow_ccf/005_compute_cc.html#step-cc"><span class="std std-ref">Cross-correlation: daily CCFs</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Time normalisation of the broadband trace</p></td>
+<td><p><a class="reference internal" href="config_reference.html#confval-cc.time_norm_before_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.time_norm_before_whiten</span></code></a> (3: clip at 3 × RMS)</p></td>
+<td><p>0</p></td>
+<td><p><a class="reference internal" href="workflow_ccf/005_compute_cc.html#step-cc"><span class="std std-ref">Cross-correlation: daily CCFs</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Cosine taper of the window</p></td>
+<td><p><a class="reference internal" href="config_reference.html#confval-cc.cc_taper_fraction"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.cc_taper_fraction</span></code></a> (0.04)</p></td>
+<td><p>0</p></td>
+<td><p><a class="reference internal" href="workflow_ccf/005_compute_cc.html#step-cc"><span class="std std-ref">Cross-correlation: daily CCFs</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Spectral whitening in the filter band</p></td>
+<td><p><a class="reference internal" href="config_reference.html#confval-cc.whitening"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.whitening</span></code></a> (A: all but autocorrelations), <a class="reference internal" href="config_reference.html#confval-cc.whitening_type"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.whitening_type</span></code></a> (B)</p></td>
+<td><p>N</p></td>
+<td><p><a class="reference internal" href="workflow_ccf/005_compute_cc.html#step-cc"><span class="std std-ref">Cross-correlation: daily CCFs</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Band-pass of the filter (without whitening: Butterworth order 4)</p></td>
+<td><p><a class="reference internal" href="config_reference.html#confval-filter.freqmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">filter.freqmin</span></code></a>, <a class="reference internal" href="config_reference.html#confval-filter.freqmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">filter.freqmax</span></code></a> (0.1–1 Hz)</p></td>
+<td><p>no</p></td>
+<td><p><a class="reference internal" href="workflow_ccf/005_compute_cc.html#step-cc"><span class="std std-ref">Cross-correlation: daily CCFs</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Time normalisation per band</p></td>
+<td><p><a class="reference internal" href="config_reference.html#confval-cc.time_norm_after_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.time_norm_after_whiten</span></code></a> (−2: RAMN)</p></td>
+<td><p>0</p></td>
+<td><p><a class="reference internal" href="workflow_ccf/005_compute_cc.html#step-cc"><span class="std std-ref">Cross-correlation: daily CCFs</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Correlation: CC (FFT, no padding) or PCC</p></td>
+<td><p><a class="reference internal" href="config_reference.html#confval-cc.cc_type"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.cc_type</span></code></a> (CC), <a class="reference internal" href="config_reference.html#confval-cc.cc_type_single_station_AC"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.cc_type_single_station_AC</span></code></a> (PCC)</p></td>
+<td><p>—</p></td>
+<td><p><a class="reference internal" href="workflow_ccf/005_compute_cc.html#step-cc"><span class="std std-ref">Cross-correlation: daily CCFs</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Normalisation of each window CCF</p></td>
+<td><p><a class="reference internal" href="config_reference.html#confval-cc.cc_normalisation"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.cc_normalisation</span></code></a> (NO)</p></td>
+<td><p>NO</p></td>
+<td><p><a class="reference internal" href="workflow_ccf/005_compute_cc.html#step-cc"><span class="std std-ref">Cross-correlation: daily CCFs</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Daily stack of the windows</p></td>
+<td><p><a class="reference internal" href="config_reference.html#confval-cc.stack_method"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.stack_method</span></code></a> (linear)</p></td>
+<td><p>—</p></td>
+<td><p><a class="reference internal" href="workflow_ccf/005_compute_cc.html#step-cc"><span class="std std-ref">Cross-correlation: daily CCFs</span></a></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="from-daily-correlations-to-dv-v">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">From daily correlations to dv/v</a><a class="headerlink" href="#from-daily-correlations-to-dv-v" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 32.0%" />
+<col style="width: 18.0%" />
+<col style="width: 20.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Operation</p></th>
+<th class="head"><p>Parameter (default)</p></th>
+<th class="head"><p>Can be off?</p></th>
+<th class="head"><p>Details</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Wiener filter of the CCF image</p></td>
+<td><p><a class="reference internal" href="config_reference.html#confval-stack.wienerfilt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.wienerfilt</span></code></a> (N)</p></td>
+<td><p>yes (default off)</p></td>
+<td><p><a class="reference internal" href="workflow_ccf/006_stack.html#step-stack"><span class="std std-ref">Moving stacks</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Moving stacks, labelled by their end</p></td>
+<td><p><a class="reference internal" href="config_reference.html#confval-stack.mov_stack"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.mov_stack</span></code></a>, <a class="reference internal" href="config_reference.html#confval-stack.stack_method"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.stack_method</span></code></a> (linear)</p></td>
+<td><p>—</p></td>
+<td><p><a class="reference internal" href="workflow_ccf/006_stack.html#step-stack"><span class="std std-ref">Moving stacks</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Reference stack</p></td>
+<td><p><a class="reference internal" href="config_reference.html#confval-refstack.ref_begin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.ref_begin</span></code></a>, <a class="reference internal" href="config_reference.html#confval-refstack.ref_end"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.ref_end</span></code></a> (whole period)</p></td>
+<td><p>—</p></td>
+<td><p><a class="reference internal" href="workflow_ccf/006c_refstack.html#step-refstack"><span class="std std-ref">Reference stack</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Whitening of stacks and reference before dv/v</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mwcs_whiten</span></code>, <code class="docutils literal notranslate"><span class="pre">stretching_whiten</span></code>, <code class="docutils literal notranslate"><span class="pre">wct_whiten</span></code> (N)</p></td>
+<td><p>yes (default off)</p></td>
+<td><p><a class="reference internal" href="methods_whitening.html#whitening-dvv"><span class="std std-ref">Whitening before dv/v</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Lag window (after the direct wave for station pairs)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">*_lag</span></code> (dynamic), <code class="docutils literal notranslate"><span class="pre">*_minlag</span></code>, <code class="docutils literal notranslate"><span class="pre">*_width</span></code>, <code class="docutils literal notranslate"><span class="pre">*_ac_minlag</span></code></p></td>
+<td><p>static</p></td>
+<td><p><a class="reference internal" href="workflow_concepts.html#concepts-time-labels"><span class="std std-ref">Time labels and lag windows</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>dv/v measurement and error</p></td>
+<td><p>MWCS, stretching, WCT parameters</p></td>
+<td><p>—</p></td>
+<td><p><a class="reference internal" href="methods.html"><span class="doc">How dv/v is measured</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Quality gates (a value failing them is NaN)</p></td>
+<td><p>e.g. <a class="reference internal" href="config_reference.html#confval-mwcs_dtt.dtt_mincoh"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_mincoh</span></code></a>, <a class="reference internal" href="config_reference.html#confval-mwcs_dtt.dtt_maxerr_cycles"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_maxerr_cycles</span></code></a>, <a class="reference internal" href="config_reference.html#confval-mwcs_dtt.dtt_maxdtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_maxdtt</span></code></a></p></td>
+<td><p>set to their loosest value</p></td>
+<td><p><a class="reference internal" href="methods_tests.html"><span class="doc">Significance tests</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Network dv/v: weighted mean, trimmed mean, percentiles over pairs</p></td>
+<td><p><a class="reference internal" href="config_reference.html#confval-mwcs_dtt_dvv.dvv_weighted_mean"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_weighted_mean</span></code></a> (Y), <code class="docutils literal notranslate"><span class="pre">dvv_trimmed_mean</span></code> (Y)</p></td>
+<td><p>N</p></td>
+<td><p><a class="reference internal" href="workflow_dvv/009_compute_dvv.html#step-dvv"><span class="std std-ref">dv/v aggregate: one curve from all pairs</span></a></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="minimal-processing">
+<span id="audit-minimal"></span><h2><a class="toc-backref" href="#id3" role="doc-backlink">Minimal processing</a><a class="headerlink" href="#minimal-processing" title="Link to this heading"></a></h2>
+<p>To see the effect of each option, switch off everything that can be:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>cc.time_norm_before_whiten<span class="w"> </span><span class="m">0</span>
+msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>cc.whitening<span class="w"> </span>N
+msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>cc.time_norm_after_whiten<span class="w"> </span><span class="m">0</span>
+msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>cc.cc_type_single_station_AC<span class="w"> </span>CC
+msnoise<span class="w"> </span>config<span class="w"> </span>check
+</pre></div>
+</div>
+<p>The data are then only detrended, tapered, high-passed (0.01 Hz), demeaned
+per window, band-passed and correlated. Add the options back one by one and
+compare the CCFs (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">plot</span> <span class="pre">interferogram</span></code>) and the dv/v.</p>
+</section>
+<section id="reproduce-one-window-by-hand">
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">Reproduce one window by hand</a><a class="headerlink" href="#reproduce-one-window-by-hand" title="Link to this heading"></a></h2>
+<p>The tutorials write each operation out in a few lines (simplified versions
+of the package functions, named in their text), then run MSNoise itself on
+real data: <a class="reference internal" href="notebooks/nb_tutorial_preprocessing.html"><span class="doc">Tutorial 1: from noise records to a correlation function</span></a> (normalisation and
+whitening), <a class="reference internal" href="notebooks/nb_tutorial_cc_pcc.html"><span class="doc">Tutorial 3: classical correlation (CC) against phase correlation (PCC)</span></a> (CC and PCC; PCC with the
+package function).
+<a class="reference internal" href="notebooks/nb_unit_99_end_to_end.html"><span class="doc">Benchmark 99: a known dv/v through the whole workflow</span></a> runs the whole chain on synthetics
+with a known dv/v and compares each output to the answer. Read the
+intermediate files with <a class="reference internal" href="results.html#msnoise.results.MSNoiseResult" title="msnoise.results.MSNoiseResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseResult</span></code></a>
+(<code class="docutils literal notranslate"><span class="pre">get_ccf_raw</span></code> for each window when <a class="reference internal" href="config_reference.html#confval-cc.keep_all"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.keep_all</span></code></a> = Y).</p>
+<p>What the documentation’s numbers rest on: <a class="reference internal" href="methods.html#test-data"><span class="std std-ref">How the numbers in this documentation were obtained</span></a>.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="methods_whitening.html" class="btn btn-neutral float-left" title="Whitening before dv/v" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="benchmarks.html" class="btn btn-neutral float-right" title="Benchmarks: what each step does" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-17 07:13.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>
