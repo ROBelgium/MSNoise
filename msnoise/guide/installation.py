@@ -197,6 +197,15 @@ It needs no project folder. Then go to :doc:`/workflow_000/000_installer` to cre
 first MSNoise project and connect it to MSNoiseDB.
 
 
+Next
+====
+
+Check the installation on real data: download the
+:doc:`Quickstart notebook </notebooks/nb_quickstart_demo>` and run it
+(about 5 minutes, ~180 MB of data downloaded once). Then
+:doc:`getting_started` with your own data.
+
+
 .. _sqlite_option:
 
 SQLite (quick local tests only)

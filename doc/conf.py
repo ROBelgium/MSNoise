@@ -268,6 +268,18 @@ nbsphinx_custom_formats = {
     ".pct.py": ["jupytext.reads", {"fmt": "py:percent"}],
 }
 nbsphinx_allow_errors = True
+# Every notebook page: how to run it yourself (MSNoise must be installed).
+nbsphinx_prolog = r"""
+{% set nbname = env.docname.split('/')[-1] %}
+.. raw:: html
+
+    <div class="admonition note"><p class="admonition-title">Note</p>
+    <p><strong>Run this notebook yourself</strong>:
+    <a href="../installation.html">install MSNoise</a> first, then
+    <a href="{{ nbname }}.ipynb" download>download {{ nbname }}.ipynb</a>
+    and open it in Jupyter. The outputs below come from a run of this
+    notebook.</p></div>
+"""
 nbsphinx_execute = 'always'
 # MSNOISE_DOC_PREEXECUTED=1: the notebooks were executed by run_notebooks.py
 # (doc/notebooks/nb_*.ipynb, outputs reused between builds); render them as

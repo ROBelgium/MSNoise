@@ -59,12 +59,16 @@ Start here
 
 - **New to MSNoise?**
 
-  Run the :doc:`Quickstart notebook <notebooks/nb_quickstart_demo>` (a
-  complete project on three days of real data, downloaded once, ~180 MB;
-  about 15 minutes). Then
-  :doc:`installation` and :doc:`getting_started`: from an empty folder to a
-  dv/v curve in ten steps. :doc:`workflow_concepts` explains the ideas behind
-  them (config sets, lineages, jobs) when you need them.
+  1. **See a complete run**: the :doc:`Quickstart <notebooks/nb_quickstart_demo>`
+     page shows a whole project on three days of real data, with its CCF and
+     dv/v figures (5 minutes to read, nothing to install).
+  2. **Install**: :doc:`installation`.
+  3. **Run it yourself**: download the same notebook and run it, or follow
+     :doc:`getting_started` with your own data (from an empty folder to a
+     dv/v curve in ten steps).
+
+  :doc:`workflow_concepts` explains the ideas behind them (config sets,
+  lineages, jobs) when you need them.
 
 - **Coming from MSNoise 1.x?**
 
@@ -154,8 +158,8 @@ If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
     :maxdepth: 2
     :caption: Start here
 
-    notebooks/nb_quickstart_demo
     installation
+    notebooks/nb_quickstart_demo
     getting_started
     migration_1x
     using_ai
