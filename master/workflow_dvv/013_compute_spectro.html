@@ -230,14 +230,14 @@ correlations.</p></li>
 <section id="limitations-stated-in-the-paper">
 <h2>Limitations stated in the paper<a class="headerlink" href="#limitations-stated-in-the-paper" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><strong>Separation of source and medium</strong> needs a source shorter than the Green’s
+<li><p>Separation of source and medium needs a source shorter than the Green’s
 function: “narrow-band resonant sources or unstructured, homogeneous
 propagation media impede the clear separation”. Tremor with spectral
 lines, or a weakly scattering medium, breaks it.</p></li>
-<li><p><strong>Outside volcanoes</strong> the method meets the same difficulties as
+<li><p>Outside volcanoes the method meets the same difficulties as
 interferometry: weak scattering and low frequencies need longer averaging,
 hence lower time resolution.</p></li>
-<li><p><strong>Spatially varying changes</strong> are harder; then the source-averaged
+<li><p>Spatially varying changes are harder; then the source-averaged
 cross-spectrum should be used.</p></li>
 <li><p>The fluctuating part is not exactly the amplitude spectrum of the Green’s
 function (it can be negative); the paper argues this does not matter for
@@ -274,21 +274,21 @@ whitening, no temporal normalisation.</p></li>
 <section id="checked-here">
 <h2>Checked here<a class="headerlink" href="#checked-here" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><strong>Synthetic media</strong> (point scatterers, noise-free autocorrelations, band
+<li><p>Synthetic media (point scatterers, noise-free autocorrelations, band
 at the filter corners): with an unchanged source df/f is exact (±2 %).
 With a changed source (spectral tilt f^±1, peak shift −20…+30 %) the
 average over pairs stays within ±5 %, but single pairs scatter by ±35 %
 with q 1–5 s and ±5 % with q 2–15 s (<code class="docutils literal notranslate"><span class="pre">tests/test_spectro.py</span></code>). Plain
 stretching of the whole spectrum is biased by 20–100 % there.</p></li>
-<li><p><strong>Error</strong>: on synthetic finite stacks the reported error is 0.75–1.6 ×
+<li><p>Error: on synthetic finite stacks the reported error is 0.75–1.6 ×
 the actual scatter (depending on the medium) for about 13 independent
 spectral values, 0.95–1.15 × for N ≳ 80. Not validated on overlapping
 moving stacks.</p></li>
-<li><p><strong>History</strong>: before December 2026 the fluctuations of the current and of
+<li><p>History: before December 2026 the fluctuations of the current and of
 the reference spectrum had different weights (not eqs 12–13): with a
 changed source and a band reaching the filter roll-off, df/f could be NaN
 or −1.2…+2.6 × the truth, with a high Coeff. Recompute older results.</p></li>
-<li><p><strong>Not checked yet</strong>: the error on real stacks (noise correlated along
+<li><p>Not checked yet: the error on real stacks (noise correlated along
 frequency, and consecutive moving stacks sharing data).</p></li>
 <li><p><strong>Poás (CRPO, 0.7–3 Hz, 10-day stacks, whitened cross-component
 CCFs)</strong>: df/f follows the timing of the coda dv/v (wavelet method), but
@@ -564,7 +564,7 @@ roll-off).</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 07:28.
+      <span class="lastupdated">Last updated on 2026-12-17 07:40.
       </span></p>
   </div>
 

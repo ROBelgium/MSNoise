@@ -175,8 +175,8 @@ notebook.</p></div><section id="Tutorial-1:-from-noise-records-to-a-correlation-
 <h1>Tutorial 1: from noise records to a correlation function<a class="headerlink" href="#Tutorial-1:-from-noise-records-to-a-correlation-function" title="Link to this heading"></a></h1>
 <p>Before two records are correlated, MSNoise normalises them in time (clipping, one-bit or running-mean normalisation) and flattens their spectrum (whitening). This tutorial shows what each choice does to the records, in time and in frequency, and then to the correlation functions (CCFs) of real data.</p>
 <ol class="arabic simple">
-<li><p><strong>Synthetic records</strong>: each operation on one hour of noise, and why one-bit and clipping “ring”.</p></li>
-<li><p><strong>Real records</strong> (Ridgecrest 2019, two stations 20 km apart): the same choices run by MSNoise, compared on CCFs before the M6.4 and during the aftershocks.</p></li>
+<li><p>Synthetic records: each operation on one hour of noise, and why one-bit and clipping “ring”.</p></li>
+<li><p>Real records (Ridgecrest 2019, two stations 20 km apart): the same choices run by MSNoise, compared on CCFs before the M6.4 and during the aftershocks.</p></li>
 </ol>
 <p>The parameters are in the <code class="docutils literal notranslate"><span class="pre">cc</span></code> step (<code class="docutils literal notranslate"><span class="pre">cc.time_norm_before_whiten</span></code>, <code class="docutils literal notranslate"><span class="pre">cc.time_norm_after_whiten</span></code>, <code class="docutils literal notranslate"><span class="pre">cc.whitening</span></code>); the checks of the cross-correlation against a known answer are in the benchmark <a class="reference internal" href="nb_unit_02_cross_correlation.html"><span class="doc">Benchmark 02</span></a>.</p>
 <div class="nbinput nblast docutils container">
@@ -290,10 +290,10 @@ notebook.</p></div><section id="Tutorial-1:-from-noise-records-to-a-correlation-
 </div>
 <p>What to see:</p>
 <ul class="simple">
-<li><p><strong>Clipping at 3 × RMS</strong> cuts the earthquake to the level of the microseism, which dominates the RMS: the earthquake still stands out in 0.5–2 Hz, where the noise is weaker.</p></li>
-<li><p><strong>One-bit on the broadband trace</strong> keeps only the sign. The microseism sets the sign almost everywhere, so the record becomes a square wave of the microseism: the 0.5–2 Hz noise is mostly lost.</p></li>
-<li><p><strong>One-bit after the band-pass</strong> and <strong>RAMN</strong> equalise the amplitude in time without that loss.</p></li>
-<li><p><strong>Whitening</strong> flattens the spectrum in the band; it does not remove the earthquake (its spectrum is flattened like the rest).</p></li>
+<li><p>Clipping at 3 × RMS cuts the earthquake to the level of the microseism, which dominates the RMS: the earthquake still stands out in 0.5–2 Hz, where the noise is weaker.</p></li>
+<li><p>One-bit on the broadband trace keeps only the sign. The microseism sets the sign almost everywhere, so the record becomes a square wave of the microseism: the 0.5–2 Hz noise is mostly lost.</p></li>
+<li><p>One-bit after the band-pass and <strong>RAMN</strong> equalise the amplitude in time without that loss.</p></li>
+<li><p>Whitening flattens the spectrum in the band; it does not remove the earthquake (its spectrum is flattened like the rest).</p></li>
 </ul>
 </section>
 <section id="2-·-Why-one-bit-and-clipping-ring">
@@ -468,7 +468,7 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
- Run complete in 37.6s: 3 ✓  0 ✗  0 skipped
+ Run complete in 28.6s: 3 ✓  0 ✗  0 skipped
 </pre></div></div>
 </div>
 <div class="nbinput nblast docutils container">
@@ -535,8 +535,8 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
 <h2>6 · An honest comparison<a class="headerlink" href="#6-·-An-honest-comparison" title="Link to this heading"></a></h2>
 <p>Three measures per choice, on the daily CCFs:</p>
 <ul class="simple">
-<li><p><strong>Match</strong>: correlation of a day with the mean of the <em>other</em> pre-event days (lags ±60 s). How reproducible the CCF is from one day to the next; for dv/v, the higher the better.</p></li>
-<li><p><strong>SNR</strong>: largest amplitude in the direct-wave window (|lag| 3–15 s) over the RMS at long lags (|lag| 60–110 s), where the CCF holds only noise.</p></li>
+<li><p>Match: correlation of a day with the mean of the <em>other</em> pre-event days (lags ±60 s). How reproducible the CCF is from one day to the next; for dv/v, the higher the better.</p></li>
+<li><p>SNR: largest amplitude in the direct-wave window (|lag| 3–15 s) over the RMS at long lags (|lag| 60–110 s), where the CCF holds only noise.</p></li>
 </ul>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[8]:
@@ -643,9 +643,9 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
 <h2>Reading the result<a class="headerlink" href="#Reading-the-result" title="Link to this heading"></a></h2>
 <p>The table gives the numbers for this pair and band; the general points:</p>
 <ul class="simple">
-<li><p><strong>Some normalisation is needed.</strong> Without it (“raw”), a few hours with large signals (local earthquakes) dominate each day: the daily CCF is that of those events, different every day (match about 0), although its SNR is high. SNR alone is not a measure of quality.</p></li>
-<li><p><strong>Where one-bit is applied matters.</strong> On the broadband trace it is controlled by the microseism (section 2): it rings into the band and loses the 0.5–2 Hz noise. Applied in the band (<code class="docutils literal notranslate"><span class="pre">time_norm_after_whiten</span> <span class="pre">=</span> <span class="pre">-1</span></code>) it behaves like the others.</p></li>
-<li><p><strong>During the aftershocks no choice restores the pre-event CCF</strong>: the aftershocks are the dominant, localised source, not the noise (see <a class="reference internal" href="../how_tos.html#dv-v-across-a-large-earthquake"><span class="std std-ref">the large-earthquake recipe</span></a>). Normalisation reduces their weight; it does not remove them.</p></li>
+<li><p>Some normalisation is needed. Without it (“raw”), a few hours with large signals (local earthquakes) dominate each day: the daily CCF is that of those events, different every day (match about 0), although its SNR is high. SNR alone is not a measure of quality.</p></li>
+<li><p>Where one-bit is applied matters. On the broadband trace it is controlled by the microseism (section 2): it rings into the band and loses the 0.5–2 Hz noise. Applied in the band (<code class="docutils literal notranslate"><span class="pre">time_norm_after_whiten</span> <span class="pre">=</span> <span class="pre">-1</span></code>) it behaves like the others.</p></li>
+<li><p>During the aftershocks no choice restores the pre-event CCF: the aftershocks are the dominant, localised source, not the noise (see <a class="reference internal" href="../how_tos.html#dv-v-across-a-large-earthquake"><span class="std std-ref">the large-earthquake recipe</span></a>). Normalisation reduces their weight; it does not remove them.</p></li>
 </ul>
 <p>More: the convergence of the CCFs with the number of windows (<a class="reference internal" href="nb_tutorial_stacking.html"><span class="doc">Tutorial 2</span></a>), CC against PCC (<a class="reference internal" href="nb_tutorial_cc_pcc.html"><span class="doc">Tutorial 3</span></a>), and why one-bit on a broadband record “rings” (<a class="reference internal" href="nb_tutorial_onebit.html"><span class="doc">Tutorial 4</span></a>).</p>
 </section>
@@ -663,7 +663,7 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 07:28.
+      <span class="lastupdated">Last updated on 2026-12-17 07:40.
       </span></p>
   </div>
 

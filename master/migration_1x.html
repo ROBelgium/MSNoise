@@ -183,23 +183,23 @@ later than 1.6.5 (2.0 labels a stack by the end of its window).</p>
 <section id="what-changed-in-five-points">
 <h2>What changed, in five points<a class="headerlink" href="#what-changed-in-five-points" title="Link to this heading"></a></h2>
 <ol class="arabic simple">
-<li><p><strong>Config sets instead of one config table + a filters table.</strong> Every
+<li><p>Config sets instead of one config table + a filters table. Every
 step category has numbered parameter sets: <code class="docutils literal notranslate"><span class="pre">cc_1</span></code>, <code class="docutils literal notranslate"><span class="pre">filter_1</span></code>,
 <code class="docutils literal notranslate"><span class="pre">filter_2</span></code>, <code class="docutils literal notranslate"><span class="pre">stack_1</span></code>, <code class="docutils literal notranslate"><span class="pre">mwcs_1</span></code>… A second frequency band is a new
 branch (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">add-band</span> <span class="pre">FMIN</span> <span class="pre">FMAX</span></code>), not a row in
 a <code class="docutils literal notranslate"><span class="pre">filters</span></code> table. <a class="reference internal" href="workflow_000/005_configsets.html"><span class="doc">Setting up a multi-branch project</span></a> shows how to
 add bands and sets.</p></li>
-<li><p><strong>A workflow graph.</strong> Steps are linked (<code class="docutils literal notranslate"><span class="pre">preprocess_1</span> <span class="pre">→</span> <span class="pre">cc_1</span> <span class="pre">→</span>
+<li><p>A workflow graph. Steps are linked (<code class="docutils literal notranslate"><span class="pre">preprocess_1</span> <span class="pre">→</span> <span class="pre">cc_1</span> <span class="pre">→</span>
 <span class="pre">filter_1</span> <span class="pre">→</span> <span class="pre">stack_1</span> <span class="pre">/</span> <span class="pre">refstack_1</span> <span class="pre">→</span> <span class="pre">mwcs_1</span> <span class="pre">→</span> <span class="pre">…</span></code>); results are stored per
 <em>lineage</em> (the path through the graph), so several parameter branches
 coexist without overwriting each other.
 <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">show-workflow-graph</span></code> prints the graph.</p></li>
-<li><p><strong>Preprocessing is its own step</strong> (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">preprocess</span></code>), before
+<li><p>Preprocessing is its own step (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">preprocess</span></code>), before
 the cross-correlation.</p></li>
-<li><p><strong>Reference stacks are a separate step, run after the moving stacks</strong>:
+<li><p>Reference stacks are a separate step, run after the moving stacks:
 <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">stack</span></code> then <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">refstack</span></code> (the REF is built
 from the Done stack days).</p></li>
-<li><p><strong>One command runs everything in order</strong>: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run-workflow</span></code>
+<li><p>One command runs everything in order: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run-workflow</span></code>
 (<code class="docutils literal notranslate"><span class="pre">--dry-run</span></code> to preview, <code class="docutils literal notranslate"><span class="pre">--from</span></code>/<code class="docutils literal notranslate"><span class="pre">--until</span></code> to run a part).</p></li>
 </ol>
 </section>
@@ -558,36 +558,36 @@ clipping and one-bit normalisation, linear stacks, the stretched references
 and the CWT agree to rounding (<code class="docutils literal notranslate"><span class="pre">tests/test_legacy_1x.py</span></code>). What differs on
 purpose:</p>
 <ul class="simple">
-<li><p><strong>PCC</strong> is PCC2 (Ventosa et al. 2019), not the ν = 1 phase
+<li><p>PCC is PCC2 (Ventosa et al. 2019), not the ν = 1 phase
 cross-correlation of the <code class="docutils literal notranslate"><span class="pre">phasecorr</span></code> package; the lag sign follows CC
 (1.x PCC was mirrored, which only mattered for station pairs).
 Autocorrelations default to PCC.</p></li>
-<li><p><strong>Band-pass</strong> for autocorrelations and <code class="docutils literal notranslate"><span class="pre">whitening</span> <span class="pre">N</span></code>: Butterworth order 4
+<li><p>Band-pass for autocorrelations and <code class="docutils literal notranslate"><span class="pre">whitening</span> <span class="pre">N</span></code>: Butterworth order 4
 (1.x: order 8, which rang into the coda).</p></li>
-<li><p><strong>Windows</strong> sit on a grid from midnight and are labelled by the end of
+<li><p>Windows sit on a grid from midnight and are labelled by the end of
 their slot; a window cut by the start or end of the data needs 90 % of
 its samples. <strong>Normalisation</strong> runs at two stages, RAMN after whitening by
 default.</p></li>
-<li><p><strong>PSD whitening</strong> clips the spectral magnitude; 1.x clipped the complex
+<li><p>PSD whitening clips the spectral magnitude; 1.x clipped the complex
 spectrum on its real part, which erased the phase of the clipped bins.</p></li>
-<li><p><strong>Lanczos resampling</strong> uses <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">=</span> <span class="pre">20</span></code> (1.x: <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">=</span> <span class="pre">1</span></code>, a low-pass that
+<li><p>Lanczos resampling uses <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">=</span> <span class="pre">20</span></code> (1.x: <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">=</span> <span class="pre">1</span></code>, a low-pass that
 removed ~20 % of the power at 1–4 Hz for 125 → 20 Hz).</p></li>
-<li><p><strong>MWCS</strong> finds the delay by a coherent search (1.x unwrapped the phase from
+<li><p>MWCS finds the delay by a coherent search (1.x unwrapped the phase from
 0 Hz, wrong beyond half a period), smooths the coherence over 7
 independent frequencies, and reports errors that account for correlated
 frequency bins. <strong>dt/t</strong> keeps only windows entirely inside the lag
 window, rejects by <code class="docutils literal notranslate"><span class="pre">dtt_maxerr_cycles</span></code> and <code class="docutils literal notranslate"><span class="pre">dtt_maxdtt</span></code> (1.x
 <code class="docutils literal notranslate"><span class="pre">dtt_maxdt</span></code> was never applied) and fits robustly (Huber). On synthetics
 1.x dt/t was biased low at low SNR and its errors 1.3–1.7× too small.</p></li>
-<li><p><strong>Stretching</strong> errors are in dv/v (Weaver); 1.x wrote the half width of
+<li><p>Stretching errors are in dv/v (Weaver); 1.x wrote the half width of
 the correlation peak in stretch steps. 1.x did not mask the current trace’s
 negative lags beyond the window.</p></li>
-<li><p><strong>WCT</strong>: 1.x smoothed each frequency with the next frequency’s scale and
+<li><p>WCT: 1.x smoothed each frequency with the next frequency’s scale and
 wrapped the time smoothing around the lag axis; its dv/v was ~13 % low on
 synthetics.</p></li>
-<li><p><strong>Wiener filter</strong> splits at data gaps (1.x never did) and uses an odd box.
+<li><p>Wiener filter splits at data gaps (1.x never did) and uses an odd box.
 <strong>PWS</strong> no longer halves the coherence near ±maxlag.</p></li>
-<li><p><strong>Network dv/v</strong>: the weighted mean uses 1/err² (1.x: 1/err), the trimmed
+<li><p>Network dv/v: the weighted mean uses 1/err² (1.x: 1/err), the trimmed
 mean trims (1.x: no trimming), pair types are kept apart, the sign is dv/v.
 Plots lead with the median, robust to single bad pairs.</p></li>
 </ul>
@@ -595,20 +595,20 @@ Plots lead with the median, robust to single bad pairs.</p></li>
 <section id="pitfalls">
 <h2>Pitfalls<a class="headerlink" href="#pitfalls" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><strong>Station pair names</strong> now include the location code:
+<li><p>Station pair names now include the location code:
 <code class="docutils literal notranslate"><span class="pre">NET.STA.LOC:NET.STA.LOC</span></code> (e.g. <code class="docutils literal notranslate"><span class="pre">BE.UCC.00:BE.MEM.00</span></code>).</p></li>
-<li><p><strong>dv/v units:</strong> the aggregated dv/v is in percent by default
+<li><p>dv/v units: the aggregated dv/v is in percent by default
 (<code class="docutils literal notranslate"><span class="pre">dvv_output_percent</span> <span class="pre">=</span> <span class="pre">Y</span></code>); per-pair dt/t and stretching files stay
 fractions. The dv/v plots always display percent.</p></li>
-<li><p><strong>Moving stacks are labelled at the end of their window:</strong> the stack of
+<li><p>Moving stacks are labelled at the end of their window: the stack of
 the window ending on day D is stamped D+1 00:00 (1.x stamped D). Compare
 1.x and 2.x curves with a one-day shift.</p></li>
-<li><p><strong>Relative reference periods:</strong> in 1.x <code class="docutils literal notranslate"><span class="pre">ref_begin</span> <span class="pre">=</span> <span class="pre">-100</span></code> meant “a fixed
+<li><p>Relative reference periods: in 1.x <code class="docutils literal notranslate"><span class="pre">ref_begin</span> <span class="pre">=</span> <span class="pre">-100</span></code> meant “a fixed
 REF over the last 100 days”. In 2.x a negative <code class="docutils literal notranslate"><span class="pre">ref_begin</span></code>/<code class="docutils literal notranslate"><span class="pre">ref_end</span></code>
 is a <em>rolling</em> reference: each window gets the mean of the
 <code class="docutils literal notranslate"><span class="pre">ref_begin</span></code>..``ref_end`` previous windows (<code class="docutils literal notranslate"><span class="pre">ref_end</span> <span class="pre">=</span> <span class="pre">-1</span></code>: up to the
 previous one). For a fixed REF use dates.</p></li>
-<li><p><strong>Rotation (R/T components)</strong> is done on the stacked Z/E/N tensor and is
+<li><p>Rotation (R/T components) is done on the stacked Z/E/N tensor and is
 only valid when the processing keeps the relative amplitudes of Z, E and
 N: <code class="docutils literal notranslate"><span class="pre">cc.whitening</span> <span class="pre">N</span></code>, <code class="docutils literal notranslate"><span class="pre">cc.time_norm_before_whiten</span> <span class="pre">0</span></code> and
 <code class="docutils literal notranslate"><span class="pre">cc.time_norm_after_whiten</span> <span class="pre">0</span></code>, <code class="docutils literal notranslate"><span class="pre">cc_normalisation</span> <span class="pre">NO</span></code>,
@@ -616,16 +616,16 @@ N: <code class="docutils literal notranslate"><span class="pre">cc.whitening</sp
 (<code class="docutils literal notranslate"><span class="pre">preprocess.remove_response</span> <span class="pre">Y</span></code>) when E and N gains differ.
 <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">rotate</span></code> lists what is wrong and refuses otherwise
 (<code class="docutils literal notranslate"><span class="pre">--force</span></code> to run anyway).</p></li>
-<li><p><strong>Time-domain normalisation:</strong> 1.x <code class="docutils literal notranslate"><span class="pre">windsorizing</span></code> is
+<li><p>Time-domain normalisation: 1.x <code class="docutils literal notranslate"><span class="pre">windsorizing</span></code> is
 <code class="docutils literal notranslate"><span class="pre">cc.time_norm_before_whiten</span></code> (same values: k &gt; 0 clip at k × RMS, -1
 one-bit, -2 RAMN, 0 none). <code class="docutils literal notranslate"><span class="pre">cc.time_norm_after_whiten</span></code> normalises again
 per filter, after the whitening (or the band-pass for autocorrelations).</p></li>
-<li><p><strong>run_workflow</strong> reports jobs that end Failed (e.g. a pair without
+<li><p>run_workflow reports jobs that end Failed (e.g. a pair without
 reference) and carries on with the other pairs; it exits 1 at the end.</p></li>
-<li><p><strong>Changing which pairs exist</strong> (enabling autocorrelations with
+<li><p>Changing which pairs exist (enabling autocorrelations with
 <code class="docutils literal notranslate"><span class="pre">filter.AC</span></code>, or new components) requires recreating the cross-correlation
 jobs from the preprocessing: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">preprocess</span> <span class="pre">-a</span> <span class="pre">-d</span></code>.</p></li>
-<li><p><strong>Reading results:</strong> use <a class="reference internal" href="results.html#msnoise.results.MSNoiseResult" title="msnoise.results.MSNoiseResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseResult</span></code></a>, do not
+<li><p>Reading results: use <a class="reference internal" href="results.html#msnoise.results.MSNoiseResult" title="msnoise.results.MSNoiseResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseResult</span></code></a>, do not
 open files by path (see <a class="reference internal" href="results.html"><span class="doc">Reading outputs with MSNoiseResult</span></a>).</p></li>
 </ul>
 </section>
@@ -643,7 +643,7 @@ open files by path (see <a class="reference internal" href="results.html"><span 
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 07:28.
+      <span class="lastupdated">Last updated on 2026-12-17 07:40.
       </span></p>
   </div>
 

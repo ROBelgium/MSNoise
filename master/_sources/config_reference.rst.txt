@@ -1665,7 +1665,7 @@ Configuration set category: ``wavelet_dtt_dvv``
 
    Hz · float · essential
 
-   Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run.
+   Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run.
 
 .. _param-wavelet_dtt_dvv-dvv_freqmax:
 
@@ -1941,7 +1941,7 @@ Configuration set category: ``amplitude``
 
    bool · default ``N`` · one of ``Y/N``
 
-   Y: integrate before filtering (velocity → displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data).
+   Y: integrate before filtering (velocity to displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data).
 
    *Used when amp_compute_envelope = Y.*
 
@@ -1997,7 +1997,7 @@ Configuration set category: ``amplitude``
 
    nm/s · eval · default ``(1e-5, 3.0, 1e6)``
 
-   Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first → NC10 (zero trace), below the second → NC11 (mainly zero, recorder noise), I100 above the third → NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites.
+   Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first: NC10 (zero trace); below the second: NC11 (mainly zero, recorder noise); I100 above the third: NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites.
 
    *Used when amp_compute_stats = Y.*
 

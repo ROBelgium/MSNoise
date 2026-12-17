@@ -182,7 +182,7 @@
 <p>This module is the <strong>only</strong> place in MSNoise that makes network calls to
 external data services.  It provides two distinct modes of data access:</p>
 <dl class="simple">
-<dt><strong>On-the-fly fetch</strong> (used by the preprocess step)</dt><dd><p><a class="reference internal" href="#msnoise.core.fdsn.fetch_and_preprocess" title="msnoise.core.fdsn.fetch_and_preprocess"><code class="xref py py-func docutils literal notranslate"><span class="pre">fetch_and_preprocess()</span></code></a> / <a class="reference internal" href="#msnoise.core.fdsn.fetch_raw_waveforms" title="msnoise.core.fdsn.fetch_raw_waveforms"><code class="xref py py-func docutils literal notranslate"><span class="pre">fetch_raw_waveforms()</span></code></a> —
+<dt><strong>On-the-fly fetch</strong> (used by the preprocess step)</dt><dd><p><a class="reference internal" href="#msnoise.core.fdsn.fetch_and_preprocess" title="msnoise.core.fdsn.fetch_and_preprocess"><code class="xref py py-func docutils literal notranslate"><span class="pre">fetch_and_preprocess()</span></code></a> / <a class="reference internal" href="#msnoise.core.fdsn.fetch_raw_waveforms" title="msnoise.core.fdsn.fetch_raw_waveforms"><code class="xref py py-func docutils literal notranslate"><span class="pre">fetch_raw_waveforms()</span></code></a>:
 called per station per day during the preprocess worker loop.
 Streams waveforms directly from FDSN into the processing pipeline
 without writing a local archive.</p>
@@ -192,7 +192,7 @@ to fetch all waveforms for the full project date range in one call,
 routing them into a day-aligned local SDS archive.  Station gating is
 done server-side via an ObsPy
 <code class="xref py py-class docutils literal notranslate"><span class="pre">Inventory</span></code> built from the MSNoise station
-table — avoiding any NSLC cartesian blowup. The stations left on a remote
+table: avoiding any NSLC cartesian blowup. The stations left on a remote
 source are then pointed to the archive (a local data source is added if
 none has that path).</p>
 </dd>
@@ -343,7 +343,7 @@ Done without data after a transient server error).</p>
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.fdsn.</span></span><span class="sig-name descname"><span class="pre">mass_download</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">schema</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sds_root</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">startdate_override</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">enddate_override</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">connections</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.fdsn.mass_download" title="Link to this definition"></a></dt>
 <dd><p>Download waveforms for all remote DataSources into an SDS archive.</p>
 <p>Builds an ObsPy <code class="xref py py-class docutils literal notranslate"><span class="pre">Inventory</span></code> from the station
-table and passes it as <code class="docutils literal notranslate"><span class="pre">limit_stations_to_inventory</span></code> — the
+table and passes it as <code class="docutils literal notranslate"><span class="pre">limit_stations_to_inventory</span></code>: the
 MassDownloader gates at station level server-side, avoiding any NSLC
 cartesian blowup.  Channel codes are the union of all <code class="docutils literal notranslate"><span class="pre">Station.chans()</span></code>.</p>
 <p><code class="docutils literal notranslate"><span class="pre">chunklength_in_sec=86400</span></code> produces day-aligned SDS files.  StationXML
@@ -394,7 +394,7 @@ the client, and retry.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 07:28.
+      <span class="lastupdated">Last updated on 2026-12-17 07:40.
       </span></p>
   </div>
 

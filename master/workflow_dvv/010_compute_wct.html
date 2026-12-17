@@ -374,15 +374,15 @@ delays below about one period. The ratio per sample is kept as <code class="docu
 <p><strong>Periods and octaves.</strong> Every WCT parameter follows the wavelet, so the
 results do not depend on the band, the sampling rate or the grid density:</p>
 <ul class="simple">
-<li><p><strong>grid</strong>: <a class="reference internal" href="../config_reference.html#confval-wavelet.wct_vpo"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_vpo</span></code></a> frequencies per octave between
+<li><p>grid: <a class="reference internal" href="../config_reference.html#confval-wavelet.wct_vpo"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_vpo</span></code></a> frequencies per octave between
 <a class="reference internal" href="../config_reference.html#confval-wavelet.wct_freqmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_freqmin</span></code></a> and <a class="reference internal" href="../config_reference.html#confval-wavelet.wct_freqmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_freqmax</span></code></a>
 (<a class="reference internal" href="../core/signal_processing.html#msnoise.core.signal.wct_frequencies" title="msnoise.core.signal.wct_frequencies"><code class="xref py py-func docutils literal notranslate"><span class="pre">wct_frequencies()</span></code></a>, as MATLAB <code class="docutils literal notranslate"><span class="pre">wcoherence</span></code>
 and Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>);</p></li>
-<li><p><strong>scale smoothing</strong>: <a class="reference internal" href="../config_reference.html#confval-wavelet.wct_ns_octaves"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_ns_octaves</span></code></a> octaves at every
+<li><p>scale smoothing: <a class="reference internal" href="../config_reference.html#confval-wavelet.wct_ns_octaves"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_ns_octaves</span></code></a> octaves at every
 frequency;</p></li>
-<li><p><strong>time smoothing</strong>: <span class="math notranslate nohighlight">\(\sqrt{2\,n_t}\times\)</span> scale, <span class="math notranslate nohighlight">\(n_t\)</span> =
+<li><p>time smoothing: <span class="math notranslate nohighlight">\(\sqrt{2\,n_t}\times\)</span> scale, <span class="math notranslate nohighlight">\(n_t\)</span> =
 <a class="reference internal" href="../config_reference.html#confval-wavelet.wct_nt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_nt</span></code></a> (0.25, the MATLAB value);</p></li>
-<li><p><strong>lag window</strong>: <a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_width"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_width</span></code></a> seconds, at least
+<li><p>lag window: <a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_width"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_width</span></code></a> seconds, at least
 <a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_codacycles"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_codacycles</span></code></a> periods
 (<a class="reference internal" href="010b_compute_wct_dtt.html#module-msnoise.s09_compute_wct_dtt" title="msnoise.s09_compute_wct_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s09_compute_wct_dtt</span></code></a>); errors from the decorrelation time
 in periods.</p></li>
@@ -454,7 +454,7 @@ by their smoothed amplitude spectra (<a class="reference internal" href="../meth
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 07:28.
+      <span class="lastupdated">Last updated on 2026-12-17 07:40.
       </span></p>
   </div>
 

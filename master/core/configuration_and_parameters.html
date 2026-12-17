@@ -346,7 +346,7 @@ entry point. See <a class="reference internal" href="../plugins.html"><span clas
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.config.</span></span><span class="sig-name descname"><span class="pre">get_config_categories_definition</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.config.get_config_categories_definition" title="Link to this definition"></a></dt>
 <dd><p>Return ordered display metadata for all workflow categories.</p>
 <p>Each entry is a <code class="docutils literal notranslate"><span class="pre">(category_key,</span> <span class="pre">display_name,</span> <span class="pre">level)</span></code> tuple where <em>level</em>
-is the DAG depth (global=0, preprocess/psd=1 — both branch off global, …).</p>
+is the DAG depth (global=0, preprocess/psd=1 as both branch off global, …).</p>
 <p>Derived from <a class="reference internal" href="workflow_and_jobs.html#msnoise.core.workflow.get_category_display_info" title="msnoise.core.workflow.get_category_display_info"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_category_display_info()</span></code></a> so
 plugin-added categories appear automatically.  The list is ordered for UI
 rendering (CC branch first, PSD branch at end).</p>
@@ -531,7 +531,7 @@ at runtime.</p>
 <dt class="sig sig-object py" id="msnoise.params.MSNoiseParams.from_yaml">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_yaml</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#msnoise.params.MSNoiseParams" title="msnoise.params.MSNoiseParams"><span class="pre">MSNoiseParams</span></a></span></span><a class="headerlink" href="#msnoise.params.MSNoiseParams.from_yaml" title="Link to this definition"></a></dt>
 <dd><p>Reconstruct a <a class="reference internal" href="#msnoise.params.MSNoiseParams" title="msnoise.params.MSNoiseParams"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseParams</span></code></a> from a YAML file.</p>
-<p>Does <em>not</em> require a database connection — useful for offline
+<p>Does <em>not</em> require a database connection: useful for offline
 reproducibility checks.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -567,7 +567,7 @@ attribute of a dv/v file written by
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 07:28.
+      <span class="lastupdated">Last updated on 2026-12-17 07:40.
       </span></p>
   </div>
 

@@ -73,7 +73,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#1-·-Create-the-project-and-run-the-workflow">1 · Create the project and run the workflow</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#2-·-The-cross-correlation-function">2 · The cross-correlation function</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#3-·-From-CCF-to-dv/v">3 · From CCF to dv/v</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#4-·-How-to-read-this-—-and-what-next">4 · How to read this — and what next</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#4-·-How-to-read-this,-and-what-next">4 · How to read this, and what next</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
@@ -180,15 +180,15 @@ notebook.</p></div><section id="Quickstart:-your-first-dv/v-in-15-minutes">
 <h1>Quickstart: your first dv/v in 15 minutes<a class="headerlink" href="#Quickstart:-your-first-dv/v-in-15-minutes" title="Link to this heading"></a></h1>
 <p>This notebook runs the <strong>whole MSNoise workflow</strong> on a small real dataset and shows the two figures every MSNoise user should be able to produce:</p>
 <ol class="arabic simple">
-<li><p>the <strong>cross-correlation function (CCF)</strong> between two stations — the “virtual earthquake” dug out of continuous seismic noise;</p></li>
-<li><p>the <strong>dv/v time series</strong> — the relative velocity change measured from the coda of that CCF.</p></li>
+<li><p>the <strong>cross-correlation function (CCF)</strong> between two stations: the “virtual earthquake” dug out of continuous seismic noise;</p></li>
+<li><p>the <strong>dv/v time series</strong>: the relative velocity change measured from the coda of that CCF.</p></li>
 </ol>
 <ul class="simple">
 <li><p><strong>Data:</strong> the “3C” test dataset: network PF (Piton de la Fournaise volcano observatory, La Réunion), stations CSS, FJS and FOR a few km apart, channels HH? at 20 Hz (the defaults correlate ZZ), 3 days (2014-06-20 to 06-22), with StationXML responses. Downloaded once and cached (~180 MB, <code class="docutils literal notranslate"><span class="pre">msnoise.demo.data.fetch_testdata</span></code>).</p></li>
-<li><p><strong>Config:</strong> all defaults — ZZ correlations, 0.1–1.0 Hz, daily moving stacks, MWCS dv/v. Nothing to tune for a first run.</p></li>
+<li><p><strong>Config:</strong> all defaults: ZZ correlations, 0.1–1.0 Hz, daily moving stacks, MWCS dv/v. Nothing to tune for a first run.</p></li>
 <li><p><strong>Runtime:</strong> about 5 minutes.</p></li>
 </ul>
-<p>Three days are enough to <em>show</em> the method, not to interpret the result — real monitoring needs months of data. The tutorials and benchmarks listed at the end go much deeper.</p>
+<p>Three days are enough to <em>show</em> the method, not to interpret the result: real monitoring needs months of data. The tutorials and benchmarks listed at the end go much deeper.</p>
 <section id="1-·-Create-the-project-and-run-the-workflow">
 <h2>1 · Create the project and run the workflow<a class="headerlink" href="#1-·-Create-the-project-and-run-the-workflow" title="Link to this heading"></a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">MSNoiseProject.create</span></code> builds the project exactly as the <code class="docutils literal notranslate"><span class="pre">msnoise</span></code> command line would (<code class="docutils literal notranslate"><span class="pre">db</span> <span class="pre">init</span></code>, <code class="docutils literal notranslate"><span class="pre">datasource</span> <span class="pre">set</span></code>, <code class="docutils literal notranslate"><span class="pre">utils</span> <span class="pre">import-stationxml</span></code>, <code class="docutils literal notranslate"><span class="pre">scan-archive</span></code>, <code class="docutils literal notranslate"><span class="pre">new-jobs</span></code>), and <code class="docutils literal notranslate"><span class="pre">utils</span> <span class="pre">run-workflow</span></code> runs every step until no job is left: preprocessing, cross-correlation, filtering, moving stacks, reference stack, MWCS, dt/t, and the dv/v aggregation.</p>
@@ -233,6 +233,43 @@ notebook.</p></div><section id="Quickstart:-your-first-dv/v-in-15-minutes">
 </pre></div>
 </div>
 </div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area stderr docutils container">
+<div class="highlight"><pre>
+Downloading file &#39;3C/data/2014/PF/CSS/HHE.D/PF.CSS.00.HHE.D.2014.171&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/CSS/HHE.D/PF.CSS.00.HHE.D.2014.171&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
+Downloading file &#39;3C/data/2014/PF/CSS/HHE.D/PF.CSS.00.HHE.D.2014.172&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/CSS/HHE.D/PF.CSS.00.HHE.D.2014.172&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
+Downloading file &#39;3C/data/2014/PF/CSS/HHE.D/PF.CSS.00.HHE.D.2014.173&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/CSS/HHE.D/PF.CSS.00.HHE.D.2014.173&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
+Downloading file &#39;3C/data/2014/PF/CSS/HHN.D/PF.CSS.00.HHN.D.2014.171&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/CSS/HHN.D/PF.CSS.00.HHN.D.2014.171&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
+Downloading file &#39;3C/data/2014/PF/CSS/HHN.D/PF.CSS.00.HHN.D.2014.172&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/CSS/HHN.D/PF.CSS.00.HHN.D.2014.172&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
+Downloading file &#39;3C/data/2014/PF/CSS/HHN.D/PF.CSS.00.HHN.D.2014.173&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/CSS/HHN.D/PF.CSS.00.HHN.D.2014.173&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
+Downloading file &#39;3C/data/2014/PF/CSS/HHZ.D/PF.CSS.00.HHZ.D.2014.171&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/CSS/HHZ.D/PF.CSS.00.HHZ.D.2014.171&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
+Downloading file &#39;3C/data/2014/PF/CSS/HHZ.D/PF.CSS.00.HHZ.D.2014.172&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/CSS/HHZ.D/PF.CSS.00.HHZ.D.2014.172&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
+Downloading file &#39;3C/data/2014/PF/CSS/HHZ.D/PF.CSS.00.HHZ.D.2014.173&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/CSS/HHZ.D/PF.CSS.00.HHZ.D.2014.173&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
+Downloading file &#39;3C/data/2014/PF/FJS/HHE.D/PF.FJS.00.HHE.D.2014.171&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FJS/HHE.D/PF.FJS.00.HHE.D.2014.171&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
+Downloading file &#39;3C/data/2014/PF/FJS/HHE.D/PF.FJS.00.HHE.D.2014.172&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FJS/HHE.D/PF.FJS.00.HHE.D.2014.172&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
+Downloading file &#39;3C/data/2014/PF/FJS/HHE.D/PF.FJS.00.HHE.D.2014.173&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FJS/HHE.D/PF.FJS.00.HHE.D.2014.173&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
+Downloading file &#39;3C/data/2014/PF/FJS/HHN.D/PF.FJS.00.HHN.D.2014.171&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FJS/HHN.D/PF.FJS.00.HHN.D.2014.171&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
+Downloading file &#39;3C/data/2014/PF/FJS/HHN.D/PF.FJS.00.HHN.D.2014.172&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FJS/HHN.D/PF.FJS.00.HHN.D.2014.172&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
+Downloading file &#39;3C/data/2014/PF/FJS/HHN.D/PF.FJS.00.HHN.D.2014.173&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FJS/HHN.D/PF.FJS.00.HHN.D.2014.173&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
+Downloading file &#39;3C/data/2014/PF/FJS/HHZ.D/PF.FJS.00.HHZ.D.2014.171&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FJS/HHZ.D/PF.FJS.00.HHZ.D.2014.171&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
+Downloading file &#39;3C/data/2014/PF/FJS/HHZ.D/PF.FJS.00.HHZ.D.2014.172&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FJS/HHZ.D/PF.FJS.00.HHZ.D.2014.172&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
+Downloading file &#39;3C/data/2014/PF/FJS/HHZ.D/PF.FJS.00.HHZ.D.2014.173&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FJS/HHZ.D/PF.FJS.00.HHZ.D.2014.173&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
+Downloading file &#39;3C/data/2014/PF/FOR/HHE.D/PF.FOR.00.HHE.D.2014.171&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FOR/HHE.D/PF.FOR.00.HHE.D.2014.171&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
+Downloading file &#39;3C/data/2014/PF/FOR/HHE.D/PF.FOR.00.HHE.D.2014.172&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FOR/HHE.D/PF.FOR.00.HHE.D.2014.172&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
+Downloading file &#39;3C/data/2014/PF/FOR/HHE.D/PF.FOR.00.HHE.D.2014.173&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FOR/HHE.D/PF.FOR.00.HHE.D.2014.173&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
+Downloading file &#39;3C/data/2014/PF/FOR/HHN.D/PF.FOR.00.HHN.D.2014.171&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FOR/HHN.D/PF.FOR.00.HHN.D.2014.171&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
+Downloading file &#39;3C/data/2014/PF/FOR/HHN.D/PF.FOR.00.HHN.D.2014.172&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FOR/HHN.D/PF.FOR.00.HHN.D.2014.172&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
+Downloading file &#39;3C/data/2014/PF/FOR/HHN.D/PF.FOR.00.HHN.D.2014.173&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FOR/HHN.D/PF.FOR.00.HHN.D.2014.173&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
+Downloading file &#39;3C/data/2014/PF/FOR/HHZ.D/PF.FOR.00.HHZ.D.2014.171&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FOR/HHZ.D/PF.FOR.00.HHZ.D.2014.171&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
+Downloading file &#39;3C/data/2014/PF/FOR/HHZ.D/PF.FOR.00.HHZ.D.2014.172&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FOR/HHZ.D/PF.FOR.00.HHZ.D.2014.172&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
+Downloading file &#39;3C/data/2014/PF/FOR/HHZ.D/PF.FOR.00.HHZ.D.2014.173&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FOR/HHZ.D/PF.FOR.00.HHZ.D.2014.173&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
+Downloading file &#39;3C/resp/PF.CSS.xml&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/resp/PF.CSS.xml&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
+Downloading file &#39;3C/resp/PF.FJS.xml&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/resp/PF.FJS.xml&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
+Downloading file &#39;3C/resp/PF.FOR.xml&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/resp/PF.FOR.xml&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
+</pre></div></div>
+</div>
 <div class="nboutput nblast docutils container">
 <div class="prompt empty docutils container">
 </div>
@@ -244,7 +281,7 @@ All jobs done, none failed.
 </section>
 <section id="2-·-The-cross-correlation-function">
 <h2>2 · The cross-correlation function<a class="headerlink" href="#2-·-The-cross-correlation-function" title="Link to this heading"></a></h2>
-<p>Correlating the noise of station A with the noise of station B, day after day, and stacking the daily results gives the <strong>CCF</strong>: the seismic wave that would travel from A to B, reconstructed from ambient noise. The <em>ballistic</em> (direct) wave arrives at about distance / velocity (dashed lines below) on the positive side, its mirror (the wave from B to A) on the negative side. The wiggles after them are the <em>coda</em> — scattered waves, where dv/v is measured.</p>
+<p>Correlating the noise of station A with the noise of station B, day after day, and stacking the daily results gives the <strong>CCF</strong>: the seismic wave that would travel from A to B, reconstructed from ambient noise. The <em>ballistic</em> (direct) wave arrives at about distance / velocity (dashed lines below) on the positive side, its mirror (the wave from B to A) on the negative side. The wiggles after them are the <em>coda</em>: scattered waves, where dv/v is measured.</p>
 <p><code class="docutils literal notranslate"><span class="pre">MSNoiseResult.get_ccf</span></code> reads the stacked CCF from the project’s NetCDF output, as an xarray object with <code class="docutils literal notranslate"><span class="pre">times</span></code> (the stack dates) and <code class="docutils literal notranslate"><span class="pre">taxis</span></code> (the lag) coordinates.</p>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
@@ -342,19 +379,19 @@ network dv/v over the 3 days: -0.046 % ± 0.100 % (mean ± mean error)
 </pre></div></div>
 </div>
 </section>
-<section id="4-·-How-to-read-this-—-and-what-next">
-<h2>4 · How to read this — and what next<a class="headerlink" href="#4-·-How-to-read-this-—-and-what-next" title="Link to this heading"></a></h2>
+<section id="4-·-How-to-read-this,-and-what-next">
+<h2>4 · How to read this, and what next<a class="headerlink" href="#4-·-How-to-read-this,-and-what-next" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p><strong>Three days</strong> are too short to interpret: the reference is the mean of the same three days, so dv/v stays close to zero by construction, even though an eruption of Piton de la Fournaise started on 2014-06-20. A real signal needs months of data and a reference outside the event.</p></li>
-<li><p>The <strong>error bars</strong> come from the MWCS delay errors propagated through the fit — they are what tells you whether an excursion is real.</p></li>
+<li><p>The <strong>error bars</strong> come from the MWCS delay errors propagated through the fit. They tell you whether an excursion is real.</p></li>
 <li><p>dv/v = −dt/t: a <strong>negative</strong> dv/v means the medium got <strong>slower</strong> (delays increase with lag).</p></li>
 </ul>
 <p><strong>Next steps:</strong></p>
 <ul class="simple">
-<li><p><a class="reference external" href="nb_tutorial_preprocessing.html">Preprocessing tutorial</a>, <a class="reference external" href="nb_tutorial_stacking.html">Stacking tutorial</a>, <a class="reference external" href="nb_tutorial_cc_pcc.html">CC and PCC tutorial</a> — what each processing choice does;</p></li>
-<li><p>the <code class="docutils literal notranslate"><span class="pre">nb_unit_*</span></code> benchmarks — one step at a time, on data with a known answer;</p></li>
-<li><p><a class="reference external" href="nb_case_three_components.html">Three components</a> — real data with 3 components, H/V and rotated correlations;</p></li>
-<li><p><a class="reference external" href="nb_results_plots.html">Result plots</a> — all the plots, from Python (<code class="docutils literal notranslate"><span class="pre">MSNoiseResult</span></code>).</p></li>
+<li><p><a class="reference external" href="nb_tutorial_preprocessing.html">Preprocessing tutorial</a>, <a class="reference external" href="nb_tutorial_stacking.html">Stacking tutorial</a>, <a class="reference external" href="nb_tutorial_cc_pcc.html">CC and PCC tutorial</a>: what each processing choice does;</p></li>
+<li><p>the <code class="docutils literal notranslate"><span class="pre">nb_unit_*</span></code> benchmarks: one step at a time, on data with a known answer;</p></li>
+<li><p><a class="reference external" href="nb_case_three_components.html">Three components</a>: real data with 3 components, H/V and rotated correlations;</p></li>
+<li><p><a class="reference external" href="nb_results_plots.html">Result plots</a>: all the plots, from Python (<code class="docutils literal notranslate"><span class="pre">MSNoiseResult</span></code>).</p></li>
 </ul>
 </section>
 </section>
@@ -371,7 +408,7 @@ network dv/v over the 3 days: -0.046 % ± 0.100 % (mean ± mean error)
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 07:28.
+      <span class="lastupdated">Last updated on 2026-12-17 07:40.
       </span></p>
   </div>
 

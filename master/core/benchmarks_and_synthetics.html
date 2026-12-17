@@ -198,32 +198,32 @@ test or a user gets the same numbers. dv/v values are in <strong>percent</strong
 <section id="building-blocks">
 <h2>Building blocks<a class="headerlink" href="#building-blocks" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><a class="reference internal" href="#msnoise.demo.synth.lag_axis" title="msnoise.demo.synth.lag_axis"><code class="xref py py-func docutils literal notranslate"><span class="pre">lag_axis()</span></code></a> — the MSNoise lag axis.</p></li>
-<li><p><a class="reference internal" href="#msnoise.demo.synth.scenario" title="msnoise.demo.synth.scenario"><code class="xref py py-func docutils literal notranslate"><span class="pre">scenario()</span></code></a> — dv/v(t) scenarios: step, step + exponential recovery,
+<li><p><a class="reference internal" href="#msnoise.demo.synth.lag_axis" title="msnoise.demo.synth.lag_axis"><code class="xref py py-func docutils literal notranslate"><span class="pre">lag_axis()</span></code></a>: the MSNoise lag axis.</p></li>
+<li><p><a class="reference internal" href="#msnoise.demo.synth.scenario" title="msnoise.demo.synth.scenario"><code class="xref py py-func docutils literal notranslate"><span class="pre">scenario()</span></code></a>: dv/v(t) scenarios: step, step + exponential recovery,
 linear trend, seasonal sine, drop between two flat epochs, constant.</p></li>
-<li><p><a class="reference internal" href="#msnoise.demo.synth.band_noise" title="msnoise.demo.synth.band_noise"><code class="xref py py-func docutils literal notranslate"><span class="pre">band_noise()</span></code></a> — band-limited Gaussian noise.</p></li>
-<li><p><a class="reference internal" href="#msnoise.demo.synth.greens_function" title="msnoise.demo.synth.greens_function"><code class="xref py py-func docutils literal notranslate"><span class="pre">greens_function()</span></code></a> — a two-sided Green’s function: direct arrival at
+<li><p><a class="reference internal" href="#msnoise.demo.synth.band_noise" title="msnoise.demo.synth.band_noise"><code class="xref py py-func docutils literal notranslate"><span class="pre">band_noise()</span></code></a>: band-limited Gaussian noise.</p></li>
+<li><p><a class="reference internal" href="#msnoise.demo.synth.greens_function" title="msnoise.demo.synth.greens_function"><code class="xref py py-func docutils literal notranslate"><span class="pre">greens_function()</span></code></a>: a two-sided Green’s function: direct arrival at
 <code class="docutils literal notranslate"><span class="pre">distance</span> <span class="pre">/</span> <span class="pre">velocity</span></code> and an exponentially decaying coda.</p></li>
-<li><p><a class="reference internal" href="#msnoise.demo.synth.stretch" title="msnoise.demo.synth.stretch"><code class="xref py py-func docutils literal notranslate"><span class="pre">stretch()</span></code></a> — apply a homogeneous velocity change:
+<li><p><a class="reference internal" href="#msnoise.demo.synth.stretch" title="msnoise.demo.synth.stretch"><code class="xref py py-func docutils literal notranslate"><span class="pre">stretch()</span></code></a>: apply a homogeneous velocity change:
 <code class="docutils literal notranslate"><span class="pre">x_cur(t)</span> <span class="pre">=</span> <span class="pre">x_ref(t</span> <span class="pre">(1</span> <span class="pre">+</span> <span class="pre">dv/v))</span></code> (a velocity increase makes arrivals
 earlier).</p></li>
-<li><p><a class="reference internal" href="#msnoise.demo.synth.shift" title="msnoise.demo.synth.shift"><code class="xref py py-func docutils literal notranslate"><span class="pre">shift()</span></code></a> — a time shift (clock error), exact (Fourier).</p></li>
-<li><p><a class="reference internal" href="#msnoise.demo.synth.add_noise" title="msnoise.demo.synth.add_noise"><code class="xref py py-func docutils literal notranslate"><span class="pre">add_noise()</span></code></a> — add noise with a given SNR in a lag window.</p></li>
-<li><p><a class="reference internal" href="#msnoise.demo.synth.spectral_tilt" title="msnoise.demo.synth.spectral_tilt"><code class="xref py py-func docutils literal notranslate"><span class="pre">spectral_tilt()</span></code></a> — change the spectrum (e.g. a source change)
+<li><p><a class="reference internal" href="#msnoise.demo.synth.shift" title="msnoise.demo.synth.shift"><code class="xref py py-func docutils literal notranslate"><span class="pre">shift()</span></code></a>: a time shift (clock error), exact (Fourier).</p></li>
+<li><p><a class="reference internal" href="#msnoise.demo.synth.add_noise" title="msnoise.demo.synth.add_noise"><code class="xref py py-func docutils literal notranslate"><span class="pre">add_noise()</span></code></a>: add noise with a given SNR in a lag window.</p></li>
+<li><p><a class="reference internal" href="#msnoise.demo.synth.spectral_tilt" title="msnoise.demo.synth.spectral_tilt"><code class="xref py py-func docutils literal notranslate"><span class="pre">spectral_tilt()</span></code></a>: change the spectrum (e.g. a source change)
 without any delay (zero phase).</p></li>
 </ul>
 </section>
 <section id="series-and-records">
 <h2>Series and records<a class="headerlink" href="#series-and-records" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><a class="reference internal" href="#msnoise.demo.synth.ccf_series" title="msnoise.demo.synth.ccf_series"><code class="xref py py-func docutils literal notranslate"><span class="pre">ccf_series()</span></code></a> — daily CCFs (times × lags) as MSNoise moving stacks,
+<li><p><a class="reference internal" href="#msnoise.demo.synth.ccf_series" title="msnoise.demo.synth.ccf_series"><code class="xref py py-func docutils literal notranslate"><span class="pre">ccf_series()</span></code></a>: daily CCFs (times × lags) as MSNoise moving stacks,
 from a reference and dv/v(t), with noise, spectral changes and clock
 errors per day: the fast path to test dv/v methods.</p></li>
-<li><p><a class="reference internal" href="#msnoise.demo.synth.ambient_records" title="msnoise.demo.synth.ambient_records"><code class="xref py py-func docutils literal notranslate"><span class="pre">ambient_records()</span></code></a> — raw records of several stations whose
+<li><p><a class="reference internal" href="#msnoise.demo.synth.ambient_records" title="msnoise.demo.synth.ambient_records"><code class="xref py py-func docutils literal notranslate"><span class="pre">ambient_records()</span></code></a>: raw records of several stations whose
 cross-correlations converge to known Green’s functions changing with
 dv/v(t); local noise, transients (earthquakes), clock errors and source
 spectrum changes: the whole workflow can be checked against the truth.</p></li>
-<li><p><a class="reference internal" href="#msnoise.demo.synth.write_sds" title="msnoise.demo.synth.write_sds"><code class="xref py py-func docutils literal notranslate"><span class="pre">write_sds()</span></code></a> — write records as an SDS archive.</p></li>
+<li><p><a class="reference internal" href="#msnoise.demo.synth.write_sds" title="msnoise.demo.synth.write_sds"><code class="xref py py-func docutils literal notranslate"><span class="pre">write_sds()</span></code></a>: write records as an SDS archive.</p></li>
 </ul>
 </section>
 <p id="module-msnoise.demo.synth">Synthetic CCFs, scenarios and records.</p>
@@ -402,9 +402,9 @@ reverse), <code class="docutils literal notranslate"><span class="pre">dvv</span
 default parameters unless given, to compare methods on the same input
 (benchmark notebooks). Each returns dv/v in <strong>percent</strong>.</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="#msnoise.demo.dvv.mwcs" title="msnoise.demo.dvv.mwcs"><code class="xref py py-func docutils literal notranslate"><span class="pre">mwcs()</span></code></a> — <code class="docutils literal notranslate"><span class="pre">mwcs</span></code> + <code class="docutils literal notranslate"><span class="pre">mwcs_dtt</span></code> (slope <code class="docutils literal notranslate"><span class="pre">m</span></code>, with intercept).</p></li>
-<li><p><a class="reference internal" href="#msnoise.demo.dvv.stretching" title="msnoise.demo.dvv.stretching"><code class="xref py py-func docutils literal notranslate"><span class="pre">stretching()</span></code></a> — <code class="docutils literal notranslate"><span class="pre">stretching</span></code>.</p></li>
-<li><p><a class="reference internal" href="#msnoise.demo.dvv.wct" title="msnoise.demo.dvv.wct"><code class="xref py py-func docutils literal notranslate"><span class="pre">wct()</span></code></a> — <code class="docutils literal notranslate"><span class="pre">wavelet</span></code> + <code class="docutils literal notranslate"><span class="pre">wavelet_dtt</span></code>, averaged over the band (as the
+<li><p><a class="reference internal" href="#msnoise.demo.dvv.mwcs" title="msnoise.demo.dvv.mwcs"><code class="xref py py-func docutils literal notranslate"><span class="pre">mwcs()</span></code></a>: <code class="docutils literal notranslate"><span class="pre">mwcs</span></code> + <code class="docutils literal notranslate"><span class="pre">mwcs_dtt</span></code> (slope <code class="docutils literal notranslate"><span class="pre">m</span></code>, with intercept).</p></li>
+<li><p><a class="reference internal" href="#msnoise.demo.dvv.stretching" title="msnoise.demo.dvv.stretching"><code class="xref py py-func docutils literal notranslate"><span class="pre">stretching()</span></code></a>: <code class="docutils literal notranslate"><span class="pre">stretching</span></code>.</p></li>
+<li><p><a class="reference internal" href="#msnoise.demo.dvv.wct" title="msnoise.demo.dvv.wct"><code class="xref py py-func docutils literal notranslate"><span class="pre">wct()</span></code></a>: <code class="docutils literal notranslate"><span class="pre">wavelet</span></code> + <code class="docutils literal notranslate"><span class="pre">wavelet_dtt</span></code>, averaged over the band (as the
 aggregation step with <code class="docutils literal notranslate"><span class="pre">dvv_freq_agg=mean</span></code>).</p></li>
 </ul>
 <p><code class="docutils literal notranslate"><span class="pre">distance</span></code> (km) places the lag window as in the steps: distance /
@@ -436,11 +436,11 @@ steps (<a class="reference internal" href="signal_processing.html#msnoise.core.s
 series are compared after removing their means over the common valid
 samples.</p>
 <ul class="simple">
-<li><p><strong>slope</strong>: least-squares slope of the estimate against the truth through
+<li><p>slope: least-squares slope of the estimate against the truth through
 the origin (1 = exact amplitude; &lt; 1 = attenuated, e.g. MWCS at low SNR).</p></li>
-<li><p><strong>rms</strong>: root-mean-square difference.</p></li>
-<li><p><strong>corr</strong>: correlation coefficient (shape).</p></li>
-<li><p><strong>bias</strong>: mean difference (for a single value, e.g. a constant dv/v).</p></li>
+<li><p>rms: root-mean-square difference.</p></li>
+<li><p>corr: correlation coefficient (shape).</p></li>
+<li><p>bias: mean difference (for a single value, e.g. a constant dv/v).</p></li>
 </ul>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.demo.metrics.recovery">
@@ -601,7 +601,7 @@ axis otherwise, a mix in between. Weights: the H/V maximum/minimum ratio
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 07:28.
+      <span class="lastupdated">Last updated on 2026-12-17 07:40.
       </span></p>
   </div>
 

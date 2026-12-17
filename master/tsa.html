@@ -251,7 +251,7 @@ bins and the spring hour is empty.</p>
 </section>
 <section id="daily-and-weekly-cycles">
 <h2><a class="toc-backref" href="#id40" role="doc-backlink">Daily and weekly cycles</a><a class="headerlink" href="#daily-and-weekly-cycles" title="Link to this heading"></a></h2>
-<p><strong>Clock plot</strong> — the median of each half hour, one curve per weekday, around
+<p>Clock plot: the median of each half hour, one curve per weekday, around
 a 24-hour clock: weekdays and weekends separate, rush hours stand out; with
 <code class="docutils literal notranslate"><span class="pre">split=</span></code> the two panels compare before and after a date (here the
 lockdown). Night (outside 07–19 h by default,
@@ -259,18 +259,18 @@ lockdown). Night (outside 07–19 h by default,
 <figure class="align-default">
 <img alt="_images/tsa-1.png" class="plot-directive" src="_images/tsa-1.png" />
 </figure>
-<p><strong>Daily plot</strong> — the same medians on a straight time-of-day axis, solid before
+<p>Daily plot: the same medians on a straight time-of-day axis, solid before
 and dashed from <code class="docutils literal notranslate"><span class="pre">split</span></code>: easier to read values off.</p>
 <figure class="align-default">
 <img alt="_images/tsa-2.png" class="plot-directive" src="_images/tsa-2.png" />
 </figure>
-<p><strong>Grid map</strong> — every day (x) and time of day (y): the whole record at once.
+<p>Grid map: every day (x) and time of day (y): the whole record at once.
 Weekends are the darker columns, the gap is white, the lockdown starts mid-March.
 For records of any length.</p>
 <figure class="align-default">
 <img alt="_images/tsa-3.png" class="plot-directive" src="_images/tsa-3.png" />
 </figure>
-<p><strong>Hour map</strong> — the same on a clock: radius = days from the centre (date
+<p>Hour map: the same on a clock: radius = days from the centre (date
 printed there), angle = time of day. Best for a few months to a year.</p>
 <figure class="align-default">
 <img alt="_images/tsa-4.png" class="plot-directive" src="_images/tsa-4.png" />
@@ -286,7 +286,7 @@ interquartile range. Side by side with <code class="docutils literal notranslate
 <figure class="align-default">
 <img alt="_images/tsa-5.png" class="plot-directive" src="_images/tsa-5.png" />
 </figure>
-<p><strong>Calendar</strong> — the daily median on a week × weekday grid: holidays (the dark
+<p>Calendar: the daily median on a week × weekday grid: holidays (the dark
 Monday in April), outages and campaigns show up.</p>
 <figure class="align-default">
 <img alt="_images/tsa-6.png" class="plot-directive" src="_images/tsa-6.png" />
@@ -517,7 +517,7 @@ Relative changes (%) need positive values: for dB or dv/v use differences
 correlation of <em>y</em> with <em>x</em> shifted by each lag; the best lag is the delay
 of the response.</p></li>
 <li><p><a class="reference internal" href="core/time_series_analysis.html#msnoise.core.tsa.lag_regression" title="msnoise.core.tsa.lag_regression"><code class="xref py py-func docutils literal notranslate"><span class="pre">lag_regression()</span></code></a>: the linear fit at that lag (slope,
-r²) — e.g. dv/v per degree, after the thermal delay. Its p corrects for the
+r²): e.g. dv/v per degree, after the thermal delay. Its p corrects for the
 autocorrelation (effective n <a class="footnote-reference brackets" href="#footcite-bretherton1999" id="id28" role="doc-noteref"><span class="fn-bracket">[</span>27<span class="fn-bracket">]</span></a>) and for the lag
 search (Bonferroni), but not
 for shared cycles: two series with a daily cycle always correlate (remove
@@ -562,7 +562,7 @@ direction). <code class="docutils literal notranslate"><span class="pre">period=
 motion, polarisation, H/V maximum, anisotropy); they are doubled (k = 2),
 averaged, then halved. Degrees; the plots draw compass azimuths (0° up,
 clockwise; <code class="docutils literal notranslate"><span class="pre">compass=False</span></code> otherwise).</p></li>
-<li><p><strong>Mean direction and R.</strong> The mean resultant length R (0: no preferred
+<li><p>Mean direction and R. The mean resultant length R (0: no preferred
 direction, 1: all equal) is the circular counterpart of the spread; the
 circular standard deviation is <span class="math notranslate nohighlight">\(\sqrt{-2\ln R}/k\)</span> (radians,
 returned in degrees). R of a few random directions is not 0 (about
@@ -571,24 +571,24 @@ of samples (<code class="xref py py-func docutils literal notranslate"><span cla
 <code class="docutils literal notranslate"><span class="pre">weights</span></code> (rectilinearity, coherence, H/V ratio): weighted phasor means.
 <code class="xref py py-func docutils literal notranslate"><span class="pre">circ_stats()</span></code> adds the Rayleigh test (is there a
 preferred direction?) <a class="footnote-reference brackets" href="#footcite-zar2010" id="id33" role="doc-noteref"><span class="fn-bracket">[</span>32<span class="fn-bracket">]</span></a>.</p></li>
-<li><p><strong>Tests.</strong> <code class="xref py py-func docutils literal notranslate"><span class="pre">circ_group_test()</span></code> (Watson–Williams
+<li><p>Tests. <code class="xref py py-func docutils literal notranslate"><span class="pre">circ_group_test()</span></code> (Watson–Williams
 <a class="footnote-reference brackets" href="#footcite-watsonwilliams1956" id="id34" role="doc-noteref"><span class="fn-bracket">[</span>33<span class="fn-bracket">]</span></a> on one mean direction per run of
 consecutive samples in the same group; p is NaN when the runs are too
 dispersed, κ &lt; 2: the test is not valid there),
 <code class="xref py py-func docutils literal notranslate"><span class="pre">circ_compare_periods()</span></code> (change of the mean
 direction, block-bootstrap interval; NaN when a period has no preferred
 direction).</p></li>
-<li><p><strong>Rotation and breaks.</strong> <code class="xref py py-func docutils literal notranslate"><span class="pre">circ_trend()</span></code> fits a steady
+<li><p>Rotation and breaks. <code class="xref py py-func docutils literal notranslate"><span class="pre">circ_trend()</span></code> fits a steady
 rotation (degrees per day, through any number of turns);
 <code class="xref py py-func docutils literal notranslate"><span class="pre">circ_change_points()</span></code> finds changes of the mean
 direction (a re-installed sensor), across 0°. As for levels, persistent
 series and slow swings give extra breaks (calibration: see above).</p></li>
-<li><p><strong>Relations.</strong> <code class="xref py py-func docutils literal notranslate"><span class="pre">circ_lin_corr()</span></code> (direction against
+<li><p>Relations. <code class="xref py py-func docutils literal notranslate"><span class="pre">circ_lin_corr()</span></code> (direction against
 a value, e.g. wind speed <a class="footnote-reference brackets" href="#footcite-mardia1976" id="id35" role="doc-noteref"><span class="fn-bracket">[</span>34<span class="fn-bracket">]</span></a>),
 <code class="xref py py-func docutils literal notranslate"><span class="pre">circ_circ_corr()</span></code> (two directions, e.g. polarisation
 and wind direction <a class="footnote-reference brackets" href="#footcite-jammalamadakasengupta2001" id="id36" role="doc-noteref"><span class="fn-bracket">[</span>35<span class="fn-bracket">]</span></a>),
 <code class="xref py py-func docutils literal notranslate"><span class="pre">circ_lagged_corr()</span></code>.</p></li>
-<li><p><strong>Time and frequency.</strong> For a table of angles per frequency (H/V or
+<li><p>Time and frequency. For a table of angles per frequency (H/V or
 polarisation azimuth): <a class="reference internal" href="core/time_series_analysis.html#msnoise.plots.tsa_circular.circ_tf" title="msnoise.plots.tsa_circular.circ_tf"><code class="xref py py-func docutils literal notranslate"><span class="pre">circ_tf()</span></code></a> (time ×
 frequency), <a class="reference internal" href="core/time_series_analysis.html#msnoise.plots.tsa_circular.circ_rose_freq" title="msnoise.plots.tsa_circular.circ_rose_freq"><code class="xref py py-func docutils literal notranslate"><span class="pre">circ_rose_freq()</span></code></a> (direction ×
 frequency) and <a class="reference internal" href="core/time_series_analysis.html#msnoise.plots.tsa_circular.circ_cycle_spectrogram" title="msnoise.plots.tsa_circular.circ_cycle_spectrogram"><code class="xref py py-func docutils literal notranslate"><span class="pre">circ_cycle_spectrogram()</span></code></a>
@@ -623,15 +623,15 @@ time of day or frequency first.</p>
 <section id="cautions">
 <h2><a class="toc-backref" href="#id50" role="doc-backlink">Cautions</a><a class="headerlink" href="#cautions" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><strong>Local time.</strong> Group by hour in the time zone of the people, not UTC.</p></li>
-<li><p><strong>Gaps and units.</strong> Medians per group ignore gaps; check the number of
+<li><p>Local time. Group by hour in the time zone of the people, not UTC.</p></li>
+<li><p>Gaps and units. Medians per group ignore gaps; check the number of
 values per group (<code class="docutils literal notranslate"><span class="pre">cycle_table(...,</span> <span class="pre">agg=&quot;count&quot;)</span></code>). Keep amplitudes in
 log (<code class="docutils literal notranslate"><span class="pre">log=True</span></code>) when comparing levels that differ by factors.</p></li>
-<li><p><strong>Few weeks.</strong> A clock plot of three weeks has three values per curve
+<li><p>Few weeks. A clock plot of three weeks has three values per curve
 point; violins of small groups are noisy.</p></li>
-<li><p><strong>Angles</strong> need the circular functions (above); tilt or dip angles that
+<li><p>Angles need the circular functions (above); tilt or dip angles that
 do not wrap are ordinary values.</p></li>
-<li><p><strong>Correlation is not causation</strong>; and a common season correlates
+<li><p>Correlation is not causation; and a common season correlates
 everything with everything. Remove the seasonal part first
 (<a class="reference internal" href="core/time_series_analysis.html#msnoise.core.tsa.decompose" title="msnoise.core.tsa.decompose"><code class="xref py py-func docutils literal notranslate"><span class="pre">decompose()</span></code></a>), then relate the residuals.</p></li>
 </ul>
@@ -795,7 +795,7 @@ everything with everything. Remove the seasonal part first
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 07:28.
+      <span class="lastupdated">Last updated on 2026-12-17 07:40.
       </span></p>
   </div>
 

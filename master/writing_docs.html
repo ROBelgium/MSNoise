@@ -298,11 +298,14 @@ larger or smaller value does; when it is used. Under 300 characters.</p></li>
 <li><p>Each command shown must exist (<code class="docutils literal notranslate"><span class="pre">tests/test_docs.py</span></code> checks).
 Every image has <code class="docutils literal notranslate"><span class="pre">:alt:</span></code> text that says what it shows.</p></li>
 </ul>
-<p>Before a pull request, look at each hit of:</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>grep<span class="w"> </span>-nP<span class="w"> </span><span class="s1">'—|→|\*\*[^*]+\*\*\s*[—:-]|\b(robust|seamless|leverag|comprehensive|fully|enables|ensures|simply|just)\b'</span><span class="w"> </span>&lt;changed<span class="w"> </span>files&gt;
+<p>Before a pull request, check the changed files:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>tools/style_check.py<span class="w"> </span>&lt;changed<span class="w"> </span>files&gt;
 </pre></div>
 </div>
-<p>Every hit needs a reason to stay.</p>
+<p>It lists em dashes, arrows in prose, “- <strong>Term</strong>: text” bullets and the words
+above, in the rendered text only (not in code blocks or code comments).
+Readers associate these marks with machine-written text. Every hit needs a
+reason to stay.</p>
 <p>Examples:</p>
 <ul class="simple">
 <li><p>“MSNoise 2.0 is a complete architectural overhaul. The processing pipeline
@@ -386,7 +389,7 @@ and how to do the same with your own data.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 07:28.
+      <span class="lastupdated">Last updated on 2026-12-17 07:40.
       </span></p>
   </div>
 

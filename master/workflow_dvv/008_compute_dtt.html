@@ -357,11 +357,11 @@ residuals <span class="math notranslate nohighlight">\(\chi^2 = \sum_j w_j^2 r_j
 <p>(<code class="docutils literal notranslate"><span class="pre">em0</span></code>, <code class="docutils literal notranslate"><span class="pre">em</span></code>, <code class="docutils literal notranslate"><span class="pre">ea</span></code>). A fit through two windows is exact: <code class="docutils literal notranslate"><span class="pre">m</span></code> and
 <code class="docutils literal notranslate"><span class="pre">em</span></code> are then NaN. Two corrections make them standard deviations:</p>
 <ul class="simple">
-<li><p><strong>floor</strong>: with few windows the residuals underestimate the scatter, so
+<li><p>floor: with few windows the residuals underestimate the scatter, so
 each error is at least the one propagated from the window errors
 <code class="docutils literal notranslate"><span class="pre">EM</span></code> (calibrated, <a class="reference internal" href="007_compute_mwcs.html#module-msnoise.s05_compute_mwcs" title="msnoise.s05_compute_mwcs"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s05_compute_mwcs</span></code></a>), e.g.
 <span class="math notranslate nohighlight">\(\sigma_{m_0} \ge S_{tt}^{-1/2}\)</span>;</p></li>
-<li><p><strong>overlap</strong>: windows every <a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_step"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_step</span></code></a> overlap when the
+<li><p>overlap: windows every <a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_step"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_step</span></code></a> overlap when the
 step is shorter than <a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_wlen"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_wlen</span></code></a> and share data: the errors
 are multiplied by <span class="math notranslate nohighlight">\(\sqrt{F}\)</span>, <span class="math notranslate nohighlight">\(F = \sum_k \rho(k\,\Delta)\)</span>
 with <span class="math notranslate nohighlight">\(\rho\)</span> the overlap of the squared tapers of two windows
@@ -386,7 +386,7 @@ Huber factor (Huber<a class="footnote-reference brackets" href="#footcite-huber1
 <p>and the errors are the sandwich (M-estimator) errors
 <span class="math notranslate nohighlight">\(s^2 A^{-1} B A^{-1}\)</span>, <span class="math notranslate nohighlight">\(A = \sum \psi'(u) x x^T\)</span>,
 <span class="math notranslate nohighlight">\(B = \sum \psi(u)^2 x x^T\)</span>. A window far from the
-line — a late window near the noise level, a cycle slip — loses weight
+line (a late window near the noise level, a cycle slip) loses weight
 instead of pulling the slope; the late windows have the largest lever arm
 <span class="math notranslate nohighlight">\(t_j^2\)</span>, so with <code class="docutils literal notranslate"><span class="pre">ls</span></code> a few of them bias dv/v towards zero at low SNR.</p>
 <p><strong>Low SNR.</strong> Below SNR 1 (mean window coherence below about 0.7), dv/v
@@ -489,7 +489,7 @@ make a valid day fail.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 07:28.
+      <span class="lastupdated">Last updated on 2026-12-17 07:40.
       </span></p>
   </div>
 

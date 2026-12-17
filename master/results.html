@@ -168,12 +168,11 @@
              
   <section id="module-msnoise.guide.results">
 <span id="reading-outputs-with-msnoiseresult"></span><span id="msnoise-result"></span><h1>Reading outputs with MSNoiseResult<a class="headerlink" href="#module-msnoise.guide.results" title="Link to this heading"></a></h1>
-<p>MSNoiseResult — user-facing class for loading computed results.</p>
+<p>MSNoiseResult: user-facing class for loading computed results.</p>
 <p><code class="docutils literal notranslate"><span class="pre">MSNoiseResult</span></code> is the <strong>recommended entry point</strong> for reading any output
 produced by the MSNoise pipeline from a notebook or script.  You do not need
-to know the on-disk path layout or the low-level <code class="docutils literal notranslate"><span class="pre">core.io</span></code> functions: just
-build a result object for your lineage and call the appropriate <code class="docutils literal notranslate"><span class="pre">get_*</span></code>
-method.</p>
+to know the on-disk path layout or the low-level <code class="docutils literal notranslate"><span class="pre">core.io</span></code> functions:
+build a result object for your lineage and call its <code class="docutils literal notranslate"><span class="pre">get_*</span></code> methods.</p>
 <p>Build it with <a class="reference internal" href="#msnoise.results.MSNoiseResult.from_ids" title="msnoise.results.MSNoiseResult.from_ids"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_ids()</span></code></a>, <a class="reference internal" href="#msnoise.results.MSNoiseResult.from_names" title="msnoise.results.MSNoiseResult.from_names"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_names()</span></code></a>
 or <a class="reference internal" href="#msnoise.results.MSNoiseResult.list" title="msnoise.results.MSNoiseResult.list"><code class="xref py py-meth docutils literal notranslate"><span class="pre">list()</span></code></a> in a project. Without a database (a project
 archive), use <a class="reference internal" href="project.html#msnoise.project.MSNoiseProject" title="msnoise.project.MSNoiseProject"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseProject</span></code></a> (<a class="reference internal" href="project.html"><span class="doc">Unified project access (MSNoiseProject)</span></a>).</p>
@@ -315,10 +314,10 @@ quality control: <a class="reference internal" href="core/window_quality_control
 <p><code class="docutils literal notranslate"><span class="pre">get_ccf_raw</span></code> reads the files written directly by <code class="docutils literal notranslate"><span class="pre">s03_compute_no_rotation</span></code>
 <em>before</em> any stacking.  Two storage layouts exist depending on the config:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">kind=&quot;all&quot;</span></code> — per-window CCFs under <code class="docutils literal notranslate"><span class="pre">_output/all/</span></code> with dims
+<li><p><code class="docutils literal notranslate"><span class="pre">kind=&quot;all&quot;</span></code>: per-window CCFs under <code class="docutils literal notranslate"><span class="pre">_output/all/</span></code> with dims
 <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">taxis)</span></code> where <code class="docutils literal notranslate"><span class="pre">times</span></code> is the window end time (its start
 plus <code class="docutils literal notranslate"><span class="pre">corr_duration</span></code>; see <a class="reference internal" href="workflow_ccf/005_compute_cc.html#step-cc"><span class="std std-ref">Cross-correlation: daily CCFs</span></a>).</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">kind=&quot;daily&quot;</span></code> — daily-stacked CCFs under <code class="docutils literal notranslate"><span class="pre">_output/daily/</span></code> with dim
+<li><p><code class="docutils literal notranslate"><span class="pre">kind=&quot;daily&quot;</span></code>: daily-stacked CCFs under <code class="docutils literal notranslate"><span class="pre">_output/daily/</span></code> with dim
 <code class="docutils literal notranslate"><span class="pre">(taxis,)</span></code> per file.</p></li>
 </ul>
 <p>The method only requires <code class="docutils literal notranslate"><span class="pre">cc</span></code> in the lineage, so you can call it on a
@@ -976,7 +975,7 @@ or one <code class="docutils literal notranslate"><span class="pre">.nc</span></
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 07:28.
+      <span class="lastupdated">Last updated on 2026-12-17 07:40.
       </span></p>
   </div>
 

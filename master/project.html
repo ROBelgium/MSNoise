@@ -165,10 +165,10 @@
              
   <section id="module-msnoise.guide.project">
 <span id="unified-project-access-msnoiseproject"></span><span id="msnoise-project"></span><h1>Unified project access (MSNoiseProject)<a class="headerlink" href="#module-msnoise.guide.project" title="Link to this heading"></a></h1>
-<p>MSNoiseProject — unified entry point for accessing MSNoise results.</p>
-<p><a class="reference internal" href="#msnoise.project.MSNoiseProject" title="msnoise.project.MSNoiseProject"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseProject</span></code></a> is the single entry point for reading MSNoise results
-— regardless of whether data lives in a local live project, a project archive
-on disk, or a paper from the <a class="reference external" href="https://robelgium.github.io/MSNoise_Reproducible_Papers/">MSNoise Reproducible Papers
+<p>MSNoiseProject: unified entry point for accessing MSNoise results.</p>
+<p><a class="reference internal" href="#msnoise.project.MSNoiseProject" title="msnoise.project.MSNoiseProject"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseProject</span></code></a> is the single entry point for reading MSNoise results,
+whether they are in a local live project, a project archive on disk, or a
+paper from the <a class="reference external" href="https://robelgium.github.io/MSNoise_Reproducible_Papers/">MSNoise Reproducible Papers
 registry</a>.</p>
 <p>All three paths converge on the same API:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># A — live project (cwd contains db.ini)</span>
@@ -190,7 +190,7 @@ registry</a>.</p>
 <section id="creating-a-project-and-running-the-workflow">
 <h2>Creating a project and running the workflow<a class="headerlink" href="#creating-a-project-and-running-the-workflow" title="Link to this heading"></a></h2>
 <p><a class="reference internal" href="#msnoise.project.MSNoiseProject.create" title="msnoise.project.MSNoiseProject.create"><code class="xref py py-meth docutils literal notranslate"><span class="pre">MSNoiseProject.create()</span></code></a> builds a project folder from an archive in one
-call, and the named methods run the common CLI commands in it —
+call, and the named methods run the common CLI commands in it:
 <code class="docutils literal notranslate"><span class="pre">p.run(&quot;cc</span> <span class="pre">compute-cc&quot;)</span></code> remains the escape hatch for everything else:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">msnoise</span>
 <span class="n">p</span> <span class="o">=</span> <span class="n">msnoise</span><span class="o">.</span><span class="n">MSNoiseProject</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s2">"/tmp/demo"</span><span class="p">,</span> <span class="s2">"/data/SDS"</span><span class="p">,</span>
@@ -202,7 +202,7 @@ call, and the named methods run the common CLI commands in it —
 <span class="n">results</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">list</span><span class="p">(</span><span class="s2">"mwcs_dtt_dvv"</span><span class="p">)</span>     <span class="c1"># MSNoiseResult objects, as above</span>
 </pre></div>
 </div>
-<p>From a project YAML (config sets, links, data sources, stations — e.g. a
+<p>From a project YAML (config sets, links, data sources, stations: e.g. a
 reproducible paper’s <code class="docutils literal notranslate"><span class="pre">project.yaml</span></code>), the archive is optional:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">p</span> <span class="o">=</span> <span class="n">msnoise</span><span class="o">.</span><span class="n">MSNoiseProject</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s2">"/tmp/paper"</span><span class="p">,</span> <span class="n">from_yaml</span><span class="o">=</span><span class="s2">"project.yaml"</span><span class="p">)</span>
 <span class="n">p</span> <span class="o">=</span> <span class="n">msnoise</span><span class="o">.</span><span class="n">MSNoiseProject</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s2">"/tmp/paper"</span><span class="p">,</span> <span class="s2">"/data/SDS"</span><span class="p">,</span>
@@ -211,19 +211,19 @@ reproducible paper’s <code class="docutils literal notranslate"><span class="p
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">create</span></code> also scans the archive and creates the initial jobs
 (<code class="docutils literal notranslate"><span class="pre">init=True</span></code>, with <code class="docutils literal notranslate"><span class="pre">force=True</span></code> skipping the disk-size check of
-<code class="docutils literal notranslate"><span class="pre">new-jobs</span> <span class="pre">--init</span></code> — right for small/demo projects); with an FDSN/EIDA
+<code class="docutils literal notranslate"><span class="pre">new-jobs</span> <span class="pre">--init</span></code>: right for small/demo projects); with an FDSN/EIDA
 data source it creates the preprocessing jobs of the period instead
 (<code class="docutils literal notranslate"><span class="pre">utils</span> <span class="pre">create-jobs</span> <span class="pre">preprocess</span></code>).  On a large
 archive, pass <code class="docutils literal notranslate"><span class="pre">init=False</span></code> and finish step by step, keeping the disk
 check: <code class="docutils literal notranslate"><span class="pre">p.scan_archive(init=True)</span></code> then <code class="docutils literal notranslate"><span class="pre">p.new_jobs(init=True)</span></code>.</p>
 <p>An existing project is never touched silently: <code class="docutils literal notranslate"><span class="pre">create</span></code> raises
 <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#FileExistsError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">FileExistsError</span></code></a> unless <code class="docutils literal notranslate"><span class="pre">overwrite=True</span></code> is passed, which deletes
-only what MSNoise created there — <code class="docutils literal notranslate"><span class="pre">db.ini</span></code>, its SQLite file, the output
+only what MSNoise created there: <code class="docutils literal notranslate"><span class="pre">db.ini</span></code>, its SQLite file, the output
 folder and <code class="docutils literal notranslate"><span class="pre">logs/</span></code>, each only if inside the project folder (refused for a
 database server, or an output folder holding the data or the current
 folder). Other files in the folder are never deleted. To work on an
 existing project instead, open it with <code class="docutils literal notranslate"><span class="pre">MSNoiseProject.from_current</span></code>
-and clear steps with <code class="docutils literal notranslate"><span class="pre">p.reset(...)</span></code> — no need to recreate anything.</p>
+and clear steps with <code class="docutils literal notranslate"><span class="pre">p.reset(...)</span></code>: no need to recreate anything.</p>
 <p>Multiple projects at once — the object binds the folder, no cwd juggling:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">folder</span> <span class="ow">in</span> <span class="n">folders</span><span class="p">:</span>
     <span class="n">p</span> <span class="o">=</span> <span class="n">msnoise</span><span class="o">.</span><span class="n">MSNoiseProject</span><span class="o">.</span><span class="n">from_current</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span>
@@ -233,7 +233,7 @@ and clear steps with <code class="docutils literal notranslate"><span class="pre
 </section>
 <section id="entry-levels">
 <h2>Entry levels<a class="headerlink" href="#entry-levels" title="Link to this heading"></a></h2>
-<p>A project archive is created at a specific <em>entry level</em> — the lowest
+<p>A project archive is created at a specific <em>entry level</em>: the lowest
 pipeline step whose outputs are included.</p>
 <table class="docutils align-default">
 <thead>
@@ -394,7 +394,7 @@ operations, prefer the named methods: <a class="reference internal" href="#msnoi
 <dl class="py method">
 <dt class="sig sig-object py" id="msnoise.project.MSNoiseProject.run_workflow">
 <span class="sig-name descname"><span class="pre">run_workflow</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="headerlink" href="#msnoise.project.MSNoiseProject.run_workflow" title="Link to this definition"></a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run-workflow</span></code> — e.g. <code class="docutils literal notranslate"><span class="pre">p.run_workflow(&quot;--until&quot;,</span> <span class="pre">&quot;cc&quot;)</span></code>.</p>
+<dd><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run-workflow</span></code>: e.g. <code class="docutils literal notranslate"><span class="pre">p.run_workflow(&quot;--until&quot;,</span> <span class="pre">&quot;cc&quot;)</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -406,7 +406,7 @@ operations, prefer the named methods: <a class="reference internal" href="#msnoi
 <dl class="py method">
 <dt class="sig sig-object py" id="msnoise.project.MSNoiseProject.config_set">
 <span class="sig-name descname"><span class="pre">config_set</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="headerlink" href="#msnoise.project.MSNoiseProject.config_set" title="Link to this definition"></a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">set</span> <span class="pre">&lt;key&gt;</span> <span class="pre">&lt;value&gt;</span></code> — e.g. <code class="docutils literal notranslate"><span class="pre">p.config_set(&quot;cc.keep_all&quot;,</span> <span class="pre">&quot;Y&quot;)</span></code>.</p>
+<dd><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">set</span> <span class="pre">&lt;key&gt;</span> <span class="pre">&lt;value&gt;</span></code>: e.g. <code class="docutils literal notranslate"><span class="pre">p.config_set(&quot;cc.keep_all&quot;,</span> <span class="pre">&quot;Y&quot;)</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -430,7 +430,7 @@ operations, prefer the named methods: <a class="reference internal" href="#msnoi
 <dl class="py method">
 <dt class="sig sig-object py" id="msnoise.project.MSNoiseProject.reset">
 <span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">steps</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="headerlink" href="#msnoise.project.MSNoiseProject.reset" title="Link to this definition"></a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">&lt;steps...&gt;</span></code> — e.g. <code class="docutils literal notranslate"><span class="pre">p.reset(&quot;cc&quot;,</span> <span class="pre">&quot;-a&quot;)</span></code>.</p>
+<dd><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">&lt;steps...&gt;</span></code>: e.g. <code class="docutils literal notranslate"><span class="pre">p.reset(&quot;cc&quot;,</span> <span class="pre">&quot;-a&quot;)</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -458,7 +458,7 @@ well as result access.</p>
 temporary directory kept alive for the lifetime of the returned object.
 Pass an explicit <em>project_dir</em> for a persistent extraction.</p>
 <p>When a list of archives is supplied they are all extracted into the
-<strong>same</strong> <em>project_dir</em> — their <code class="docutils literal notranslate"><span class="pre">_output/</span></code> trees never overlap, so
+<strong>same</strong> <em>project_dir</em>: their <code class="docutils literal notranslate"><span class="pre">_output/</span></code> trees never overlap, so
 the result is a composite project equivalent to having run every
 bundled level locally.</p>
 <dl class="field-list simple">
@@ -544,7 +544,7 @@ sorted by lineage.</p>
 <dd><p>Return station list as <a class="reference external" href="https://docs.obspy.org/packages/autogen/obspy.core.util.attribdict.AttribDict.html#obspy.core.util.attribdict.AttribDict" title="(in ObsPy v1.5.2)"><code class="xref py py-class docutils literal notranslate"><span class="pre">obspy.core.util.attribdict.AttribDict</span></code></a> objects.</p>
 <p>If a DB session is available (<a class="reference internal" href="#msnoise.project.MSNoiseProject.from_current" title="msnoise.project.MSNoiseProject.from_current"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_current()</span></code></a>), queries the
 <code class="docutils literal notranslate"><span class="pre">Station</span></code> table.  Otherwise parses <code class="docutils literal notranslate"><span class="pre">project.yaml</span></code> from
-<code class="xref py py-attr docutils literal notranslate"><span class="pre">project_dir</span></code> — works in DB-free archive mode.</p>
+<code class="xref py py-attr docutils literal notranslate"><span class="pre">project_dir</span></code>: works in DB-free archive mode.</p>
 <p>Each item exposes <code class="docutils literal notranslate"><span class="pre">net</span></code>, <code class="docutils literal notranslate"><span class="pre">sta</span></code>, <code class="docutils literal notranslate"><span class="pre">X</span></code>, <code class="docutils literal notranslate"><span class="pre">Y</span></code>, <code class="docutils literal notranslate"><span class="pre">altitude</span></code>,
 <code class="docutils literal notranslate"><span class="pre">coordinates</span></code> attributes, compatible with
 <a class="reference internal" href="core/stations_and_data_sources.html#msnoise.core.stations.get_interstation_distance" title="msnoise.core.stations.get_interstation_distance"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_interstation_distance()</span></code></a>.</p>
@@ -607,7 +607,7 @@ Papers (MRP) registry.</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 07:28.
+      <span class="lastupdated">Last updated on 2026-12-17 07:40.
       </span></p>
   </div>
 

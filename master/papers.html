@@ -165,24 +165,24 @@ published studies, the MSNoise 2 project file that reproduces their
 processing (every parameter annotated with the sentence of the paper it comes
 from), and for some of them archives of the results.</p>
 <ul class="simple">
-<li><p><strong>Reproduce a paper on its data</strong>: download its <code class="docutils literal notranslate"><span class="pre">project_paper.yaml</span></code> from
+<li><p>Reproduce a paper on its data: download its <code class="docutils literal notranslate"><span class="pre">project_paper.yaml</span></code> from
 the registry, then <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">init</span> <span class="pre">--from-yaml</span> <span class="pre">project_paper.yaml</span></code> and
 <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run-workflow</span></code> (the data come from the FDSN service the
 file names).</p></li>
-<li><p><strong>Look at its results without processing</strong>:
+<li><p>Look at its results without processing:
 <code class="docutils literal notranslate"><span class="pre">MRP().get_paper(ID).get_project(&quot;dvv&quot;)</span></code> (below) downloads the archive
 and reads it like a local project.</p></li>
-<li><p><strong>Check how it was processed</strong>: the project file lists every value that
+<li><p>Check how it was processed: the project file lists every value that
 differs from the defaults; <a class="reference internal" href="reviewing_papers.html"><span class="doc">Reporting and reviewing MSNoise processing</span></a> says what else to look
 at.</p></li>
-<li><p><strong>Add your paper</strong>: see “Contributing a paper” below.</p></li>
+<li><p>Add your paper: see “Contributing a paper” below.</p></li>
 </ul>
 <p>Worked reproductions: <a class="reference internal" href="notebooks/index.html"><span class="doc">Example notebooks</span></a> (Results and reproducible
 papers). Sharing a project of your own: <a class="reference internal" href="share_project.html"><span class="doc">Share a project</span></a>.</p>
 <section id="module-msnoise.guide.papers">
 <span id="python-client"></span><h2>Python client<a class="headerlink" href="#module-msnoise.guide.papers" title="Link to this heading"></a></h2>
 <p>MSNoise Reproducible Papers (MRP) client.</p>
-<p>Provides programmatic access to the MSNoise Reproducible Papers registry — a
+<p>Provides programmatic access to the MSNoise Reproducible Papers registry: a
 curated collection of project files and optional data bundles that reproduce
 published studies with MSNoise, plus examples (case studies, small tests,
 tutorial data). Browse the papers, their paper and recommended runs and the
@@ -204,7 +204,7 @@ examples on the <a class="reference external" href="https://robelgium.github.io/
 </pre></div>
 </div>
 <p>The returned <a class="reference internal" href="project.html#msnoise.project.MSNoiseProject" title="msnoise.project.MSNoiseProject"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseProject</span></code></a> is identical to one
-obtained via <a class="reference internal" href="project.html#msnoise.project.MSNoiseProject.from_archive" title="msnoise.project.MSNoiseProject.from_archive"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_archive()</span></code></a> — all
+obtained via <a class="reference internal" href="project.html#msnoise.project.MSNoiseProject.from_archive" title="msnoise.project.MSNoiseProject.from_archive"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_archive()</span></code></a>: all
 <code class="docutils literal notranslate"><span class="pre">get_*</span></code> methods work without a database connection.</p>
 <section id="browsing-available-papers">
 <h3>Browsing available papers<a class="headerlink" href="#browsing-available-papers" title="Link to this heading"></a></h3>
@@ -280,7 +280,7 @@ in the registry repository.  In brief:</p>
 <li><p>Add <code class="docutils literal notranslate"><span class="pre">project_paper.yaml</span></code> (and optionally <code class="docutils literal notranslate"><span class="pre">project_recommended.yaml</span></code>),
 <code class="docutils literal notranslate"><span class="pre">citation.bib</span></code>, <code class="docutils literal notranslate"><span class="pre">meta.yaml</span></code> (with its <code class="docutils literal notranslate"><span class="pre">projects:</span></code> list), <code class="docutils literal notranslate"><span class="pre">README.md</span></code></p></li>
 <li><p>Run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">scripts/update_registry.py</span> <span class="pre">&amp;&amp;</span> <span class="pre">python</span> <span class="pre">scripts/update_readme.py</span></code></p></li>
-<li><p>Open a PR — CI validates schemas and runs <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">init</span></code> on every
+<li><p>Open a PR: CI validates schemas and runs <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">init</span></code> on every
 <code class="docutils literal notranslate"><span class="pre">project*.yaml</span></code></p></li>
 </ol>
 </section>
@@ -357,7 +357,7 @@ small test or tutorial data), e.g. <code class="docutils literal notranslate"><s
 <span class="sig-name descname"><span class="pre">clear_cache</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">paper_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#msnoise.papers.MRP.clear_cache" title="Link to this definition"></a></dt>
 <dd><p>Delete downloaded archives from the local cache.</p>
 <p>Registry cache (<code class="docutils literal notranslate"><span class="pre">registry.yaml</span></code>) and metadata files are <em>never</em>
-deleted — only <code class="docutils literal notranslate"><span class="pre">.tar.zst</span></code> archives.</p>
+deleted: only <code class="docutils literal notranslate"><span class="pre">.tar.zst</span></code> archives.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>paper_id</strong> – Delete archives for this paper only.  <code class="docutils literal notranslate"><span class="pre">None</span></code>
@@ -372,7 +372,7 @@ deleted — only <code class="docutils literal notranslate"><span class="pre">.t
 <dt class="sig sig-object py" id="msnoise.papers.MRPPaper">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.papers.</span></span><span class="sig-name descname"><span class="pre">MRPPaper</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">paper_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">mrp</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#msnoise.papers.MRP" title="msnoise.papers.MRP"><span class="pre">MRP</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">runs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.papers.MRPPaper" title="Link to this definition"></a></dt>
 <dd><p>Represents a single paper in the MRP registry.</p>
-<p>Not constructed directly — obtain via <a class="reference internal" href="#msnoise.papers.MRP.get_paper" title="msnoise.papers.MRP.get_paper"><code class="xref py py-meth docutils literal notranslate"><span class="pre">MRP.get_paper()</span></code></a>.</p>
+<p>Not constructed directly: obtain via <a class="reference internal" href="#msnoise.papers.MRP.get_paper" title="msnoise.papers.MRP.get_paper"><code class="xref py py-meth docutils literal notranslate"><span class="pre">MRP.get_paper()</span></code></a>.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="msnoise.papers.MRPPaper.runs">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">runs</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#msnoise.papers.MRPPaper.runs" title="Link to this definition"></a></dt>
@@ -455,7 +455,7 @@ not specified.</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 07:28.
+      <span class="lastupdated">Last updated on 2026-12-17 07:40.
       </span></p>
   </div>
 

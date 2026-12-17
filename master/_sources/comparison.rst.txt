@@ -14,10 +14,10 @@ The same data were run through three versions of MSNoise:
 
    All the notebooks: :doc:`/notebooks/index`.
 
-- **1.6.5**: the version most users run today (MWCS and stretching).
-- **pre-2.0**: the 1.x code base on its way to 2.0 (branch
+- 1.6.5: the version most users run today (MWCS and stretching).
+- pre-2.0: the 1.x code base on its way to 2.0 (branch
   ``pre-alec-version``, January 2025); it adds the wavelet method (WCT).
-- **2.0**: this version.
+- 2.0: this version.
 
 Each version ran in its own Python environment, with the dependency versions
 of its release date. Inputs were identical: stations, days, frequency band and

@@ -1239,7 +1239,7 @@ amplitude.amp_envelope_bands — Frequency bands of the envelopes, [(fmin, fmax)
 
 amplitude.amp_envelope_rate — Sampling rate of the envelopes (blocks of 1/rate s). (Hz, default=1.0)
 
-amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity → displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
+amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity to displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
 
 amplitude.amp_envelope_agg — Aggregation of the envelope in each block: mean (RSAM-like), median (robust to spikes) or max. (default=mean)
 
@@ -1251,7 +1251,7 @@ amplitude.amp_stats_window — Window length of the distribution statistics. Gro
 
 amplitude.amp_filter_order — Order of the zero-phase Butterworth band-pass (applied forward and backward, as in Groos & Ritter 2009). (default=2)
 
-amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first → NC10 (zero trace), below the second → NC11 (mainly zero, recorder noise), I100 above the third → NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
+amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first: NC10 (zero trace); below the second: NC11 (mainly zero, recorder noise); I100 above the third: NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
 
 cc.cc_sampling_rate — Sampling rate of the cross-correlation (Hz). Must equal preprocess.cc_sampling_rate. (Hz, default=20.0)
 
@@ -1631,7 +1631,7 @@ wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor 
 
 wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
 
-wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run. (Hz)
+wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
@@ -1796,7 +1796,7 @@ amplitude.amp_envelope_bands — Frequency bands of the envelopes, [(fmin, fmax)
 
 amplitude.amp_envelope_rate — Sampling rate of the envelopes (blocks of 1/rate s). (Hz, default=1.0)
 
-amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity → displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
+amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity to displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
 
 amplitude.amp_envelope_agg — Aggregation of the envelope in each block: mean (RSAM-like), median (robust to spikes) or max. (default=mean)
 
@@ -1808,7 +1808,7 @@ amplitude.amp_stats_window — Window length of the distribution statistics. Gro
 
 amplitude.amp_filter_order — Order of the zero-phase Butterworth band-pass (applied forward and backward, as in Groos & Ritter 2009). (default=2)
 
-amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first → NC10 (zero trace), below the second → NC11 (mainly zero, recorder noise), I100 above the third → NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
+amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first: NC10 (zero trace); below the second: NC11 (mainly zero, recorder noise); I100 above the third: NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
 
 cc.cc_sampling_rate — Sampling rate of the cross-correlation (Hz). Must equal preprocess.cc_sampling_rate. (Hz, default=20.0)
 
@@ -2188,7 +2188,7 @@ wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor 
 
 wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
 
-wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run. (Hz)
+wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
@@ -2313,7 +2313,7 @@ amplitude.amp_envelope_bands — Frequency bands of the envelopes, [(fmin, fmax)
 
 amplitude.amp_envelope_rate — Sampling rate of the envelopes (blocks of 1/rate s). (Hz, default=1.0)
 
-amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity → displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
+amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity to displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
 
 amplitude.amp_envelope_agg — Aggregation of the envelope in each block: mean (RSAM-like), median (robust to spikes) or max. (default=mean)
 
@@ -2325,7 +2325,7 @@ amplitude.amp_stats_window — Window length of the distribution statistics. Gro
 
 amplitude.amp_filter_order — Order of the zero-phase Butterworth band-pass (applied forward and backward, as in Groos & Ritter 2009). (default=2)
 
-amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first → NC10 (zero trace), below the second → NC11 (mainly zero, recorder noise), I100 above the third → NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
+amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first: NC10 (zero trace); below the second: NC11 (mainly zero, recorder noise); I100 above the third: NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
 
 cc.cc_sampling_rate — Sampling rate of the cross-correlation (Hz). Must equal preprocess.cc_sampling_rate. (Hz, default=20.0)
 
@@ -2705,7 +2705,7 @@ wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor 
 
 wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
 
-wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run. (Hz)
+wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
@@ -3061,7 +3061,7 @@ amplitude.amp_envelope_bands — Frequency bands of the envelopes, [(fmin, fmax)
 
 amplitude.amp_envelope_rate — Sampling rate of the envelopes (blocks of 1/rate s). (Hz, default=1.0)
 
-amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity → displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
+amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity to displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
 
 amplitude.amp_envelope_agg — Aggregation of the envelope in each block: mean (RSAM-like), median (robust to spikes) or max. (default=mean)
 
@@ -3073,7 +3073,7 @@ amplitude.amp_stats_window — Window length of the distribution statistics. Gro
 
 amplitude.amp_filter_order — Order of the zero-phase Butterworth band-pass (applied forward and backward, as in Groos & Ritter 2009). (default=2)
 
-amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first → NC10 (zero trace), below the second → NC11 (mainly zero, recorder noise), I100 above the third → NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
+amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first: NC10 (zero trace); below the second: NC11 (mainly zero, recorder noise); I100 above the third: NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
 
 cc.cc_sampling_rate — Sampling rate of the cross-correlation (Hz). Must equal preprocess.cc_sampling_rate. (Hz, default=20.0)
 
@@ -3453,7 +3453,7 @@ wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor 
 
 wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
 
-wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run. (Hz)
+wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
@@ -3620,7 +3620,7 @@ amplitude.amp_envelope_bands — Frequency bands of the envelopes, [(fmin, fmax)
 
 amplitude.amp_envelope_rate — Sampling rate of the envelopes (blocks of 1/rate s). (Hz, default=1.0)
 
-amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity → displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
+amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity to displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
 
 amplitude.amp_envelope_agg — Aggregation of the envelope in each block: mean (RSAM-like), median (robust to spikes) or max. (default=mean)
 
@@ -3632,7 +3632,7 @@ amplitude.amp_stats_window — Window length of the distribution statistics. Gro
 
 amplitude.amp_filter_order — Order of the zero-phase Butterworth band-pass (applied forward and backward, as in Groos & Ritter 2009). (default=2)
 
-amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first → NC10 (zero trace), below the second → NC11 (mainly zero, recorder noise), I100 above the third → NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
+amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first: NC10 (zero trace); below the second: NC11 (mainly zero, recorder noise); I100 above the third: NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
 
 cc.cc_sampling_rate — Sampling rate of the cross-correlation (Hz). Must equal preprocess.cc_sampling_rate. (Hz, default=20.0)
 
@@ -4012,7 +4012,7 @@ wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor 
 
 wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
 
-wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run. (Hz)
+wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
@@ -6782,7 +6782,7 @@ h_j = \min\left(1,\; \frac{k\, s}{|w_j r_j|}\right), \qquad k = 1.345,
 and the errors are the sandwich (M-estimator) errors
 s^2 A^{-1} B A^{-1}, A = \sum \psi'(u) x x^T,
 B = \sum \psi(u)^2 x x^T. A window far from the
-line — a late window near the noise level, a cycle slip — loses weight
+line (a late window near the noise level, a cycle slip) loses weight
 instead of pulling the slope; the late windows have the largest lever arm
 t_j^2, so with ls a few of them bias dv/v towards zero at low SNR.
 
@@ -7183,7 +7183,7 @@ bound; stretching_dvv.dvv_quality_min leaves those days out.
 The reference is stretched by 1+\varepsilon and Delta − 1
 reads as dv/v. The exact relation is
 dv/v = \varepsilon/(1+\varepsilon): the difference is
-\varepsilon^2, below 0.04 % of dv/v at 2 % — negligible.
+\varepsilon^2, below 0.04 % of dv/v at 2 %: negligible.
 
 On synthetic codas (dv/v 0.1 %, 0.1–8 Hz, SNR 0.5–5, the same noise for
 +dv/v and −dv/v) stretching recovered 1.00 of the dv/v, also with a noisy
@@ -8613,7 +8613,7 @@ dvv_freqmin
 
 Hz
 
-Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run.
+Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run.
 
 dvv_freqmax
 
@@ -9087,11 +9087,11 @@ noise and smoothing, deconvolution, and the waveform-level check.
 
 Functions
 
-reconstruct() — the inversion used by the *_dvv steps.
+reconstruct(): the inversion used by the *_dvv steps.
 
-recursive() — the exact noise-free inverse.
+recursive(): the exact noise-free inverse.
 
-rolling_ref_operator(), moving_stack_operator() — the operators.
+rolling_ref_operator(), moving_stack_operator(): the operators.
 
 !! processed by numpydoc !!
 
@@ -9258,7 +9258,7 @@ amplitude.amp_envelope_bands — Frequency bands of the envelopes, [(fmin, fmax)
 
 amplitude.amp_envelope_rate — Sampling rate of the envelopes (blocks of 1/rate s). (Hz, default=1.0)
 
-amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity → displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
+amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity to displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
 
 amplitude.amp_envelope_agg — Aggregation of the envelope in each block: mean (RSAM-like), median (robust to spikes) or max. (default=mean)
 
@@ -9270,7 +9270,7 @@ amplitude.amp_stats_window — Window length of the distribution statistics. Gro
 
 amplitude.amp_filter_order — Order of the zero-phase Butterworth band-pass (applied forward and backward, as in Groos & Ritter 2009). (default=2)
 
-amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first → NC10 (zero trace), below the second → NC11 (mainly zero, recorder noise), I100 above the third → NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
+amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first: NC10 (zero trace); below the second: NC11 (mainly zero, recorder noise); I100 above the third: NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
 
 cc.cc_sampling_rate — Sampling rate of the cross-correlation (Hz). Must equal preprocess.cc_sampling_rate. (Hz, default=20.0)
 
@@ -9650,7 +9650,7 @@ wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor 
 
 wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
 
-wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run. (Hz)
+wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
@@ -10480,7 +10480,7 @@ amp_envelope_integrate
 
 N
 
-Y: integrate before filtering (velocity → displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data).
+Y: integrate before filtering (velocity to displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data).
 
 amp_envelope_agg
 
@@ -10498,7 +10498,7 @@ amp_nc_amplitudes
 
 (1e-5, 3.0, 1e6) nm/s
 
-Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first → NC10 (zero trace), below the second → NC11 (mainly zero, recorder noise), I100 above the third → NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites.
+Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first: NC10 (zero trace); below the second: NC11 (mainly zero, recorder noise); I100 above the third: NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites.
 
 Processing
 
@@ -10898,8 +10898,8 @@ msnoise config check            # errors and warnings; exit code 1 on errors
 msnoise config check --all      # also the remarks (info)
 msnoise config check --json     # for scripts
 
-Levels: error — the run would fail or give wrong results; warning —
-probably not what you want; info — a remark. Each issue has a stable
+Levels: error: the run would fail or give wrong results; warning:
+probably not what you want; info: a remark. Each issue has a stable
 code (below), the steps and parameters involved, and a fix.
 
 Background
@@ -11501,7 +11501,7 @@ amplitude.amp_envelope_bands — Frequency bands of the envelopes, [(fmin, fmax)
 
 amplitude.amp_envelope_rate — Sampling rate of the envelopes (blocks of 1/rate s). (Hz, default=1.0)
 
-amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity → displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
+amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity to displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
 
 amplitude.amp_envelope_agg — Aggregation of the envelope in each block: mean (RSAM-like), median (robust to spikes) or max. (default=mean)
 
@@ -11513,7 +11513,7 @@ amplitude.amp_stats_window — Window length of the distribution statistics. Gro
 
 amplitude.amp_filter_order — Order of the zero-phase Butterworth band-pass (applied forward and backward, as in Groos & Ritter 2009). (default=2)
 
-amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first → NC10 (zero trace), below the second → NC11 (mainly zero, recorder noise), I100 above the third → NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
+amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first: NC10 (zero trace); below the second: NC11 (mainly zero, recorder noise); I100 above the third: NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
 
 cc.cc_sampling_rate — Sampling rate of the cross-correlation (Hz). Must equal preprocess.cc_sampling_rate. (Hz, default=20.0)
 
@@ -11893,7 +11893,7 @@ wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor 
 
 wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
 
-wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run. (Hz)
+wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
@@ -12503,7 +12503,7 @@ amplitude.amp_envelope_bands — Frequency bands of the envelopes, [(fmin, fmax)
 
 amplitude.amp_envelope_rate — Sampling rate of the envelopes (blocks of 1/rate s). (Hz, default=1.0)
 
-amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity → displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
+amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity to displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
 
 amplitude.amp_envelope_agg — Aggregation of the envelope in each block: mean (RSAM-like), median (robust to spikes) or max. (default=mean)
 
@@ -12515,7 +12515,7 @@ amplitude.amp_stats_window — Window length of the distribution statistics. Gro
 
 amplitude.amp_filter_order — Order of the zero-phase Butterworth band-pass (applied forward and backward, as in Groos & Ritter 2009). (default=2)
 
-amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first → NC10 (zero trace), below the second → NC11 (mainly zero, recorder noise), I100 above the third → NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
+amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first: NC10 (zero trace); below the second: NC11 (mainly zero, recorder noise); I100 above the third: NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
 
 cc.cc_sampling_rate — Sampling rate of the cross-correlation (Hz). Must equal preprocess.cc_sampling_rate. (Hz, default=20.0)
 
@@ -12895,7 +12895,7 @@ wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor 
 
 wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
 
-wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run. (Hz)
+wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
@@ -13675,13 +13675,12 @@ Reading outputs with MSNoiseResult
 
 
 
-MSNoiseResult — user-facing class for loading computed results.
+MSNoiseResult: user-facing class for loading computed results.
 
 MSNoiseResult is the recommended entry point for reading any output
 produced by the MSNoise pipeline from a notebook or script.  You do not need
-to know the on-disk path layout or the low-level core.io functions: just
-build a result object for your lineage and call the appropriate get_*
-method.
+to know the on-disk path layout or the low-level core.io functions:
+build a result object for your lineage and call its get_* methods.
 
 Build it with from_ids(), from_names()
 or list() in a project. Without a database (a project
@@ -13857,11 +13856,11 @@ Reading raw CC outputs (pre-stack)
 get_ccf_raw reads the files written directly by s03_compute_no_rotation
 before any stacking.  Two storage layouts exist depending on the config:
 
-kind="all" — per-window CCFs under _output/all/ with dims
+kind="all": per-window CCFs under _output/all/ with dims
 (times, taxis) where times is the window end time (its start
 plus corr_duration; see step_cc).
 
-kind="daily" — daily-stacked CCFs under _output/daily/ with dim
+kind="daily": daily-stacked CCFs under _output/daily/ with dim
 (taxis,) per file.
 
 The method only requires cc in the lineage, so you can call it on a
@@ -14868,8 +14867,8 @@ Plot themes  (plot_themes.html)
 
 Plot themes
 
-Every MSNoise figure — the msnoise … plot commands, the plots of
-msnoise.plots, the figures of this documentation — takes its look from
+Every MSNoise figure (the msnoise … plot commands, the plots of
+msnoise.plots, the figures of this documentation) takes its look from
 a theme: fonts, colours, axes, grid and colour maps. The plots themselves
 hold no colours of their own; they ask the theme for tokens (ink,
 muted, alert, the div colour map…), the way a web page takes its
@@ -15247,7 +15246,7 @@ bins and the spring hour is empty.
 
 Daily and weekly cycles
 
-Clock plot — the median of each half hour, one curve per weekday, around
+Clock plot: the median of each half hour, one curve per weekday, around
 a 24-hour clock: weekdays and weekends separate, rush hours stand out; with
 split= the two panels compare before and after a date (here the
 lockdown). Night (outside 07–19 h by default,
@@ -15257,14 +15256,14 @@ DayNightWindow) is shaded.
 
 
 
-Daily plot — the same medians on a straight time-of-day axis, solid before
+Daily plot: the same medians on a straight time-of-day axis, solid before
 and dashed from split: easier to read values off.
 
 
 
 
 
-Grid map — every day (x) and time of day (y): the whole record at once.
+Grid map: every day (x) and time of day (y): the whole record at once.
 Weekends are the darker columns, the gap is white, the lockdown starts mid-March.
 For records of any length.
 
@@ -15272,7 +15271,7 @@ For records of any length.
 
 
 
-Hour map — the same on a clock: radius = days from the centre (date
+Hour map: the same on a clock: radius = days from the centre (date
 printed there), angle = time of day. Best for a few months to a year.
 
 
@@ -15291,7 +15290,7 @@ interquartile range. Side by side with split; kind="box" or
 
 
 
-Calendar — the daily median on a week × weekday grid: holidays (the dark
+Calendar: the daily median on a week × weekday grid: holidays (the dark
 Monday in April), outages and campaigns show up.
 
 
@@ -15561,7 +15560,7 @@ correlation of y with x shifted by each lag; the best lag is the delay
 of the response.
 
 lag_regression(): the linear fit at that lag (slope,
-r²) — e.g. dv/v per degree, after the thermal delay. Its p corrects for the
+r²): e.g. dv/v per degree, after the thermal delay. Its p corrects for the
 autocorrelation (effective n 27) and for the lag
 search (Bonferroni), but not
 for shared cycles: two series with a daily cycle always correlate (remove
@@ -15849,11 +15848,11 @@ Unified project access (MSNoiseProject)
 
 
 
-MSNoiseProject — unified entry point for accessing MSNoise results.
+MSNoiseProject: unified entry point for accessing MSNoise results.
 
-MSNoiseProject is the single entry point for reading MSNoise results
-— regardless of whether data lives in a local live project, a project archive
-on disk, or a paper from the MSNoise Reproducible Papers
+MSNoiseProject is the single entry point for reading MSNoise results,
+whether they are in a local live project, a project archive on disk, or a
+paper from the MSNoise Reproducible Papers
 registry.
 
 All three paths converge on the same API:
@@ -15876,7 +15875,7 @@ for result in project.list("stack"):
 Creating a project and running the workflow
 
 MSNoiseProject.create() builds a project folder from an archive in one
-call, and the named methods run the common CLI commands in it —
+call, and the named methods run the common CLI commands in it:
 p.run("cc compute-cc") remains the escape hatch for everything else:
 
 import msnoise
@@ -15888,7 +15887,7 @@ p.run_workflow()                    # msnoise utils run-workflow
 print(p.info())                     # job counts per step
 results = p.list("mwcs_dtt_dvv")     # MSNoiseResult objects, as above
 
-From a project YAML (config sets, links, data sources, stations — e.g. a
+From a project YAML (config sets, links, data sources, stations: e.g. a
 reproducible paper’s project.yaml), the archive is optional:
 
 p = msnoise.MSNoiseProject.create("/tmp/paper", from_yaml="project.yaml")
@@ -15897,7 +15896,7 @@ p = msnoise.MSNoiseProject.create("/tmp/paper", "/data/SDS",
 
 create also scans the archive and creates the initial jobs
 (init=True, with force=True skipping the disk-size check of
-new-jobs --init — right for small/demo projects); with an FDSN/EIDA
+new-jobs --init: right for small/demo projects); with an FDSN/EIDA
 data source it creates the preprocessing jobs of the period instead
 (utils create-jobs preprocess).  On a large
 archive, pass init=False and finish step by step, keeping the disk
@@ -15905,12 +15904,12 @@ check: p.scan_archive(init=True) then p.new_jobs(init=True).
 
 An existing project is never touched silently: create raises
 FileExistsError unless overwrite=True is passed, which deletes
-only what MSNoise created there — db.ini, its SQLite file, the output
+only what MSNoise created there: db.ini, its SQLite file, the output
 folder and logs/, each only if inside the project folder (refused for a
 database server, or an output folder holding the data or the current
 folder). Other files in the folder are never deleted. To work on an
 existing project instead, open it with MSNoiseProject.from_current
-and clear steps with p.reset(...) — no need to recreate anything.
+and clear steps with p.reset(...): no need to recreate anything.
 
 Multiple projects at once — the object binds the folder, no cwd juggling:
 
@@ -15920,7 +15919,7 @@ for folder in folders:
 
 Entry levels
 
-A project archive is created at a specific entry level — the lowest
+A project archive is created at a specific entry level: the lowest
 pipeline step whose outputs are included.
 
 
@@ -16119,7 +16118,7 @@ Close the database connection (releases the SQLite file).
 
 run_workflow(*args, **kwargs) -> str
 
-msnoise utils run-workflow — e.g. p.run_workflow("--until", "cc").
+msnoise utils run-workflow: e.g. p.run_workflow("--until", "cc").
 
 !! processed by numpydoc !!
 
@@ -16135,7 +16134,7 @@ msnoise info (with -j by default: job counts per step).
 
 config_set(key, value, **kwargs) -> str
 
-msnoise config set <key> <value> — e.g. p.config_set("cc.keep_all", "Y").
+msnoise config set <key> <value>: e.g. p.config_set("cc.keep_all", "Y").
 
 !! processed by numpydoc !!
 
@@ -16167,7 +16166,7 @@ msnoise new-jobs (init=True → --init).
 
 reset(*steps, **kwargs) -> str
 
-msnoise reset <steps...> — e.g. p.reset("cc", "-a").
+msnoise reset <steps...>: e.g. p.reset("cc", "-a").
 
 !! processed by numpydoc !!
 
@@ -16202,7 +16201,7 @@ temporary directory kept alive for the lifetime of the returned object.
 Pass an explicit project_dir for a persistent extraction.
 
 When a list of archives is supplied they are all extracted into the
-same project_dir — their _output/ trees never overlap, so
+same project_dir: their _output/ trees never overlap, so
 the result is a composite project equivalent to having run every
 bundled level locally.
 
@@ -16302,7 +16301,7 @@ Return station list as obspy.core.util.attribdict.AttribDict objects.
 
 If a DB session is available (from_current()), queries the
 Station table.  Otherwise parses project.yaml from
-project_dir — works in DB-free archive mode.
+project_dir: works in DB-free archive mode.
 
 Each item exposes net, sta, X, Y, altitude,
 coordinates attributes, compatible with
@@ -16370,7 +16369,7 @@ amplitude.amp_envelope_bands — Frequency bands of the envelopes, [(fmin, fmax)
 
 amplitude.amp_envelope_rate — Sampling rate of the envelopes (blocks of 1/rate s). (Hz, default=1.0)
 
-amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity → displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
+amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity to displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
 
 amplitude.amp_envelope_agg — Aggregation of the envelope in each block: mean (RSAM-like), median (robust to spikes) or max. (default=mean)
 
@@ -16382,7 +16381,7 @@ amplitude.amp_stats_window — Window length of the distribution statistics. Gro
 
 amplitude.amp_filter_order — Order of the zero-phase Butterworth band-pass (applied forward and backward, as in Groos & Ritter 2009). (default=2)
 
-amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first → NC10 (zero trace), below the second → NC11 (mainly zero, recorder noise), I100 above the third → NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
+amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first: NC10 (zero trace); below the second: NC11 (mainly zero, recorder noise); I100 above the third: NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
 
 cc.cc_sampling_rate — Sampling rate of the cross-correlation (Hz). Must equal preprocess.cc_sampling_rate. (Hz, default=20.0)
 
@@ -16762,7 +16761,7 @@ wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor 
 
 wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
 
-wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run. (Hz)
+wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
@@ -16898,7 +16897,7 @@ Python client
 
 MSNoise Reproducible Papers (MRP) client.
 
-Provides programmatic access to the MSNoise Reproducible Papers registry — a
+Provides programmatic access to the MSNoise Reproducible Papers registry: a
 curated collection of project files and optional data bundles that reproduce
 published studies with MSNoise, plus examples (case studies, small tests,
 tutorial data). Browse the papers, their paper and recommended runs and the
@@ -16921,7 +16920,7 @@ for result in project.list("stack"):
     ds = result.get_ccf()
 
 The returned MSNoiseProject is identical to one
-obtained via from_archive() — all
+obtained via from_archive(): all
 get_* methods work without a database connection.
 
 Browsing available papers
@@ -16995,7 +16994,7 @@ citation.bib, meta.yaml (with its projects: list), README.md
 
 Run python scripts/update_registry.py && python scripts/update_readme.py
 
-Open a PR — CI validates schemas and runs msnoise db init on every
+Open a PR: CI validates schemas and runs msnoise db init on every
 project*.yaml
 
 !! processed by numpydoc !!
@@ -17098,7 +17097,7 @@ clear_cache(paper_id: str | None = None) -> None
 Delete downloaded archives from the local cache.
 
 Registry cache (registry.yaml) and metadata files are never
-deleted — only .tar.zst archives.
+deleted: only .tar.zst archives.
 
 Parameters
 
@@ -17113,7 +17112,7 @@ class msnoise.papers.MRPPaper(paper_id: str, cache_dir: Path, mrp: MRP, runs: li
 
 Represents a single paper in the MRP registry.
 
-Not constructed directly — obtain via MRP.get_paper().
+Not constructed directly: obtain via MRP.get_paper().
 
 !! processed by numpydoc !!
 
@@ -17211,7 +17210,7 @@ amplitude.amp_envelope_bands — Frequency bands of the envelopes, [(fmin, fmax)
 
 amplitude.amp_envelope_rate — Sampling rate of the envelopes (blocks of 1/rate s). (Hz, default=1.0)
 
-amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity → displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
+amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity to displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
 
 amplitude.amp_envelope_agg — Aggregation of the envelope in each block: mean (RSAM-like), median (robust to spikes) or max. (default=mean)
 
@@ -17223,7 +17222,7 @@ amplitude.amp_stats_window — Window length of the distribution statistics. Gro
 
 amplitude.amp_filter_order — Order of the zero-phase Butterworth band-pass (applied forward and backward, as in Groos & Ritter 2009). (default=2)
 
-amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first → NC10 (zero trace), below the second → NC11 (mainly zero, recorder noise), I100 above the third → NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
+amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first: NC10 (zero trace); below the second: NC11 (mainly zero, recorder noise); I100 above the third: NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
 
 cc.cc_sampling_rate — Sampling rate of the cross-correlation (Hz). Must equal preprocess.cc_sampling_rate. (Hz, default=20.0)
 
@@ -17603,7 +17602,7 @@ wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor 
 
 wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
 
-wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run. (Hz)
+wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
@@ -18368,7 +18367,7 @@ At a given noise, the delay of a window follows a dv/v only partly: its
 coherent maximum is partly held by the noise, which does not move. Paired
 (+/−) response of the windows, against their mean coherence: 0.98–1.0 above
 0.85, 0.92–1.0 at 0.8, 0.8–0.97 at 0.7, 0.64–0.90 at 0.6 (it depends on the
-band) — as the phase of a noisy phasor, which follows a change by
+band): as the phase of a noisy phasor, which follows a change by
 1 - e^{-\rho} on average (\rho the signal-to-noise power).
 Over many noise draws the delay is still unbiased, but only through rare
 large jumps (cycle slips, a jump to another noise maximum); the delay search
@@ -19000,7 +18999,7 @@ amplitude.amp_envelope_bands — Frequency bands of the envelopes, [(fmin, fmax)
 
 amplitude.amp_envelope_rate — Sampling rate of the envelopes (blocks of 1/rate s). (Hz, default=1.0)
 
-amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity → displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
+amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity to displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
 
 amplitude.amp_envelope_agg — Aggregation of the envelope in each block: mean (RSAM-like), median (robust to spikes) or max. (default=mean)
 
@@ -19012,7 +19011,7 @@ amplitude.amp_stats_window — Window length of the distribution statistics. Gro
 
 amplitude.amp_filter_order — Order of the zero-phase Butterworth band-pass (applied forward and backward, as in Groos & Ritter 2009). (default=2)
 
-amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first → NC10 (zero trace), below the second → NC11 (mainly zero, recorder noise), I100 above the third → NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
+amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first: NC10 (zero trace); below the second: NC11 (mainly zero, recorder noise); I100 above the third: NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
 
 cc.cc_sampling_rate — Sampling rate of the cross-correlation (Hz). Must equal preprocess.cc_sampling_rate. (Hz, default=20.0)
 
@@ -19392,7 +19391,7 @@ wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor 
 
 wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
 
-wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run. (Hz)
+wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
@@ -19499,7 +19498,7 @@ amplitude.amp_envelope_bands — Frequency bands of the envelopes, [(fmin, fmax)
 
 amplitude.amp_envelope_rate — Sampling rate of the envelopes (blocks of 1/rate s). (Hz, default=1.0)
 
-amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity → displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
+amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity to displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
 
 amplitude.amp_envelope_agg — Aggregation of the envelope in each block: mean (RSAM-like), median (robust to spikes) or max. (default=mean)
 
@@ -19511,7 +19510,7 @@ amplitude.amp_stats_window — Window length of the distribution statistics. Gro
 
 amplitude.amp_filter_order — Order of the zero-phase Butterworth band-pass (applied forward and backward, as in Groos & Ritter 2009). (default=2)
 
-amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first → NC10 (zero trace), below the second → NC11 (mainly zero, recorder noise), I100 above the third → NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
+amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first: NC10 (zero trace); below the second: NC11 (mainly zero, recorder noise); I100 above the third: NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
 
 cc.cc_sampling_rate — Sampling rate of the cross-correlation (Hz). Must equal preprocess.cc_sampling_rate. (Hz, default=20.0)
 
@@ -19891,7 +19890,7 @@ wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor 
 
 wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
 
-wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run. (Hz)
+wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
@@ -22900,7 +22899,7 @@ wavelet_dtt_dvv.dvv_freqmin
 
 Hz · float · essential
 
-Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run.
+Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run.
 
 
 
@@ -23230,7 +23229,7 @@ amplitude.amp_envelope_integrate
 
 bool · default N · one of Y/N
 
-Y: integrate before filtering (velocity → displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data).
+Y: integrate before filtering (velocity to displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data).
 
 Used when amp_compute_envelope = Y.
 
@@ -23298,7 +23297,7 @@ amplitude.amp_nc_amplitudes
 
 nm/s · eval · default (1e-5, 3.0, 1e6)
 
-Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first → NC10 (zero trace), below the second → NC11 (mainly zero, recorder noise), I100 above the third → NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites.
+Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first: NC10 (zero trace); below the second: NC11 (mainly zero, recorder noise); I100 above the third: NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites.
 
 Used when amp_compute_stats = Y.
 
@@ -23483,7 +23482,7 @@ amplitude.amp_envelope_bands — Frequency bands of the envelopes, [(fmin, fmax)
 
 amplitude.amp_envelope_rate — Sampling rate of the envelopes (blocks of 1/rate s). (Hz, default=1.0)
 
-amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity → displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
+amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity to displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
 
 amplitude.amp_envelope_agg — Aggregation of the envelope in each block: mean (RSAM-like), median (robust to spikes) or max. (default=mean)
 
@@ -23495,7 +23494,7 @@ amplitude.amp_stats_window — Window length of the distribution statistics. Gro
 
 amplitude.amp_filter_order — Order of the zero-phase Butterworth band-pass (applied forward and backward, as in Groos & Ritter 2009). (default=2)
 
-amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first → NC10 (zero trace), below the second → NC11 (mainly zero, recorder noise), I100 above the third → NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
+amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first: NC10 (zero trace); below the second: NC11 (mainly zero, recorder noise); I100 above the third: NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
 
 cc.cc_sampling_rate — Sampling rate of the cross-correlation (Hz). Must equal preprocess.cc_sampling_rate. (Hz, default=20.0)
 
@@ -23875,7 +23874,7 @@ wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor 
 
 wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
 
-wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run. (Hz)
+wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
@@ -23995,7 +23994,7 @@ amplitude.amp_envelope_bands — Frequency bands of the envelopes, [(fmin, fmax)
 
 amplitude.amp_envelope_rate — Sampling rate of the envelopes (blocks of 1/rate s). (Hz, default=1.0)
 
-amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity → displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
+amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity to displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
 
 amplitude.amp_envelope_agg — Aggregation of the envelope in each block: mean (RSAM-like), median (robust to spikes) or max. (default=mean)
 
@@ -24007,7 +24006,7 @@ amplitude.amp_stats_window — Window length of the distribution statistics. Gro
 
 amplitude.amp_filter_order — Order of the zero-phase Butterworth band-pass (applied forward and backward, as in Groos & Ritter 2009). (default=2)
 
-amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first → NC10 (zero trace), below the second → NC11 (mainly zero, recorder noise), I100 above the third → NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
+amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first: NC10 (zero trace); below the second: NC11 (mainly zero, recorder noise); I100 above the third: NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
 
 cc.cc_sampling_rate — Sampling rate of the cross-correlation (Hz). Must equal preprocess.cc_sampling_rate. (Hz, default=20.0)
 
@@ -24387,7 +24386,7 @@ wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor 
 
 wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
 
-wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run. (Hz)
+wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
@@ -24428,7 +24427,7 @@ Added in version 1.4.
 Changed in version 2.0: Stable import surface via msnoise.plugins.
 The workflow topology is fixed; the 1.x job-type entry point is gone.
 
-MSNoise supports plugins — external Python packages that add msnoise
+MSNoise supports plugins: external Python packages that add msnoise
 plugin commands and their own config table. Plugins work on the outputs of
 the built-in preprocess → CC → stack → mwcs/stretching/wavelet → dv/v
 workflow; they cannot add workflow categories.
@@ -24854,7 +24853,7 @@ amplitude.amp_envelope_bands — Frequency bands of the envelopes, [(fmin, fmax)
 
 amplitude.amp_envelope_rate — Sampling rate of the envelopes (blocks of 1/rate s). (Hz, default=1.0)
 
-amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity → displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
+amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity to displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
 
 amplitude.amp_envelope_agg — Aggregation of the envelope in each block: mean (RSAM-like), median (robust to spikes) or max. (default=mean)
 
@@ -24866,7 +24865,7 @@ amplitude.amp_stats_window — Window length of the distribution statistics. Gro
 
 amplitude.amp_filter_order — Order of the zero-phase Butterworth band-pass (applied forward and backward, as in Groos & Ritter 2009). (default=2)
 
-amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first → NC10 (zero trace), below the second → NC11 (mainly zero, recorder noise), I100 above the third → NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
+amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first: NC10 (zero trace); below the second: NC11 (mainly zero, recorder noise); I100 above the third: NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
 
 cc.cc_sampling_rate — Sampling rate of the cross-correlation (Hz). Must equal preprocess.cc_sampling_rate. (Hz, default=20.0)
 
@@ -25246,7 +25245,7 @@ wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor 
 
 wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
 
-wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run. (Hz)
+wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
@@ -25661,7 +25660,7 @@ amplitude.amp_envelope_bands — Frequency bands of the envelopes, [(fmin, fmax)
 
 amplitude.amp_envelope_rate — Sampling rate of the envelopes (blocks of 1/rate s). (Hz, default=1.0)
 
-amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity → displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
+amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity to displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
 
 amplitude.amp_envelope_agg — Aggregation of the envelope in each block: mean (RSAM-like), median (robust to spikes) or max. (default=mean)
 
@@ -25673,7 +25672,7 @@ amplitude.amp_stats_window — Window length of the distribution statistics. Gro
 
 amplitude.amp_filter_order — Order of the zero-phase Butterworth band-pass (applied forward and backward, as in Groos & Ritter 2009). (default=2)
 
-amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first → NC10 (zero trace), below the second → NC11 (mainly zero, recorder noise), I100 above the third → NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
+amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first: NC10 (zero trace); below the second: NC11 (mainly zero, recorder noise); I100 above the third: NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
 
 cc.cc_sampling_rate — Sampling rate of the cross-correlation (Hz). Must equal preprocess.cc_sampling_rate. (Hz, default=20.0)
 
@@ -26053,7 +26052,7 @@ wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor 
 
 wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
 
-wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run. (Hz)
+wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
@@ -26677,7 +26676,7 @@ amplitude.amp_envelope_bands — Frequency bands of the envelopes, [(fmin, fmax)
 
 amplitude.amp_envelope_rate — Sampling rate of the envelopes (blocks of 1/rate s). (Hz, default=1.0)
 
-amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity → displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
+amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity to displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
 
 amplitude.amp_envelope_agg — Aggregation of the envelope in each block: mean (RSAM-like), median (robust to spikes) or max. (default=mean)
 
@@ -26689,7 +26688,7 @@ amplitude.amp_stats_window — Window length of the distribution statistics. Gro
 
 amplitude.amp_filter_order — Order of the zero-phase Butterworth band-pass (applied forward and backward, as in Groos & Ritter 2009). (default=2)
 
-amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first → NC10 (zero trace), below the second → NC11 (mainly zero, recorder noise), I100 above the third → NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
+amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first: NC10 (zero trace); below the second: NC11 (mainly zero, recorder noise); I100 above the third: NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
 
 cc.cc_sampling_rate — Sampling rate of the cross-correlation (Hz). Must equal preprocess.cc_sampling_rate. (Hz, default=20.0)
 
@@ -27069,7 +27068,7 @@ wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor 
 
 wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
 
-wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run. (Hz)
+wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
@@ -28476,7 +28475,7 @@ amplitude.amp_envelope_bands — Frequency bands of the envelopes, [(fmin, fmax)
 
 amplitude.amp_envelope_rate — Sampling rate of the envelopes (blocks of 1/rate s). (Hz, default=1.0)
 
-amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity → displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
+amplitude.amp_envelope_integrate — Y: integrate before filtering (velocity to displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data). (default=N)
 
 amplitude.amp_envelope_agg — Aggregation of the envelope in each block: mean (RSAM-like), median (robust to spikes) or max. (default=mean)
 
@@ -28488,7 +28487,7 @@ amplitude.amp_stats_window — Window length of the distribution statistics. Gro
 
 amplitude.amp_filter_order — Order of the zero-phase Butterworth band-pass (applied forward and backward, as in Groos & Ritter 2009). (default=2)
 
-amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first → NC10 (zero trace), below the second → NC11 (mainly zero, recorder noise), I100 above the third → NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
+amplitude.amp_nc_amplitudes — Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first: NC10 (zero trace); below the second: NC11 (mainly zero, recorder noise); I100 above the third: NC12 (clipping). Groos & Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites. (nm/s, default=(1e-5, 3.0, 1e6))
 
 cc.cc_sampling_rate — Sampling rate of the cross-correlation (Hz). Must equal preprocess.cc_sampling_rate. (Hz, default=20.0)
 
@@ -28868,7 +28867,7 @@ wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor 
 
 wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
 
-wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run. (Hz)
+wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
@@ -29243,11 +29242,14 @@ larger or smaller value does; when it is used. Under 300 characters.
 Each command shown must exist (tests/test_docs.py checks).
 Every image has :alt: text that says what it shows.
 
-Before a pull request, look at each hit of:
+Before a pull request, check the changed files:
 
-grep -nP '—|→|\*\*[^*]+\*\*\s*[—:-]|\b(robust|seamless|leverag|comprehensive|fully|enables|ensures|simply|just)\b' <changed files>
+python tools/style_check.py <changed files>
 
-Every hit needs a reason to stay.
+It lists em dashes, arrows in prose, “- Term: text” bullets and the words
+above, in the rendered text only (not in code blocks or code comments).
+Readers associate these marks with machine-written text. Every hit needs a
+reason to stay.
 
 Examples:
 

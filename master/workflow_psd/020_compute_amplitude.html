@@ -169,10 +169,10 @@
 <p>Single-station amplitude of the <strong>raw</strong> data, per station, channel and day,
 next to the PSD (<a class="reference internal" href="009_compute_psd.html#step-psd"><span class="std std-ref">PSD: noise spectra per station</span></a>) and independent of the cross-correlations:</p>
 <ul class="simple">
-<li><p><strong>band envelopes</strong>, for volcano and tremor monitoring: RSAM
+<li><p>band envelopes, for volcano and tremor monitoring: RSAM
 <a class="footnote-reference brackets" href="#footcite-endomurray1991" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>, SSAM, DSAR <a class="footnote-reference brackets" href="#footcite-caudron2019" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a> and SARA
 <a class="footnote-reference brackets" href="#footcite-taisne2011" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a> are computed from them when read;</p></li>
-<li><p><strong>amplitude distributions</strong> per window: percentile intervals (I68, I95,
+<li><p>amplitude distributions per window: percentile intervals (I68, I95,
 I99), their ratios, symmetry and the noise class of
 Groos and Ritter<a class="footnote-reference brackets" href="#footcite-groosritter2009" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a> (Gaussian, transients, asymmetric, corrupt).</p></li>
 </ul>
@@ -261,7 +261,7 @@ again for this step: when the PSD runs too, download the data first
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-amplitude.amp_envelope_integrate"><code class="xref std std-confval docutils literal notranslate"><span class="pre">amp_envelope_integrate</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">N</span></code></p></td>
-<td><p>Y: integrate before filtering (velocity → displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data).</p></td>
+<td><p>Y: integrate before filtering (velocity to displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-amplitude.amp_envelope_agg"><code class="xref std std-confval docutils literal notranslate"><span class="pre">amp_envelope_agg</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">mean</span></code></p></td>
@@ -273,7 +273,7 @@ again for this step: when the PSD runs too, download the data first
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-amplitude.amp_nc_amplitudes"><code class="xref std std-confval docutils literal notranslate"><span class="pre">amp_nc_amplitudes</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">(1e-5,</span> <span class="pre">3.0,</span> <span class="pre">1e6)</span></code> nm/s</p></td>
-<td><p>Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first → NC10 (zero trace), below the second → NC11 (mainly zero, recorder noise), I100 above the third → NC12 (clipping). Groos &amp; Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites.</p></td>
+<td><p>Amplitude thresholds of the corrupt-data noise classes (nm/s, with amp_remove_response = Y): I68 below the first: NC10 (zero trace); below the second: NC11 (mainly zero, recorder noise); I100 above the third: NC12 (clipping). Groos &amp; Ritter (2009) chose 3 nm/s for their urban stations; at the low-noise model I68 is 0.2–1.3 nm/s above 1 Hz, so lower it (e.g. 0.1) for quiet sites.</p></td>
 </tr>
 </tbody>
 </table>
@@ -289,14 +289,14 @@ Butterworth band-pass of order <a class="reference internal" href="../config_ref
 and backward). Blocks within <code class="docutils literal notranslate"><span class="pre">taper</span> <span class="pre">+</span> <span class="pre">2/fmin</span></code> seconds of a segment end are
 NaN: the taper and the filter lower the amplitude there.</p>
 <ul class="simple">
-<li><p><strong>Envelope</strong>: modulus of the analytic signal (Hilbert transform),
+<li><p>Envelope: modulus of the analytic signal (Hilbert transform),
 aggregated (<a class="reference internal" href="../config_reference.html#confval-amplitude.amp_envelope_agg"><code class="xref std std-confval docutils literal notranslate"><span class="pre">amplitude.amp_envelope_agg</span></code></a>) in blocks of
 <code class="docutils literal notranslate"><span class="pre">1/amp_envelope_rate</span></code> s.</p></li>
-<li><p><strong>Distribution</strong>: per window of <a class="reference internal" href="../config_reference.html#confval-amplitude.amp_stats_window"><code class="xref std std-confval docutils literal notranslate"><span class="pre">amplitude.amp_stats_window</span></code></a> s,
+<li><p>Distribution: per window of <a class="reference internal" href="../config_reference.html#confval-amplitude.amp_stats_window"><code class="xref std std-confval docutils literal notranslate"><span class="pre">amplitude.amp_stats_window</span></code></a> s,
 the 0.135, 2.275, 16, 84, 97.725 and 99.865 percentiles give I68, I95, I99;
 σ2 = I95/I68, σ3 = I99/I68, peak factor pf = I99/I95, P84STD = P84/σ,
 SI68 = |P84/P16|, SI95 = |P97.725/P2.275| (Gaussian: 2, 3, 1.5, 1, 1, 1).</p></li>
-<li><p><strong>Noise class</strong>: the first matching step of Table 5 of
+<li><p>Noise class: the first matching step of Table 5 of
 Groos and Ritter<a class="footnote-reference brackets" href="#footcite-groosritter2009" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>: 1 Gaussian, 2 small deviations, 3 and 4
 positive kurtosis (moderate, transients), 5 negative kurtosis or multimodal,
 6 asymmetric, 10–13 corrupt data (zeros, extreme values or clipping,
@@ -407,7 +407,7 @@ Taisne et al. (2011), SARA of a dike intrusion
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 07:28.
+      <span class="lastupdated">Last updated on 2026-12-17 07:40.
       </span></p>
   </div>
 

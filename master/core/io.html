@@ -235,7 +235,7 @@ labelled <code class="docutils literal notranslate"><span class="pre">sta1:sta2:
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.io.</span></span><span class="sig-name descname"><span class="pre">psd_ppsd_to_dataset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ppsd</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.io.psd_ppsd_to_dataset" title="Link to this definition"></a></dt>
 <dd><p>Convert an ObsPy PPSD object to an <code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.Dataset</span></code>.</p>
 <p>Returns an
-<code class="docutils literal notranslate"><span class="pre">xr.Dataset</span></code> with a <code class="docutils literal notranslate"><span class="pre">PSD</span></code> variable of dims <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">periods)</span></code> —
+<code class="docutils literal notranslate"><span class="pre">xr.Dataset</span></code> with a <code class="docutils literal notranslate"><span class="pre">PSD</span></code> variable of dims <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">periods)</span></code>:
 ready to pass directly to <a class="reference internal" href="#msnoise.core.io.xr_save_psd" title="msnoise.core.io.xr_save_psd"><code class="xref py py-func docutils literal notranslate"><span class="pre">xr_save_psd()</span></code></a> without a DataFrame
 round-trip.</p>
 <dl class="field-list simple">
@@ -456,7 +456,7 @@ replaced).</p>
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.io.</span></span><span class="sig-name descname"><span class="pre">xr_save_ccf_all</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineage</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">date</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">taxis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">corrs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.io.xr_save_ccf_all" title="Link to this definition"></a></dt>
 <dd><p>Save all windowed CCFs for one day as a single NetCDF file.</p>
 <p>Replaces the legacy HDF5-based <code class="docutils literal notranslate"><span class="pre">export_allcorr</span></code>.  One file per calendar
-day — safe for concurrent workers since each worker owns exactly one day.</p>
+day: safe for concurrent workers since each worker owns exactly one day.</p>
 <p>Path layout:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&lt;</span><span class="n">root</span><span class="o">&gt;/&lt;</span><span class="n">lineage</span><span class="o">&gt;/&lt;</span><span class="n">step_name</span><span class="o">&gt;/</span><span class="n">_output</span><span class="o">/</span><span class="nb">all</span><span class="o">/&lt;</span><span class="n">components</span><span class="o">&gt;/&lt;</span><span class="n">sta1</span><span class="o">&gt;</span><span class="n">_</span><span class="o">&lt;</span><span class="n">sta2</span><span class="o">&gt;/&lt;</span><span class="n">date</span><span class="o">&gt;.</span><span class="n">nc</span>
 </pre></div>
@@ -465,8 +465,8 @@ day — safe for concurrent workers since each worker owns exactly one day.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>window_times</strong> – 1-D array of window start times (datetime strings or
-datetime objects) — the <code class="docutils literal notranslate"><span class="pre">times</span></code> dimension.</p></li>
-<li><p><strong>taxis</strong> – 1-D lag-time axis array — the <code class="docutils literal notranslate"><span class="pre">taxis</span></code> dimension.</p></li>
+datetime objects): the <code class="docutils literal notranslate"><span class="pre">times</span></code> dimension.</p></li>
+<li><p><strong>taxis</strong> – 1-D lag-time axis array: the <code class="docutils literal notranslate"><span class="pre">taxis</span></code> dimension.</p></li>
 <li><p><strong>corrs</strong> – 2-D numpy array <code class="docutils literal notranslate"><span class="pre">(n_windows,</span> <span class="pre">n_taxis)</span></code> of CCF data.</p></li>
 </ul>
 </dd>
@@ -477,7 +477,7 @@ datetime objects) — the <code class="docutils literal notranslate"><span class
 <dt class="sig sig-object py" id="msnoise.core.io.xr_save_ccf_daily">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.io.</span></span><span class="sig-name descname"><span class="pre">xr_save_ccf_daily</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineage</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">date</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">taxis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">corr</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.io.xr_save_ccf_daily" title="Link to this definition"></a></dt>
 <dd><p>Save a single daily-stacked CCF as a per-day NetCDF file.</p>
-<p>One file per calendar day — safe for concurrent workers since each worker
+<p>One file per calendar day: safe for concurrent workers since each worker
 owns exactly one day.</p>
 <p>Path layout:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&lt;</span><span class="n">root</span><span class="o">&gt;/&lt;</span><span class="n">lineage</span><span class="o">&gt;/&lt;</span><span class="n">step_name</span><span class="o">&gt;/</span><span class="n">_output</span><span class="o">/</span><span class="n">daily</span><span class="o">/&lt;</span><span class="n">components</span><span class="o">&gt;/&lt;</span><span class="n">sta1</span><span class="o">&gt;</span><span class="n">_</span><span class="o">&lt;</span><span class="n">sta2</span><span class="o">&gt;/&lt;</span><span class="n">YYYY</span><span class="o">-</span><span class="n">MM</span><span class="o">-</span><span class="n">DD</span><span class="o">&gt;.</span><span class="n">nc</span>
@@ -620,7 +620,7 @@ dropped the earlier ones.)</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 07:28.
+      <span class="lastupdated">Last updated on 2026-12-17 07:40.
       </span></p>
   </div>
 

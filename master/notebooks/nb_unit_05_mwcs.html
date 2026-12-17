@@ -358,8 +358,8 @@ dv/v = -m  : +0.1785 %   (truth +0.2000 %)
 <p>Noise is added to the current CCF over all lags (SNR measured in the lag window), 40 realisations per SNR; the slope of the recovered against the true dv/v is the attenuation (1 = exact). Two lag windows: the default (30 s) and a long one (80 s) whose end is in the noise.</p>
 <p>Two settings:</p>
 <ul class="simple">
-<li><p><strong>defaults</strong>: coherence over <code class="docutils literal notranslate"><span class="pre">mwcs_coh_smoothing</span></code> = 7 independent frequencies, <code class="docutils literal notranslate"><span class="pre">mwcs_delay</span> <span class="pre">=</span> <span class="pre">coherent</span></code>, <code class="docutils literal notranslate"><span class="pre">dtt_fit</span> <span class="pre">=</span> <span class="pre">huber</span></code>;</p></li>
-<li><p><strong>MSNoise &lt; 2.0</strong>: <code class="docutils literal notranslate"><span class="pre">mwcs_coh_smoothing</span> <span class="pre">=</span> <span class="pre">0</span></code> (coherence from the 5-bin phase smoothing), <code class="docutils literal notranslate"><span class="pre">mwcs_delay</span> <span class="pre">=</span> <span class="pre">unwrap</span></code>, <code class="docutils literal notranslate"><span class="pre">dtt_fit</span> <span class="pre">=</span> <span class="pre">ls</span></code>.</p></li>
+<li><p>defaults: coherence over <code class="docutils literal notranslate"><span class="pre">mwcs_coh_smoothing</span></code> = 7 independent frequencies, <code class="docutils literal notranslate"><span class="pre">mwcs_delay</span> <span class="pre">=</span> <span class="pre">coherent</span></code>, <code class="docutils literal notranslate"><span class="pre">dtt_fit</span> <span class="pre">=</span> <span class="pre">huber</span></code>;</p></li>
+<li><p>MSNoise &lt; 2.0: <code class="docutils literal notranslate"><span class="pre">mwcs_coh_smoothing</span> <span class="pre">=</span> <span class="pre">0</span></code> (coherence from the 5-bin phase smoothing), <code class="docutils literal notranslate"><span class="pre">mwcs_delay</span> <span class="pre">=</span> <span class="pre">unwrap</span></code>, <code class="docutils literal notranslate"><span class="pre">dtt_fit</span> <span class="pre">=</span> <span class="pre">ls</span></code>.</p></li>
 </ul>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
@@ -534,7 +534,7 @@ lag 15–35 s: dv/v = +0.2009 % (truth 0.2), a = +0.0505 s (truth 0.05)
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 07:28.
+      <span class="lastupdated">Last updated on 2026-12-17 07:40.
       </span></p>
   </div>
 

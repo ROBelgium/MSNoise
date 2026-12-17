@@ -175,8 +175,8 @@ notebook.</p></div><section id="Tutorial-2:-stacking,-and-why-more-windows-give-
 <h1>Tutorial 2: stacking, and why more windows give a better CCF<a class="headerlink" href="#Tutorial-2:-stacking,-and-why-more-windows-give-a-better-CCF" title="Link to this heading"></a></h1>
 <p>A correlation of 30 minutes of noise is mostly noise. Averaging many of them (stacking) keeps what they share, the waves between the stations, and averages the rest away. This tutorial shows the law behind it, then measures it on real data, and compares the linear stack with the phase-weighted ones (<code class="docutils literal notranslate"><span class="pre">pws</span></code>, <code class="docutils literal notranslate"><span class="pre">tfpws</span></code>).</p>
 <ol class="arabic simple">
-<li><p><strong>Synthetic</strong>: the <span class="math notranslate nohighlight">\(\sqrt{N}\)</span> law, what phase-weighted stacking does to it, and the three stack methods against a known answer.</p></li>
-<li><p><strong>Real records</strong> (Ridgecrest 2019, 14 days before the M6.4, 30-minute windows): how fast the CCF converges, and which stack gets there first.</p></li>
+<li><p>Synthetic: the <span class="math notranslate nohighlight">\(\sqrt{N}\)</span> law, what phase-weighted stacking does to it, and the three stack methods against a known answer.</p></li>
+<li><p>Real records (Ridgecrest 2019, 14 days before the M6.4, 30-minute windows): how fast the CCF converges, and which stack gets there first.</p></li>
 </ol>
 <p>Parameters: <code class="docutils literal notranslate"><span class="pre">stack.stack_method</span></code>, <code class="docutils literal notranslate"><span class="pre">refstack.stack_method</span></code>, <code class="docutils literal notranslate"><span class="pre">stack.pws_timegate</span></code>, <code class="docutils literal notranslate"><span class="pre">stack.pws_power</span></code>. Section 1b is the benchmark of the <code class="docutils literal notranslate"><span class="pre">stack</span></code> and <code class="docutils literal notranslate"><span class="pre">refstack</span></code> steps (a known answer); the <a class="reference internal" href="../workflow_ccf/006c_refstack.html"><span class="doc">reference step</span></a> gives the equations.</p>
 <div class="nbinput nblast docutils container">
@@ -442,7 +442,7 @@ tfpws  : correlation with truth 0.446 (without the transient 0.848)
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
- Run complete in 24.8s: 2 ✓  0 ✗  0 skipped
+ Run complete in 21.9s: 2 ✓  0 ✗  0 skipped
 672 windows of 30 min
 </pre></div></div>
 </div>
@@ -531,7 +531,7 @@ one 30-min window: SNR 0.27; r = 0.9 × r_ref after 56 windows (1.2 days)
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 07:28.
+      <span class="lastupdated">Last updated on 2026-12-17 07:40.
       </span></p>
   </div>
 

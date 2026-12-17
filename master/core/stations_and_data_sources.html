@@ -312,7 +312,7 @@ objects for specific <cite>net</cite>, <cite>sta</cite>, <cite>starttime</cite> 
 <dt class="sig sig-object py" id="msnoise.core.stations.distance_from_coords">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.stations.</span></span><span class="sig-name descname"><span class="pre">distance_from_coords</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coordinates</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'DEG'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.stations.distance_from_coords" title="Link to this definition"></a></dt>
 <dd><p>Compute interstation distance in km from raw coordinate values.</p>
-<p>Pure function — no ORM objects required.  Used internally by
+<p>Pure function: no ORM objects required.  Used internally by
 <a class="reference internal" href="#msnoise.core.stations.get_interstation_distance" title="msnoise.core.stations.get_interstation_distance"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_interstation_distance()</span></code></a> and by <code class="xref py py-meth docutils literal notranslate"><span class="pre">MSNoiseResult.get_distance()</span></code>
 in DB-free archive mode.</p>
 <dl class="field-list simple">
@@ -500,9 +500,8 @@ Archive. Values accepted are {‘N’, ‘M’, ‘A’}</p></li>
 (honouring the DataSource root), deduplicates paths, and reads each file
 sliced to <code class="docutils literal notranslate"><span class="pre">[t_start,</span> <span class="pre">t_end]</span></code> using ObsPy.  Files that cannot be read
 are silently skipped with a debug log.</p>
-<p>This is the canonical “DA records → waveform Stream” helper that any
-worker (PSD, future steps) should use instead of hand-rolling
-<code class="docutils literal notranslate"><span class="pre">os.path.join(f.path,</span> <span class="pre">f.file)</span></code>.</p>
+<p>It turns data availability records into a waveform Stream; workers (PSD,
+new steps) use it instead of building <code class="docutils literal notranslate"><span class="pre">os.path.join(f.path,</span> <span class="pre">f.file)</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -634,7 +633,7 @@ existing one (<code class="docutils literal notranslate"><span class="pre">msnoi
 <dd><p>Scan the default DataSource archive and populate the Station table.</p>
 <p>Walks the archive directory according to the configured <code class="docutils literal notranslate"><span class="pre">data_structure</span></code>
 (SDS, BUD, IDDS, PDF, or a custom format).  Station coordinates are
-initialised to zero — use <a class="reference internal" href="#msnoise.core.stations.import_stationxml" title="msnoise.core.stations.import_stationxml"><code class="xref py py-func docutils literal notranslate"><span class="pre">import_stationxml()</span></code></a> afterwards to set
+initialised to zero: use <a class="reference internal" href="#msnoise.core.stations.import_stationxml" title="msnoise.core.stations.import_stationxml"><code class="xref py py-func docutils literal notranslate"><span class="pre">import_stationxml()</span></code></a> afterwards to set
 real coordinates.  Existing non-zero coordinates are never reset to
 zero by a scan (#463).</p>
 <p>For custom data structures, a <code class="docutils literal notranslate"><span class="pre">custom.py</span></code> file in the current working
@@ -667,7 +666,7 @@ directory must export a <code class="docutils literal notranslate"><span class="
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 07:28.
+      <span class="lastupdated">Last updated on 2026-12-17 07:40.
       </span></p>
   </div>
 

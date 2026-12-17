@@ -223,7 +223,7 @@ OUTPUT/&lt;lineage&gt;/_output/...   ← outputs of the level's steps
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.project_io.</span></span><span class="sig-name descname"><span class="pre">extract_archive</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">src</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">dest</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></span></span><a class="headerlink" href="#msnoise.core.project_io.extract_archive" title="Link to this definition"></a></dt>
 <dd><p>Extract a <code class="docutils literal notranslate"><span class="pre">.tar.zst</span></code> project archive into <em>dest</em>.</p>
 <p>The archive may contain files at the root or inside a single top-level
-directory — both layouts are handled transparently.  The extracted tree
+directory: both layouts are handled transparently.  The extracted tree
 is always rooted at <em>dest</em> (no extra nesting introduced).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -424,7 +424,7 @@ empty).</p></li>
 (e.g. <code class="docutils literal notranslate"><span class="pre">&quot;stack&quot;</span></code>), a list (<code class="docutils literal notranslate"><span class="pre">[&quot;stack&quot;,</span> <span class="pre">&quot;dvv&quot;]</span></code>), or
 <code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code> to download every level listed in the pointer.</p></li>
 <li><p><strong>project_dir</strong> – Destination directory (created if absent).  All
-archives are extracted into the <strong>same</strong> directory —
+archives are extracted into the <strong>same</strong> directory:
 their <code class="docutils literal notranslate"><span class="pre">_output/</span></code> trees never overlap.</p></li>
 </ul>
 </dd>
@@ -454,7 +454,7 @@ their <code class="docutils literal notranslate"><span class="pre">_output/</spa
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 07:28.
+      <span class="lastupdated">Last updated on 2026-12-17 07:40.
       </span></p>
   </div>
 
