@@ -95,8 +95,8 @@ server administration.
 
 .. note::
 
-   We recommend MSNoiseDB for all new MSNoise projects. SQLite is fine for
-   quick local tests (see :ref:`sqlite_option` below), but it cannot serve
+   We recommend MSNoiseDB for production projects (many stations, parallel
+   workers). SQLite is fine for a first project and quick local tests (see :ref:`sqlite_option` below), but it cannot serve
    many parallel workers.
 
 Install MSNoiseDB

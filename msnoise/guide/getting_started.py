@@ -27,14 +27,16 @@ Follow :doc:`installation`, then check the installation:
 2. Create the project
 ---------------------
 
-One folder per project. SQLite is fine to start with; for many stations or
-parallel workers use MSNoiseDB (see :doc:`installation` and
-:ref:`aboutdbandperformances`).
+One folder per project. This guide uses SQLite (``--tech 1``: a single file
+in the project folder, nothing to install), fine for a first project and a
+few workers. For many stations or parallel workers use PostgreSQL through
+MSNoiseDB (``--tech 3``, see :doc:`installation` and
+:ref:`aboutdbandperformances`); the steps below do not change.
 
 .. code-block:: sh
 
     mkdir myproject && cd myproject
-    msnoise db init --tech 1 -y
+    msnoise db init --tech 1 -y      # 1 = SQLite, 2 = MySQL, 3 = PostgreSQL
 
 ``-y`` accepts the defaults and creates the default workflow: preprocess,
 cc, filter, stack and refstack, then MWCS, stretching and wavelet dv/v, plus

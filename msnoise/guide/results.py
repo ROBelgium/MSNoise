@@ -127,7 +127,8 @@ Reading raw CC outputs (pre-stack)
 *before* any stacking.  Two storage layouts exist depending on the config:
 
 * ``kind="all"`` — per-window CCFs under ``_output/all/`` with dims
-  ``(times, taxis)`` where ``times`` is the window start time.
+  ``(times, taxis)`` where ``times`` is the window end time (its start
+  plus ``corr_duration``; see :ref:`step_cc`).
 * ``kind="daily"`` — daily-stacked CCFs under ``_output/daily/`` with dim
   ``(taxis,)`` per file.
 

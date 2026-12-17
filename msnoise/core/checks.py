@@ -1434,7 +1434,7 @@ def _decimate_issues(session):
                              f"preprocess_{n}: Decimate to {target:g} Hz needs an "
                              f"integer factor; data at {', '.join(f'{r:g}' for r in bad)} "
                              f"Hz would be skipped every day.",
-                             "resampling_method = Lanczos (or Resample), or a "
+                             "resampling_method = Lanczos, or a "
                              "cc_sampling_rate that divides every rate.",
                              (f"preprocess_{n}",), ("preprocess.resampling_method",
                                                     "preprocess.cc_sampling_rate")))

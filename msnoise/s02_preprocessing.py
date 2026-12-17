@@ -87,9 +87,8 @@ Then, zero-phase (forward and backward):
   low-pass of order 8 at :confval:`preprocess.preprocess_lowpass`
   (anti-alias: keep it below ``cc_sampling_rate``/2), then resampling
   (:confval:`preprocess.resampling_method`): ``Decimate`` keeps every
-  :math:`n`-th sample (integer ratio), ``Resample`` uses libsamplerate's
-  ``sinc_fastest`` (:footcite:t:`DeCastroLopo2013`), ``Lanczos`` interpolates
-  (any ratio);
+  :math:`n`-th sample (integer ratio), ``Lanczos`` interpolates (any
+  ratio);
 - the samples are put back on the new grid (same fractional shift).
 
 **Instrument response.** With :confval:`preprocess.remove_response`, the

@@ -155,7 +155,8 @@ each was tested.
   search ± half a window; effective lags; delay-error limit in cycles
   (:confval:`mwcs_dtt.dtt_maxerr_cycles`); phase test of each time step;
   errors account for correlated frequency bins.
-- **Stretching** (:mod:`~msnoise.s10_stretching`): new step; Weaver et al.
+- **Stretching** (:mod:`~msnoise.s10_stretching`): a full step with its own
+  jobs (1.x had ``compute_stretching``, without the workflow); Weaver et al.
   (2011) errors; a maximum on the edge of the stretching range is NaN.
 - **Wavelet coherence** (:mod:`~msnoise.s08_compute_wct`,
   :mod:`~msnoise.s09_compute_wct_dtt`): dt/t computed in the same pass by
