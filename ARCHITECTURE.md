@@ -97,7 +97,7 @@ msnoise/
   results.py             # MSNoiseResult (high-level result reader)
   project.py             # MSNoiseProject (live project, archive or MRP paper)
   papers.py              # MRP client (MSNoise Reproducible Papers registry)
-  demo/                  # synthetic data + kernels wrappers for the benchmark notebooks
+  demo/                  # synthetic data + kernels wrappers for the benchmark notebooks; metrics.py (recovery scores)
   guide/                 # user documentation pages as docstrings (§18)
   plugins/               # stable import surface for plugins + plugin guide
   s00_installer.py       # msnoise db init
@@ -119,7 +119,8 @@ msnoise/
   s21_psd_compute_rms.py # PSD RMS
   s22_amplitude_compute.py # amplitude statistics per station
   config/                # one config_<category>.csv per workflow category
-  plots/                 # one module per plot command
+  plots/                 # one module per plot command; theme.py (plot themes)
+  bugreport.py           # msnoise utils bugreport (secrets masked)
   scripts/msnoise.py     # Click CLI; entry point msnoise = scripts.msnoise:run
   msnoise_admin.py, web/ # web interface (msnoise admin): Flask app, views, live checks, previews
   test/                  # smoke + integration tests (pytest-order)
@@ -728,7 +729,7 @@ repository variable); weekly link check.
 
 ### Deferred — revisit before 2.0 release
 
-**WCT fused mode** (`wct_compute_dtt=True`, default since `aecca25`): s08 now runs all downstream `wavelet_dtt_N` config sets inline and writes only DTT/ERR/COH — no intermediate WCT files. See `s08_compute_wct.py` docstring for storage comparison and multi-config details. Shared helpers `resolve_wct_lag_min`, `compute_wct_dtt_batch`, `build_wct_dtt_dataset` live in `core/compute.py`. **WCT sampling defaults revised**: `wct_nptsfreq` 300→100, `wct_vpo` 20→12 (see config_wavelet.csv docstrings for the frequency-independence argument).
+**WCT fused mode** (`wct_compute_dtt=True`, default since `aecca25`): s08 now runs all downstream `wavelet_dtt_N` config sets inline and writes only DTT/ERR/COH — no intermediate WCT files. See `s08_compute_wct.py` docstring for storage comparison and multi-config details. Shared helpers `resolve_wct_lag_min`, `compute_wct_dtt_batch`, `build_wct_dtt_dataset` live in `core/compute.py`. **WCT sampling**: a log frequency grid with `wct_vpo` (8) frequencies per octave between `wct_freqmin` and `wct_freqmax`; `wct_nptsfreq` no longer exists (see config_wavelet.csv for the frequency-independence argument).
 
 **Per-day MWCS/STR/WCT output files**: currently each step writes one `(pair, mov_stack, comp).nc` file accumulating all time steps. Switching to per-day files would enable `--chunk-size` parallelism for downstream steps, but requires reworking `MSNoiseResult` readers, user notebooks, and plot scripts. **Thomas is evaluating tradeoffs** — do not implement without explicit go-ahead.
 
@@ -736,7 +737,7 @@ repository variable); weekly link check.
 
 **Documentation**: restructured 2026-12-16 after a reader walk-through (four personas) — see §18. Shelved: Plotly previews of the web interface embedded in the step pages (`msnoise/web/previews.py` runs without Flask), and a Pyodide playground.
 
-**WCT defaults** were revised again (2026-12): `wct_nt` 0.25 (MATLAB), linear frequency grid by default; see the `s08_compute_wct` docstring.
+**WCT defaults** were revised again (2026-12): `wct_nt` 0.25 (MATLAB), `wct_ns_octaves` 0.6, `wct_vpo` 8; see the `s08_compute_wct` docstring.
 
 ### Accepted technical debt (permanent or very long-term)
 
