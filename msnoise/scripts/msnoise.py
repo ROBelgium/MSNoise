@@ -1161,6 +1161,32 @@ def _print_issues(issues):
             click.echo(f"    → {i.fix}", err=i.level != "info")
 
 
+@config.command(name='follow-band')
+@click.argument('steps', nargs=-1, required=True)
+def config_follow_band(steps):
+    """Make the band of STEPS follow the filter (empty band parameters).
+
+    A filter_N stands for every MWCS and wavelet step of its branch. An empty
+    band is read from the step before it: MWCS and wavelet from the filter,
+    wavelet dt/t from the wavelet step, wavelet dv/v from wavelet dt/t.
+
+    \b
+    Example:
+      msnoise config follow-band filter_1
+    """
+    from ..core.actions import follow_filter_band
+    db = project_db()
+    try:
+        changed = follow_filter_band(db, steps)
+    except ValueError as e:
+        raise click.ClickException(str(e))
+    if not changed:
+        click.echo("Every band already follows the filter.")
+        return
+    click.echo(f"✓ Following the filter band now: {', '.join(changed)}")
+    click.echo("  Recompute them: msnoise reset <step> -a -d && msnoise utils run-workflow")
+
+
 @config.command(name='add-band')
 @click.argument('freqmin', type=float)
 @click.argument('freqmax', type=float)

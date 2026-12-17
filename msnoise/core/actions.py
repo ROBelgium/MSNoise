@@ -90,8 +90,17 @@ def add_frequency_band(session, freqmin, freqmax, from_filter=1):
             n = copy_config_set(session, s.category, s.set_number)
             band = BAND_PARAMS.get(s.category)
             if band:
-                set_config_value(session, s.category, n, band[0], str(freqmin), commit=False)
-                set_config_value(session, s.category, n, band[1], str(freqmax), commit=False)
+                # an empty band follows the filter (msnoise.params.AUTO_BANDS):
+                # keep it empty; an explicit band gets the new values
+                for name, val in zip(band, (freqmin, freqmax)):
+                    old = session.query(Config.value).filter(
+                        Config.category == s.category,
+                        Config.set_number == s.set_number,
+                        Config.name == name).scalar()
+                    if s.category == "filter" or (old not in (None, "") and
+                                                  float(old) != 0):
+                        set_config_value(session, s.category, n, name, str(val),
+                                         commit=False)
             new = create_workflow_step(session, f"{s.category}_{n}", s.category, n,
                                        description=f"{freqmin:g}–{freqmax:g} Hz branch "
                                                    f"(copy of {s.step_name})",
@@ -113,6 +122,46 @@ def add_frequency_band(session, freqmin, freqmax, from_filter=1):
         session.rollback()
         raise
     return names
+
+
+def follow_filter_band(session, step_names):
+    """Clear the band limits of *step_names* so they follow their parent band
+    (:data:`msnoise.params.AUTO_BANDS`); a ``filter_N`` name stands for every
+    step of its branch that has such a band.
+
+    :returns: the step names whose band was explicit and is now empty.
+    """
+    from ..msnoise_table_def import Config, WorkflowStep
+    from ..params import AUTO_BANDS
+    from .config import set_config_value
+    keys = {cat: (lo, hi) for cat, lo, hi, *_ in AUTO_BANDS}
+    steps = {s.step_name: s for s in session.query(WorkflowStep).all()}
+    todo = []
+    for name in step_names:
+        st = steps.get(name)
+        if st is None:
+            raise ValueError(f"No workflow step {name!r}.")
+        if st.category == "filter":
+            down, _ = _downstream(session, st.step_id)
+            todo += [s for s in steps.values() if s.step_id in down]
+        else:
+            todo.append(st)
+    changed = []
+    for st in todo:
+        if st.category not in keys:
+            continue
+        explicit = False
+        for k in keys[st.category]:
+            v = session.query(Config.value).filter(
+                Config.category == st.category, Config.set_number == st.set_number,
+                Config.name == k).scalar()
+            if v not in (None, "") and float(v) != 0:
+                explicit = True
+                set_config_value(session, st.category, st.set_number, k, "", commit=False)
+        if explicit:
+            changed.append(st.step_name)
+    session.commit()
+    return changed
 
 
 def outdated_after_change(session, category, set_number):

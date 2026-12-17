@@ -91,6 +91,11 @@ Upgrading from 1.x
   ``filter_1``, ``filter_2``…), set with ``msnoise config set
   category[.N].name VALUE``. A second band is ``msnoise config add-band FMIN
   FMAX``.
+- The MWCS, wavelet, wavelet-dt/t and dv/v bands are empty by default and
+  follow the filter band: change the filter and the dv/v steps after it
+  measure in the new band. A band set by hand is listed by
+  ``msnoise config check``; ``msnoise config follow-band STEP`` (or a button
+  on the step page of the web admin) empties it again.
 - A **negative** :confval:`refstack.ref_begin` / :confval:`refstack.ref_end`
   now means a *rolling* reference (1.x: a fixed REF over the last days). Use
   dates for a fixed REF.

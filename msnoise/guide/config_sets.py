@@ -27,8 +27,9 @@ Adding a second filter band
 ---------------------------
 
 1. Add the band. This copies ``filter_1`` and every step after it (stack,
-   refstack, MWCS, …), sets the band on the copies (filter, MWCS and wavelet
-   frequencies) and wires them as a new branch:
+   refstack, MWCS, …), sets the band on the new filter (the MWCS and wavelet
+   bands follow it when they are empty, the default) and wires them as a new
+   branch:
 
    .. code-block:: sh
 

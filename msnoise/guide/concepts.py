@@ -64,8 +64,10 @@ Example: two filter bands
 -------------------------
 
 A frequency band is more than a filter: the MWCS and wavelet sets after it
-have their own band too. ``add-band`` copies the filter and every step after
-it, sets the new band on the copies and links them as a new branch:
+have their own band, empty by default so that they follow the filter.
+``add-band`` copies the filter and every step after it, sets the new band on
+the filter (and on the copies whose band was set by hand) and links them as
+a new branch:
 
 .. code-block:: sh
 

@@ -36,8 +36,14 @@ explain each choice.
 Lower frequencies sample deeper and are more stable (the microseism, about
 0.1–0.5 Hz, is strong everywhere); higher frequencies sample the shallow
 part, with a weaker and more variable noise source, so they need more
-stacking. The band sets ``filter.freqmin`` / ``freqmax`` and the band of
-the dv/v methods (``mwcs.freqmin`` …). Check the noise content first:
+stacking. The band is ``filter.freqmin`` / ``freqmax``. The dv/v methods
+follow it: an empty (or 0) band parameter takes the band of the step before
+it, so ``mwcs.freqmin``, ``wavelet.wct_freqmin``,
+``wavelet_dtt.wct_dtt_freqmin`` and ``wavelet_dtt_dvv.dvv_freqmin`` are
+empty by default and change with the filter. Set them to measure in a
+narrower band; ``msnoise config check`` then lists them, and
+``msnoise config follow-band filter_1`` (or the button on the step page of
+the web admin) empties them again. Check the noise content first:
 :doc:`workflow_psd/0000_intro` computes PSDs of the raw data. Several
 bands: ``msnoise config add-band`` (:doc:`workflow_000/005_configsets`).
 

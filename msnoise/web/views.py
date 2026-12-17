@@ -403,6 +403,26 @@ def step_page(step_name, posted=None, errors=None):
     rules = {n: {"type": d["type"], "default": d["default"], "depends": d["depends"]}
              for n, d in _pdocs(step.category).items()}
     p, names = _params_for(step, overrides)
+    from ..params import AUTO_BANDS
+    band_keys = {lo: par for cat, lo, hi, par, *_ in AUTO_BANDS if cat == step.category}
+    band_keys.update({hi: par for cat, lo, hi, par, *_ in AUTO_BANDS if cat == step.category})
+    follow = None       # None: no band here; True: follows; False: explicit
+    if band_keys:
+        follow = True
+        for f in fields:
+            if f["name"] in band_keys:
+                if str(f["value"]).strip() in ("", "0", "0.0"):
+                    try:
+                        v = getattr(getattr(p, step.category), f["name"])
+                    except AttributeError:
+                        v = None
+                    par = _step_of_cat(names, band_keys[f["name"]])
+                    f["auto"] = (f"empty: {v:g} Hz, from {par}" if isinstance(v, (int, float))
+                                 else f"empty: from {par}")
+                else:
+                    follow = False
+    elif step.category == "filter":
+        follow = "filter"
     try:
         issues = _issues_for(step, check_project(db(), overrides=overrides))
     except Exception:
@@ -415,7 +435,11 @@ def step_page(step_name, posted=None, errors=None):
                            issues=issues, figs=figs, lineage=names, page="step:" + step_name,
                            siblings=siblings, errors=errors or {}, n_changed=n_changed,
                            band=band_label(step), param_rules=rules,
-                           vol=_volume_change(None))
+                           vol=_volume_change(None), follow=follow)
+
+
+def _step_of_cat(names, cat):
+    return next((n for n in names if n.rsplit("_", 1)[0] == cat), cat)
 
 
 def _overrides(step, values):
@@ -503,6 +527,27 @@ def step_save(step_name):
 
 
 # parameters: every config set, indented like the workflow
+
+@bp.route("/step/<step_name>/follow-band", methods=["POST"])
+def step_follow_band(step_name):
+    """Make this step's band (or, on a filter, every band of its branch)
+    follow the parent band: the band parameters become empty."""
+    from ..core.actions import follow_filter_band
+    step = _step(step_name)
+    try:
+        changed = follow_filter_band(db(), [step.step_name])
+    except ValueError as e:
+        flash(str(e), "danger")
+        return redirect(url_for("web.step_page", step_name=step_name))
+    if changed:
+        cats = sorted({c.rsplit("_", 1)[0] for c in changed})
+        flash(f"{', '.join(changed)} now follow{'s' if len(changed) == 1 else ''} "
+              f"the filter band. To recompute: Jobs page, Recompute "
+              f"{cats[0]} with downstream (msnoise reset {cats[0]} -a -d).", "success")
+    else:
+        flash("Every band already follows the filter.", "info")
+    return redirect(url_for("web.step_page", step_name=step_name))
+
 
 @bp.route("/parameters")
 def parameters():

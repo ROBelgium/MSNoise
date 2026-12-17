@@ -25,6 +25,7 @@ class MSNoiseParams:
         # Ordered from global (outermost) to current step (innermost).
         object.__setattr__(self, "_layers", OrderedDict())
         object.__setattr__(self, "_lineage_names", [])
+        object.__setattr__(self, "_auto_bands", {})
 
     def _add_layer(self, category: str, attrib_dict) -> None:
         """Add one step's config as a named layer.
@@ -222,6 +223,41 @@ def _attribdict_to_plain(ad) -> dict:
     return result
 
 
+# Band parameters that follow their parent's band when empty (or 0):
+# (category, low, high, parent category, parent low, parent high), resolved in
+# this order along the lineage (the wavelet chain inherits step by step).
+AUTO_BANDS = (
+    ("mwcs", "freqmin", "freqmax", "filter", "freqmin", "freqmax"),
+    ("wavelet", "wct_freqmin", "wct_freqmax", "filter", "freqmin", "freqmax"),
+    ("wavelet_dtt", "wct_dtt_freqmin", "wct_dtt_freqmax",
+     "wavelet", "wct_freqmin", "wct_freqmax"),
+    ("wavelet_dtt_dvv", "dvv_freqmin", "dvv_freqmax",
+     "wavelet_dtt", "wct_dtt_freqmin", "wct_dtt_freqmax"),
+)
+
+
+def _is_auto(v):
+    return v is None or v == "" or v == 0
+
+
+def resolve_auto_bands(layers):
+    """Fill empty (or 0) band limits from the parent step's band, in place.
+
+    :param layers: ``{category: AttribDict}`` of one lineage.
+    :returns: ``{"mwcs.freqmin": "filter.freqmin", …}``, what was inherited.
+    """
+    done = {}
+    for cat, lo, hi, parent, plo, phi in AUTO_BANDS:
+        if cat not in layers or parent not in layers:
+            continue
+        own, par = layers[cat], layers[parent]
+        for k, pk in ((lo, plo), (hi, phi)):
+            if _is_auto(own.get(k)) and not _is_auto(par.get(pk)):
+                own[k] = par.get(pk)
+                done[f"{cat}.{k}"] = f"{parent}.{pk}"
+    return done
+
+
 def _build_msnoise_params(
     global_attrib,
     lineage_steps: list,
@@ -284,4 +320,5 @@ def _build_msnoise_params(
 
         p._add_layer(cat, cfg)
 
+    object.__setattr__(p, "_auto_bands", resolve_auto_bands(p._layers))
     return p
