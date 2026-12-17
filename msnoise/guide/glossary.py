@@ -175,4 +175,39 @@ with ``:term:`CCF```.
    MSNoiseResult
       The Python object that reads the outputs of a lineage
       (:ref:`msnoise_result`).
+
+   RAMN
+      Running absolute mean normalisation: each sample divided by the mean
+      absolute amplitude around it, to damp earthquakes and bursts
+      (:confval:`cc.time_norm_after_whiten` = −2, :ref:`step_cc`).
+
+   one-bit
+      Time normalisation that keeps only the sign of each sample
+      (``time_norm_* = -1``, :ref:`recipe_onebit`).
+
+   spectroscopy
+      dv/v from the shift of the spectral fluctuations of the whole CCF
+      (df/f = dv/v, :ref:`step_spectro`).
+
+   link scope
+      A restriction of a workflow link to some lineages (``--via``), so that
+      not every combination of branches is computed
+      (:ref:`concepts_steps_links_scopes`).
+
+   pass-through step
+      A step that only holds parameters and has no jobs (``global``,
+      ``filter``).
+
+   project YAML
+      One file with the config sets, links, data sources and stations of a
+      project (``msnoise db export-yaml`` / ``db init --from-yaml``,
+      :ref:`workflow_project_yaml`).
+
+   project archive
+      A ``.tar.zst`` of a project's outputs at one level, readable without a
+      database (:doc:`/project`, :doc:`/share_project`).
+
+   MRP
+      MSNoise Reproducible Papers: the registry of project files reproducing
+      published studies (:doc:`/papers`).
 '''

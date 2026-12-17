@@ -123,7 +123,7 @@ def get_config(session, name=None, isbool=False, plugin=None, category='global',
         False
     :param plugin: if provided, gives the name of the Plugin config to use. E.g.
         if "Amazing" is provided, MSNoise will try to load the "AmazingConfig"
-        entry point. See :doc:`plugins` for details.
+        entry point. See :doc:`/plugins` for details.
 
     :returns: the value for `name` or a dict of all config values
     """

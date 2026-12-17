@@ -1016,7 +1016,7 @@ def db_execute(ctx, sql_command, outfile=None, show=True):
 
 @db.command(name="upgrade")
 def db_upgrade():
-    """Upgrade the database from a previous version.
+    """Upgrade a 2.x project database to this version (not a 1.x one: see the 1.x migration page).
 
     Ensures every parameter defined in the config CSV files is present in the
     database with its default value.  Covers all categories (global, cc, mwcs,
@@ -2276,9 +2276,9 @@ def cc_refstack(ctx):
 
     Reads ref_begin/ref_end from the refstack configset:
 
-    - Absolute date / 1970-01-01  -> Mode A: writes a mean REF file to disk.
+    - Absolute dates (fixed reference): writes a mean REF file to disk.
 
-    - Negative integer (e.g. -5)  -> Mode B: no file written; rolling reference
+    - Negative values (rolling reference, e.g. -5): no file written; the reference is
       computed on-the-fly inside the MWCS/stretching/WCT workers.
 
     Documentation: https://docs.msnoise.org/latest/workflow_ccf/006c_refstack.html

@@ -67,6 +67,8 @@ NaN: the taper and the filter lower the amplitude there.
 
 Times are block starts (``[t, t + dt)``) on a grid from 00:00 UTC.
 
+**Rerun after a change of these parameters:** ``msnoise reset amplitude -a -d``, then ``msnoise utils run-workflow`` (:ref:`reprocess_data`).
+
 Outputs
 -------
 

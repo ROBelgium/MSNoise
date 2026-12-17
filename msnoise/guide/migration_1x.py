@@ -156,10 +156,181 @@ suggests close 2.x names). Parameters are set with
 ``name=value`` is no longer accepted. Negative values need no quoting
 (``msnoise config set refstack.ref_begin -5``).
 
+Parameter map
+-------------
+
+The 1.x parameters, where they are in 2.x, and the defaults of 1.6.5 and
+2.0. Set them with ``msnoise config set category.name VALUE``;
+``msnoise config explain NAME`` gives the meaning of any 2.x name.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 35 18 22
+
+   * - 1.x
+     - 2.x
+     - 1.6.5 default
+     - 2.0 default
+   * - ``data_folder``, ``data_structure``
+     - ``msnoise datasource set local --uri PATH --structure SDS``
+     - SDS
+     - same
+   * - ``network``, ``channels``
+     - ``import-stationxml -s/-c`` or ``datasource add --network/--channels``
+     - ``*``
+     - ``*``
+   * - ``startdate``, ``enddate``
+     - ``global.startdate``, ``global.enddate``
+     - 1970-01-01, 2021-01-01
+     - 1970-01-01, 2100-01-01
+   * - ``analysis_duration``
+     - — (always one day)
+     - 86400
+     -
+   * - ``cc_sampling_rate``
+     - ``preprocess.cc_sampling_rate`` (and ``cc.``)
+     - 20
+     - 20
+   * - ``resampling_method``
+     - ``preprocess.resampling_method``
+     - Lanczos (a = 1)
+     - Decimate; Lanczos uses a = 20
+   * - ``preprocess_lowpass``, ``_highpass``, ``_max_gap``, ``_taper_length``
+     - ``preprocess.*`` (same names)
+     - 8, 0.01, 10, 20
+     - same
+   * - ``remove_response``, ``response_prefilt``
+     - ``preprocess.*``
+     - N, (0.005, 0.006, 30, 35)
+     - same
+   * - ``response_path``, ``response_format``
+     - ``global.response_path`` (StationXML only)
+     - inventory, dataless
+     - inventory
+   * - ``maxlag``, ``corr_duration``, ``overlap``
+     - ``cc.*``
+     - 120, 1800, 0
+     - same
+   * - ``windsorizing``
+     - ``cc.time_norm_before_whiten``
+     - 3
+     - 3, then ``cc.time_norm_after_whiten`` −2 (RAMN, new)
+   * - ``whitening``, ``whitening_type``
+     - ``cc.*``
+     - A, B
+     - same
+   * - ``stack_method``, ``pws_*``
+     - ``stack.*`` and ``refstack.*``
+     - linear
+     - linear
+   * - ``components_to_compute``, ``cc_type``
+     - ``cc.*``
+     - ZZ, CC
+     - same
+   * - ``components_to_compute_single_station``, ``autocorr``
+     - ``cc.components_to_compute_single_station``, ``filter.AC`` / ``filter.SC``
+     - —, N
+     - —, N
+   * - ``cc_type_single_station_AC``
+     - ``cc.cc_type_single_station_AC``
+     - CC
+     - PCC
+   * - ``keep_all``, ``keep_days``
+     - ``cc.*``
+     - N, Y
+     - Y, Y
+   * - ``ref_begin``, ``ref_end``
+     - ``refstack.*`` (also rolling)
+     - 1970-01-01, 2021-01-01
+     - 1970-01-01, 2100-01-01
+   * - ``mov_stack``
+     - ``stack.mov_stack``
+     - 5 (days)
+     - ``(('1D','1D'))``; 1.x ``5`` is ``(('5D','1D'),)``
+   * - ``export_format``, ``sac_format``
+     - — (NetCDF)
+     - MSEED
+     -
+   * - filters table: ``low``, ``high``
+     - ``filter.freqmin``, ``filter.freqmax``
+     -
+     - 0.1, 1.0
+   * - filters table: ``mwcs_low``, ``mwcs_high``, ``mwcs_wlen``, ``mwcs_step``
+     - ``mwcs.freqmin``, ``freqmax``, ``mwcs_wlen``, ``mwcs_step``
+     -
+     - 0.1, 1.0, 12, 2
+   * - ``dtt_lag``, ``dtt_minlag``, ``dtt_v``, ``dtt_width``, ``dtt_sides``
+     - ``mwcs_dtt.*``
+     - static, 5, 1.0, 30, both
+     - dynamic, 0, 1.0, 30, both
+   * - ``dtt_mincoh``
+     - ``mwcs_dtt.dtt_mincoh``
+     - 0.65
+     - 0.65 (on a smoothed coherence)
+   * - ``dtt_maxerr``
+     - ``mwcs_dtt.dtt_maxerr_cycles`` (in periods)
+     - 0.1 (s)
+     - 0.2
+   * - ``dtt_maxdt``
+     - ``mwcs_dtt.dtt_maxdtt``
+     - 0.1 (never applied)
+     - 0.02
+   * - ``stretching_max``, ``stretching_nsteps``
+     - ``stretching.*``
+     - 0.01, 1000
+     - 0.02, 1000
+   * - ``crondays``, ``plugins``, ``hpc``
+     - ``global.*``
+     - 1, —, N
+     - same
+
+.. _migration_1x_behaviour:
+
+Settings closest to 1.x
+~~~~~~~~~~~~~~~~~~~~~~~
+
+To compare with a 1.x project, or to reproduce a paper processed with 1.x,
+start from these values. They undo the 2.0 changes that are a choice; the
+bug fixes listed in "What computes differently" stay.
+
+.. code-block:: sh
+
+    msnoise config set cc.time_norm_after_whiten 0          # no RAMN after whitening
+    msnoise config set cc.cc_type_single_station_AC CC      # autocorrelations
+    msnoise config set cc.keep_all N
+    msnoise config set preprocess.resampling_method Lanczos
+    msnoise config set mwcs.mwcs_coh_smoothing 0
+    msnoise config set mwcs.mwcs_delay unwrap
+    msnoise config set mwcs_dtt.dtt_fit ls
+    msnoise config set mwcs_dtt.dtt_lag static
+    msnoise config set mwcs_dtt.dtt_minlag 5
+    msnoise config set stretching.stretching_lag static
+    msnoise config set stretching.stretching_minlag 5
+    msnoise config set stretching.stretching_max 0.01
+
+Then set your 1.x values (band, ``mov_stack``, lag window, reference).
+Expect the same long-term dv/v and labels one day later (:doc:`comparison`).
+
+Only MWCS, like 1.x
+~~~~~~~~~~~~~~~~~~~
+
+The default workflow also computes stretching, the wavelet method and the
+PSDs. To run only the MWCS branch, run the steps up to it:
+``msnoise utils run-workflow --until mwcs_dtt_dvv`` (see
+:ref:`run_workflow`), or remove the other steps in the web Workflow page.
+
+.. warning::
+
+   The plot commands changed options: ``-m`` is now the *stack set* (``stack_N``)
+   and ``-mi`` the moving stack within it (1.x ``-m 5`` is ``-m 1 -mi 2``
+   when ``mov_stack`` is ``(('1D','1D'),('5D','1D'))``).
+
+.. _migration_1x_differences:
+
 What computes differently
 -------------------------
 
-A line-by-line review of the 1.x (pre-alec) and 2.0 processing code, with
+A line-by-line review of the 1.x and 2.0 processing code, with
 both versions run on the same inputs, found the maths unchanged wherever
 the method was kept: cross-correlation, the brutal and Hann whitening, the
 clipping and one-bit normalisation, linear stacks, the stretched references
@@ -224,7 +395,7 @@ Pitfalls
   ``msnoise cc rotate`` lists what is wrong and refuses otherwise
   (``--force`` to run anyway).
 * **Time-domain normalisation:** 1.x ``windsorizing`` is
-  ``cc.time_norm_before_whiten`` (same values: k > 0 clip at k σ, -1
+  ``cc.time_norm_before_whiten`` (same values: k > 0 clip at k × RMS, -1
   one-bit, -2 RAMN, 0 none). ``cc.time_norm_after_whiten`` normalises again
   per filter, after the whitening (or the band-pass for autocorrelations).
 * **run_workflow** reports jobs that end Failed (e.g. a pair without

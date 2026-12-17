@@ -74,12 +74,19 @@ Assigning data sources
 ----------------------
 
 Each station reads its data from one data source: a local SDS archive or a
-remote FDSN/EIDA service. See :ref:`workflow_concepts`.
+remote FDSN/EIDA service (``msnoise datasource list``; id 1 is the
+default for new stations).
 
 .. code-block:: sh
 
     msnoise datasource add fdsn_be --uri fdsn://https://eida.orfeus-eu.org
     msnoise station set "BE.*" source=fdsn_be
+
+Restricted data: set the credentials in environment variables named after
+the data source's ``--auth-env`` prefix (default ``MSNOISE``):
+``MSNOISE_FDSN_USER`` and ``MSNOISE_FDSN_PASSWORD``, or
+``MSNOISE_FDSN_TOKEN`` (an EIDA token file or string). Downloading
+everything first or fetching on demand: :doc:`002c_fdsn_download`.
 
 .. _populate-expert:
 

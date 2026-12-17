@@ -20,6 +20,8 @@ Parameters
 
 .. msnoise-params:: psd_rms
 
+**Rerun after a change of these parameters:** ``msnoise reset psd_rms -a -d``, then ``msnoise utils run-workflow`` (:ref:`reprocess_data`).
+
 Outputs
 -------
 

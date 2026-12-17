@@ -1,10 +1,10 @@
 # MSNoise Architecture Reference
 
-*Self-reference for future Claude sessions. Read this before touching workflow, jobs, or lineage.*
+*Reference for contributors and AI coding assistants. Read it before touching workflow, jobs or lineage. User documentation: `msnoise/guide/` and the step modules (§18); "Using MSNoise with an AI assistant" in the docs explains how users should give an assistant this repository.*
 
 ---
 
-## 0. Claude Session Protocol
+## 0. Session protocol (contributors and AI assistants)
 
 **Always do this at the start of a session:**
 
@@ -17,7 +17,8 @@
 - Claude works on a topic branch, pushes it and opens a PR against `master`; CI must be green.
 - Thomas merges. Never push to `master` directly.
 - Commits are authored as Thomas (`git -c user.name="Thomas Lecocq" -c user.email="thlecocq@gmail.com" commit …`).
-- Commits, pushes and PRs are signed solely by Thomas's user (`git -c user.name="Thomas Lecocq" -c user.email="thlecocq@gmail.com"`): never Claude Code in any form — no `Co-Authored-By` / `Claude-Session` trailers, no "Generated with/by Claude Code" footer or session link in PRs (public repository). The session's PR API appends such a footer automatically: push branches only and let Thomas open the PRs.
+- Commits, pushes and PRs are signed solely by Thomas's user (`git -c user.name="Thomas Lecocq" -c user.email="thlecocq@gmail.com"`): never Claude Code in any form — no `Co-Authored-By` / `Claude-Session` trailers, no "Generated with/by Claude Code" footer or session link in PRs (public repository). The session's GitHub API proxy appends such a footer to every PR body it creates **or edits** (it cannot be removed from the session): push branches only and let Thomas open the PRs.
+- PR labels: `documentation` (+ `build_doc` to publish the preview) for docs changes.
 - MSNoise 2.0 is new and breaking: no deprecation paths, no `msnoise db upgrade` migration notes, no 1.x-compatibility scaffolding for renamed or removed parameters.
 - Documentation lives in the Python files (§18); `.rst` pages are stubs.
 
@@ -28,14 +29,17 @@
 MSNoise uses a directed acyclic graph (DAG) of **WorkflowSteps** connected by **WorkflowLinks**.
 
 ```
-global_1 ──► preprocess_1 ──► cc_1 ──► filter_1 ──► stack_1    ─────────────────────────────┐
-                                                  │                                           │
-                                                  └► refstack_1 ──► mwcs_1 / stretching_1 / wavelet_1
-                                                                         │
-         ──► psd_1 ──► psd_rms_1                                    dtt_1 → dvv_1
+global_1 ──► preprocess_1 ──► cc_1 ──► filter_1 ──► stack_1 ─ ─ ─ paired ─ ─ ┐
+                                              │                                ▼
+                                              └──────────────────────────► refstack_1 ──► mwcs_1 ──► mwcs_dtt_1 ──► mwcs_dtt_dvv_1
+                                                                                     ├──► stretching_1 ──► stretching_dvv_1
+                                                                                     ├──► wavelet_1 ──► wavelet_dtt_1 ──► wavelet_dtt_dvv_1
+                                                                                     └──► spectro_1 ──► spectro_dvv_1      (opt-in)
+global_1 ──► psd_1 ──► psd_rms_1
+global_1 ──► amplitude_1                                                                                  (opt-in)
 ```
 
-**stack and refstack are siblings** — both children of `filter_N` (pass-through). They are NOT in a parent/child relationship.
+**stack and refstack are siblings** — both children of `filter_N` (pass-through); the `stack_N → refstack_M` link is a *pairing* (which moving stacks are compared with which reference), not a data dependency of the REF itself. `db init --from-yaml` adds it when only `after: filter_N` is given.
 
 **Mwcs lineage convention (A1)**: mwcs/stretching/wavelet jobs encode both parents in the lineage string: `…/stack_N/refstack_M/mwcs_1`. `lineage_names_mov` (strips `refstack_*`) resolves to the stack CCF folder; the full lineage resolves to the refstack REF folder.
 
@@ -44,7 +48,7 @@ global_1 ──► preprocess_1 ──► cc_1 ──► filter_1 ──► stac
 **Pass-through nodes**: `filter_N` and `global_N` appear in lineage strings but have **no worker scripts** and **no jobs**. They are purely parameter namespaces.
 
 **Canonical category order** (from `get_workflow_order()` in `core/workflow.py`, fixed):
-`global → preprocess → cc → psd → psd_rms → filter → stack → refstack → mwcs → mwcs_dtt → mwcs_dtt_dvv → stretching → stretching_dvv → wavelet → wavelet_dtt → wavelet_dtt_dvv`
+`global → preprocess → cc → psd → psd_rms → amplitude → filter → stack → refstack → mwcs → mwcs_dtt → mwcs_dtt_dvv → stretching → stretching_dvv → wavelet → wavelet_dtt → wavelet_dtt_dvv → spectro → spectro_dvv`
 
 ---
 
@@ -64,6 +68,7 @@ msnoise/
     checks.py            # check_project(): cross-parameter rules (Issue objects)
                          #   ← msnoise config check, run_workflow, web interface
     actions.py           # shared actions behind CLI/web (reset --clear: step_output_dirs, …)
+    progress.py          # progress snapshots and follow mode (run-workflow, web)
     stations.py          # stations, data sources, data availability, StationXML import, to_sds
     workflow.py          # jobs, lineages, batches, propagation, workflow graph, run_workflow_plan,
                          # compute_rolling_ref, drop_rows_without_ref, labels_for_days,
@@ -76,8 +81,13 @@ msnoise/
     io.py                # NetCDF readers/writers for every step; aggregate_dvv_pairs
     dvv_reconstruct.py   # rolling reference → dv/v series (operators, least squares, recursion)
     rotation.py          # CCF tensor rotation to R/T; rotation_config_issues
-    flowchart.py         # flow charts of the workers from `# flow:` comments (§18)
     preprocessing.py     # apply_preprocessing_to_stream, preprocess
+    spectro.py           # ambient noise spectroscopy (df/f)
+    amplitude.py         # band envelopes, RSAM/SSAM/DSAR/SARA, noise classes
+    hvsr.py, peaks.py    # H/V from autocorrelations or PSDs; peak tracking
+    qc.py                # window power / quality control
+    tsa.py, tsa_circular.py  # time-series analysis of any result series (linear, circular)
+    volume.py            # disk-volume estimates (new-jobs --init check)
     fdsn.py              # FDSN/EIDA data sources: build_client, fetch_raw_waveforms,
                          # fetch_and_preprocess
     project_io.py        # project archives (.tar.zst bundles, MANIFEST.json, params.yaml)
@@ -88,7 +98,7 @@ msnoise/
   project.py             # MSNoiseProject (live project, archive or MRP paper)
   papers.py              # MRP client (MSNoise Reproducible Papers registry)
   demo/                  # synthetic data + kernels wrappers for the benchmark notebooks
-  guide/                 # user guides as docstrings (installation, concepts, physics, recipes, …)
+  guide/                 # user documentation pages as docstrings (§18)
   plugins/               # stable import surface for plugins + plugin guide
   s00_installer.py       # msnoise db init
   s01_scan_archive.py    # scan_archive
@@ -104,8 +114,10 @@ msnoise/
   s08_compute_wct.py     # wavelet coherence (+ fused dt/t)
   s09_compute_wct_dtt.py # wavelet dt/t
   s10_stretching.py      # stretching; stretch_mat_creation, stretching_measure
+  s11_spectro.py         # spectroscopy df/f (+ spectro_dvv through s07)
   s20_psd_compute.py     # PSD (PPSD) — local or FDSN data sources
   s21_psd_compute_rms.py # PSD RMS
+  s22_amplitude_compute.py # amplitude statistics per station
   config/                # one config_<category>.csv per workflow category
   plots/                 # one module per plot command
   scripts/msnoise.py     # Click CLI; entry point msnoise = scripts.msnoise:run
@@ -113,7 +125,8 @@ msnoise/
   test/                  # smoke + integration tests (pytest-order)
   unused/                # dead code kept for reference (not imported)
 tests/                   # unit / regression tests (pytest)
-doc/                     # Sphinx stubs, conf.py (generators, directives), notebooks (*.pct.py)
+doc/                     # Sphinx stubs, conf.py (generators, directives, llms.txt), _ext/ (flow charts,
+                         # checks catalogue), notebooks (*.pct.py), core/ (one API page per module)
 ```
 
 **The one universal entry point**: `from msnoise.api import connect` (or `from msnoise import connect`).
@@ -297,7 +310,7 @@ compute_ref_stack(); write_ref_file(); mark_done(); propagate_downstream()
 
 `refstack_needs_recompute(session, pair, cc_lineage_prefix, params)` lives in `core/workflow.py`. It takes `batch["lineage_names_upstream"]` from the refstack worker — which now ends at `filter_N` (the pass-through above refstack). It queries ALL active `stack_N` steps whose lineage matches `cc_lineage_prefix/stack_N`, checks Done days for the pair, and returns `True` if any fall inside `[ref_begin, ref_end]`. Cross-branch lookup: refstack and stack are siblings, not parent/child.
 
-**Mode B (rolling ref)**: `ref_begin` is a negative integer (e.g. `"-5"` = last 5 days). No REF file written; reference computed on-the-fly in MWCS/stretching/WCT. The Mode B path marks Done and calls `propagate_downstream` immediately (in `hpc=False`) — downstream MWCS/stretching/wavelet jobs are created inline, not via `new-jobs --after refstack`.
+**Rolling reference** (in code comments: "Mode B"; fixed reference: "Mode A"): `ref_begin` is negative (`"-5"` = 5 moving-stack windows, or a span like `"-5D"`). No REF file written; reference computed on-the-fly in MWCS/stretching/WCT. The rolling path marks Done and calls `propagate_downstream` immediately (in `hpc=False`) — downstream MWCS/stretching/wavelet jobs are created inline, not via `new-jobs --after refstack`.
 
 ---
 
@@ -312,8 +325,9 @@ OUTPUT/preprocess_1/cc_1/filter_1/_output/daily/ZZ/YA.UV05.00_YA.UV06.00/2010-09
        ─────────────────────────── ────────────
        lineage_names_upstream       step_name (= filter_1 for cc)
 
-OUTPUT/...stack_1/refstack_1/_output/REF/ZZ/YA.UV05.00_YA.UV06.00.nc
-OUTPUT/...refstack_1/mwcs_1/_output/1D_1D/ZZ/YA.UV05.00_YA.UV06.00.nc
+OUTPUT/...filter_1/stack_1/_output/1D_1D/ZZ/YA.UV05.00_YA.UV06.00.nc
+OUTPUT/...filter_1/refstack_1/_output/REF/ZZ/YA.UV05.00_YA.UV06.00.nc     # REF: no stack_N (lineage_names_ref)
+OUTPUT/...filter_1/stack_1/refstack_1/mwcs_1/_output/1D_1D/ZZ/YA.UV05.00_YA.UV06.00.nc
 
 # PSD:
 OUTPUT/psd_1/_output/daily/YA.UV05.00.HHZ/2010-09-01.nc
@@ -660,53 +674,51 @@ repository variable); weekly link check.
 
 4. **`propagate_downstream` is idempotent**: calling twice for the same batch is safe — existing T/I jobs are left unchanged; existing D/F jobs are bumped to T (upstream changed semantics).
 
-4. **`new-jobs --after X` in hpc=False**: logs a debug message and runs anyway (reconciliation pass). Does NOT block. This preserves backward compatibility.
+5. **`new-jobs --after X` in hpc=False**: logs a debug message and runs anyway (reconciliation pass). Does NOT block. This preserves backward compatibility.
 
-5. **`_lineage_through(cat)` vs `_lineage_upstream_of(cat)`**: DVV files are saved with `upstream` lineage + step_name. Use `_lineage_upstream_of(dvv_cat)` in `get_dvv()` to match the save path. Using `_lineage_through` produces a doubled path like `.../dvv_1/dvv_1/_output/...`.
+6. **`_lineage_through(cat)` vs `_lineage_upstream_of(cat)`**: DVV files are saved with `upstream` lineage + step_name. Use `_lineage_upstream_of(dvv_cat)` in `get_dvv()` to match the save path. Using `_lineage_through` produces a doubled path like `.../dvv_1/dvv_1/_output/...`.
 
-6. **Preprocess→CC is a fan-out**: one preprocess job (`pair="YA.UV05.00"`) → multiple CC jobs (one per station pair). `propagate_downstream` handles this via `create_cc_jobs_from_preprocess`, NOT the generic pair×day loop. The generic loop would create CC jobs with single-station pairs (wrong).
+7. **Preprocess→CC is a fan-out**: one preprocess job (`pair="YA.UV05.00"`) → multiple CC jobs (one per station pair). `propagate_downstream` handles this via `create_cc_jobs_from_preprocess`, NOT the generic pair×day loop. The generic loop would create CC jobs with single-station pairs (wrong).
 
-7. **`days` and `pairs` in `propagate_downstream`**: always deduplicate with `dict.fromkeys()` before iterating. The `batch["days"]` list has one entry per job, so with `group_by="day_lineage"` (3 pairs × 1 day = 3 entries), all three have the same day.
+8. **`days` and `pairs` in `propagate_downstream`**: always deduplicate with `dict.fromkeys()` before iterating. The `batch["days"]` list has one entry per job, so with `group_by="day_lineage"` (3 pairs × 1 day = 3 entries), all three have the same day.
 
-8. **`params.category_layer`**: gives the config layer of the *innermost* (current) step in the MSNoiseParams. Useful in `aggregate_dvv_pairs` to access `dvv_quality_min`, `dvv_weighted_mean`, etc. without knowing the exact category name. Do NOT use it as a substitute for a missing layer (e.g. if `params.psd_rms` raises AttributeError, the lineage is wrong — fix the lineage, not the accessor).
+9. **`params.category_layer`**: gives the config layer of the *innermost* (current) step in the MSNoiseParams. Useful in `aggregate_dvv_pairs` to access `dvv_quality_min`, `dvv_weighted_mean`, etc. without knowing the exact category name. Do NOT use it as a substitute for a missing layer (e.g. if `params.psd_rms` raises AttributeError, the lineage is wrong — fix the lineage, not the accessor).
 
-9. **`job.config_category` / `job.config_set_number`**: these are `@property` fields that go through the `workflow_step` relationship. The relationship must be loaded (it is in normal worker flow, since `get_next_job_for_step` does a join). Do not access them on bare Job objects constructed without a session.
+10. **`job.config_category` / `job.config_set_number`**: these are `@property` fields that go through the `workflow_step` relationship. The relationship must be loaded (it is in normal worker flow, since `get_next_job_for_step` does a join). Do not access them on bare Job objects constructed without a session.
 
-10. **DataAvailability paths**: never do `os.path.join(da.path, da.file)` directly — this ignores the DataSource root. Always use `get_waveform_path(db, da)` or `read_waveforms_from_availability(db, da_records, ...)`.
+11. **DataAvailability paths**: never do `os.path.join(da.path, da.file)` directly — this ignores the DataSource root. Always use `get_waveform_path(db, da)` or `read_waveforms_from_availability(db, da_records, ...)`.
 
-11. **No 1.x scaffolding**: 1.x commands and helpers are not kept as stubs or shims; `msnoise/guide/migration_1x.py` maps old to new.
+12. **No 1.x scaffolding**: 1.x commands and helpers are not kept as stubs or shims; `msnoise/guide/migration_1x.py` maps old to new.
 
-12. **WCT-DTT variable names are uppercase**: `DTT`, `ERR`, `COH` (not `dtt`, `err`, `coh`). Test stubs must use uppercase or `xr_get_wct_dtt` will fail silently.
+13. **WCT-DTT variable names are uppercase**: `DTT`, `ERR`, `COH` (not `dtt`, `err`, `coh`). Test stubs must use uppercase or `xr_get_wct_dtt` will fail silently.
 
-13. **Lazy dataset handle lifetime**: all `get_*` readers in `core/io.py` return lazy handles via `xr.open_dataset()`. Close with `ds.close()` once done to avoid leaking file handles in pair loops. **`xr_get_ccf` and `xr_get_ref` are also lazy** — the earlier eager-load assumption (that these files are write targets) was incorrect: `xr_save_ccf` is only called by s04 and `xr_get_ccf` only by s05/s08/s10 (disjoint steps, never concurrent). Workers that need numpy arrays call `.values` once, then let the handle be GC'd. `xr_get_ref` returns a `DataArray` directly (not a Dataset) — callers do `.values` on it, not `.REF.values`.
+14. **Lazy dataset handle lifetime**: all `get_*` readers in `core/io.py` return lazy handles via `xr.open_dataset()`. Close with `ds.close()` once done to avoid leaking file handles in pair loops. **`xr_get_ccf` and `xr_get_ref` are also lazy** — the earlier eager-load assumption (that these files are write targets) was incorrect: `xr_save_ccf` is only called by s04 and `xr_get_ccf` only by s05/s08/s10 (disjoint steps, never concurrent). Workers that need numpy arrays call `.values` once, then let the handle be GC'd. `xr_get_ref` returns a `DataArray` directly (not a Dataset) — callers do `.values` on it, not `.REF.values`.
 
-14. **`xr_get_ccf` returns a lazy DataArray**: the handle is open; workers materialise via `data_np = data.values` before the computation loop (one disk read). `xr_get_ref` similarly returns a lazy DataArray — call `.values` directly. Do not call `.load()` again on either.
+15. **`MSNoiseParams` (formerly `LayeredParams`)**: the params object is now named `MSNoiseParams` everywhere (``params.py``, ``core/config.py``, ``core/workflow.py``, etc.). If you see `LayeredParams` anywhere it is a stale reference — update it.
 
-16. **`MSNoiseParams` (formerly `LayeredParams`)**: the params object is now named `MSNoiseParams` everywhere (``params.py``, ``core/config.py``, ``core/workflow.py``, etc.). If you see `LayeredParams` anywhere it is a stale reference — update it.
+16. **Never import from `..api` inside `core/`**: `core/*.py` modules must import sibling modules directly (`from .workflow import X`, `from .signal import Y`). Importing via `..api` creates a circular dependency and was the root cause of the `get_step_successors` import failure. If a function in `workflow.py` needs another function from `workflow.py`, just call it directly — no import needed.
 
-17. **Never import from `..api` inside `core/`**: `core/*.py` modules must import sibling modules directly (`from .workflow import X`, `from .signal import Y`). Importing via `..api` creates a circular dependency and was the root cause of the `get_step_successors` import failure. If a function in `workflow.py` needs another function from `workflow.py`, just call it directly — no import needed.
+17. **`__all__` must include every public function**: when adding a new public function to any `core/*.py` module, add its name to that module's `__all__` list. Missing entries silently break the `from .core import *` chain in `api.py` and `core/__init__.py`.
 
-18. **`__all__` must include every public function**: when adding a new public function to any `core/*.py` module, add its name to that module's `__all__` list. Missing entries silently break the `from .core import *` chain in `api.py` and `core/__init__.py`.
-
-20. **Workflow topology lives exclusively in `core/workflow.py`** — `msnoise_table_def.py` no longer contains `WORKFLOW_CHAINS` or `WORKFLOW_ORDER`. The single source of truth is `_BUILTIN_WORKFLOW_CHAINS` (enriched dict with `next_steps`, `is_entry_point`, `is_terminal`, `abbrev`, `display_name`, `level` per category) and `_BUILTIN_WORKFLOW_ORDER`. Prefer the accessors (they return copies):
+18. **Workflow topology lives exclusively in `core/workflow.py`** — `msnoise_table_def.py` no longer contains `WORKFLOW_CHAINS` or `WORKFLOW_ORDER`. The single source of truth is `_BUILTIN_WORKFLOW_CHAINS` (enriched dict with `next_steps`, `is_entry_point`, `is_terminal`, `abbrev`, `display_name`, `level` per category) and `_BUILTIN_WORKFLOW_ORDER`. Prefer the accessors (they return copies):
     - `get_workflow_chains()` → full adjacency map
     - `get_workflow_order()` → canonical pipeline sort order
     - `get_step_abbrevs()` → `{category: short_tag}` for plot filenames
     - `get_category_display_info()` → ordered list of `{category, display_name, level}` for admin UI
     - `is_terminal_category(cat)` / `is_entry_category(cat)` → boolean helpers
 
-21. **Workflow topology is fixed**: plugins add `msnoise plugin` commands (`msnoise.plugins.commands`) and config tables (`msnoise.plugins.table_def`) only; no workflow categories.
+19. **Workflow topology is fixed**: plugins add `msnoise plugin` commands (`msnoise.plugins.commands`) and config tables (`msnoise.plugins.table_def`) only; no workflow categories.
 
-19. **`chunk_size` is a CLI-only parameter** (not a config CSV key): pass `--chunk-size N` to `msnoise cc compute` or `msnoise stats compute-psd`. It controls how many pairs (CC) or stations (PSD) a single worker claims per day. Default 0 = claim all (original behaviour). Only effective for `group_by="day_lineage"` steps. Do NOT add it to downstream steps (stack, MWCS, stretching) — those use `pair_lineage` and write to per-pair accumulated files where concurrent writes would corrupt data.
+20. **`chunk_size` is a CLI-only parameter** (not a config CSV key): pass `--chunk-size N` to `msnoise cc compute` or `msnoise stats compute-psd`. It controls how many pairs (CC) or stations (PSD) a single worker claims per day. Default 0 = claim all (original behaviour). Only effective for `group_by="day_lineage"` steps. Do NOT add it to downstream steps (stack, MWCS, stretching) — those use `pair_lineage` and write to per-pair accumulated files where concurrent writes would corrupt data.
 
-22. **Propagator shared helpers in `core/workflow.py`**: all `propagate_*` functions in `s02_new_jobs.py` use three shared utilities — do not inline these patterns again:
+21. **Propagator shared helpers in `core/workflow.py`**: all `propagate_*` functions in `s02_new_jobs.py` use three shared utilities — do not inline these patterns again:
     - `query_active_steps(session, categories)` — returns active `WorkflowStep` rows for one or more category strings.
     - `resolve_lineage_ids(session, lids)` — batch `{lineage_id → lineage_str}` lookup (one query, no per-job round-trips).
     - `bulk_upsert_jobs(session, to_insert, to_bump_refs, now)` — bulk insert new jobs + chunked `UPDATE … WHERE ref IN (…)` for bumping, handles the 900-row SQLite limit automatically.
 
-23. **`reset_jobs` accepts category names**: `reset_jobs(session, "cc")` resets all active steps in category `cc` (e.g. `cc_1`, `cc_2`). Pass a step name (`"cc_1"`) for single-step reset. `downstream=True` BFS-walks `WorkflowLink` from the seed and resets everything reachable. The function now returns the list of step names actually reset.
+22. **`reset_jobs` accepts category names**: `reset_jobs(session, "cc")` resets all active steps in category `cc` (e.g. `cc_1`, `cc_2`). Pass a step name (`"cc_1"`) for single-step reset. `downstream=True` BFS-walks `WorkflowLink` from the seed and resets everything reachable. The function now returns the list of step names actually reset.
 
-24. **`_BUILTIN_WORKFLOW_CHAINS` is the single source of truth for CLI commands**: the `"cli"` key on each chain entry maps the category to its `msnoise` sub-command token list (e.g. `["cc", "compute-cc"]`). `get_category_cli_command(category)` reads this key. Pass-through categories (``filter``, ``global``) use `"cli": None`.
+23. **`_BUILTIN_WORKFLOW_CHAINS` is the single source of truth for CLI commands**: the `"cli"` key on each chain entry maps the category to its `msnoise` sub-command token list (e.g. `["cc", "compute-cc"]`). `get_category_cli_command(category)` reads this key. Pass-through categories (``filter``, ``global``) use `"cli": None`.
 
 ---
 
@@ -722,7 +734,7 @@ repository variable); weekly link check.
 
 **Plugin API**: `msnoise/plugins/__init__.py` is the stable import surface and holds the plugin guide (entry points, minimal structure). Still open: `msnoise utils check-plugins`.
 
-**Documentation**: done (2026-12-06) — see §18.
+**Documentation**: restructured 2026-12-16 after a reader walk-through (four personas) — see §18. Shelved: Plotly previews of the web interface embedded in the step pages (`msnoise/web/previews.py` runs without Flask), and a Pyodide playground.
 
 **WCT defaults** were revised again (2026-12): `wct_nt` 0.25 (MATLAB), linear frequency grid by default; see the `s08_compute_wct` docstring.
 
@@ -746,3 +758,17 @@ The documentation lives in the Python files; `doc/*.rst` are stubs (`.. automodu
 - Checks catalogue: `.. msnoise-checks::` reads `core/checks.py` (`doc/_ext/msnoise_checks_catalog.py`), stable issue codes.
 - CLI reference: generated per command group from the click help; worker commands link to their page.
 - Benchmarks: `doc/notebooks/nb_unit_*.pct.py` use `msnoise.demo` and the same kernels as the steps (known input → known output). MRP notebooks are not executed in CI (large downloads).
+
+**Site structure** (sidebar = toctrees of `doc/index.rst`; `_PARTS` in `doc/conf.py` gives each part its colour in `doc/.static/vivid.css`):
+
+| Part | Pages (guide module or rst) |
+|---|---|
+| Start here | Quickstart notebook, `installation`, `getting_started` (local + FDSN track), `migration_1x` (command and parameter maps, settings closest to 1.x), `using_ai` |
+| Workflows | `workflow_*/` step pages (step module docstrings), `config_sets` (multi-branch), `web_interface`, `checks`, `recipes` (how-tos) |
+| Choose & check | `choosing_parameters`, `choose_dvv_method.rst`, `result_quality.rst`, `troubleshooting` |
+| Results & examples | notebooks gallery, `results`, plots, `tsa`, `project`, `share_project`, `papers.rst` |
+| Understand | `concepts` (four ideas only), `physics`, `methods.rst` + `methods_*` (incl. `methods_whitening`, test data), `audit_chain`, benchmarks, comparison |
+| Reference | config reference (generated), CLI (generated), API, `core/*.rst` (one page per module), `table_def`, `advanced` (parameter rules, link scopes, plugin lineage access), plugins, `glossary`, references |
+| About | release notes, `reviewing_papers` (reporting checklist, 1.x defaults per version), contributors, `writing_docs` |
+
+Rules: one place per fact, cross-reference elsewhere (`:ref:` labels, not copies); each step page ends its Parameters with the `msnoise reset <category> -a -d` line; the build writes `llms.txt` / `llms-full.txt` (`_write_llms_txt` in `doc/conf.py`). The build must stay free of warnings (`sphinx -b html -D nbsphinx_execute=never`).

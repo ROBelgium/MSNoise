@@ -24,6 +24,8 @@ Follow :doc:`installation`, then check the installation:
     msnoise --version
     msnoise utils bugreport -s -m
 
+Unknown word? :doc:`glossary` (CCF, lineage, config set, REF…).
+
 2. Create the project
 ---------------------
 
@@ -50,8 +52,21 @@ the PSD branch. ``msnoise config show-workflow-graph`` prints it.
     msnoise datasource set local --uri /path/to/SDS --structure SDS
     msnoise datasource list
 
-Other layouts: ``BUD``, ``IDDS``, ``PDF`` or a custom pattern; FDSN/EIDA
-services: ``--uri fdsn://https://…`` (see :ref:`workflow`).
+Other layouts: ``BUD``, ``IDDS``, ``PDF`` or a custom pattern.
+
+.. admonition:: Data on an FDSN or EIDA server
+   :class: tip
+
+   Point the default data source to the web service instead (``fdsn://`` +
+   the address of the service; ``eida://`` for EIDA with a token):
+
+   .. code-block:: sh
+
+       msnoise datasource set local --uri fdsn://https://eida.orfeus-eu.org
+
+   Steps 4 and 6 have an FDSN variant below; the rest does not change.
+   Details: :doc:`workflow_000/002c_fdsn_download`, credentials in
+   :doc:`workflow_000/002_populate`.
 
 4. Import stations and instrument responses
 -------------------------------------------
@@ -62,6 +77,13 @@ services: ``--uri fdsn://https://…`` (see :ref:`workflow`).
 
 This creates the stations (coordinates, location codes, channels) and saves
 the responses in the ``response_path`` folder for the preprocessing.
+
+*FDSN*: give the station web-service query instead of files (``level=response``
+gives the responses too):
+
+.. code-block:: sh
+
+    msnoise utils import-stationxml "https://eida.orfeus-eu.org/fdsnws/station/1/query?network=BE&station=UCC,MEM&level=response"
 
 Large inventory or archive, few stations: filter the import
 (``-s "BE.UCC,BE.M*" -c "HH?"``), or add the stations by hand with
@@ -94,6 +116,20 @@ counts). Check the dv/v band of the MWCS step too
     msnoise scan-archive --init
     msnoise new-jobs --init
     msnoise info -j
+
+*FDSN*: either download everything first into a local SDS archive (long
+periods, clusters, reproducibility), then scan it as above:
+
+.. code-block:: sh
+
+    msnoise utils download            # then scan-archive --init, new-jobs --init
+
+or let the preprocessing fetch each day during the run (short periods, no
+archive; no ``scan-archive``):
+
+.. code-block:: sh
+
+    msnoise utils create-jobs preprocess --date-range 2014-06-20 2014-06-22
 
 ``info -j`` shows the jobs per workflow step (Todo / In progress / Done /
 Failed). Only the first steps have jobs now; the others are created as the

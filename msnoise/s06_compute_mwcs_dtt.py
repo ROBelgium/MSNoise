@@ -24,6 +24,8 @@ Parameters
 
 Also used: :confval:`stack.mov_stack`, :confval:`cc.components_to_compute`.
 
+**Rerun after a change of these parameters:** ``msnoise reset mwcs_dtt -a -d``, then ``msnoise utils run-workflow`` (:ref:`reprocess_data`).
+
 Outputs
 -------
 

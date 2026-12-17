@@ -67,6 +67,22 @@ a set only after some steps (e.g. ``mwcs_dtt_2`` only after ``stack_2``), see
 :ref:`link scopes <concepts_steps_links>` (``msnoise config link … --via``).
 
 
+Adding a second reference
+-------------------------
+
+A second ``refstack`` set is wired like the first one: every dv/v step then
+runs once per reference (one lineage each, ``…/stack_1/refstack_2/…``). Use
+it for a reference after a large event (:ref:`recipe_large_earthquake`) or
+to compare a fixed and a rolling reference:
+
+.. code-block:: sh
+
+    msnoise config create-set refstack
+    msnoise config set refstack.2.ref_begin 2019-07-21
+    msnoise config set refstack.2.ref_end 2019-08-10
+    msnoise new-jobs --after cc && msnoise utils run-workflow
+
+
 Checking what was created
 -------------------------
 
@@ -88,16 +104,27 @@ From Python:
 Resetting jobs after a config change
 ------------------------------------
 
-If you add a config set after the data were processed, reset the step it
-comes after, with every step after it, so that the new branch is processed:
+If you add a config set after the data were processed, create the jobs of
+the new branch, then run:
 
-.. code-block:: sh
+.. list-table::
+   :header-rows: 1
+   :widths: 40 60
 
-    msnoise reset stack -a -d        # e.g. a new refstack or MWCS set
-    msnoise utils run-workflow
+   * - New set
+     - Then
+   * - ``filter`` (``config add-band``)
+     - ``msnoise reset cc -a -d`` (a cc job computes all filters at once)
+   * - ``refstack`` (a second reference)
+     - ``msnoise new-jobs --after cc`` (creates its reference jobs; the dv/v
+       jobs follow)
+   * - ``mwcs``, ``stretching``, ``wavelet``
+     - ``msnoise reset refstack -a -d``
+   * - ``mwcs_dtt``, ``wavelet_dtt``, ``*_dvv``
+     - ``msnoise reset mwcs -a -d`` / ``wavelet`` (the step before it)
 
-A new filter needs ``msnoise reset cc -a -d`` (a cc job computes all filters
-at once). :ref:`reprocess_data` gives the step to reset for each parameter.
+then ``msnoise utils run-workflow``. To recompute after a change of
+parameters instead: :ref:`reprocess_data`.
 
 .. _workflow_project_yaml:
 

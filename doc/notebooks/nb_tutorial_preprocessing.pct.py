@@ -68,7 +68,12 @@ def params(**kw):
 
 
 def whiten(x, band, fs=FS, taper=0.1):
-    """Spectral whitening: unit amplitude in *band* (cosine edges), phase kept."""
+    """Spectral whitening: unit amplitude in *band* (cosine edges), phase kept.
+
+    A short version of what MSNoise does (msnoise.core.compute.whiten2,
+    whitening_type B), written out to show the operation; part 2 runs the
+    package itself on real data.
+    """
     X = rfft(x)
     f = rfftfreq(x.size, 1 / fs)
     w = np.zeros_like(f)

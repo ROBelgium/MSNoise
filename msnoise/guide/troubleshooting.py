@@ -30,7 +30,10 @@ any output to a file or a pipe. Fix the cause, then put the jobs back to Todo an
     msnoise utils run-workflow
 
 When a batch crashes, its jobs are marked Failed and the worker goes on with
-the next jobs. One bad pair does not stop the step.
+the next jobs. One bad pair does not stop the step. Exit codes, for scripts:
+a worker command (``msnoise cc stack`` …) exits 0 even when some of its jobs
+failed; ``msnoise utils run-workflow`` exits 1 when any step left Failed
+jobs. Check ``msnoise info -j`` (Failed counts) in unattended runs.
 
 Jobs stay In progress
 ---------------------
