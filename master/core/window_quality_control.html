@@ -246,9 +246,9 @@ median over the whole period.</p></li>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.qc.daily_summary">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.qc.</span></span><span class="sig-name descname"><span class="pre">daily_summary</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">power</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flags</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.qc.daily_summary" title="Link to this definition"></a></dt>
-<dd><p>Per day: windows, flagged windows (any component), and how far the
-flagged windows are from the period median (<code class="docutils literal notranslate"><span class="pre">max_ratio_all</span></code>,
-<code class="docutils literal notranslate"><span class="pre">min_ratio_all</span></code>).</p>
+<dd><p>Per day: windows, flagged windows and their distance from the median.</p>
+<p>Flagged on any component; the distance from the period median as
+<code class="docutils literal notranslate"><span class="pre">max_ratio_all</span></code>, <code class="docutils literal notranslate"><span class="pre">min_ratio_all</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>DataFrame indexed by day, days with at least one flag only,
@@ -271,7 +271,7 @@ farthest from normal (either way, in decades) first.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 21:06.
+      <span class="lastupdated">Last updated on 2026-12-17 21:18.
       </span></p>
   </div>
 

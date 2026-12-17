@@ -234,33 +234,35 @@ week, 1–53), <code class="docutils literal notranslate"><span class="pre">doy<
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa.cycle_table">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa.</span></span><span class="sig-name descname"><span class="pre">cycle_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'halfhour'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cols</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'weekday'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">agg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'median'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><span class="pre">DataFrame</span></a></span></span><a class="headerlink" href="#msnoise.core.tsa.cycle_table" title="Link to this definition"></a></dt>
-<dd><p>Pivot of <em>agg</em> of <em>s</em> by <em>rows</em> × <em>cols</em> (default: time of day × weekday,
-the clock plot); <em>cols</em> <code class="docutils literal notranslate"><span class="pre">None</span></code>: one column.</p>
+<dd><p>Pivot of <em>agg</em> of <em>s</em> by <em>rows</em> × <em>cols</em> (default: time of day × weekday, the clock plot).</p>
+<p><em>cols</em> <code class="docutils literal notranslate"><span class="pre">None</span></code>: one column.</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa.cycle_spectrum">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa.</span></span><span class="sig-name descname"><span class="pre">cycle_spectrum</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">df</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">by</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'hour'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">agg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'median'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><span class="pre">DataFrame</span></a></span></span><a class="headerlink" href="#msnoise.core.tsa.cycle_spectrum" title="Link to this definition"></a></dt>
-<dd><p><em>agg</em> of a time × frequency table <em>df</em> (columns: frequencies, e.g. PSD
-or SSAM) per <em>by</em> group: groups (rows) × frequencies (columns), the
-circular spectrogram of Bowman et al. (SSA 2025). Convert to local time
-first (index only).</p>
+<dd><p><em>agg</em> of a time × frequency table <em>df</em> per <em>by</em> group.</p>
+<p>Columns: frequencies (e.g. PSD or SSAM); result: groups (rows) ×
+frequencies (columns), the circular spectrogram of Bowman et al. (SSA
+2025). Convert to local time first (index only).</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa.day_hour_matrix">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa.</span></span><span class="sig-name descname"><span class="pre">day_hour_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><span class="pre">DataFrame</span></a></span></span><a class="headerlink" href="#msnoise.core.tsa.day_hour_matrix" title="Link to this definition"></a></dt>
-<dd><p>Days (rows, midnight timestamps) × time of day in hours (columns) of <em>s</em>
-(regular bins, e.g. after <a class="reference internal" href="#msnoise.core.tsa.to_local" title="msnoise.core.tsa.to_local"><code class="xref py py-func docutils literal notranslate"><span class="pre">to_local()</span></code></a>).</p>
+<dd><p>Days × time of day table of <em>s</em>.</p>
+<p>Rows: days (midnight timestamps); columns: time of day in hours; regular
+bins, e.g. after <a class="reference internal" href="#msnoise.core.tsa.to_local" title="msnoise.core.tsa.to_local"><code class="xref py py-func docutils literal notranslate"><span class="pre">to_local()</span></code></a>.</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa.baseline_change">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa.</span></span><span class="sig-name descname"><span class="pre">baseline_change</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">by</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'hour_of_week'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relative</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.Series.html#pandas.Series" title="(in pandas v3.1)"><span class="pre">Series</span></a></span></span><a class="headerlink" href="#msnoise.core.tsa.baseline_change" title="Link to this definition"></a></dt>
-<dd><p>Change of <em>s</em> from its median in the reference period <em>ref</em> = (start, end),
-for the same <em>by</em> group (Lecocq et al. 2020: noise relative to the same hour
-of the week before the lockdown). <em>relative</em>: in % (positive amplitudes
-only); else in units of <em>s</em> (dB, dv/v: use <code class="docutils literal notranslate"><span class="pre">relative=False</span></code>).</p>
+<dd><p>Change of <em>s</em> from its median in the reference period, per <em>by</em> group.</p>
+<p><em>ref</em> = (start, end); the same <em>by</em> group (Lecocq et al. 2020: noise
+relative to the same hour of the week before the lockdown). <em>relative</em>: in
+% (positive amplitudes only); else in units of <em>s</em> (dB, dv/v: use
+<code class="docutils literal notranslate"><span class="pre">relative=False</span></code>).</p>
 </dd></dl>
 
 <dl class="py function">
@@ -325,18 +327,18 @@ means, <code class="docutils literal notranslate"><span class="pre">medians</spa
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa.pairwise">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa.</span></span><span class="sig-name descname"><span class="pre">pairwise</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">by</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'weekday'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">agg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'median'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><span class="pre">DataFrame</span></a></span></span><a class="headerlink" href="#msnoise.core.tsa.pairwise" title="Link to this definition"></a></dt>
-<dd><p>Every pair of groups, Holm-corrected (Holm 1979): Wilcoxon signed-rank
-of the block-paired values for cyclic groupings (blocks as in
-<a class="reference internal" href="#msnoise.core.tsa.group_test" title="msnoise.core.tsa.group_test"><code class="xref py py-func docutils literal notranslate"><span class="pre">group_test()</span></code></a>; <code class="docutils literal notranslate"><span class="pre">U</span></code> holds the signed-rank statistic), Mann–Whitney U
-on the run means for contiguous ones. With few run means per group
-(months of a few years) Holm cannot reach significance: warning.</p>
+<dd><p>Every pair of groups, Holm-corrected (Holm 1979).</p>
+<p>Wilcoxon signed-rank of the block-paired values for cyclic groupings
+(blocks as in <a class="reference internal" href="#msnoise.core.tsa.group_test" title="msnoise.core.tsa.group_test"><code class="xref py py-func docutils literal notranslate"><span class="pre">group_test()</span></code></a>; <code class="docutils literal notranslate"><span class="pre">U</span></code> holds the signed-rank statistic),
+Mann–Whitney U on the run means for contiguous ones. With few run means per
+group (months of a few years) Holm cannot reach significance: warning.</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa.cliffs_delta">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa.</span></span><span class="sig-name descname"><span class="pre">cliffs_delta</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></span><a class="headerlink" href="#msnoise.core.tsa.cliffs_delta" title="Link to this definition"></a></dt>
-<dd><p>Cliff’s δ: P(a &gt; b) − P(a &lt; b), in [−1, 1] (Cliff 1993), from the
-Mann–Whitney U (ties count half; O(n log n)).</p>
+<dd><p>Cliff’s δ = P(a &gt; b) − P(a &lt; b), in [−1, 1] (Cliff 1993).</p>
+<p>From the Mann–Whitney U (ties count half; O(n log n)).</p>
 </dd></dl>
 
 <dl class="py function">
@@ -385,8 +387,9 @@ amplitude test rejects 21 % (τ = 3 steps) to 46 % (1 step) of the time</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa.robust_trend">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa.</span></span><span class="sig-name descname"><span class="pre">robust_trend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'1D'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">harmonics</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('365.25D',)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">steps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.345</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prewhiten</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">agg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'median'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">slope_changes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">recoveries</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tau_bounds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.tsa.robust_trend" title="Link to this definition"></a></dt>
-<dd><p>Robust linear trend with seasonal terms, known steps, slope changes and
-post-event recoveries (Huber 1964).</p>
+<dd><p>Robust linear trend with seasonal terms, steps, slope changes and recoveries.</p>
+<p>Steps known in advance, slope changes and post-event recoveries; Huber
+(1964) regression.</p>
 <p>Fits, on the <em>freq</em> aggregates of <em>s</em> (<em>agg</em>), y(t) = a + b·t
 + Σ_P [c_P cos(2πt/P) + d_P sin(2πt/P)] + Σ_s e_s·1(t ≥ s)
 + Σ_h b_h·(t − h)·1(t ≥ h) + Σ_r g_r·R(t − r) by a Huber
@@ -522,8 +525,9 @@ e.g. after the binning) are computed exactly with FFTs; others directly
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa.align">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa.</span></span><span class="sig-name descname"><span class="pre">align</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'1h'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">agg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'mean'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><span class="pre">DataFrame</span></a></span></span><a class="headerlink" href="#msnoise.core.tsa.align" title="Link to this definition"></a></dt>
-<dd><p><em>x</em> and <em>y</em> on a common regular grid (<code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code> columns, NaN kept,
-gaps included: shifts by one row are shifts by <em>freq</em>).</p>
+<dd><p><em>x</em> and <em>y</em> on a common regular grid.</p>
+<p><code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code> columns, NaN kept, gaps included: shifts by one row are shifts
+by <em>freq</em>.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -579,10 +583,11 @@ the rows as they are (lags are rows: regular series without gaps).</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa.hysteresis">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa.</span></span><span class="sig-name descname"><span class="pre">hysteresis</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">by</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'month'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.tsa.hysteresis" title="Link to this definition"></a></dt>
-<dd><p>Mean cycle of <em>x</em> and <em>y</em> per <em>by</em> group (<code class="docutils literal notranslate"><span class="pre">month</span></code> or <code class="docutils literal notranslate"><span class="pre">week</span></code>: annual,
-ISO week 53 is a partial group;
-<code class="docutils literal notranslate"><span class="pre">hour</span></code>: daily), its loop area (shoelace, in units of x·y; sign: + anticlockwise)
-and the lag of <em>y</em> behind <em>x</em> on that cycle (cross-correlation, in groups).</p>
+<dd><p>Mean cycle of <em>x</em> and <em>y</em> per <em>by</em> group, its loop area and lag.</p>
+<p><em>by</em>: <code class="docutils literal notranslate"><span class="pre">month</span></code> or <code class="docutils literal notranslate"><span class="pre">week</span></code> (annual, ISO week 53 is a partial group) or
+<code class="docutils literal notranslate"><span class="pre">hour</span></code> (daily). Loop area: shoelace, in units of x·y (sign: +
+anticlockwise); lag of <em>y</em> behind <em>x</em> on that cycle: cross-correlation, in
+groups.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(cycle</span> <span class="pre">DataFrame</span> <span class="pre">[x,</span> <span class="pre">y],</span> <span class="pre">area,</span> <span class="pre">lag)</span></code>.</p>
@@ -620,19 +625,19 @@ for the lag-1 autocorrelation where possible, read p-values as indications.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa_circular.local_index">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa_circular.</span></span><span class="sig-name descname"><span class="pre">local_index</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_zone</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'UTC'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.tsa_circular.local_index" title="Link to this definition"></a></dt>
-<dd><p><em>s</em> with its naive-UTC index converted to local time <em>time_zone</em>,
-values untouched (for angles: <a class="reference internal" href="#msnoise.core.tsa.to_local" title="msnoise.core.tsa.to_local"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.tsa.to_local()</span></code></a> averages
+<dd><p><em>s</em> with its naive-UTC index converted to local time <em>time_zone</em>.</p>
+<p>Values untouched (for angles: <a class="reference internal" href="#msnoise.core.tsa.to_local" title="msnoise.core.tsa.to_local"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.tsa.to_local()</span></code></a> averages
 linearly).</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa_circular.circ_stats">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa_circular.</span></span><span class="sig-name descname"><span class="pre">circ_stats</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">360.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span></span><a class="headerlink" href="#msnoise.core.tsa_circular.circ_stats" title="Link to this definition"></a></dt>
-<dd><p>Mean direction, mean resultant length R (0: uniform … 1: all equal),
-circular standard deviation √(−2 ln R)/k in degrees (unbounded as R → 0), κ,
-and the
-Rayleigh p (with the effective number of weights; assumes independence;
-conservative for few, very unequal weights).</p>
+<dd><p>Circular summary statistics of the angles.</p>
+<p>Mean direction, mean resultant length R (0: uniform … 1: all equal),
+circular standard deviation √(−2 ln R)/k in degrees (unbounded as R → 0),
+κ, and the Rayleigh p (with the effective number of weights; assumes
+independence; conservative for few, very unequal weights).</p>
 <p>The mean direction is NaN when R &lt; 1e-8 (no direction: e.g. 0° and 180°).
 For axial data (<em>period</em> 180) κ is that of the doubled angles. κ is the
 maximum-likelihood value without the small-sample correction of Fisher
@@ -642,41 +647,44 @@ maximum-likelihood value without the small-sample correction of Fisher
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa_circular.rayleigh">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa_circular.</span></span><span class="sig-name descname"><span class="pre">rayleigh</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">R</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.tsa_circular.rayleigh" title="Link to this definition"></a></dt>
-<dd><p>p of the Rayleigh test of uniformity (no preferred direction) for <em>n</em>
-independent angles with mean resultant length <em>R</em> (Zar 2010 approximation).</p>
+<dd><p>p of the Rayleigh test of uniformity (no preferred direction).</p>
+<p>For <em>n</em> independent angles with mean resultant length <em>R</em> (Zar 2010
+approximation).</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa_circular.debias_R">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa_circular.</span></span><span class="sig-name descname"><span class="pre">debias_R</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">R</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_eff</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.tsa_circular.debias_R" title="Link to this definition"></a></dt>
-<dd><p>R with its small-sample bias removed from R²: √max(0, (n R² − 1)/(n − 1))
-((n R² − 1)/(n − 1) is unbiased for ρ², the square of the population R;
-its clipped square root is not exactly unbiased for ρ; 0 for n ≤ 1). R of
-n random directions is about 1/√n, not 0.</p>
+<dd><p>R with its small-sample bias removed from R².</p>
+<p>√max(0, (n R² − 1)/(n − 1)) ((n R² − 1)/(n − 1) is unbiased for ρ², the
+square of the population R; its clipped square root is not exactly unbiased
+for ρ; 0 for n ≤ 1). R of n random directions is about 1/√n, not 0.</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa_circular.circ_resample">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa_circular.</span></span><span class="sig-name descname"><span class="pre">circ_resample</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'1D'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">360.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_count</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><span class="pre">DataFrame</span></a></span></span><a class="headerlink" href="#msnoise.core.tsa_circular.circ_resample" title="Link to this definition"></a></dt>
-<dd><p>Weighted phasor mean of <em>s</em> per <em>freq</em> bin: <code class="docutils literal notranslate"><span class="pre">mean</span></code> (degrees), <code class="docutils literal notranslate"><span class="pre">R</span></code>
-(mean resultant length of the bin), <code class="docutils literal notranslate"><span class="pre">n</span></code> (samples), <code class="docutils literal notranslate"><span class="pre">w</span></code> (sum of weights),
-<code class="docutils literal notranslate"><span class="pre">n_eff</span></code> (effective number of weighted samples, for <a class="reference internal" href="#msnoise.core.tsa_circular.debias_R" title="msnoise.core.tsa_circular.debias_R"><code class="xref py py-func docutils literal notranslate"><span class="pre">debias_R()</span></code></a>).
-Bins with fewer than <em>min_count</em> samples: NaN.</p>
+<dd><p>Weighted phasor mean of <em>s</em> per <em>freq</em> bin.</p>
+<p><code class="docutils literal notranslate"><span class="pre">mean</span></code> (degrees), <code class="docutils literal notranslate"><span class="pre">R</span></code> (mean resultant length of the bin), <code class="docutils literal notranslate"><span class="pre">n</span></code>
+(samples), <code class="docutils literal notranslate"><span class="pre">w</span></code> (sum of weights), <code class="docutils literal notranslate"><span class="pre">n_eff</span></code> (effective number of weighted
+samples, for <a class="reference internal" href="#msnoise.core.tsa_circular.debias_R" title="msnoise.core.tsa_circular.debias_R"><code class="xref py py-func docutils literal notranslate"><span class="pre">debias_R()</span></code></a>). Bins with fewer than <em>min_count</em> samples:
+NaN.</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa_circular.circ_rolling">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa_circular.</span></span><span class="sig-name descname"><span class="pre">circ_rolling</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">360.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_count</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">center</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><span class="pre">DataFrame</span></a></span></span><a class="headerlink" href="#msnoise.core.tsa_circular.circ_rolling" title="Link to this definition"></a></dt>
-<dd><p>Rolling weighted phasor mean of <em>s</em>: <code class="docutils literal notranslate"><span class="pre">mean</span></code> (degrees), <code class="docutils literal notranslate"><span class="pre">R</span></code>, <code class="docutils literal notranslate"><span class="pre">n</span></code>.
-<em>window</em>: a number of samples or a time span (<code class="docutils literal notranslate"><span class="pre">&quot;15D&quot;</span></code>, time windows are
-trailing as in pandas: <em>center</em> applies to sample windows only). Windows with fewer than <em>min_count</em> angles: NaN.</p>
+<dd><p>Rolling weighted phasor mean of <em>s</em>: <code class="docutils literal notranslate"><span class="pre">mean</span></code> (degrees), <code class="docutils literal notranslate"><span class="pre">R</span></code>, <code class="docutils literal notranslate"><span class="pre">n</span></code>.</p>
+<p><em>window</em>: a number of samples or a time span (<code class="docutils literal notranslate"><span class="pre">&quot;15D&quot;</span></code>, time windows are
+trailing as in pandas: <em>center</em> applies to sample windows only). Windows
+with fewer than <em>min_count</em> angles: NaN.</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa_circular.unwrap">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa_circular.</span></span><span class="sig-name descname"><span class="pre">unwrap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">360.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.tsa_circular.unwrap" title="Link to this definition"></a></dt>
-<dd><p>Phasor walker: the angles <em>s</em> as a continuous track (no wrap), the
-cumulative sum of the wrapped steps. <em>start</em>: value of the first angle
+<dd><p>Phasor walker: the angles <em>s</em> as a continuous track (no wrap).</p>
+<p>The cumulative sum of the wrapped steps. <em>start</em>: value of the first angle
 (default: as given, in [0, <em>period</em>)). NaN are skipped (the step is taken
 over the gap). Take <code class="docutils literal notranslate"><span class="pre">%</span> <span class="pre">period</span></code> to go back.</p>
 <p>For display only, and valid only when the true steps between samples are
@@ -689,7 +697,8 @@ when more than 2 % of the steps exceed <em>period</em>/4. For a rotation rate us
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa_circular.circ_tf">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa_circular.</span></span><span class="sig-name descname"><span class="pre">circ_tf</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">df</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'1D'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">360.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">debias</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.tsa_circular.circ_tf" title="Link to this definition"></a></dt>
-<dd><p>Time × frequency angles <em>df</em> (columns: frequencies) → <code class="docutils literal notranslate"><span class="pre">(mean,</span> <span class="pre">R)</span></code>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(mean,</span> <span class="pre">R)</span></code> per <em>freq</em> bin of a time × frequency table of angles.</p>
+<p>Time × frequency angles <em>df</em> (columns: frequencies) → <code class="docutils literal notranslate"><span class="pre">(mean,</span> <span class="pre">R)</span></code>
 DataFrames per <em>freq</em> bin and column (<em>weights</em>: same shape or None;
 <em>debias</em>: R corrected for few samples, <a class="reference internal" href="#msnoise.core.tsa_circular.debias_R" title="msnoise.core.tsa_circular.debias_R"><code class="xref py py-func docutils literal notranslate"><span class="pre">debias_R()</span></code></a>).</p>
 </dd></dl>
@@ -697,37 +706,38 @@ DataFrames per <em>freq</em> bin and column (<em>weights</em>: same shape or Non
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa_circular.circ_cycle_tf">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa_circular.</span></span><span class="sig-name descname"><span class="pre">circ_cycle_tf</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">df</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">by</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'hour'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">360.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">debias</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.tsa_circular.circ_cycle_tf" title="Link to this definition"></a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">(mean,</span> <span class="pre">R)</span></code> of a time × frequency table of angles <em>df</em> per <em>by</em> group:
-groups (rows) × frequencies (columns); convert to local time first.</p>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(mean,</span> <span class="pre">R)</span></code> of a time × frequency table of angles <em>df</em> per <em>by</em> group.</p>
+<p>Groups (rows) × frequencies (columns); convert to local time first.</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa_circular.circ_cycle_table">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa_circular.</span></span><span class="sig-name descname"><span class="pre">circ_cycle_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'halfhour'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cols</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'weekday'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">360.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">debias</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.tsa_circular.circ_cycle_table" title="Link to this definition"></a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">(mean,</span> <span class="pre">R)</span></code> tables of <em>rows</em> × <em>cols</em> groups (the circular clock plot);
-<em>cols</em> <code class="docutils literal notranslate"><span class="pre">None</span></code>: one column; <em>debias</em>: R corrected for few samples
+<dd><p><code class="docutils literal notranslate"><span class="pre">(mean,</span> <span class="pre">R)</span></code> tables of <em>rows</em> × <em>cols</em> groups (the circular clock plot).</p>
+<p><em>cols</em> <code class="docutils literal notranslate"><span class="pre">None</span></code>: one column; <em>debias</em>: R corrected for few samples
 (<a class="reference internal" href="#msnoise.core.tsa_circular.debias_R" title="msnoise.core.tsa_circular.debias_R"><code class="xref py py-func docutils literal notranslate"><span class="pre">debias_R()</span></code></a>). Convert to local time first with <a class="reference internal" href="#msnoise.core.tsa_circular.local_index" title="msnoise.core.tsa_circular.local_index"><code class="xref py py-func docutils literal notranslate"><span class="pre">local_index()</span></code></a>.</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa_circular.circ_day_hour_matrix">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa_circular.</span></span><span class="sig-name descname"><span class="pre">circ_day_hour_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'1h'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">360.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smooth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">debias</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.tsa_circular.circ_day_hour_matrix" title="Link to this definition"></a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">(mean,</span> <span class="pre">R)</span></code>: days (rows) × time of day in hours (columns) of <em>freq</em>
-bins (the circular grid map); <em>smooth</em>: phasors summed over that many
-days (centred), per time of day; <em>debias</em>: R corrected for few samples.</p>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(mean,</span> <span class="pre">R)</span></code>: days × time of day of <em>freq</em> bins (circular grid map).</p>
+<p><code class="docutils literal notranslate"><span class="pre">(mean,</span> <span class="pre">R)</span></code>: days (rows) × time of day in hours (columns) of <em>freq</em> bins
+(the circular grid map); <em>smooth</em>: phasors summed over that many days
+(centred), per time of day; <em>debias</em>: R corrected for few samples.</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa_circular.watson_williams">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa_circular.</span></span><span class="sig-name descname"><span class="pre">watson_williams</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">samples</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">360.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.tsa_circular.watson_williams" title="Link to this definition"></a></dt>
-<dd><p>Watson–Williams F test of equal mean directions of the <em>samples</em>
-(sequences of angles; Watson &amp; Williams 1956). Assumes von Mises samples of
-equal concentration κ, and its F approximation holds only for concentrated
-samples (Mardia &amp; Jupp 2000, §7.3). For dispersed samples it rejects far
-too often: on uniform data the between-group term grows like √n, and so
-does the correction 1 + 3/(8κ̂). <em>p</em> is NaN (with a warning) when the
-pooled κ̂ &lt; 2 (the threshold of R’s <code class="docutils literal notranslate"><span class="pre">circular</span></code> for two groups; used here
-for any number of groups).</p>
+<dd><p>Watson–Williams F test of equal mean directions of the <em>samples</em>.</p>
+<p><em>samples</em>: sequences of angles (Watson &amp; Williams 1956). Assumes von Mises
+samples of equal concentration κ, and its F approximation holds only for
+concentrated samples (Mardia &amp; Jupp 2000, §7.3). For dispersed samples it
+rejects far too often: on uniform data the between-group term grows like
+√n, and so does the correction 1 + 3/(8κ̂). <em>p</em> is NaN (with a warning)
+when the pooled κ̂ &lt; 2 (the threshold of R’s <code class="docutils literal notranslate"><span class="pre">circular</span></code> for two groups;
+used here for any number of groups).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(F,</span> <span class="pre">p,</span> <span class="pre">kappa)</span></code>.</p>
@@ -738,8 +748,9 @@ for any number of groups).</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa_circular.circ_group_test">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa_circular.</span></span><span class="sig-name descname"><span class="pre">circ_group_test</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">by</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'month'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">360.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_perm</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">999</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.tsa_circular.circ_group_test" title="Link to this definition"></a></dt>
-<dd><p>Are the directions of the <em>by</em> groups different? Permutation test on
-the mean direction of each run of consecutive <em>freq</em> bins in the same group
+<dd><p>Permutation test: are the directions of the <em>by</em> groups different?</p>
+<p>Are the directions of the <em>by</em> groups different? Permutation test on the
+mean direction of each run of consecutive <em>freq</em> bins in the same group
 (<code class="docutils literal notranslate"><span class="pre">freq=&quot;auto&quot;</span></code>: daily for day-level groups, hourly otherwise), with the
 labels permuted among the runs of the same block only: the calendar week
 for <code class="docutils literal notranslate"><span class="pre">weekday</span></code>, <code class="docutils literal notranslate"><span class="pre">weekend</span></code>, <code class="docutils literal notranslate"><span class="pre">hour_of_week</span></code>; the year for <code class="docutils literal notranslate"><span class="pre">month</span></code>,
@@ -767,15 +778,15 @@ each group assumes independent runs).</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa_circular.circ_compare_periods">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa_circular.</span></span><span class="sig-name descname"><span class="pre">circ_compare_periods</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">360.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'1D'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_boot</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">block</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.tsa_circular.circ_compare_periods" title="Link to this definition"></a></dt>
-<dd><p>Mean direction of period <em>b</em> against period <em>a</em> (each <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end)</span></code>),
-on <em>freq</em> phasor means: <code class="docutils literal notranslate"><span class="pre">change</span></code> (signed, in [−period/2, period/2)) with a
-95 % interval, the wider of a circular block bootstrap (blocks of at most
-n/3; skipped with a warning when the periods are too short) and the
-analytic standard error of the mean directions (Fisher 1993) with n
-reduced for the bias-corrected lag-1 autocorrelation; the mean
-resultant lengths, and <em>p</em> (two-sided, normal) of a zero change with the
-standard error read from the interval on the side of zero, so that
-p &lt; 0.05 exactly when 0 is outside <code class="docutils literal notranslate"><span class="pre">ci95</span></code>.</p>
+<dd><p>Mean direction of period <em>b</em> against period <em>a</em>, with a 95 % interval.</p>
+<p>Periods as <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end)</span></code>, on <em>freq</em> phasor means: <code class="docutils literal notranslate"><span class="pre">change</span></code> (signed, in
+[−period/2, period/2)); the interval is the wider of a circular block
+bootstrap (blocks of at most n/3; skipped with a warning when the periods
+are too short) and the analytic standard error of the mean directions
+(Fisher 1993) with n reduced for the bias-corrected lag-1 autocorrelation.
+Also the mean resultant lengths, and <em>p</em> (two-sided, normal) of a zero
+change with the standard error read from the interval on the side of zero,
+so that p &lt; 0.05 exactly when 0 is outside <code class="docutils literal notranslate"><span class="pre">ci95</span></code>.</p>
 <p>A period without a preferred direction has no mean direction to compare:
 when the Rayleigh test of either period (n reduced for the lag-1
 autocorrelation) gives p ≥ 0.05, <code class="docutils literal notranslate"><span class="pre">change</span></code>, <code class="docutils literal notranslate"><span class="pre">ci95</span></code> and <code class="docutils literal notranslate"><span class="pre">p</span></code> are NaN
@@ -786,19 +797,18 @@ still given).</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa_circular.circ_trend">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa_circular.</span></span><span class="sig-name descname"><span class="pre">circ_trend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">360.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'1D'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_rate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_boot</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">500</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">block</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.tsa_circular.circ_trend" title="Link to this definition"></a></dt>
-<dd><p>Steady rotation: θ(t) = θ0 + rate·t (mod <em>period</em>), fitted on the <em>freq</em>
-phasor means by maximising the resultant length of the rotated phasors
-(least circular distance; a 16× oversampled FFT grid then a local
-refinement, any number of turns; <em>max_rate</em>: largest absolute rate in
+<dd><p>Steady rotation θ(t) = θ0 + rate·t (mod <em>period</em>) of the angles.</p>
+<p>Fitted on the <em>freq</em> phasor means by maximising the resultant length of the
+rotated phasors (least circular distance; a 16× oversampled FFT grid then a
+local refinement, any number of turns; <em>max_rate</em>: largest absolute rate in
 degrees per day searched, default the Nyquist rate of <em>freq</em>). 95 %
 interval: the wider of a circular block bootstrap (capped at n/3 values per
-block) and the linearised standard error of the rate with n reduced for
-the lag-1 autocorrelation of the residual directions.</p>
+block) and the linearised standard error of the rate (n reduced for the
+lag-1 autocorrelation).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>dict <code class="docutils literal notranslate"><span class="pre">rate_per_day</span></code>, <code class="docutils literal notranslate"><span class="pre">ci95</span></code>, <code class="docutils literal notranslate"><span class="pre">start</span></code> (θ0 at the first bin),
-<code class="docutils literal notranslate"><span class="pre">R</span></code> (of the detrended phasors), <code class="docutils literal notranslate"><span class="pre">R0</span></code> (without the rotation), <code class="docutils literal notranslate"><span class="pre">n</span></code>,
-<code class="docutils literal notranslate"><span class="pre">block</span></code>.</p>
+<dd class="field-odd"><p>dict <code class="docutils literal notranslate"><span class="pre">rate_per_day</span></code>, <code class="docutils literal notranslate"><span class="pre">ci95</span></code>, <code class="docutils literal notranslate"><span class="pre">start</span></code> (θ0, first bin), <code class="docutils literal notranslate"><span class="pre">R</span></code>
+(detrended phasors), <code class="docutils literal notranslate"><span class="pre">R0</span></code> (no rotation), <code class="docutils literal notranslate"><span class="pre">n</span></code>, <code class="docutils literal notranslate"><span class="pre">block</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -806,12 +816,13 @@ the lag-1 autocorrelation of the residual directions.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa_circular.circ_change_points">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa_circular.</span></span><span class="sig-name descname"><span class="pre">circ_change_points</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">360.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'1D'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">7</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">penalty</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'bic'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.tsa_circular.circ_change_points" title="Link to this definition"></a></dt>
-<dd><p>Changes of the mean direction: changes of the mean of the unit vectors
-(cos kθ, sin kθ) of the <em>freq</em> phasor means, exact optimal partitioning
-(as <a class="reference internal" href="#msnoise.core.tsa.change_points" title="msnoise.core.tsa.change_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.tsa.change_points()</span></code></a>: a liberal first pass, then a
-penalty from the long-run variance of the residuals of the two
-components, summed). Seasonal swings of the direction are approximated by
-steps: breaks remain candidates.</p>
+<dd><p>Changes of the mean direction.</p>
+<p>Changes of the mean of the unit vectors (cos kθ, sin kθ) of the <em>freq</em>
+phasor means, exact optimal partitioning (as
+<a class="reference internal" href="#msnoise.core.tsa.change_points" title="msnoise.core.tsa.change_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.tsa.change_points()</span></code></a>: a liberal first pass, then a
+penalty from the long-run variance of the residuals of the two components,
+summed). Seasonal swings of the direction are approximated by steps: breaks
+remain candidates.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>DataFrame of segments (<code class="docutils literal notranslate"><span class="pre">start</span></code>, <code class="docutils literal notranslate"><span class="pre">end</span></code>, <code class="docutils literal notranslate"><span class="pre">mean</span></code>, <code class="docutils literal notranslate"><span class="pre">R</span></code>, <code class="docutils literal notranslate"><span class="pre">n</span></code>).</p>
@@ -822,34 +833,34 @@ steps: breaks remain candidates.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa_circular.circ_lin_corr">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa_circular.</span></span><span class="sig-name descname"><span class="pre">circ_lin_corr</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">360.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'1D'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span></span><a class="headerlink" href="#msnoise.core.tsa_circular.circ_lin_corr" title="Link to this definition"></a></dt>
-<dd><p>Circular–linear correlation of angles <em>theta</em> and values <em>x</em> (Mardia
-1976), on <em>freq</em> bins: r in [0, 1], p from χ²(2) with an effective n for
-the lag-1 autocorrelations (approximate).</p>
+<dd><p>Circular–linear correlation of angles <em>theta</em> and values <em>x</em> (Mardia 1976), on <em>freq</em> bins.</p>
+<p>r in [0, 1], p from χ²(2) with an effective n for the lag-1
+autocorrelations (approximate).</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa_circular.circ_circ_corr">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa_circular.</span></span><span class="sig-name descname"><span class="pre">circ_circ_corr</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period_a</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">360.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period_b</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights_a</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights_b</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'1D'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span></span><a class="headerlink" href="#msnoise.core.tsa_circular.circ_circ_corr" title="Link to this definition"></a></dt>
-<dd><p>Circular–circular correlation of two angle series (Jammalamadaka &amp;
-SenGupta 2001), on <em>freq</em> bins: r in [−1, 1], p (normal approximation)
+<dd><p>Circular–circular correlation of two angle series, on <em>freq</em> bins.</p>
+<p>Jammalamadaka &amp; SenGupta (2001): r in [−1, 1], p (normal approximation)
 with an effective n for the lag-1 autocorrelations (approximate).</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa_circular.circ_lagged_corr">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa_circular.</span></span><span class="sig-name descname"><span class="pre">circ_lagged_corr</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_lag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'7D'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'1h'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">360.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period_x</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.Series.html#pandas.Series" title="(in pandas v3.1)"><span class="pre">Series</span></a></span></span><a class="headerlink" href="#msnoise.core.tsa_circular.circ_lagged_corr" title="Link to this definition"></a></dt>
-<dd><p>Correlation of the angles <em>theta</em> (t) with <em>x</em> (t − lag) for lags in
-±*max_lag*: circular–linear r (Mardia) when <em>period_x</em> is None, else
-circular–circular r of two angle series. Indexed by lag (Timedelta).</p>
+<dd><p>Correlation of the angles <em>theta</em> (t) with <em>x</em> (t − lag) for lags in ±*max_lag*.</p>
+<p>Circular–linear r (Mardia) when <em>period_x</em> is None, else circular–circular
+r of two angle series. Indexed by lag (Timedelta).</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.tsa_circular.circ_periodogram">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.tsa_circular.</span></span><span class="sig-name descname"><span class="pre">circ_periodogram</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">360.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kw</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.Series.html#pandas.Series" title="(in pandas v3.1)"><span class="pre">Series</span></a></span></span><a class="headerlink" href="#msnoise.core.tsa_circular.circ_periodogram" title="Link to this definition"></a></dt>
-<dd><p>Lomb–Scargle periodogram of the unit vectors of <em>s</em>: the powers of cos kθ
-and sin kθ, weighted by their variances (<a class="reference internal" href="#msnoise.core.tsa.periodogram" title="msnoise.core.tsa.periodogram"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.tsa.periodogram()</span></code></a>
-for <em>kw</em>; weights are ignored). A rotating or alternating direction shows
-its period.</p>
+<dd><p>Lomb–Scargle periodogram of the unit vectors of <em>s</em>.</p>
+<p>The powers of cos kθ and sin kθ, weighted by their variances
+(<a class="reference internal" href="#msnoise.core.tsa.periodogram" title="msnoise.core.tsa.periodogram"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.tsa.periodogram()</span></code></a> for <em>kw</em>; weights are ignored). A
+rotating or alternating direction shows its period.</p>
 </dd></dl>
 
 <section id="plot-time-series-analysis-of-one-series-noise-level-rsam-ratio-dv-v">
@@ -1145,7 +1156,7 @@ breaks, grid map.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 21:06.
+      <span class="lastupdated">Last updated on 2026-12-17 21:18.
       </span></p>
   </div>
 

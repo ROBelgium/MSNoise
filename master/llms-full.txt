@@ -8372,8 +8372,10 @@ band-passed spectrum rolls off at the corners, its smooth part ≈ 0 there
 
 msnoise.core.spectro.default_band(band, filter_band)
 
-Comparison band: band where set (> 0), else the filter band inset by
-BAND_INSET at each end.
+Comparison band.
+
+band where set (> 0), else the filter band inset by BAND_INSET at
+each end.
 
 !! processed by numpydoc !!
 
@@ -14617,8 +14619,9 @@ paths written.
 
 msnoise.results.select_pairs(ds, pairs=None, stations=None)
 
-Pairs of a per-pair Dataset (pair dimension, labels
-NET.STA.LOC:NET.STA.LOC) chosen by pair and/or station names; see
+Pairs of a per-pair Dataset chosen by pair and/or station names.
+
+pair dimension, labels NET.STA.LOC:NET.STA.LOC; see
 MSNoiseResult.get_dvv_pairs().
 
 !! processed by numpydoc !!
@@ -17111,8 +17114,9 @@ KeyError – if paper_id is not listed in the registry.
 
 get_example(example_id: str) -> MRPPaper
 
-As get_paper(), for an entry of examples/ (case study,
-small test or tutorial data), e.g. "2019_Ridgecrest".
+As get_paper(), for an entry of examples/.
+
+A case study, small test or tutorial data, e.g. "2019_Ridgecrest".
 
 !! processed by numpydoc !!
 
@@ -17174,10 +17178,11 @@ The parsed project file of the default project (see projects).
 
 property projects: dict[str, str]
 
-Map of project name → path of its project file: the paper run of
-each site (the recommended run where there is no paper run, as for
-examples). A single-site entry has key "default"; papers with
-several datasets have keys like "pdf", "ruapehu".
+Map of project name → path of its project file.
+
+The paper run of each site (the recommended run where there is no paper
+run, as for examples). A single-site entry has key "default";
+papers with several datasets have keys like "pdf", "ruapehu".
 
 !! processed by numpydoc !!
 
