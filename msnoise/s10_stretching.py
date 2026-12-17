@@ -265,16 +265,14 @@ def hwhm_to_dvv(hwhm, str_range, nstr):
 
 
 def stretch_mat_creation(refcc, str_range=0.01, nstr=1001, keep=None):
-    r"""Matrix of the reference stretched by each factor in
-    :math:`1 \pm \varepsilon_\text{max}` (cubic spline; formula on the
-    :mod:`stretching <msnoise.s10_stretching>` page).
+    r"""Reference stretched by each factor in :math:`1 \pm \varepsilon_\text{max}`.
+
+    Cubic spline; formula on the :mod:`stretching <msnoise.s10_stretching>` page.
 
     :param refcc: the reference trace.
     :param str_range: :math:`\varepsilon_\text{max}` (one side).
-    :param nstr: number of stretch factors. The step passes
-        :confval:`stretching.stretching_max` and
-        :confval:`stretching.stretching_nsteps` (0.02 and 1000 by default);
-        the defaults here only serve direct calls.
+    :param nstr: number of stretch factors (the step passes
+        :confval:`stretching.stretching_nsteps`; defaults for direct calls).
     :param keep: mask of the samples to compute (:func:`coda_keep`), the others
         are 0; ``None``: all.
     :returns: ``(strrefmat, strvec)``: ``(nstr, len(refcc))`` and the factors;

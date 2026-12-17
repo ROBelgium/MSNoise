@@ -35,6 +35,48 @@ def _downstream(session, step_id):
     return seen, [l for l in links if l.from_step_id in sub and l.to_step_id in sub]
 
 
+def _check_new_band(session, base, freqmin, freqmax):
+    """Refuse a band a filter already uses, or at or above a Nyquist frequency."""
+    from ..msnoise_table_def import Config, WorkflowStep
+    from .workflow import get_lineages_to_step_id
+    for s in session.query(WorkflowStep).filter(WorkflowStep.category == "filter"):
+        vals = {c.name: c.value for c in session.query(Config).filter(
+            Config.category == "filter", Config.set_number == s.set_number)}
+        try:
+            same = (abs(float(vals["freqmin"]) - freqmin) < 1e-9
+                    and abs(float(vals["freqmax"]) - freqmax) < 1e-9)
+        except (KeyError, TypeError):
+            same = False
+        if same:
+            raise ValueError(f"{s.step_name} already uses {freqmin:g}–{freqmax:g} Hz.")
+    for path in get_lineages_to_step_id(session, base.step_id, include_self=True)[:1]:
+        for st in path:
+            if st.category not in ("cc", "preprocess"):
+                continue
+            sr = session.query(Config.value).filter(
+                Config.category == st.category, Config.set_number == st.set_number,
+                Config.name == "cc_sampling_rate").scalar()
+            if sr and freqmax >= float(sr) / 2:
+                raise ValueError(f"{freqmax:g} Hz is at or above the Nyquist frequency "
+                                 f"({float(sr) / 2:g} Hz) of {st.step_name}.")
+
+
+def _set_copied_band(session, step, new_set, freqmin, freqmax):
+    """Set the band of *new_set*, the copy of *step*.
+
+    Always on a filter; elsewhere only where the original band was explicit
+    (an empty band follows the filter, :data:`msnoise.params.AUTO_BANDS`).
+    """
+    from ..msnoise_table_def import Config
+    from .config import set_config_value
+    for name, val in zip(BAND_PARAMS.get(step.category, ()), (freqmin, freqmax)):
+        old = session.query(Config.value).filter(
+            Config.category == step.category, Config.set_number == step.set_number,
+            Config.name == name).scalar()
+        if step.category == "filter" or (old not in (None, "") and float(old) != 0):
+            set_config_value(session, step.category, new_set, name, str(val), commit=False)
+
+
 def add_frequency_band(session, freqmin, freqmax, from_filter=1):
     """Add a frequency band as a complete, independent processing branch.
 
@@ -48,7 +90,7 @@ def add_frequency_band(session, freqmin, freqmax, from_filter=1):
     :raises ValueError: on a bad band or a missing filter step.
     """
     from ..msnoise_table_def import WorkflowStep, WorkflowLink
-    from .config import copy_config_set, set_config_value
+    from .config import copy_config_set
     from .workflow import create_workflow_step, create_workflow_link, copy_link_scopes
 
     freqmin, freqmax = float(freqmin), float(freqmax)
@@ -59,26 +101,7 @@ def add_frequency_band(session, freqmin, freqmax, from_filter=1):
                     WorkflowStep.set_number == int(from_filter)).first())
     if base is None:
         raise ValueError(f"No workflow step filter_{from_filter}.")
-    from ..msnoise_table_def import Config
-    from .workflow import get_lineages_to_step_id
-    for s in session.query(WorkflowStep).filter(WorkflowStep.category == "filter"):
-        vals = {c.name: c.value for c in session.query(Config).filter(
-            Config.category == "filter", Config.set_number == s.set_number)}
-        try:
-            if abs(float(vals["freqmin"]) - freqmin) < 1e-9 and \
-                    abs(float(vals["freqmax"]) - freqmax) < 1e-9:
-                raise ValueError(f"{s.step_name} already uses {freqmin:g}–{freqmax:g} Hz.")
-        except (KeyError, TypeError):
-            pass
-    for path in get_lineages_to_step_id(session, base.step_id, include_self=True)[:1]:
-        for st in path:
-            if st.category in ("cc", "preprocess"):
-                sr = session.query(Config.value).filter(
-                    Config.category == st.category, Config.set_number == st.set_number,
-                    Config.name == "cc_sampling_rate").scalar()
-                if sr and freqmax >= float(sr) / 2:
-                    raise ValueError(f"{freqmax:g} Hz is at or above the Nyquist frequency "
-                                     f"({float(sr) / 2:g} Hz) of {st.step_name}.")
+    _check_new_band(session, base, freqmin, freqmax)
     down_ids, links = _downstream(session, base.step_id)
     steps = {s.step_id: s for s in session.query(WorkflowStep).all()}
     to_copy = [base] + [steps[i] for i in sorted(down_ids)]
@@ -88,19 +111,7 @@ def add_frequency_band(session, freqmin, freqmax, from_filter=1):
     try:
         for s in to_copy:
             n = copy_config_set(session, s.category, s.set_number)
-            band = BAND_PARAMS.get(s.category)
-            if band:
-                # an empty band follows the filter (msnoise.params.AUTO_BANDS):
-                # keep it empty; an explicit band gets the new values
-                for name, val in zip(band, (freqmin, freqmax)):
-                    old = session.query(Config.value).filter(
-                        Config.category == s.category,
-                        Config.set_number == s.set_number,
-                        Config.name == name).scalar()
-                    if s.category == "filter" or (old not in (None, "") and
-                                                  float(old) != 0):
-                        set_config_value(session, s.category, n, name, str(val),
-                                         commit=False)
+            _set_copied_band(session, s, n, freqmin, freqmax)
             new = create_workflow_step(session, f"{s.category}_{n}", s.category, n,
                                        description=f"{freqmin:g}–{freqmax:g} Hz branch "
                                                    f"(copy of {s.step_name})",
@@ -125,8 +136,9 @@ def add_frequency_band(session, freqmin, freqmax, from_filter=1):
 
 
 def follow_filter_band(session, step_names):
-    """Clear the band limits of *step_names* so they follow their parent band
-    (:data:`msnoise.params.AUTO_BANDS`); a ``filter_N`` name stands for every
+    """Clear the band limits of *step_names*: they follow their parent band.
+
+    :data:`msnoise.params.AUTO_BANDS`; a ``filter_N`` name stands for every
     step of its branch that has such a band.
 
     :returns: the step names whose band was explicit and is now empty.

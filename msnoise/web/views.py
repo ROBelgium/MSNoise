@@ -403,38 +403,7 @@ def step_page(step_name, posted=None, errors=None):
     rules = {n: {"type": d["type"], "default": d["default"], "depends": d["depends"]}
              for n, d in _pdocs(step.category).items()}
     p, names = _params_for(step, overrides)
-    from ..params import AUTO_BANDS
-    band_keys = {lo: par for cat, lo, hi, par, *_ in AUTO_BANDS if cat == step.category}
-    band_keys.update({hi: par for cat, lo, hi, par, *_ in AUTO_BANDS if cat == step.category})
-    follow = None       # None: no band here; True: follows; False: explicit
-    if band_keys:
-        follow = True
-        for f in fields:
-            if f["name"] in band_keys:
-                if str(f["value"]).strip() in ("", "0", "0.0"):
-                    try:
-                        v = getattr(getattr(p, step.category), f["name"])
-                    except AttributeError:
-                        v = None
-                    par = _step_of_cat(names, band_keys[f["name"]])
-                    f["auto"] = (f"empty: {v:g} Hz, from {par}" if isinstance(v, (int, float))
-                                 else f"empty: from {par}")
-                else:
-                    follow = False
-    elif step.category == "filter":
-        follow = "filter"
-    from ..params import AUTO_SECONDS
-    sec_keys = {k: (bcat, bk) for cat, k, _, bcat, bk in AUTO_SECONDS
-                if cat == step.category}
-    for f in fields:
-        if f["name"] in sec_keys and str(f["value"]).strip() == "":
-            try:
-                v = getattr(getattr(p, step.category), f["name"])
-            except AttributeError:
-                v = None
-            bcat, bk = sec_keys[f["name"]]
-            f["auto"] = (f"empty: {v:g} s, scaled to {_step_of_cat(names, bcat)} {bk}"
-                         if isinstance(v, (int, float)) else "empty: scaled to the band")
+    follow = _auto_placeholders(step, fields, p, names)
     try:
         issues = _issues_for(step, check_project(db(), overrides=overrides))
     except Exception:
@@ -448,6 +417,40 @@ def step_page(step_name, posted=None, errors=None):
                            siblings=siblings, errors=errors or {}, n_changed=n_changed,
                            band=band_label(step), param_rules=rules,
                            vol=_volume_change(None), follow=follow)
+
+
+def _auto_placeholders(step, fields, p, names):
+    """Set ``f["auto"]`` (the value an empty band or duration gets).
+
+    :returns: ``follow`` for the template: None (no band here), True (the
+        band follows its parent), False (explicit) or "filter".
+    """
+    from ..params import AUTO_BANDS, AUTO_SECONDS
+
+    def resolved(name):
+        try:
+            return getattr(getattr(p, step.category), name)
+        except AttributeError:
+            return None
+    band_keys = {k: par for cat, lo, hi, par, *_ in AUTO_BANDS if cat == step.category
+                 for k in (lo, hi)}
+    sec_keys = {k: (bcat, bk) for cat, k, _, bcat, bk in AUTO_SECONDS
+                if cat == step.category}
+    follow = True if band_keys else ("filter" if step.category == "filter" else None)
+    for f in fields:
+        value = str(f["value"]).strip()
+        if f["name"] in band_keys:
+            if value not in ("", "0", "0.0"):
+                follow = False
+                continue
+            v, par = resolved(f["name"]), _step_of_cat(names, band_keys[f["name"]])
+            f["auto"] = (f"empty: {v:g} Hz, from {par}" if isinstance(v, (int, float))
+                         else f"empty: from {par}")
+        elif f["name"] in sec_keys and value == "":
+            v, (bcat, bk) = resolved(f["name"]), sec_keys[f["name"]]
+            f["auto"] = (f"empty: {v:g} s, scaled to {_step_of_cat(names, bcat)} {bk}"
+                         if isinstance(v, (int, float)) else "empty: scaled to the band")
+    return follow
 
 
 def _step_of_cat(names, cat):
@@ -542,8 +545,10 @@ def step_save(step_name):
 
 @bp.route("/step/<step_name>/follow-band", methods=["POST"])
 def step_follow_band(step_name):
-    """Make this step's band (or, on a filter, every band of its branch)
-    follow the parent band: the band parameters become empty."""
+    """Empty the band parameters of this step (a filter: of its branch).
+
+    They then follow the parent band.
+    """
     from ..core.actions import follow_filter_band
     step = _step(step_name)
     try:
