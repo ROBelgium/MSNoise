@@ -119,7 +119,7 @@ PSD window (`freq=None`). Under the hood:
    `times` (the windows) and `periods`; the unit is in the `psd_unit`
    attribute;
 2. keep the windows present on the three channels;
-3. dB → power, $P = 10^{\mathrm{dB}/10}$;
+3. dB to power, $P = 10^{\mathrm{dB}/10}$;
 4. $H/V = \sqrt{(P_E + P_N) / P_Z}$ per window and period (shown against
    frequency, 1/period).
 

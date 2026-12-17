@@ -6,10 +6,10 @@ Amplitude: envelopes and noise classes per station
 Single-station amplitude of the **raw** data, per station, channel and day,
 next to the PSD (:ref:`step_psd`) and independent of the cross-correlations:
 
-- **band envelopes**, for volcano and tremor monitoring: RSAM
+- band envelopes, for volcano and tremor monitoring: RSAM
   :footcite:p:`EndoMurray1991`, SSAM, DSAR :footcite:p:`Caudron2019` and SARA
   :footcite:p:`Taisne2011` are computed from them when read;
-- **amplitude distributions** per window: percentile intervals (I68, I95,
+- amplitude distributions per window: percentile intervals (I68, I95,
   I99), their ratios, symmetry and the noise class of
   :footcite:t:`GroosRitter2009` (Gaussian, transients, asymmetric, corrupt).
 
@@ -50,14 +50,14 @@ Butterworth band-pass of order :confval:`amplitude.amp_filter_order` (forward
 and backward). Blocks within ``taper + 2/fmin`` seconds of a segment end are
 NaN: the taper and the filter lower the amplitude there.
 
-- **Envelope**: modulus of the analytic signal (Hilbert transform),
+- Envelope: modulus of the analytic signal (Hilbert transform),
   aggregated (:confval:`amplitude.amp_envelope_agg`) in blocks of
   ``1/amp_envelope_rate`` s.
-- **Distribution**: per window of :confval:`amplitude.amp_stats_window` s,
+- Distribution: per window of :confval:`amplitude.amp_stats_window` s,
   the 0.135, 2.275, 16, 84, 97.725 and 99.865 percentiles give I68, I95, I99;
   σ2 = I95/I68, σ3 = I99/I68, peak factor pf = I99/I95, P84STD = P84/σ,
   SI68 = \|P84/P16\|, SI95 = \|P97.725/P2.275\| (Gaussian: 2, 3, 1.5, 1, 1, 1).
-- **Noise class**: the first matching step of Table 5 of
+- Noise class: the first matching step of Table 5 of
   :footcite:t:`GroosRitter2009`: 1 Gaussian, 2 small deviations, 3 and 4
   positive kurtosis (moderate, transients), 5 negative kurtosis or multimodal,
   6 asymmetric, 10–13 corrupt data (zeros, extreme values or clipping,

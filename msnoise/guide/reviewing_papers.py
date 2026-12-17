@@ -46,22 +46,22 @@ In the text, state at least:
 For reviewers: what to check
 ----------------------------
 
-- **The lag window.** For station pairs it should start after the direct
+- The lag window. For station pairs it should start after the direct
   wave (2.0 default: distance / ``*_v``); a fixed 5 s start (1.x default)
   includes surface waves on pairs further apart than a few km.
-- **The reference.** A reference that includes the change makes it smaller;
+- The reference. A reference that includes the change makes it smaller;
   a rolling reference gives changes against the previous days, not an
   absolute curve.
-- **The error bars.** In 2.0 they are calibrated standard deviations
+- The error bars. In 2.0 they are calibrated standard deviations
   (:ref:`methods_errors`); in 1.x they were not, and the MWCS of 1.x
   recovered about 2/3 of the dv/v at low SNR
   (:ref:`migration_1x_differences`).
-- **The number of pairs** behind each value (``n_pairs`` in the dv/v files):
+- The number of pairs behind each value (``n_pairs`` in the dv/v files):
   after a large event few pairs pass the tests (:ref:`recipe_large_earthquake`).
-- **Changes of the noise source**: seasonal dv/v at the period of the
+- Changes of the noise source: seasonal dv/v at the period of the
   microseism, or a change at the same time as a change of the spectrum
   (:ref:`whitening_dvv`, :doc:`result_quality`).
-- **The time labels**: 2.0 labels a stack by the end of its window, 1.x by
+- The time labels: 2.0 labels a stack by the end of its window, 1.x by
   its start: one day of difference on daily stacks
   (:ref:`concepts_time_labels`).
 

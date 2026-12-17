@@ -20,8 +20,8 @@ by the web interface (live, while you edit).
     msnoise config check --all      # also the remarks (info)
     msnoise config check --json     # for scripts
 
-Levels: ``error`` — the run would fail or give wrong results; ``warning`` —
-probably not what you want; ``info`` — a remark. Each issue has a stable
+Levels: ``error``: the run would fail or give wrong results; ``warning``:
+probably not what you want; ``info``: a remark. Each issue has a stable
 ``code`` (below), the steps and parameters involved, and a fix.
 
 Background

@@ -77,7 +77,7 @@ bins and the spring hour is empty.
 Daily and weekly cycles
 -----------------------
 
-**Clock plot** — the median of each half hour, one curve per weekday, around
+Clock plot: the median of each half hour, one curve per weekday, around
 a 24-hour clock: weekdays and weekends separate, rush hours stand out; with
 ``split=`` the two panels compare before and after a date (here the
 lockdown). Night (outside 07–19 h by default,
@@ -90,7 +90,7 @@ lockdown). Night (outside 07–19 h by default,
     s = synthetic_noise_levels()
     tp.clockplot(s, scale=1e9, unit="nm", split="2020-03-16")
 
-**Daily plot** — the same medians on a straight time-of-day axis, solid before
+Daily plot: the same medians on a straight time-of-day axis, solid before
 and dashed from ``split``: easier to read values off.
 
 .. plot::
@@ -99,7 +99,7 @@ and dashed from ``split``: easier to read values off.
     from msnoise.plots import tsa as tp
     tp.dailyplot(synthetic_noise_levels(), scale=1e9, unit="nm", split="2020-03-16")
 
-**Grid map** — every day (x) and time of day (y): the whole record at once.
+Grid map: every day (x) and time of day (y): the whole record at once.
 Weekends are the darker columns, the gap is white, the lockdown starts mid-March.
 For records of any length.
 
@@ -110,7 +110,7 @@ For records of any length.
     tp.gridmap(synthetic_noise_levels(), scale=1e9, unit="nm",
                annotations={"2020-03-16": "lockdown"})
 
-**Hour map** — the same on a clock: radius = days from the centre (date
+Hour map: the same on a clock: radius = days from the centre (date
 printed there), angle = time of day. Best for a few months to a year.
 
 .. plot::
@@ -139,7 +139,7 @@ interquartile range. Side by side with ``split``; ``kind="box"`` or
     tp.seasonal(s, by="weekday", split="2020-03-16", scale=1e9, unit="nm", ax=axes[1])
     fig.tight_layout()
 
-**Calendar** — the daily median on a week × weekday grid: holidays (the dark
+Calendar: the daily median on a week × weekday grid: holidays (the dark
 Monday in April), outages and campaigns show up.
 
 .. plot::
@@ -403,7 +403,7 @@ dv/v against temperature, rain or groundwater; RSAM against DSAR; two stations:
   correlation of *y* with *x* shifted by each lag; the best lag is the delay
   of the response.
 - :func:`~msnoise.core.tsa.lag_regression`: the linear fit at that lag (slope,
-  r²) — e.g. dv/v per degree, after the thermal delay. Its p corrects for the
+  r²): e.g. dv/v per degree, after the thermal delay. Its p corrects for the
   autocorrelation (effective n :footcite:p:`Bretherton1999`) and for the lag
   search (Bonferroni), but not
   for shared cycles: two series with a daily cycle always correlate (remove
@@ -468,7 +468,7 @@ plots in :mod:`msnoise.plots.tsa_circular`) work on unit vectors
   motion, polarisation, H/V maximum, anisotropy); they are doubled (k = 2),
   averaged, then halved. Degrees; the plots draw compass azimuths (0° up,
   clockwise; ``compass=False`` otherwise).
-- **Mean direction and R.** The mean resultant length R (0: no preferred
+- Mean direction and R. The mean resultant length R (0: no preferred
   direction, 1: all equal) is the circular counterpart of the spread; the
   circular standard deviation is :math:`\sqrt{-2\ln R}/k` (radians,
   returned in degrees). R of a few random directions is not 0 (about
@@ -477,24 +477,24 @@ plots in :mod:`msnoise.plots.tsa_circular`) work on unit vectors
   ``weights`` (rectilinearity, coherence, H/V ratio): weighted phasor means.
   :func:`~msnoise.core.tsa.circ_stats` adds the Rayleigh test (is there a
   preferred direction?) :footcite:p:`Zar2010`.
-- **Tests.** :func:`~msnoise.core.tsa.circ_group_test` (Watson–Williams
+- Tests. :func:`~msnoise.core.tsa.circ_group_test` (Watson–Williams
   :footcite:p:`WatsonWilliams1956` on one mean direction per run of
   consecutive samples in the same group; p is NaN when the runs are too
   dispersed, κ < 2: the test is not valid there),
   :func:`~msnoise.core.tsa.circ_compare_periods` (change of the mean
   direction, block-bootstrap interval; NaN when a period has no preferred
   direction).
-- **Rotation and breaks.** :func:`~msnoise.core.tsa.circ_trend` fits a steady
+- Rotation and breaks. :func:`~msnoise.core.tsa.circ_trend` fits a steady
   rotation (degrees per day, through any number of turns);
   :func:`~msnoise.core.tsa.circ_change_points` finds changes of the mean
   direction (a re-installed sensor), across 0°. As for levels, persistent
   series and slow swings give extra breaks (calibration: see above).
-- **Relations.** :func:`~msnoise.core.tsa.circ_lin_corr` (direction against
+- Relations. :func:`~msnoise.core.tsa.circ_lin_corr` (direction against
   a value, e.g. wind speed :footcite:p:`Mardia1976`),
   :func:`~msnoise.core.tsa.circ_circ_corr` (two directions, e.g. polarisation
   and wind direction :footcite:p:`JammalamadakaSenGupta2001`),
   :func:`~msnoise.core.tsa.circ_lagged_corr`.
-- **Time and frequency.** For a table of angles per frequency (H/V or
+- Time and frequency. For a table of angles per frequency (H/V or
   polarisation azimuth): :func:`~msnoise.plots.tsa_circular.circ_tf` (time ×
   frequency), :func:`~msnoise.plots.tsa_circular.circ_rose_freq` (direction ×
   frequency) and :func:`~msnoise.plots.tsa_circular.circ_cycle_spectrogram`
@@ -548,15 +548,15 @@ time of day or frequency first.
 Cautions
 --------
 
-- **Local time.** Group by hour in the time zone of the people, not UTC.
-- **Gaps and units.** Medians per group ignore gaps; check the number of
+- Local time. Group by hour in the time zone of the people, not UTC.
+- Gaps and units. Medians per group ignore gaps; check the number of
   values per group (``cycle_table(..., agg="count")``). Keep amplitudes in
   log (``log=True``) when comparing levels that differ by factors.
-- **Few weeks.** A clock plot of three weeks has three values per curve
+- Few weeks. A clock plot of three weeks has three values per curve
   point; violins of small groups are noisy.
-- **Angles** need the circular functions (above); tilt or dip angles that
+- Angles need the circular functions (above); tilt or dip angles that
   do not wrap are ordinary values.
-- **Correlation is not causation**; and a common season correlates
+- Correlation is not causation; and a common season correlates
   everything with everything. Remove the seasonal part first
   (:func:`~msnoise.core.tsa.decompose`), then relate the residuals.
 

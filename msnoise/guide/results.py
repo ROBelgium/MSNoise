@@ -2,13 +2,12 @@
 # documentation (rendered by Sphinx automodule). Edit it here.
 r'''.. currentmodule:: msnoise.results
 
-MSNoiseResult — user-facing class for loading computed results.
+MSNoiseResult: user-facing class for loading computed results.
 
 ``MSNoiseResult`` is the **recommended entry point** for reading any output
 produced by the MSNoise pipeline from a notebook or script.  You do not need
-to know the on-disk path layout or the low-level ``core.io`` functions: just
-build a result object for your lineage and call the appropriate ``get_*``
-method.
+to know the on-disk path layout or the low-level ``core.io`` functions:
+build a result object for your lineage and call its ``get_*`` methods.
 
 Build it with :meth:`~MSNoiseResult.from_ids`, :meth:`~MSNoiseResult.from_names`
 or :meth:`~MSNoiseResult.list` in a project. Without a database (a project
@@ -130,10 +129,10 @@ Reading raw CC outputs (pre-stack)
 ``get_ccf_raw`` reads the files written directly by ``s03_compute_no_rotation``
 *before* any stacking.  Two storage layouts exist depending on the config:
 
-* ``kind="all"`` — per-window CCFs under ``_output/all/`` with dims
+* ``kind="all"``: per-window CCFs under ``_output/all/`` with dims
   ``(times, taxis)`` where ``times`` is the window end time (its start
   plus ``corr_duration``; see :ref:`step_cc`).
-* ``kind="daily"`` — daily-stacked CCFs under ``_output/daily/`` with dim
+* ``kind="daily"``: daily-stacked CCFs under ``_output/daily/`` with dim
   ``(taxis,)`` per file.
 
 The method only requires ``cc`` in the lineage, so you can call it on a

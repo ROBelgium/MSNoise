@@ -861,12 +861,13 @@ def propagate_dvv_jobs_from_dtt_done(session, source_category: str, lineages=Non
 
 def create_passthrough_jobs_from_done_parent(session, parent_step, child_step):
     """
-    DONE parent_step jobs -> TODO child_step jobs, preserving (day, pair).
+    Create To-do jobs of *child_step* from the Done jobs of *parent_step*,
+    with the same (day, pair).
 
     This is the "HPC passthrough" rule used from CC downstream in your setup.
 
-    Performance: fully batched — lineage paths and filter gating computed once,
-    existing jobs fetched in one query, inserts via bulk_insert_mappings.
+    Performance: lineage paths and filter gating are computed once, existing
+    jobs fetched in one query, inserts done with bulk_insert_mappings.
     """
     Job = _Job
 
@@ -1253,7 +1254,7 @@ def create_station_pairs(stations):
     Create station pairs for cross-station correlation.
 
     Station pairs are always sorted alphabetically (sta1 < sta2) to ensure
-    consistent pair naming regardless of processing order — this is MSNoise's
+    consistent pair naming regardless of processing order: this is MSNoise's
     convention throughout the codebase.
 
     :param stations: List of station identifiers (NET.STA.LOC format)

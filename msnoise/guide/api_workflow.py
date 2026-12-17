@@ -6,15 +6,15 @@ Workflow graph, jobs and lineages: how MSNoise decides what to compute.
 
 Concepts
 --------
-- **Step**: one config set of one category (``mwcs_2``), a row of
+- Step: one config set of one category (``mwcs_2``), a row of
   ``WorkflowStep``. Steps are linked (``WorkflowLink``) into a graph that
   starts at ``global_1``.
-- **Link scope** (``WorkflowLinkScope``): a link used only by lineages that
+- Link scope (``WorkflowLinkScope``): a link used only by lineages that
   go through one of its scope steps (``config link A B --via S``).
-- **Lineage**: one path through the graph
+- Lineage: one path through the graph
   (``preprocess_1/cc_1/filter_1/stack_1/refstack_1/mwcs_1``). Results are
   stored per lineage under ``OUTPUT/<lineage>/``.
-- **Job**: (step, lineage, pair, day) with a flag ``T`` to do, ``I`` in
+- Job: (step, lineage, pair, day) with a flag ``T`` to do, ``I`` in
   progress, ``D`` done, ``F`` failed. ``day`` is a date, ``REF`` (reference)
   or ``DVV`` (aggregate). ``lastmod`` is the time of the last flag change.
 

@@ -2,11 +2,11 @@
 # documentation (rendered by Sphinx automodule). Edit it here.
 r'''.. currentmodule:: msnoise.project
 
-MSNoiseProject — unified entry point for accessing MSNoise results.
+MSNoiseProject: unified entry point for accessing MSNoise results.
 
-:class:`MSNoiseProject` is the single entry point for reading MSNoise results
-— regardless of whether data lives in a local live project, a project archive
-on disk, or a paper from the `MSNoise Reproducible Papers
+:class:`MSNoiseProject` is the single entry point for reading MSNoise results,
+whether they are in a local live project, a project archive on disk, or a
+paper from the `MSNoise Reproducible Papers
 registry <https://robelgium.github.io/MSNoise_Reproducible_Papers/>`_.
 
 All three paths converge on the same API::
@@ -31,7 +31,7 @@ Creating a project and running the workflow
 -------------------------------------------
 
 :meth:`MSNoiseProject.create` builds a project folder from an archive in one
-call, and the named methods run the common CLI commands in it —
+call, and the named methods run the common CLI commands in it:
 ``p.run("cc compute-cc")`` remains the escape hatch for everything else::
 
     import msnoise
@@ -43,7 +43,7 @@ call, and the named methods run the common CLI commands in it —
     print(p.info())                     # job counts per step
     results = p.list("mwcs_dtt_dvv")     # MSNoiseResult objects, as above
 
-From a project YAML (config sets, links, data sources, stations — e.g. a
+From a project YAML (config sets, links, data sources, stations: e.g. a
 reproducible paper's ``project.yaml``), the archive is optional::
 
     p = msnoise.MSNoiseProject.create("/tmp/paper", from_yaml="project.yaml")
@@ -52,7 +52,7 @@ reproducible paper's ``project.yaml``), the archive is optional::
 
 ``create`` also scans the archive and creates the initial jobs
 (``init=True``, with ``force=True`` skipping the disk-size check of
-``new-jobs --init`` — right for small/demo projects); with an FDSN/EIDA
+``new-jobs --init``: right for small/demo projects); with an FDSN/EIDA
 data source it creates the preprocessing jobs of the period instead
 (``utils create-jobs preprocess``).  On a large
 archive, pass ``init=False`` and finish step by step, keeping the disk
@@ -60,12 +60,12 @@ check: ``p.scan_archive(init=True)`` then ``p.new_jobs(init=True)``.
 
 An existing project is never touched silently: ``create`` raises
 :exc:`FileExistsError` unless ``overwrite=True`` is passed, which deletes
-only what MSNoise created there — ``db.ini``, its SQLite file, the output
+only what MSNoise created there: ``db.ini``, its SQLite file, the output
 folder and ``logs/``, each only if inside the project folder (refused for a
 database server, or an output folder holding the data or the current
 folder). Other files in the folder are never deleted. To work on an
 existing project instead, open it with ``MSNoiseProject.from_current``
-and clear steps with ``p.reset(...)`` — no need to recreate anything.
+and clear steps with ``p.reset(...)``: no need to recreate anything.
 
 Multiple projects at once — the object binds the folder, no cwd juggling::
 
@@ -77,7 +77,7 @@ Multiple projects at once — the object binds the folder, no cwd juggling::
 Entry levels
 ------------
 
-A project archive is created at a specific *entry level* — the lowest
+A project archive is created at a specific *entry level*: the lowest
 pipeline step whose outputs are included.
 
 ================  ===========================================  ===========================

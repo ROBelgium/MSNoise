@@ -322,7 +322,7 @@ def sample_rolled_stack(xx, mov_sample):
     each row being the stack of the ``mov_rolling`` period that ends there.
     The output at label ``L`` is the last row of the bin
     ``(L - mov_sample, L]``, i.e. the stack of the ``mov_rolling`` period
-    ending at ``L`` — the same labelling as the ``mov_rolling ==
+    ending at ``L``: the same labelling as the ``mov_rolling ==
     mov_sample`` branch.
 
     (``resample(...).asfreq()`` must not be used here: when downsampling,

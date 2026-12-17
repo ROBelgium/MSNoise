@@ -165,9 +165,9 @@ true dv/v is the attenuation (1 = exact). Two lag windows: the default
 
 Two settings:
 
-- **defaults**: coherence over `mwcs_coh_smoothing` = 7 independent
+- defaults: coherence over `mwcs_coh_smoothing` = 7 independent
   frequencies, `mwcs_delay = coherent`, `dtt_fit = huber`;
-- **MSNoise < 2.0**: `mwcs_coh_smoothing = 0` (coherence from the 5-bin
+- MSNoise < 2.0: `mwcs_coh_smoothing = 0` (coherence from the 5-bin
   phase smoothing), `mwcs_delay = unwrap`, `dtt_fit = ls`.
 """
 

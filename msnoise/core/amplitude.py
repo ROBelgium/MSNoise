@@ -147,7 +147,7 @@ def envelope_day(segments, day_start, bands, rate=1.0, agg="mean", order=2,
 
     :param segments: ``[(t0, fs, data)]``: start (s, same origin as
         *day_start*), sampling rate, samples (raw, one contiguous segment each).
-    :param integrate: integrate (velocity → displacement) before filtering,
+    :param integrate: integrate (velocity to displacement) before filtering,
         in the frequency domain (exact, :func:`integrate_spectral`).
     :returns: ``(nbands, nblocks)`` float array, NaN where no valid block.
     """

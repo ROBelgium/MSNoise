@@ -176,11 +176,11 @@ Checks
    errors (100 synthetic realisations per SNR, 40 for the WCT); dashed, the
    median error. Grey band: 0.8–1.25.
 
-- **All three methods are slightly conservative**: rms error / scatter
+- All three methods are slightly conservative: rms error / scatter
   1.1–1.3 (MWCS), about 1.4 (stretching), about 1.3 (WCT at 0.5 Hz) from
   SNR 1 to 5. A larger error than the scatter is the safe side: it does not
   make a change look significant when it is not.
-- **Median or rms.** An error bar is a standard deviation: what it predicts
+- Median or rms. An error bar is a standard deviation: what it predicts
   is the *variance* of the values, so it is checked with the rms of the
   errors. At low SNR the MWCS errors are skewed: most days have a small
   error, a few have a large one (windows near the noise level). The *median*

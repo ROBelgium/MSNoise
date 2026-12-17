@@ -2000,7 +2000,7 @@ def rolling_mean_nan(arr: "np.ndarray", window: int, min_periods: int = 1,
     """O(N) NaN-aware rolling mean along axis 0 using cumulative sums.
 
     Drop-in replacement for xarray's ``rolling(times=W).mean()`` on a 2-D
-    numpy array.  Complexity is O(N × F) regardless of *window* size —
+    numpy array.  Complexity is O(N × F) regardless of *window* size:
     unlike xarray's default implementation which is O(N × W × F) when NaN
     handling forces a fallback from the cumsum fast-path.
 

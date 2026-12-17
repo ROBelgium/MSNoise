@@ -19,9 +19,9 @@ r"""
 This notebook runs the **whole MSNoise workflow** on a small real dataset and
 shows the two figures every MSNoise user should be able to produce:
 
-1. the **cross-correlation function (CCF)** between two stations — the
+1. the **cross-correlation function (CCF)** between two stations: the
    "virtual earthquake" dug out of continuous seismic noise;
-2. the **dv/v time series** — the relative velocity change measured from the
+2. the **dv/v time series**: the relative velocity change measured from the
    coda of that CCF.
 
 - **Data:** the "3C" test dataset: network PF (Piton de la Fournaise volcano
@@ -29,11 +29,11 @@ shows the two figures every MSNoise user should be able to produce:
   channels HH? at 20 Hz (the defaults correlate ZZ), 3 days (2014-06-20 to 06-22), with StationXML
   responses. Downloaded once and cached (~180 MB,
   `msnoise.demo.data.fetch_testdata`).
-- **Config:** all defaults — ZZ correlations, 0.1–1.0 Hz, daily moving
+- **Config:** all defaults: ZZ correlations, 0.1–1.0 Hz, daily moving
   stacks, MWCS dv/v. Nothing to tune for a first run.
 - **Runtime:** about 5 minutes.
 
-Three days are enough to *show* the method, not to interpret the result —
+Three days are enough to *show* the method, not to interpret the result:
 real monitoring needs months of data. The tutorials and benchmarks listed at
 the end go much deeper.
 """
@@ -103,7 +103,7 @@ day, and stacking the daily results gives the **CCF**: the seismic wave
 that would travel from A to B, reconstructed from ambient noise. The
 *ballistic* (direct) wave arrives at about distance / velocity (dashed lines
 below) on the positive side, its mirror (the wave from B to A) on the
-negative side. The wiggles after them are the *coda* — scattered waves,
+negative side. The wiggles after them are the *coda*: scattered waves,
 where dv/v is measured.
 
 `MSNoiseResult.get_ccf` reads the stacked CCF from the project's NetCDF
@@ -185,24 +185,24 @@ print(f"network dv/v over the 3 days: {float(net['mean'].mean()):+.3f} % "
 
 # %% [markdown]
 r"""
-## 4 · How to read this — and what next
+## 4 · How to read this, and what next
 
 - **Three days** are too short to interpret: the reference is the mean of
   the same three days, so dv/v stays close to zero by construction, even
   though an eruption of Piton de la Fournaise started on 2014-06-20. A real
   signal needs months of data and a reference outside the event.
 - The **error bars** come from the MWCS delay errors propagated through the
-  fit — they are what tells you whether an excursion is real.
+  fit. They tell you whether an excursion is real.
 - dv/v = −dt/t: a **negative** dv/v means the medium got **slower** (delays
   increase with lag).
 
 **Next steps:**
 
 - [Preprocessing tutorial](nb_tutorial_preprocessing.html), [Stacking tutorial](nb_tutorial_stacking.html),
-  [CC and PCC tutorial](nb_tutorial_cc_pcc.html) — what each processing choice does;
-- the `nb_unit_*` benchmarks — one step at a time, on data with a known
+  [CC and PCC tutorial](nb_tutorial_cc_pcc.html): what each processing choice does;
+- the `nb_unit_*` benchmarks: one step at a time, on data with a known
   answer;
-- [Three components](nb_case_three_components.html) — real data with 3 components, H/V and
+- [Three components](nb_case_three_components.html): real data with 3 components, H/V and
   rotated correlations;
-- [Result plots](nb_results_plots.html) — all the plots, from Python (`MSNoiseResult`).
+- [Result plots](nb_results_plots.html): all the plots, from Python (`MSNoiseResult`).
 """

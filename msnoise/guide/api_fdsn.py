@@ -8,7 +8,7 @@ This module is the **only** place in MSNoise that makes network calls to
 external data services.  It provides two distinct modes of data access:
 
 **On-the-fly fetch** (used by the preprocess step)
-    :func:`fetch_and_preprocess` / :func:`fetch_raw_waveforms` —
+    :func:`fetch_and_preprocess` / :func:`fetch_raw_waveforms`:
     called per station per day during the preprocess worker loop.
     Streams waveforms directly from FDSN into the processing pipeline
     without writing a local archive.
@@ -19,7 +19,7 @@ external data services.  It provides two distinct modes of data access:
     routing them into a day-aligned local SDS archive.  Station gating is
     done server-side via an ObsPy
     :class:`~obspy.core.inventory.Inventory` built from the MSNoise station
-    table — avoiding any NSLC cartesian blowup. The stations left on a remote
+    table: avoiding any NSLC cartesian blowup. The stations left on a remote
     source are then pointed to the archive (a local data source is added if
     none has that path).
 

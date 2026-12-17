@@ -146,15 +146,15 @@ delays below about one period. The ratio per sample is kept as ``TEFF``
 **Periods and octaves.** Every WCT parameter follows the wavelet, so the
 results do not depend on the band, the sampling rate or the grid density:
 
-- **grid**: :confval:`wavelet.wct_vpo` frequencies per octave between
+- grid: :confval:`wavelet.wct_vpo` frequencies per octave between
   :confval:`wavelet.wct_freqmin` and :confval:`wavelet.wct_freqmax`
   (:func:`~msnoise.core.signal.wct_frequencies`, as MATLAB ``wcoherence``
   and :footcite:t:`Mao2020`);
-- **scale smoothing**: :confval:`wavelet.wct_ns_octaves` octaves at every
+- scale smoothing: :confval:`wavelet.wct_ns_octaves` octaves at every
   frequency;
-- **time smoothing**: :math:`\sqrt{2\,n_t}\times` scale, :math:`n_t` =
+- time smoothing: :math:`\sqrt{2\,n_t}\times` scale, :math:`n_t` =
   :confval:`wavelet.wct_nt` (0.25, the MATLAB value);
-- **lag window**: :confval:`wavelet_dtt.wct_width` seconds, at least
+- lag window: :confval:`wavelet_dtt.wct_width` seconds, at least
   :confval:`wavelet_dtt.wct_codacycles` periods
   (:mod:`msnoise.s09_compute_wct_dtt`); errors from the decorrelation time
   in periods.

@@ -203,7 +203,7 @@ Parameters: :confval:`mwcs_dtt_dvv.dvv_reconstruct`, :confval:`mwcs_dtt_dvv.dvv_
 Functions
 ---------
 
-- :func:`reconstruct` — the inversion used by the ``*_dvv`` steps.
-- :func:`recursive` — the exact noise-free inverse.
-- :func:`rolling_ref_operator`, :func:`moving_stack_operator` — the operators.
+- :func:`reconstruct`: the inversion used by the ``*_dvv`` steps.
+- :func:`recursive`: the exact noise-free inverse.
+- :func:`rolling_ref_operator`, :func:`moving_stack_operator`: the operators.
 '''

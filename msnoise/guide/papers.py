@@ -4,7 +4,7 @@ r'''.. currentmodule:: msnoise.papers
 
 MSNoise Reproducible Papers (MRP) client.
 
-Provides programmatic access to the MSNoise Reproducible Papers registry — a
+Provides programmatic access to the MSNoise Reproducible Papers registry: a
 curated collection of project files and optional data bundles that reproduce
 published studies with MSNoise, plus examples (case studies, small tests,
 tutorial data). Browse the papers, their paper and recommended runs and the
@@ -28,7 +28,7 @@ Quick start::
         ds = result.get_ccf()
 
 The returned :class:`~msnoise.project.MSNoiseProject` is identical to one
-obtained via :meth:`~msnoise.project.MSNoiseProject.from_archive` — all
+obtained via :meth:`~msnoise.project.MSNoiseProject.from_archive`: all
 ``get_*`` methods work without a database connection.
 
 Browsing available papers
@@ -108,6 +108,6 @@ in the registry repository.  In brief:
 2. Add ``project_paper.yaml`` (and optionally ``project_recommended.yaml``),
    ``citation.bib``, ``meta.yaml`` (with its ``projects:`` list), ``README.md``
 3. Run ``python scripts/update_registry.py && python scripts/update_readme.py``
-4. Open a PR — CI validates schemas and runs ``msnoise db init`` on every
+4. Open a PR: CI validates schemas and runs ``msnoise db init`` on every
    ``project*.yaml``
 '''

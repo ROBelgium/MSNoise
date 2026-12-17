@@ -403,7 +403,7 @@ def _resolve_sds_root(session, schema, sds_root: Path | None) -> Path:
 
     1. Explicit *sds_root* argument (from ``--sds-path`` CLI option).
     2. Exactly one local SDS DataSource (``data_structure="SDS"``, non-remote
-       URI) → use its URI.
+       URI): its URI.
     3. Fall back to ``./SDS`` with a warning.
 
     :param schema: Declared schema object.
@@ -491,7 +491,7 @@ def mass_download(session, schema, sds_root=None,
     """Download waveforms for all remote DataSources into an SDS archive.
 
     Builds an ObsPy :class:`~obspy.core.inventory.Inventory` from the station
-    table and passes it as ``limit_stations_to_inventory`` — the
+    table and passes it as ``limit_stations_to_inventory``: the
     MassDownloader gates at station level server-side, avoiding any NSLC
     cartesian blowup.  Channel codes are the union of all ``Station.chans()``.
 

@@ -140,7 +140,7 @@ At a given noise, the delay of a window follows a dv/v only partly: its
 coherent maximum is partly held by the noise, which does not move. Paired
 (+/−) response of the windows, against their mean coherence: 0.98–1.0 above
 0.85, 0.92–1.0 at 0.8, 0.8–0.97 at 0.7, 0.64–0.90 at 0.6 (it depends on the
-band) — as the phase of a noisy phasor, which follows a change by
+band): as the phase of a noisy phasor, which follows a change by
 :math:`1 - e^{-\rho}` on average (:math:`\rho` the signal-to-noise power).
 Over many noise draws the delay is still unbiased, but only through rare
 large jumps (cycle slips, a jump to another noise maximum); the delay search

@@ -22,9 +22,9 @@ spectrum (whitening). This tutorial shows what each choice does to the
 records, in time and in frequency, and then to the correlation functions
 (CCFs) of real data.
 
-1. **Synthetic records**: each operation on one hour of noise, and why
+1. Synthetic records: each operation on one hour of noise, and why
    one-bit and clipping "ring".
-2. **Real records** (Ridgecrest 2019, two stations 20 km apart): the same
+2. Real records (Ridgecrest 2019, two stations 20 km apart): the same
    choices run by MSNoise, compared on CCFs before the M6.4 and during the
    aftershocks.
 
@@ -136,15 +136,15 @@ plt.show()
 r"""
 What to see:
 
-- **Clipping at 3 × RMS** cuts the earthquake to the level of the
+- Clipping at 3 × RMS cuts the earthquake to the level of the
   microseism, which dominates the RMS: the earthquake still stands out in
   0.5–2 Hz, where the noise is weaker.
-- **One-bit on the broadband trace** keeps only the sign. The microseism
+- One-bit on the broadband trace keeps only the sign. The microseism
   sets the sign almost everywhere, so the record becomes a square wave of the
   microseism: the 0.5–2 Hz noise is mostly lost.
-- **One-bit after the band-pass** and **RAMN** equalise the amplitude in
+- One-bit after the band-pass and **RAMN** equalise the amplitude in
   time without that loss.
-- **Whitening** flattens the spectrum in the band; it does not remove the
+- Whitening flattens the spectrum in the band; it does not remove the
   earthquake (its spectrum is flattened like the rest).
 
 ## 2 · Why one-bit and clipping ring
@@ -332,10 +332,10 @@ r"""
 
 Three measures per choice, on the daily CCFs:
 
-- **Match**: correlation of a day with the mean of the *other* pre-event
+- Match: correlation of a day with the mean of the *other* pre-event
   days (lags ±60 s). How reproducible the CCF is from one day to the next;
   for dv/v, the higher the better.
-- **SNR**: largest amplitude in the direct-wave window (|lag| 3–15 s) over
+- SNR: largest amplitude in the direct-wave window (|lag| 3–15 s) over
   the RMS at long lags (|lag| 60–110 s), where the CCF holds only noise.
 """
 
@@ -371,15 +371,15 @@ r"""
 
 The table gives the numbers for this pair and band; the general points:
 
-- **Some normalisation is needed.** Without it ("raw"), a few hours with
+- Some normalisation is needed. Without it ("raw"), a few hours with
   large signals (local earthquakes) dominate each day: the daily CCF is that
   of those events, different every day (match about 0), although its SNR
   is high. SNR alone is not a measure of quality.
-- **Where one-bit is applied matters.** On the broadband trace it is
+- Where one-bit is applied matters. On the broadband trace it is
   controlled by the microseism (section 2): it rings into the band and loses
   the 0.5–2 Hz noise. Applied in the band (``time_norm_after_whiten = -1``) it
   behaves like the others.
-- **During the aftershocks no choice restores the pre-event CCF**: the
+- During the aftershocks no choice restores the pre-event CCF: the
   aftershocks are the dominant, localised source, not the noise (see
   [the large-earthquake recipe](../how_tos.rst#dv-v-across-a-large-earthquake)). Normalisation reduces their
   weight; it does not remove them.

@@ -243,7 +243,7 @@ class MSNoiseProject:
     # ------------------------------------------------------------------
 
     def run_workflow(self, *args, **kwargs) -> str:
-        """``msnoise utils run-workflow`` — e.g. ``p.run_workflow("--until", "cc")``."""
+        """``msnoise utils run-workflow``: e.g. ``p.run_workflow("--until", "cc")``."""
         return self.run("utils run-workflow", *args, **kwargs)
 
     def info(self, jobs=True, **kwargs) -> str:
@@ -251,7 +251,7 @@ class MSNoiseProject:
         return self.run("info -j" if jobs else "info", **kwargs)
 
     def config_set(self, key, value, **kwargs) -> str:
-        """``msnoise config set <key> <value>`` — e.g. ``p.config_set("cc.keep_all", "Y")``."""
+        """``msnoise config set <key> <value>``: e.g. ``p.config_set("cc.keep_all", "Y")``."""
         return self.run("config", "set", key, value, **kwargs)
 
     def config_check(self, **kwargs) -> str:
@@ -268,7 +268,7 @@ class MSNoiseProject:
         return self.run(cmd, **kwargs)
 
     def reset(self, *steps, **kwargs) -> str:
-        """``msnoise reset <steps...>`` — e.g. ``p.reset("cc", "-a")``."""
+        """``msnoise reset <steps...>``: e.g. ``p.reset("cc", "-a")``."""
         return self.run("reset", *steps, **kwargs)
 
     @classmethod
@@ -309,7 +309,7 @@ class MSNoiseProject:
         Pass an explicit *project_dir* for a persistent extraction.
 
         When a list of archives is supplied they are all extracted into the
-        **same** *project_dir* — their ``_output/`` trees never overlap, so
+        **same** *project_dir*: their ``_output/`` trees never overlap, so
         the result is a composite project equivalent to having run every
         bundled level locally.
 
@@ -453,7 +453,7 @@ class MSNoiseProject:
 
         If a DB session is available (:meth:`from_current`), queries the
         ``Station`` table.  Otherwise parses ``project.yaml`` from
-        :attr:`project_dir` — works in DB-free archive mode.
+        :attr:`project_dir`: works in DB-free archive mode.
 
         Each item exposes ``net``, ``sta``, ``X``, ``Y``, ``altitude``,
         ``coordinates`` attributes, compatible with

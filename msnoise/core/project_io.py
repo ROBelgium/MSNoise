@@ -33,7 +33,7 @@ def extract_archive(src: str | Path, dest: str | Path) -> Path:
     """Extract a ``.tar.zst`` project archive into *dest*.
 
     The archive may contain files at the root or inside a single top-level
-    directory — both layouts are handled transparently.  The extracted tree
+    directory: both layouts are handled transparently.  The extracted tree
     is always rooted at *dest* (no extra nesting introduced).
 
     :param src:  Path to the ``.tar.zst`` file.
@@ -628,7 +628,7 @@ def import_project_archive(
                          (e.g. ``"stack"``), a list (``["stack", "dvv"]``), or
                          ``"all"`` to download every level listed in the pointer.
     :param project_dir:  Destination directory (created if absent).  All
-                         archives are extracted into the **same** directory —
+                         archives are extracted into the **same** directory:
                          their ``_output/`` trees never overlap.
     :returns:            Absolute path to the extracted project root.
     :raises KeyError:    if a requested level is absent from ``bundle_pointer.yaml``.
