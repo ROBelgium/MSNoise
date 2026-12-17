@@ -2,7 +2,7 @@ name: test
 channels:
   - conda-forge
 dependencies:
-  - python>=3.14
+  - python>=3.13
   - numpy>=2.3
   - scipy>=1.15
   - rich
