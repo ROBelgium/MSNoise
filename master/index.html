@@ -167,21 +167,38 @@ amplitude (RSAM, DSAR, SARA, noise classes). Click a box to open its page.</p></
 <h2>Start here<a class="headerlink" href="#start-here" title="Link to this heading"></a></h2>
 <ul class="start-paths">
 <li><p><strong>New to MSNoise?</strong></p>
-<p>Read <a class="reference internal" href="workflow_concepts.html"><span class="doc">MSNoise 2 workflow concepts</span></a> first: config sets, lineages and jobs, the
-ideas behind every MSNoise 2 project. Then <a class="reference internal" href="installation.html"><span class="doc">Installation</span></a> and
-<a class="reference internal" href="getting_started.html"><span class="doc">Getting started: a first project in 10 steps</span></a>: from an empty folder to a dv/v curve in ten steps.</p>
+<p>Run the <a class="reference internal" href="notebooks/nb_quickstart_demo.html"><span class="doc">Quickstart notebook</span></a> (a
+complete project on synthetic data, 15 minutes, nothing to download). Then
+<a class="reference internal" href="installation.html"><span class="doc">Installation</span></a> and <a class="reference internal" href="getting_started.html"><span class="doc">Getting started: a first project in 10 steps</span></a>: from an empty folder to a
+dv/v curve in ten steps. <a class="reference internal" href="workflow_concepts.html"><span class="doc">MSNoise 2 workflow concepts</span></a> explains the ideas behind
+them (config sets, lineages, jobs) when you need them.</p>
+</li>
+<li><p><strong>Coming from MSNoise 1.x?</strong></p>
+<p><a class="reference internal" href="migration_1x.html"><span class="doc">Coming from MSNoise 1.x</span></a> maps the old commands to 2.x and lists what computes
+differently; <a class="reference internal" href="releasenotes.html"><span class="doc">Release notes</span></a> gives every change and <a class="reference internal" href="comparison.html"><span class="doc">Comparison with MSNoise 1.x</span></a>
+compares 2.0 with 1.x on real data.</p>
+</li>
+<li><p><strong>Adding a frequency band, a reference or a method to a project?</strong></p>
+<p><a class="reference internal" href="workflow_000/005_configsets.html"><span class="doc">Setting up a multi-branch project</span></a>: config sets, <code class="docutils literal notranslate"><span class="pre">add-band</span></code>, a second
+MWCS set, resetting the jobs, project YAML files.</p>
 </li>
 <li><p><strong>Processing your data?</strong></p>
 <p>The workflows, step by step: <a class="reference internal" href="workflow_ccf/0000_intro.html"><span class="doc">Workflow: cross-correlations</span></a>,
 <a class="reference internal" href="workflow_dvv/0000_intro.html"><span class="doc">Workflow: dv/v</span></a>, <a class="reference internal" href="workflow_psd/0000_intro.html"><span class="doc">Workflow: single-station statistics (stats)</span></a>;
 <a class="reference internal" href="how_tos.html"><span class="doc">How-to recipes</span></a> and <a class="reference internal" href="troubleshooting.html"><span class="doc">Troubleshooting</span></a> when a run needs help.</p>
 </li>
+<li><p><strong>Is my dv/v right?</strong></p>
+<p><a class="reference internal" href="choose_dvv_method.html"><span class="doc">Which dv/v method?</span></a> (which method for which data),
+<a class="reference internal" href="result_quality.html"><span class="doc">Is my result good?</span></a> (a checklist for a dv/v curve) and
+<a class="reference internal" href="troubleshooting.html"><span class="doc">Troubleshooting</span></a>.</p>
+</li>
 <li><p><strong>Want to see it work?</strong></p>
 <p><a class="reference internal" href="notebooks/index.html"><span class="doc">Example notebooks</span></a>: tutorials, benchmarks, case studies and published
 results, run on real and synthetic data.</p>
 </li>
-<li><p><strong>Want to understand a step?</strong></p>
-<p><a class="reference internal" href="physics.html"><span class="doc">From noise to dv/v: the physics</span></a> explains what the processing assumes;
+<li><p><strong>Want to check what MSNoise does?</strong></p>
+<p>Each step page has a <em>How it works</em> section with the formulas and a flow
+chart drawn from the code. <a class="reference internal" href="physics.html"><span class="doc">From noise to dv/v: the physics</span></a> explains what the processing assumes;
 <a class="reference internal" href="methods.html"><span class="doc">How dv/v is measured</span></a> how dv/v, its error and its significance are computed;
 <a class="reference internal" href="benchmarks.html"><span class="doc">Benchmarks: what each step does</span></a> shows what each step does to a known input;
 <a class="reference internal" href="comparison.html"><span class="doc">Comparison with MSNoise 1.x</span></a> compares 2.0 with 1.x on real data.</p>
@@ -190,9 +207,6 @@ results, run on real and synthetic data.</p>
 <p><a class="reference internal" href="config_reference.html"><span class="doc">Configuration parameter reference</span></a> (every parameter, also in the search box),
 <a class="reference internal" href="clickhelp/msnoise.html"><span class="doc">Command reference</span></a> (every command), <a class="reference internal" href="results.html"><span class="doc">Reading outputs with MSNoiseResult</span></a> (Python access to
 the outputs).</p>
-</li>
-<li><p><strong>Coming from MSNoise 1.x?</strong></p>
-<p><a class="reference internal" href="migration_1x.html"><span class="doc">Coming from MSNoise 1.x</span></a> maps the old commands and parameters to 2.x.</p>
 </li>
 </ul>
 </section>
@@ -254,7 +268,7 @@ performance.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-16 13:47.
+      <span class="lastupdated">Last updated on 2026-12-17 00:37.
       </span></p>
   </div>
 

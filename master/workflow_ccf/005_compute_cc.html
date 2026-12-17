@@ -306,7 +306,7 @@ jobs.</p>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.cc_type_single_station_AC"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc_type_single_station_AC</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">PCC</span></code></p></td>
-<td><p>Correlation type for auto-correlations: PCC (default) or CC. PCC ignores amplitudes, so autocorrelations stay stable from day to day (on real 1-day stacks at 0.5–2 Hz, correlation with the REF 0.97 with PCC, 0.26 with unwhitened CC).</p></td>
+<td><p>Correlation type for auto-correlations: PCC (default) or CC. PCC ignores amplitudes, so autocorrelations stay stable from day to day (Ridgecrest 1-day stacks, 0.5–2 Hz, lags 5–35 s: coda correlation with the REF 0.89 with PCC, 0.19–0.28 with unwhitened CC; Benchmark 11).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.cc_type_single_station_SC"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc_type_single_station_SC</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">CC</span></code></p></td>
@@ -382,7 +382,7 @@ with PCC.</span><a class="headerlink" href="#id22" title="Link to this image">�
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id23">
-<div class="graphviz"><object data="../_images/graphviz-99bd19a2e325ea2945e46a7acb1676262688d036.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-9334733eebcd9eb9ccb54f3192e1b2ff8df35e15.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s03_compute_no_rotation.main: next day with jobs To do; Claim the day's jobs (all pairs), mark them In progress; preprocess_store = N?; Preprocess the day in memory (local archive or FDSN), nothing written; Read the preprocessed traces of the day; no data?; Mark the jobs Failed; each corr_duration window (overlap), on a grid from 00:00; Drop traces with gaps, too short or constant; Normalise in time (time_norm_before_whiten), taper, FFT; Spectra for PSD whitening, shared between components (whitening_psd_share); each filter; List the pairs: between stations (CC), cross-component (SC), auto (AC); Band-pass copy of the data; each group of pairs (CC by whitening; AC, never whitened; SC); linear CC with NO/POW normalisation (no keep_all)?; Sum the cross-spectra of the day (one inverse FFT per pair at the end); Correlate: CC (whiten, clip, band-limit, myCorr2) or PCC (pcc_xcorr); keep_all?; Write every window's CCF, one file per tile; Write every window's CCF; keep_days? (linear: running means); Stack the windows of the day (stack_method) and write the daily CCFs; tile layout?; Write the daily CCFs, one file per tile; Mark Done, create the stack jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -573,10 +573,11 @@ autocorrelation of each trace, the inverse Fourier transform of its power
 spectrum. Its coda is the zero-offset reflection response under the
 station (Romero and Schimmel<a class="footnote-reference brackets" href="#footcite-romero2018" id="id15" role="doc-noteref"><span class="fn-bracket">[</span>10<span class="fn-bracket">]</span></a>); see De Plaen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-deplaen2016" id="id16" role="doc-noteref"><span class="fn-bracket">[</span>9<span class="fn-bracket">]</span></a> and,
 with PCC, De Plaen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-deplaen2019" id="id17" role="doc-noteref"><span class="fn-bracket">[</span>11<span class="fn-bracket">]</span></a> for volcano monitoring.</p>
-<p>We use PCC by default (<a class="reference internal" href="../config_reference.html#confval-cc.cc_type_single_station_AC"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.cc_type_single_station_AC</span></code></a>): on the
-1-day stacks of our real test dataset (<a class="reference internal" href="../workflow_concepts.html#test-data"><span class="std std-ref">test data</span></a>), its
-coda was far more stable from day to day than the classic one (correlation
-with the reference 0.89 against 0.2–0.3). Both have a peak of 1 at zero lag.</p>
+<p>We use PCC by default (<a class="reference internal" href="../config_reference.html#confval-cc.cc_type_single_station_AC"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.cc_type_single_station_AC</span></code></a>): on
+real 1-day stacks (Ridgecrest, 0.5–2 Hz, lags 5–35 s;
+<a class="reference internal" href="../notebooks/nb_unit_11_autocorrelation.html"><span class="doc">Benchmark 11: autocorrelations, CC or PCC, and the noise floor</span></a>), its coda was far more stable
+from day to day than the classic one (correlation with the reference 0.89
+against 0.19–0.28). Both have a peak of 1 at zero lag.</p>
 <p>Autocorrelations are not whitened: whitening sets the amplitude spectrum,
 and the autocorrelation is the transform of that spectrum, so its coda would
 be the same every day by construction. They use the band-passed data; the
@@ -684,7 +685,7 @@ PWS and tf-PWS have not been validated for daily stacks: use them with care.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-16 13:47.
+      <span class="lastupdated">Last updated on 2026-12-17 00:37.
       </span></p>
   </div>
 

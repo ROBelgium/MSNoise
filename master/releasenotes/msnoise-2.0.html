@@ -336,7 +336,8 @@ gaps.</p></li>
 search ± half a window; effective lags; delay-error limit in cycles
 (<a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_maxerr_cycles"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_maxerr_cycles</span></code></a>); phase test of each time step;
 errors account for correlated frequency bins.</p></li>
-<li><p><strong>Stretching</strong> (<a class="reference internal" href="../workflow_dvv/011_compute_stretching.html#module-msnoise.s10_stretching" title="msnoise.s10_stretching"><code class="xref py py-mod docutils literal notranslate"><span class="pre">s10_stretching</span></code></a>): new step; Weaver et al.
+<li><p><strong>Stretching</strong> (<a class="reference internal" href="../workflow_dvv/011_compute_stretching.html#module-msnoise.s10_stretching" title="msnoise.s10_stretching"><code class="xref py py-mod docutils literal notranslate"><span class="pre">s10_stretching</span></code></a>): a full step with its own
+jobs (1.x had <code class="docutils literal notranslate"><span class="pre">compute_stretching</span></code>, without the workflow); Weaver et al.
 (2011) errors; a maximum on the edge of the stretching range is NaN.</p></li>
 <li><p><strong>Wavelet coherence</strong> (<a class="reference internal" href="../workflow_dvv/010_compute_wct.html#module-msnoise.s08_compute_wct" title="msnoise.s08_compute_wct"><code class="xref py py-mod docutils literal notranslate"><span class="pre">s08_compute_wct</span></code></a>,
 <a class="reference internal" href="../workflow_dvv/010b_compute_wct_dtt.html#module-msnoise.s09_compute_wct_dtt" title="msnoise.s09_compute_wct_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">s09_compute_wct_dtt</span></code></a>): dt/t computed in the same pass by
@@ -486,7 +487,7 @@ everyone who tested the development versions and reported problems.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-16 13:47.
+      <span class="lastupdated">Last updated on 2026-12-17 00:37.
       </span></p>
   </div>
 

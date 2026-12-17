@@ -213,8 +213,8 @@ by <code class="docutils literal notranslate"><span class="pre">msnoise</span> <
 </tr>
 </tbody>
 </table>
-<table class="msnoise-params docutils align-default" id="id3">
-<caption><span class="caption-text">Advanced</span><a class="headerlink" href="#id3" title="Link to this table"></a></caption>
+<table class="msnoise-params docutils align-default" id="id1">
+<caption><span class="caption-text">Advanced</span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
 <colgroup>
 <col style="width: 24.0%" />
 <col style="width: 18.0%" />
@@ -264,7 +264,7 @@ by <code class="docutils literal notranslate"><span class="pre">msnoise</span> <
 <li><p>Benchmark: <a class="reference internal" href="../notebooks/nb_unit_01_preprocessing.html"><span class="doc">Benchmark 01: preprocessing, alignment, gaps and resampling</span></a> (gaps, resampling
 and response on a known signal).</p></li>
 </ul>
-<figure class="align-default" id="id4">
+<figure class="align-default" id="id2">
 <a class="reference internal image-reference" href="../_images/unit_01_gap_spectrum.png"><img alt="Top: a trace with a 4-second gap filled by a straight line. Bottom: amplitude spectra of two stations with the input sines at their true amplitude and no energy above 8 Hz." src="../_images/unit_01_gap_spectrum.png" style="width: 100%;" />
 </a>
 <figcaption>
@@ -272,7 +272,7 @@ and response on a known signal).</p></li>
 <a class="reference internal" href="../config_reference.html#confval-preprocess.preprocess_max_gap"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_max_gap</span></code></a>, is interpolated (top). The three
 sines keep their amplitude (crosses) and nothing is left above
 <a class="reference internal" href="../config_reference.html#confval-preprocess.preprocess_lowpass"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_lowpass</span></code></a> (bottom). Station B, 13 ms late in
-the raw data, is aligned with A to 0.15 ms or better.</span><a class="headerlink" href="#id4" title="Link to this image"></a></p>
+the raw data, is aligned with A to 0.15 ms or better.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 </section>
@@ -306,9 +306,8 @@ Then, zero-phase (forward and backward):</p>
 low-pass of order 8 at <a class="reference internal" href="../config_reference.html#confval-preprocess.preprocess_lowpass"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_lowpass</span></code></a>
 (anti-alias: keep it below <code class="docutils literal notranslate"><span class="pre">cc_sampling_rate</span></code>/2), then resampling
 (<a class="reference internal" href="../config_reference.html#confval-preprocess.resampling_method"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.resampling_method</span></code></a>): <code class="docutils literal notranslate"><span class="pre">Decimate</span></code> keeps every
-<span class="math notranslate nohighlight">\(n\)</span>-th sample (integer ratio), <code class="docutils literal notranslate"><span class="pre">Resample</span></code> uses libsamplerate’s
-<code class="docutils literal notranslate"><span class="pre">sinc_fastest</span></code> (De Castro Lopo<a class="footnote-reference brackets" href="#footcite-decastrolopo2013" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>), <code class="docutils literal notranslate"><span class="pre">Lanczos</span></code> interpolates
-(any ratio);</p></li>
+<span class="math notranslate nohighlight">\(n\)</span>-th sample (integer ratio), <code class="docutils literal notranslate"><span class="pre">Lanczos</span></code> interpolates (any
+ratio);</p></li>
 <li><p>the samples are put back on the new grid (same fractional shift).</p></li>
 </ul>
 <p><strong>Instrument response.</strong> With <a class="reference internal" href="../config_reference.html#confval-preprocess.remove_response"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.remove_response</span></code></a>, the
@@ -331,32 +330,24 @@ memory, with the same code (<code class="xref py py-func docutils literal notran
 from the local archive or the FDSN/EIDA DataSource. Use it for long or large
 projects (or FDSN, day by day, with no local copy); the preprocessing is
 redone by each CC step that reads this preprocess set.</p>
-<figure class="align-center" id="id5">
-<div class="graphviz"><object data="../_images/graphviz-6390451cee3df8f1f4a5de175f41400afc8868f4.svg" type="image/svg+xml" class="graphviz">
+<figure class="align-center" id="id3">
+<div class="graphviz"><object data="../_images/graphviz-7f9b2c8f216c7b5ad5636152372bb2e0eb1d2e57.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s02_preprocessing.main: next day with jobs To do; Claim the day's jobs (one per station), mark them In progress; preprocess_store = N?; Nothing to do here: the CC step preprocesses the day in memory; Load the instrument responses (remove_response); msnoise.core.preprocessing.preprocess_day; Write one MiniSEED per station; Mark jobs Done (Failed: station missing), create the cc jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
-(<a class="reference internal" href="../writing_docs.html#flow-charts"><span class="std std-ref">Flow charts</span></a>).</span><a class="headerlink" href="#id5" title="Link to this image"></a></p>
+(<a class="reference internal" href="../writing_docs.html#flow-charts"><span class="std std-ref">Flow charts</span></a>).</span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
 </figcaption>
 </figure>
-<figure class="align-center" id="id6">
-<div class="graphviz"><object data="../_images/graphviz-fdb45ad97ec4f01a094f93972b50bbf4a095feb6.svg" type="image/svg+xml" class="graphviz">
+<figure class="align-center" id="id4">
+<div class="graphviz"><object data="../_images/graphviz-6704aabbc785ff045b0f765235a8415bf7fa4651.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.core.preprocessing.apply_preprocessing_to_stream: Shift each trace onto the sample grid (sub-sample, frequency domain); gaps?; Interpolate gaps up to preprocess_max_gap, keep longer ones; Drop traces below cc_sampling_rate or too short; detrend and taper the others; High-pass (preprocess_highpass); sampling rate != cc_sampling_rate?; Low-pass (preprocess_lowpass), then resample (resampling_method); Shift again onto the cc_sampling_rate grid; remove_response?; Remove the instrument response (response_prefilt); rotate_to_zne?; Rotate to ZNE (azimuth and dip of each channel's epoch)</p></object></div>
 <figcaption>
-<p><span class="caption-text">What is done to the traces of each station (local and FDSN).</span><a class="headerlink" href="#id6" title="Link to this image"></a></p>
+<p><span class="caption-text">What is done to the traces of each station (local and FDSN).</span><a class="headerlink" href="#id4" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p>The routine itself is <a class="reference internal" href="../core.html#msnoise.core.preprocessing.preprocess" title="msnoise.core.preprocessing.preprocess"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.preprocessing.preprocess()</span></code></a>; plugins
 can call it with their own parameters. It returns one Stream with all the
 traces of the day.</p>
-<div class="docutils container" id="id2">
-<aside class="footnote-list brackets">
-<aside class="footnote brackets" id="footcite-decastrolopo2013" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
-<p>Erik De Castro Lopo. Secret rabbit code (aka libsamplerate). 2013. URL: <a class="reference external" href="http://www.mega-nerd.com/SRC/">http://www.mega-nerd.com/SRC/</a>.</p>
-</aside>
-</aside>
-</div>
 </section>
 </section>
 
@@ -372,7 +363,7 @@ traces of the day.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-16 13:47.
+      <span class="lastupdated">Last updated on 2026-12-17 00:37.
       </span></p>
   </div>
 

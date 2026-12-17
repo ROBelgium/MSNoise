@@ -295,7 +295,7 @@ Truth +0.2 %; measured +0.190 ± 0.030 %, <code class="docutils literal notransl
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id9">
-<div class="graphviz"><object data="../_images/graphviz-9c39f22a1b4c4b761bd19389f906d90b1903a912.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-dfa7511483821cf74b6b01236a61be5143be147a.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s10_stretching.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Lag window: stretching_minlag (or after the direct wave), stretching_width; fixed reference?; Read the REF; Whiten it (stretching_whiten); stretch it within ±stretching_max; lag window; each moving stack; Read the batch's stacks; keep the lag window (stretching_whiten); rolling reference?; Reference of each stack: mean of earlier stacks (stacks without one are dropped); Stretch each stack's own reference, correlate (stretching_measure); Correlate each stack with the stretched REF: best stretch, coefficient, error; Write Delta, Coeff, Error; fixed REF missing?; Mark the batch Failed; Mark Done, create the dv/v aggregate jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -340,8 +340,9 @@ of the bandwidth and <span class="math notranslate nohighlight">\(e(t)\)</span> 
 formula; the envelope weighting accounts for a decaying coda and the sum for
 the two sides (<code class="xref py py-func docutils literal notranslate"><span class="pre">weaver_error()</span></code>). The error
 falls with a later, longer window, a higher frequency and a higher
-correlation. On synthetic coda the reported error is 0.8–1.7 times the
-actual scatter (about 1.2: slightly conservative). It is the weight of each
+correlation. On synthetic coda the rms of the reported errors is about 1.4
+times the actual scatter from SNR 1 to 5: slightly conservative
+(<a class="reference internal" href="../methods_errors.html#methods-errors"><span class="std std-ref">Error bars</span></a>). It is the weight of each
 pair in <a class="reference internal" href="../config_reference.html#confval-stretching_dvv.dvv_weighted_mean"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stretching_dvv.dvv_weighted_mean</span></code></a>. Weaver’s formula is a
 small-perturbation result: at low <code class="docutils literal notranslate"><span class="pre">Coeff</span></code> (below about 0.5) the
 <span class="math notranslate nohighlight">\(CC(\varepsilon)\)</span> peak is broad and noisy and the error is a lower
@@ -448,7 +449,7 @@ the search gives NaN delta and error.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-16 13:47.
+      <span class="lastupdated">Last updated on 2026-12-17 00:37.
       </span></p>
   </div>
 

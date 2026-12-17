@@ -433,7 +433,7 @@ Configuration set category: ``cc``
 
    str · default ``PCC`` · one of ``CC/PCC``
 
-   Correlation type for auto-correlations: PCC (default) or CC. PCC ignores amplitudes, so autocorrelations stay stable from day to day (on real 1-day stacks at 0.5–2 Hz, correlation with the REF 0.97 with PCC, 0.26 with unwhitened CC).
+   Correlation type for auto-correlations: PCC (default) or CC. PCC ignores amplitudes, so autocorrelations stay stable from day to day (Ridgecrest 1-day stacks, 0.5–2 Hz, lags 5–35 s: coda correlation with the REF 0.89 with PCC, 0.19–0.28 with unwhitened CC; Benchmark 11).
 
    *Used when components_to_compute_single_station is set.*
 

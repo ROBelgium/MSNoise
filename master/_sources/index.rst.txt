@@ -59,9 +59,22 @@ Start here
 
 - **New to MSNoise?**
 
-  Read :doc:`workflow_concepts` first: config sets, lineages and jobs, the
-  ideas behind every MSNoise 2 project. Then :doc:`installation` and
-  :doc:`getting_started`: from an empty folder to a dv/v curve in ten steps.
+  Run the :doc:`Quickstart notebook <notebooks/nb_quickstart_demo>` (a
+  complete project on synthetic data, 15 minutes, nothing to download). Then
+  :doc:`installation` and :doc:`getting_started`: from an empty folder to a
+  dv/v curve in ten steps. :doc:`workflow_concepts` explains the ideas behind
+  them (config sets, lineages, jobs) when you need them.
+
+- **Coming from MSNoise 1.x?**
+
+  :doc:`migration_1x` maps the old commands to 2.x and lists what computes
+  differently; :doc:`releasenotes` gives every change and :doc:`comparison`
+  compares 2.0 with 1.x on real data.
+
+- **Adding a frequency band, a reference or a method to a project?**
+
+  :doc:`workflow_000/005_configsets`: config sets, ``add-band``, a second
+  MWCS set, resetting the jobs, project YAML files.
 
 - **Processing your data?**
 
@@ -69,14 +82,21 @@ Start here
   :doc:`workflow_dvv/0000_intro`, :doc:`workflow_psd/0000_intro`;
   :doc:`how_tos` and :doc:`troubleshooting` when a run needs help.
 
+- **Is my dv/v right?**
+
+  :doc:`choose_dvv_method` (which method for which data),
+  :doc:`result_quality` (a checklist for a dv/v curve) and
+  :doc:`troubleshooting`.
+
 - **Want to see it work?**
 
   :doc:`notebooks/index`: tutorials, benchmarks, case studies and published
   results, run on real and synthetic data.
 
-- **Want to understand a step?**
+- **Want to check what MSNoise does?**
 
-  :doc:`physics` explains what the processing assumes;
+  Each step page has a *How it works* section with the formulas and a flow
+  chart drawn from the code. :doc:`physics` explains what the processing assumes;
   :doc:`methods` how dv/v, its error and its significance are computed;
   :doc:`benchmarks` shows what each step does to a known input;
   :doc:`comparison` compares 2.0 with 1.x on real data.
@@ -86,10 +106,6 @@ Start here
   :doc:`config_reference` (every parameter, also in the search box),
   :doc:`clickhelp/msnoise` (every command), :doc:`results` (Python access to
   the outputs).
-
-- **Coming from MSNoise 1.x?**
-
-  :doc:`migration_1x` maps the old commands and parameters to 2.x.
 
 How these pages are organised
 -----------------------------
