@@ -28,7 +28,7 @@ def test_ac_power_white_and_tone():
     t = np.arange(200_000) / FS
     f, p = H.ac_power(_ac(np.cos(2 * np.pi * 3.0 * t), m), FS)
     assert abs(f[np.argmax(p)] - 3.0) < 0.1
-    assert (p >= -1e-12).all()                           # Bartlett: non-negative
+    assert (p >= -1e-12).all()                           # Parzen: non-negative
 
 
 def test_hv_estimators():
@@ -109,7 +109,7 @@ _HV_CC = dict(cc_type_single_station_AC="CC", time_norm_before_whiten=0.0,
 
 
 def _params(**cc):
-    kw = dict(cc_sampling_rate=FS, maxlag=MAXLAG, **_HV_CC)
+    kw = dict(cc_sampling_rate=FS, maxlag=MAXLAG, corr_duration=WIN, **_HV_CC)
     kw.update(cc)
     return SimpleNamespace(cc=SimpleNamespace(**kw),
                            filter=SimpleNamespace(freqmin=0.5, freqmax=8.0))
@@ -123,12 +123,13 @@ def project(tmp_path_factory):
     taxis = np.arange(-m, m + 1) / FS
     for day in DAYS:
         times = pd.date_range(day, periods=144, freq="10min")
+        ends = times + pd.Timedelta(seconds=WIN)            # s03 labels windows by their end
         for comp, a in (("ZZ", 1.0), ("EE", AMP_H), ("NN", AMP_H)):
             acs = np.array([_ac(a * rng.standard_normal(int(WIN * FS)), m) for _ in times])
             if comp == "EE" and day == DAYS[0]:
                 acs[30] *= 1e4                               # a burst on E only
             xr_save_ccf_all(root, ["preprocess_1", "cc_1"], "filter_1", STA, STA, comp,
-                            day, times, taxis, acs)
+                            day, ends, taxis, acs)
         periods = 1 / np.geomspace(0.2, 9, 60)
         for c, db in (("Z", -100.0), ("E", -94.0), ("N", -94.0)):
             psd = np.full((len(times), periods.size), db)
@@ -313,3 +314,29 @@ def test_config_rule_hvsr_amplitudes():
     cc.cc_type_single_station_AC = "PCC"
     cc.components_to_compute_single_station = "ZZ"            # no H/V possible
     assert _rule_hvsr_amplitudes(p, ["cc_1", "filter_1"], None) == []
+
+
+def test_ac_hv_no_microseism_leakage():
+    """A microseism 3·10⁴ times stronger on Z must not leak into a 5.5 Hz
+    peak: H/V from the windowed ACs within 5 % of the truth (the Bartlett
+    lag window gave −14 %)."""
+    fs, nwin, nw, m = 50.0, 120, 6000, 2500            # 120 s windows, maxlag 50 s
+    f = np.fft.rfftfreq(nw, 1 / fs)
+    fl = np.maximum(f, 1e-3)
+    g = lambda fc, w: np.exp(-np.log(fl / fc) ** 2 / (2 * w ** 2))
+    pz = 1 + 3e4 * g(0.25, 0.25)
+    hv = 1 + 2.5 * g(5.5, 0.15)
+    rng = np.random.default_rng(1)
+    taper = np.ones(nw)
+    k = int(0.04 * nw)
+    taper[:k] = taper[-k:][::-1] = np.hanning(2 * k + 1)[:k]
+    acs = []
+    for amp in (np.sqrt(pz), np.sqrt(pz) * hv, np.sqrt(pz) * hv):     # Z, E, N
+        w = rng.normal(size=(nwin, f.size)) + 1j * rng.normal(size=(nwin, f.size))
+        x = np.fft.irfft(w * amp, nw) * taper
+        c = np.fft.irfft(np.abs(np.fft.rfft(x, axis=1)) ** 2, axis=1)   # circular, as s03
+        acs.append(np.concatenate([c[:, -m:], c[:, :m + 1]], axis=1))
+    centers = np.array([5.5])
+    p = [H.octave_smooth(*H.ac_power(a, fs), centers, 0.16) for a in acs]
+    est = H.hv_ratio(*p, estimator="geometric")[0] / np.sqrt(2)
+    assert abs(est / 3.5 - 1) < 0.05, est

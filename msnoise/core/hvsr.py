@@ -11,9 +11,17 @@ autocorrelation (:func:`ac_power`) or its PSD in linear units.
 Convention: this is the "total horizontal energy" ratio of Geopsy and
 hvsrpy (Sánchez-Sesma et al. 2011, eq. 4). It is √2 times the "squared
 average" :math:`\\sqrt{(P_E + P_N)/2}/\\sqrt{P_Z}` that Geopsy shows by
-default: divide by √2 to compare. On isotropic noise expect about 1.3–1.4 ×
-Geopsy's default curve (its amplitude-domain estimator differs by a few %)
-and about 1.5 × hvsrpy's default geometric-mean curve.
+default: divide by √2 to compare.
+
+Geopsy and hvsrpy combine the horizontals at each frequency sample of a
+window, before the smoothing, on amplitudes of noise: that biases their
+curves up. On Gaussian noise the bias is exp(½(ψ(2) − ln 2 − ψ(1))) ≈ 1.17
+for Geopsy (Konno–Ohmachi on log amplitudes, its default) and
+Γ(5/2) / (√2 Γ(3/2)) ≈ 1.06 for hvsrpy (linear smoothing). MSNoise sums the
+powers after the smoothing: unbiased. A synthetic with a known H/V (3.5 at
+5.5 Hz) gives Geopsy 3.98, hvsrpy 3.59, MSNoise 3.43 (AC) and 3.46 (PSD);
+on BE stations MSNoise / √2 matches Geopsy / 1.17 and hvsrpy / 1.06 within
+3 %, with the same f0.
 
 Functions used by :meth:`msnoise.results.MSNoiseResult.get_hvsr`: power of
 autocorrelations, window selection by time of day and by transients,
@@ -87,13 +95,24 @@ def _yes(v):
     return v is True or str(v).strip().upper() in ("Y", "YES", "TRUE", "1")
 
 
+def _parzen(n):
+    """Parzen (de la Vallée Poussin) window of *n* points."""
+    from scipy.signal.windows import parzen
+    return parzen(n)
+
+
 def ac_power(ac, fs, nfft=None):
     """Power spectrum of two-sided autocorrelations ``(..., lags)``.
 
     Lag 0 is in the middle (MSNoise CCF layout). It is moved to index 0, the
     negative lags wrapped to the end: the FFT of an even function is real,
-    so the real part is the power (Blackman–Tukey). A Bartlett window over
-    the lags keeps it positive. NaN samples count as 0.
+    so the real part is the power (Blackman–Tukey). A Parzen window over
+    the lags keeps it positive (its transform is ≥ 0) and its side lobes
+    decay as 1/f⁴: a strong band (the microseism) does not leak into the
+    weak bands of the spectrum. A Bartlett window (side lobes in 1/f²) did:
+    on a synthetic with H/V = 3.5 at 5.5 Hz and a microseism 3·10⁴ times
+    stronger on Z, it gave 2.9 (Parzen: 3.4, the smoothed truth). NaN
+    samples count as 0.
 
     :param nfft: FFT length (≥ number of lags); default the next power of 2.
     :returns: ``(freqs, power)``, power ``(..., nfft // 2 + 1)``.
@@ -103,7 +122,7 @@ def ac_power(ac, fs, nfft=None):
     nfft = nfft or int(2 ** np.ceil(np.log2(n)))
     if nfft < n:
         raise ValueError(f"ac_power: nfft ({nfft}) < number of lags ({n})")
-    ac = ac * np.bartlett(n)
+    ac = ac * _parzen(n)
     m = n // 2
     buf = np.zeros(ac.shape[:-1] + (nfft,))
     buf[..., :n - m] = ac[..., m:]                  # lags 0 … +maxlag
@@ -262,14 +281,16 @@ def ac_day(args):
     """H/V of one day from the windowed ACs (``keep_all``): worker of get_hvsr.
 
     *args*: ``(root, cc_lineage, filter_step, station, comps, day, fs, nfft,
-    freq, estimator, time_of_weekday, time_zone, reject, smooth)``;
+    freq, estimator, time_of_weekday, time_zone, reject, smooth, win)``;
+    *win*: the window length (s), ``cc.corr_duration``: the files label each
+    window with its end, the H/V with its start (so a day holds its windows);
     *comps*: (Z, H1, H2) component names, e.g. ``("ZZ", "EE", "NN")``;
     *smooth*: ``None`` or ``(centers, width)`` (octave smoothing of the powers).
 
     :returns: ``None`` or ``(labels, hv, n, freqs)``.
     """
     (root, cc_lineage, filter_step, station, comps, day, fs, nfft, freq, estimator,
-     time_of_weekday, time_zone, reject, smooth) = args
+     time_of_weekday, time_zone, reject, smooth, win) = args
     from .io import xr_get_ccf_all
     try:
         w = [xr_get_ccf_all(root, cc_lineage, filter_step, station, station, c, day)
@@ -280,7 +301,7 @@ def ac_day(args):
     if not common:
         return None
     w = [x.sel(times=common).values for x in w]
-    t = pd.DatetimeIndex(common)
+    t = pd.DatetimeIndex(common) - pd.Timedelta(seconds=float(win))   # window starts
     zl = np.column_stack([x[:, x.shape[1] // 2] for x in w])
     zl[~np.isfinite(np.column_stack([x.sum(axis=1) for x in w]))] = np.nan
     keep = _select(t, zl, time_of_weekday, time_zone, reject)

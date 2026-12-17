@@ -1309,10 +1309,9 @@ class MSNoiseResult:
         and ``msnoise config check`` warns (rule ``hvsr.amplitudes``).
 
         Resolution (AC route): the lags (±``cc.maxlag``) are tapered by a
-        Bartlett window, which smooths the spectrum over ≈ 1/maxlag Hz. A
+        Parzen window, which smooths the spectrum over ≈ 2/maxlag Hz. A
         peak of quality *Q* at *f0* loses < 5 % of its amplitude when
-        maxlag ≥ 3.2 Q / f0 (loss ≈ Q / (2π f0 maxlag) beyond); e.g. f0 =
-        0.5 Hz, Q = 5 needs maxlag ≥ 32 s.
+        maxlag ≥ 3 Q / f0; e.g. f0 = 0.5 Hz, Q = 5 needs maxlag ≥ 30 s.
 
         Convention: √((P_E + P_N) / P_Z) is √2 × the "squared average" H/V
         of Geopsy (see :mod:`msnoise.core.hvsr`).
@@ -1443,8 +1442,9 @@ class MSNoiseResult:
         from .core import hvsr as H
         cc_lineage, filter_step, comps, days = self._ac_window_source(station)
         sm = (cen, smooth) if cen is not None else None
+        win = float(self.params.cc.corr_duration)
         jobs = [(self.output_folder, cc_lineage, filter_step, station, comps, d, fs, nfft,
-                 *sel, sm) for d in days]
+                 *sel, sm, win) for d in days]
         return _hv_assemble(_hv_map(H.ac_day, jobs, n_jobs, band), band, attrs)
 
     def _ac_window_source(self, station):

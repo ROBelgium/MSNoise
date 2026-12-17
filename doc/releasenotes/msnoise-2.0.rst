@@ -200,6 +200,11 @@ Results, analysis and plots
   or windows selected by time of day and cleaned of transients) or from the
   PSD windows; mean or median, octave smoothing, grouped by day or any
   period. Processed in blocks, in parallel (``n_jobs``).
+  The autocorrelation lags are tapered by a Parzen window: a Bartlett
+  window leaked the microseism into the higher bands (H/V −14 % at 5.5 Hz
+  on a synthetic, a peak at 0.8 Hz flattened). Benchmarked against Geopsy
+  and hvsrpy on a synthetic and on four BE stations: same f0; Geopsy and
+  hvsrpy are biased up by 17 % and 6 % (see :mod:`msnoise.core.hvsr`).
 - Peak tracking (:func:`msnoise.core.peaks.track_peak`): follows one
   peak (an H/V f0, a spectral line) through time with a Viterbi path, with
   sub-sample positions.

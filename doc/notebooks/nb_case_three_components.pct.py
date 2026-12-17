@@ -60,6 +60,7 @@ import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 from msnoise.plots.theme import tok
 from matplotlib.ticker import NullFormatter, ScalarFormatter
+from scipy.signal.windows import parzen
 from IPython.display import Image, display
 
 from msnoise.project import MSNoiseProject
@@ -354,8 +355,9 @@ What `get_hvsr(method="ac")` does with each stack of ZZ, EE and NN
    The FFT expects lag 0 first: the positive lags go to the start of the
    buffer, the negative lags wrap to its end. The real part of the FFT is
    $P(f)$ (the imaginary part is zero, up to rounding).
-3. $w(\tau) = 1 - |\tau| / \mathrm{maxlag}$ (Bartlett window) keeps
-   $P(f) \ge 0$: this is the Blackman–Tukey estimate of the power spectrum.
+3. $w(\tau)$, a Parzen window over ±`maxlag`, keeps $P(f) \ge 0$ and
+   does not leak the strong microseism into the weak bands: this is the
+   Blackman–Tukey estimate of the power spectrum.
    `maxlag` = 120 s sets the frequency resolution to about 1/120 Hz.
 4. $H/V = \sqrt{(P_E + P_N) / P_Z}$, at each frequency.
 
@@ -387,7 +389,7 @@ power = {}
 for comp in ("ZZ", "EE", "NN"):
     stacks = ac.get_ccf(pair=f"{sta}:{sta}", components=comp, mov_stack=("1D", "1D"))
     c = stacks.isel(times=0).values                   # lags −maxlag … +maxlag
-    c = c * np.bartlett(len(c))                       # step 3
+    c = c * parzen(len(c))                            # step 3
     m = len(c) // 2                                   # index of lag 0
     buf = np.zeros(nfft)
     buf[:m + 1] = c[m:]                               # lags 0 … +maxlag

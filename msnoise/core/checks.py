@@ -162,12 +162,14 @@ def _rule_cc_windows(p, names, ctx):
     maxlag, dur = _f(cc, "maxlag"), _f(cc, "corr_duration")
     ov = _f(cc, "overlap", 0.0)
     st = (_step_of(names, "cc"),)
-    if maxlag and dur and dur < 2 * maxlag:
-        out.append(Issue("warning", "cc.maxlag",
-                         f"corr_duration ({dur:g} s) is shorter than twice "
-                         f"maxlag ({maxlag:g} s): the longest lags are "
-                         f"estimated from very little overlap.",
-                         f"Use corr_duration ≥ {2 * maxlag:g} s or a smaller maxlag.",
+    if maxlag and dur and dur <= 2 * maxlag:
+        # s03 skips every window of 2·maxlag·fs + 1 samples or fewer: no
+        # output at all, and the jobs still end Done
+        out.append(Issue("error", "cc.maxlag",
+                         f"corr_duration ({dur:g} s) is not longer than twice "
+                         f"maxlag ({maxlag:g} s): every window is skipped and "
+                         f"the cross-correlation step writes nothing.",
+                         f"Use corr_duration > {2 * maxlag:g} s or maxlag < {dur / 2:g} s.",
                          st, ("cc.corr_duration", "cc.maxlag")))
     if ov is not None and not (0 <= ov < 1):
         out.append(Issue("error", "cc.overlap",

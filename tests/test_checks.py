@@ -442,3 +442,12 @@ def test_dvv_memory_warning(project):
     st = vol.project_status(project, get_params(project).global_.output_folder)
     st["estimate"] = est
     assert "global.memory" in {i.code for i in _disk_issues(project, None, st=st)}
+
+
+def test_corr_duration_not_longer_than_twice_maxlag(project):
+    assert "cc.maxlag" not in _codes(project, "error")
+    _set(project, "cc.corr_duration", "120")
+    _set(project, "cc.maxlag", "60")              # every window skipped by s03
+    assert "cc.maxlag" in _codes(project, "error")
+    _set(project, "cc.maxlag", "50")
+    assert "cc.maxlag" not in _codes(project, "error")
