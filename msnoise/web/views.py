@@ -819,8 +819,230 @@ def data():
     if gstep is not None:
         p, names = _params_for(gstep)
         avail = pv.previews_for("global", p, _context(gstep, p, names))
+    from ..msnoise_table_def import DataAvailability
+    from sqlalchemy import func
+    nda = {f"{n}.{st}": c for n, st, c in s.query(
+        DataAvailability.net, DataAvailability.sta, func.count()).group_by(
+        DataAvailability.net, DataAvailability.sta).all()}
+    nsrc = {}
+    for st in stations:
+        nsrc[st.data_source_id or 1] = nsrc.get(st.data_source_id or 1, 0) + 1
     return render_template("web/data.html", stations=stations, sources=sources,
-                           fig=fig, avail=avail, page="data")
+                           fig=fig, avail=avail, nda=nda, nsrc=nsrc,
+                           structures=_structures(), page="data")
+
+
+def _structures():
+    from ..core.stations import ARCHIVE_STRUCTURES
+    return list(ARCHIVE_STRUCTURES)
+
+
+_RESCAN = ("Next: rescan the archive and create the jobs "
+           "(Overview page, or msnoise scan-archive --init then msnoise new-jobs).")
+
+
+def _source(ref):
+    from ..core.stations import get_data_source
+    ds = get_data_source(db(), id=ref)
+    if ds is None:
+        abort(404)
+    return ds
+
+
+def _source_fields(form):
+    keys = {"name": "name", "uri": "uri", "data_structure": "data_structure",
+            "auth_env": "auth_env", "network_code": "network_code",
+            "channels": "channels"}
+    return {k: form.get(f, "").strip() for f, k in keys.items() if f in form}
+
+
+@bp.route("/data/source/add", methods=["POST"])
+def source_add():
+    """Add a data source."""
+    from ..core.stations import add_data_source, update_data_source
+    f = _source_fields(request.form)
+    try:
+        if not f.get("name"):
+            raise ValueError("Give the data source a name.")
+        ds = add_data_source(db(), f["name"], uri=f.get("uri", ""),
+                             data_structure=f.get("data_structure") or "SDS",
+                             auth_env=f.get("auth_env") or "MSNOISE")
+        extra = {k: f[k] for k in ("network_code", "channels") if f.get(k)}
+        if extra:
+            update_data_source(db(), ds.ref, **extra)
+    except ValueError as e:
+        db().rollback()
+        flash(str(e), "danger")
+        return redirect(url_for("web.data") + "#sources")
+    flash(f"Added data source {ds.name!r} (id {ds.ref}). Assign stations to "
+          f"it in the station list.", "success")
+    return redirect(url_for("web.data") + "#sources")
+
+
+@bp.route("/data/source/<int:ref>/save", methods=["POST"])
+def source_save(ref):
+    """Change a data source."""
+    import os
+    from ..core.stations import update_data_source, validate_data_source
+    ds = _source(ref)
+    f = _source_fields(request.form)
+    if not f.get("name"):
+        f.pop("name", None)
+    try:
+        validate_data_source(uri=f.get("uri", ds.uri),
+                             data_structure=f.get("data_structure", ds.data_structure))
+        update_data_source(db(), ds.ref, **f)
+    except ValueError as e:
+        db().rollback()
+        flash(str(e), "danger")
+        return redirect(url_for("web.data") + "#sources")
+    msg = f"Saved data source {ds.name!r}. {_RESCAN}"
+    uri = f.get("uri", "")
+    if uri and "://" not in uri and not os.path.isdir(uri):
+        flash(f"{uri} is not an existing folder on this machine.", "warning")
+    flash(msg, "success")
+    return redirect(url_for("web.data") + "#sources")
+
+
+@bp.route("/data/source/<int:ref>/delete", methods=["POST"])
+def source_delete(ref):
+    """Delete a data source no station uses."""
+    from ..core.stations import remove_data_source
+    ds = _source(ref)
+    try:
+        remove_data_source(db(), ds)
+    except ValueError as e:
+        db().rollback()
+        flash(str(e), "danger")
+    else:
+        flash(f"Removed data source {ds.name!r}.", "success")
+    return redirect(url_for("web.data") + "#sources")
+
+
+_STATION_FORM = ("used", "loc", "chan", "x", "y", "altitude", "coordinates", "source")
+
+
+def _station_form(form, checkbox_used=True):
+    out = {k: form.get(k, "") for k in _STATION_FORM if k in form}
+    if checkbox_used:
+        out["used"] = "Y" if form.get("used") else "N"
+    return out
+
+
+@bp.route("/data/station/add", methods=["POST"])
+def station_add():
+    """Add a station by hand."""
+    from ..core.stations import add_station
+    f = _station_form(request.form)
+    try:
+        st = add_station(db(), request.form.get("code", ""), x=f.get("x", 0),
+                         y=f.get("y", 0), altitude=f.get("altitude", 0),
+                         coordinates=f.get("coordinates", "DEG"),
+                         used=f["used"], loc=f.get("loc"), chan=f.get("chan"),
+                         source=f.get("source", ""))
+    except ValueError as e:
+        db().rollback()
+        flash(str(e), "danger")
+        return redirect(url_for("web.data") + "#stations")
+    flash(f"Added {st.net}.{st.sta}. {_RESCAN}", "success")
+    return redirect(url_for("web.data") + "#stations")
+
+
+def _station(ref):
+    from ..msnoise_table_def import Station
+    st = db().query(Station).filter(Station.ref == ref).first()
+    if st is None:
+        abort(404)
+    return st
+
+
+@bp.route("/data/station/<int:ref>/save", methods=["POST"])
+def station_save(ref):
+    """Change one station (coordinates, used, channels, data source)."""
+    from ..core.stations import set_stations
+    st = _station(ref)
+    before = (st.used, st.used_location_codes, st.used_channel_names,
+              st.data_source_id)
+    try:
+        set_stations(db(), [st], _station_form(request.form))
+    except ValueError as e:
+        flash(str(e), "danger")
+        return redirect(url_for("web.data") + "#stations")
+    after = (st.used, st.used_location_codes, st.used_channel_names,
+             st.data_source_id)
+    flash(f"Saved {st.net}.{st.sta}." + (f" {_RESCAN}" if after != before and st.used
+                                          else ""), "success")
+    return redirect(url_for("web.data") + "#stations")
+
+
+@bp.route("/data/stations/used", methods=["POST"])
+def stations_used():
+    """Set used = Y/N on the stations matching a NET.STA pattern."""
+    from ..core.stations import match_stations, set_stations
+    pattern = request.form.get("pattern", "").strip() or "*"
+    stas = match_stations(db(), [pattern])
+    if not stas:
+        flash(f"No station matches {pattern!r}.", "warning")
+        return redirect(url_for("web.data") + "#stations")
+    used = request.form.get("used", "Y")
+    try:
+        set_stations(db(), stas, {"used": used})
+    except ValueError as e:
+        flash(str(e), "danger")
+        return redirect(url_for("web.data") + "#stations")
+    flash(f"{len(stas)} station(s) set to used={used}."
+          + (f" {_RESCAN}" if used == "Y" else " Unused stations get no new "
+             "jobs; their results are kept."), "success")
+    return redirect(url_for("web.data") + "#stations")
+
+
+@bp.route("/data/station/<int:ref>/delete", methods=["POST"])
+def station_delete(ref):
+    """Delete a station (with its data availability only if asked)."""
+    from ..core.stations import remove_stations
+    st = _station(ref)
+    name = f"{st.net}.{st.sta}"
+    try:
+        remove_stations(db(), [st], force=request.form.get("force") == "1")
+    except ValueError as e:
+        flash(str(e), "danger")
+    else:
+        flash(f"Removed {name}. Its jobs and results are kept.", "success")
+    return redirect(url_for("web.data") + "#stations")
+
+
+@bp.route("/data/import-stationxml", methods=["POST"])
+def stationxml_import():
+    """Create or update stations from a StationXML file or FDSN station URL."""
+    import os
+    import tempfile
+    from ..core.stations import import_stationxml, station_value
+    up = request.files.get("file")
+    url = request.form.get("url", "").strip()
+    tmp = None
+    try:
+        src = station_value(db(), "source", request.form.get("source", ""))
+        if up and up.filename:
+            fd, tmp = tempfile.mkstemp(suffix=".xml")
+            os.close(fd)
+            up.save(tmp)
+            target = tmp
+        elif url:
+            target = url
+        else:
+            raise ValueError("Give a StationXML file or a station web-service URL.")
+        created, updated, saved = import_stationxml(db(), target, data_source_id=src)
+    except Exception as e:  # noqa: BLE001 - parsing or network errors go to the user
+        db().rollback()
+        flash(f"Import failed: {e}", "danger")
+        return redirect(url_for("web.data") + "#import")
+    finally:
+        if tmp and os.path.exists(tmp):
+            os.remove(tmp)
+    flash(f"StationXML imported: {created} new station(s), {updated} "
+          f"updated" + (f"; responses saved to {saved}" if saved else "")
+          + f". {_RESCAN}", "success")
+    return redirect(url_for("web.data") + "#stations")
 
 
 def _project_yaml(all_values=False):

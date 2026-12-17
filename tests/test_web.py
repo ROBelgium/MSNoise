@@ -131,3 +131,69 @@ def test_access_token(project, monkeypatch):  # noqa: F811
     r = c.get("/?token=s3cret&x=1")
     assert r.status_code == 302 and r.headers["Location"].endswith("/?x=1")
     assert c.get("/").status_code != 403          # the session remembers it
+
+
+def test_data_sources_from_web(client, project):  # noqa: F811
+    from msnoise.core.stations import get_data_source
+    r = client.post("/data/source/add", data={"name": "fdsn_be",
+                    "uri": "fdsn://https://eida.orfeus-eu.org",
+                    "data_structure": "SDS", "network_code": "BE"})
+    assert r.status_code == 302
+    ds = get_data_source(project, name="fdsn_be")
+    assert ds is not None and ds.network_code == "BE"
+    r = client.post(f"/data/source/{ds.ref}/save", data={"name": "fdsn_be",
+                    "uri": "ftp://nope", "data_structure": "SDS"})
+    project.expire_all()
+    assert get_data_source(project, id=ds.ref).uri.startswith("fdsn://")  # refused
+    r = client.post(f"/data/source/{ds.ref}/save", data={"name": "eida",
+                    "uri": "eida://https://eida.orfeus-eu.org", "data_structure": "SDS",
+                    "channels": "HH?"})
+    project.expire_all()
+    ds = get_data_source(project, id=ds.ref)
+    assert ds.name == "eida" and ds.channels == "HH?"
+    assert client.post("/data/source/1/delete").status_code == 302
+    project.expire_all()
+    assert get_data_source(project, id=1) is not None          # default kept
+    ref = ds.ref
+    client.post(f"/data/source/{ref}/delete")
+    project.expire_all()
+    assert get_data_source(project, id=ref) is None
+    assert b"Add a data source" in client.get("/data").data
+
+
+def test_stations_from_web(client, project):  # noqa: F811
+    from msnoise.msnoise_table_def import Station
+    r = client.post("/data/station/add", data={"code": "zq.new1", "x": "4.36",
+                    "y": "50.8", "altitude": "100", "coordinates": "DEG",
+                    "chan": "HHZ", "source": "1", "used": "Y"})
+    assert r.status_code == 302
+    st = project.query(Station).filter_by(net="ZQ", sta="NEW1").one()
+    assert (st.X, st.Y, st.used, st.used_channel_names) == (4.36, 50.8, True, "HHZ")
+    # bad latitude is refused, nothing changes
+    client.post(f"/data/station/{st.ref}/save", data={"x": "4", "y": "123",
+                "coordinates": "DEG", "used": "Y"})
+    project.expire_all()
+    assert project.get(Station, st.ref).Y == 50.8
+    # edit coordinates and channels; unchecked box = not used
+    client.post(f"/data/station/{st.ref}/save", data={"x": "5", "y": "51",
+                "coordinates": "DEG", "loc": "00", "chan": "", "source": "1"})
+    project.expire_all()
+    st = project.get(Station, st.ref)
+    assert (st.X, st.Y, st.used, st.used_location_codes, st.used_channel_names) == \
+        (5.0, 51.0, False, "00", None)
+    # one-click toggle and pattern
+    client.post(f"/data/station/{st.ref}/save", data={"used": "Y"})
+    project.expire_all()
+    assert project.get(Station, st.ref).used
+    client.post("/data/stations/used", data={"pattern": "ZQ.*", "used": "N"})
+    project.expire_all()
+    assert not project.get(Station, st.ref).used
+    assert b"ZQ.NEW1" in client.get("/data").data
+    client.post(f"/data/station/{st.ref}/delete")
+    project.expire_all()
+    assert project.query(Station).filter_by(net="ZQ").count() == 0
+    # duplicate refused
+    first = project.query(Station).first()
+    r = client.post("/data/station/add", data={"code": f"{first.net}.{first.sta}"})
+    assert r.status_code == 302
+    assert project.query(Station).filter_by(net=first.net, sta=first.sta).count() == 1

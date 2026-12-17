@@ -1,34 +1,185 @@
 {% extends "web/base.html" %}
 {% block title %}Stations & data{% endblock %}
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% macro source_fields(s, prefix) %}
+  <div class="row g-2">
+    <div class="col-sm-4"><label class="form-label small" for="{{ prefix }}-name">Name</label>
+      <input class="form-control form-control-sm" id="{{ prefix }}-name" name="name" value="{{ s.name if s else '' }}" {{ 'required' if not s }}></div>
+    <div class="col-sm-8"><label class="form-label small" for="{{ prefix }}-uri">Location</label>
+      <input class="form-control form-control-sm mono" id="{{ prefix }}-uri" name="uri" value="{{ s.uri if s else '' }}" placeholder="/data/SDS or fdsn://https://…"></div>
+    <div class="col-sm-4"><label class="form-label small" for="{{ prefix }}-st">Archive layout</label>
+      <input class="form-control form-control-sm mono" id="{{ prefix }}-st" name="data_structure" list="structures" value="{{ s.data_structure if s else 'SDS' }}"></div>
+    <div class="col-sm-3"><label class="form-label small" for="{{ prefix }}-net">Networks</label>
+      <input class="form-control form-control-sm mono" id="{{ prefix }}-net" name="network_code" value="{{ s.network_code if s else '*' }}"></div>
+    <div class="col-sm-3"><label class="form-label small" for="{{ prefix }}-ch">Channels</label>
+      <input class="form-control form-control-sm mono" id="{{ prefix }}-ch" name="channels" value="{{ s.channels if s else '*' }}"></div>
+    <div class="col-sm-2"><label class="form-label small" for="{{ prefix }}-auth">Credentials</label>
+      <input class="form-control form-control-sm mono" id="{{ prefix }}-auth" name="auth_env" value="{{ s.auth_env if s else 'MSNOISE' }}" title="Prefix of the environment variables: PREFIX_FDSN_USER, PREFIX_FDSN_PASSWORD or PREFIX_FDSN_TOKEN"></div>
+  </div>
+{% endmacro %}
+{% macro station_fields(st, prefix) %}
+  <div class="row g-2">
+    <div class="col-4"><label class="form-label small" for="{{ prefix }}-x">Longitude / easting</label>
+      <input class="form-control form-control-sm" id="{{ prefix }}-x" name="x" type="number" step="any" value="{{ st.X if st and st.X is not none else 0 }}"></div>
+    <div class="col-4"><label class="form-label small" for="{{ prefix }}-y">Latitude / northing</label>
+      <input class="form-control form-control-sm" id="{{ prefix }}-y" name="y" type="number" step="any" value="{{ st.Y if st and st.Y is not none else 0 }}"></div>
+    <div class="col-4"><label class="form-label small" for="{{ prefix }}-alt">Altitude (m)</label>
+      <input class="form-control form-control-sm" id="{{ prefix }}-alt" name="altitude" type="number" step="any" value="{{ st.altitude if st and st.altitude is not none else 0 }}"></div>
+    <div class="col-4"><label class="form-label small" for="{{ prefix }}-c">Coordinates</label>
+      <select class="form-select form-select-sm" id="{{ prefix }}-c" name="coordinates">
+        {% for c in ['DEG', 'UTM'] %}<option value="{{ c }}" {{ 'selected' if (st.coordinates if st else 'DEG') == c }}>{{ 'degrees' if c == 'DEG' else 'UTM metres' }}</option>{% endfor %}
+      </select></div>
+    <div class="col-4"><label class="form-label small" for="{{ prefix }}-loc">Location codes</label>
+      <input class="form-control form-control-sm mono" id="{{ prefix }}-loc" name="loc" value="{{ st.used_location_codes or '' if st else '' }}" placeholder="all" title="Comma separated; -- for an empty code; empty for all"></div>
+    <div class="col-4"><label class="form-label small" for="{{ prefix }}-chan">Channels</label>
+      <input class="form-control form-control-sm mono" id="{{ prefix }}-chan" name="chan" value="{{ st.used_channel_names or '' if st else '' }}" placeholder="all" title="Comma separated, e.g. HHZ,HHE,HHN; empty for all"></div>
+    <div class="col-8"><label class="form-label small" for="{{ prefix }}-src">Data source</label>
+      <select class="form-select form-select-sm" id="{{ prefix }}-src" name="source">
+        {% for s in sources %}<option value="{{ s.ref }}" {{ 'selected' if ((st.data_source_id or 1) if st else 1) == s.ref }}>{{ s.ref }} · {{ s.name }}</option>{% endfor %}
+      </select></div>
+    <div class="col-4 d-flex align-items-end"><label class="form-check small mb-1"><input class="form-check-input" type="checkbox" name="used" value="Y" {{ 'checked' if (st.used if st else True) }}> Used</label></div>
+  </div>
+{% endmacro %}
+
 {% block content %}
+<datalist id="structures">{% for s in structures %}<option value="{{ s }}">{% endfor %}</datalist>
 <div class="page-head"><h1>Stations &amp; data</h1></div>
-<p class="lead-what">Where the waveforms come from, which stations are used, and which days have data.</p>
+<p class="lead-what">Where the waveforms come from, which stations are used, and which days have data. After a change of data source, channels or used stations, rescan the archive and create the jobs.</p>
 <div class="row g-3">
   <div class="col-xl-7">
     <div class="panel">
-      <h2>Stations</h2>
+      <h2>Map</h2>
       {% if fig %}<div class="fig" data-fig='{{ fig|tojson_fig }}'></div>{% else %}
-      <p class="muted">No station yet. Import them with <code>msnoise utils import-stationxml FILES</code>.</p>{% endif %}
+      <p class="muted">No station with coordinates yet: import StationXML or add stations below.</p>{% endif %}
     </div>
   </div>
   <div class="col-xl-5">
-    <div class="panel">
+    <div class="panel" id="sources">
       <h2>Data sources</h2>
       {% for s in sources %}
-      <div class="mb-2"><b>{{ s.name }}</b> <span class="muted small">{{ s.data_structure }}</span><br><code>{{ s.uri or '(no location)' }}</code></div>
-      {% else %}<p class="muted">No data source. Add one with <code>msnoise datasource set local --uri /path/to/SDS --structure SDS</code>.</p>{% endfor %}
-      <span class="small muted">Edit: <code>msnoise datasource set NAME key=value</code></span>
-    </div>
-    <div class="panel">
-      <h2>Station list</h2>
-      <table class="tbl"><thead><tr><th>Station</th><th>Location</th><th>Lon / lat</th><th>Used</th></tr></thead><tbody>
-      {% for st in stations %}<tr><td class="mono">{{ st.net }}.{{ st.sta }}</td><td class="mono small">{{ st.used_location_codes or '' }}</td>
-        <td class="small">{{ '%.4f'|format(st.X) if st.X is not none }} / {{ '%.4f'|format(st.Y) if st.Y is not none }}</td>
-        <td>{{ 'yes' if st.used else 'no' }}</td></tr>{% endfor %}
-      </tbody></table>
-      <span class="small muted">Edit: <code>msnoise station set PATTERN key=value</code></span>
+      <div class="mb-3">
+        <div><b>{{ s.name }}</b> <span class="muted small">id {{ s.ref }}{% if s.ref == 1 %} · default{% endif %} · {{ s.data_structure }} · {{ nsrc.get(s.ref, 0) }} station(s)</span></div>
+        <code>{{ s.uri or '(no location)' }}</code>
+        {% if s.network_code != '*' or s.channels != '*' %}<div class="small muted">networks {{ s.network_code }} · channels {{ s.channels }}</div>{% endif %}
+        <details class="mt-1">
+          <summary class="btn btn-sm btn-outline-primary">Edit</summary>
+          <form method="post" action="{{ url_for('web.source_save', ref=s.ref) }}" class="panel mt-2">
+            {{ csrf() }}{{ source_fields(s, 'ds' ~ s.ref) }}
+            <button class="btn btn-sm btn-primary mt-2">Save</button>
+          </form>
+          {% if s.ref != 1 %}
+          <form method="post" action="{{ url_for('web.source_delete', ref=s.ref) }}" class="mt-2">
+            {{ csrf() }}
+            <button class="btn btn-sm btn-outline-danger" {{ 'disabled' if nsrc.get(s.ref) }} title="{{ 'Assign its stations to another source first' if nsrc.get(s.ref) else 'Remove this data source' }}">Remove {{ s.name }}</button>
+          </form>
+          {% endif %}
+        </details>
+      </div>
+      {% endfor %}
+      <details>
+        <summary class="btn btn-sm btn-outline-secondary"><i class="bi bi-plus-lg"></i> Add a data source</summary>
+        <form method="post" action="{{ url_for('web.source_add') }}" class="panel mt-2">
+          {{ csrf() }}{{ source_fields(none, 'dsnew') }}
+          <button class="btn btn-sm btn-primary mt-2">Add</button>
+        </form>
+      </details>
     </div>
   </div>
 </div>
+
+<div class="panel mt-3" id="stations">
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <h2 class="m-0">Stations</h2>
+    <span class="muted small">{{ stations|length }} station(s), {{ stations|selectattr('used')|list|length }} used</span>
+    <form method="post" action="{{ url_for('web.stations_used') }}" class="d-flex gap-1 ms-auto align-items-center">
+      {{ csrf() }}
+      <label class="small" for="bulk-pat">Set</label>
+      <input class="form-control form-control-sm mono" id="bulk-pat" name="pattern" value="*" style="width: 9em" title="NET.STA pattern, wildcards allowed (BE.*, *.UCC)">
+      <select class="form-select form-select-sm" name="used" style="width: auto" aria-label="used or not">
+        <option value="Y">used</option><option value="N">not used</option>
+      </select>
+      <button class="btn btn-sm btn-outline-secondary">Apply</button>
+    </form>
+  </div>
+  {% if stations %}
+  <table class="tbl">
+    <thead><tr><th>Station</th><th>Used</th><th>Location</th><th>Channels</th><th>Lon / lat</th><th>Source</th><th>Files</th><th></th></tr></thead>
+    <tbody>
+    {% for st in stations %}{% set key = st.net ~ '.' ~ st.sta %}
+    <tr>
+      <td class="mono">{{ key }}</td>
+      <td>
+        <form method="post" action="{{ url_for('web.station_save', ref=st.ref) }}">
+          {{ csrf() }}{% if not st.used %}<input type="hidden" name="used" value="Y">{% endif %}
+          <button class="btn btn-sm {{ 'btn-outline-success' if st.used else 'btn-outline-secondary' }} py-0" title="{{ 'Click: stop using it' if st.used else 'Click: use it' }}">{{ 'yes' if st.used else 'no' }}</button>
+        </form>
+      </td>
+      <td class="mono small">{{ st.used_location_codes or 'all' }}</td>
+      <td class="mono small">{{ st.used_channel_names or 'all' }}</td>
+      <td class="small">{% if st.X is not none %}{{ '%.4f'|format(st.X) }} / {{ '%.4f'|format(st.Y) }}{% if st.coordinates == 'UTM' %} UTM{% endif %}{% endif %}</td>
+      <td class="small">{{ st.data_source_id or 1 }}</td>
+      <td class="small">{{ nda.get(key, 0) }}</td>
+      <td>
+        <details class="del">
+          <summary class="btn btn-sm btn-outline-primary">Edit</summary>
+          <div class="del-pop panel text-start" style="min-width: 26rem">
+            <form method="post" action="{{ url_for('web.station_save', ref=st.ref) }}">
+              {{ csrf() }}{{ station_fields(st, 'st' ~ st.ref) }}
+              <button class="btn btn-sm btn-primary mt-2">Save {{ key }}</button>
+            </form>
+            <form method="post" action="{{ url_for('web.station_delete', ref=st.ref) }}" class="mt-3 pt-2 border-top">
+              {{ csrf() }}
+              {% if nda.get(key) %}
+              <p class="small mb-1">{{ key }} has {{ nda[key] }} scanned file(s). Prefer setting it not used. Removing it also removes its data availability (files on disk stay).</p>
+              <input type="hidden" name="force" value="1">
+              {% endif %}
+              <button class="btn btn-sm btn-outline-danger">Remove {{ key }}</button>
+            </form>
+          </div>
+        </details>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">No station yet.</p>{% endif %}
+</div>
+
+<div class="row g-3 mt-0">
+  <div class="col-xl-6">
+    <div class="panel" id="import">
+      <h2>Import StationXML</h2>
+      <p class="small muted">Creates the stations or updates their coordinates, location codes and channels, and saves the responses in the response folder.</p>
+      <form method="post" action="{{ url_for('web.stationxml_import') }}" enctype="multipart/form-data">
+        {{ csrf() }}
+        <div class="row g-2">
+          <div class="col-12"><label class="form-label small" for="sx-file">StationXML file</label>
+            <input class="form-control form-control-sm" id="sx-file" name="file" type="file" accept=".xml,.XML"></div>
+          <div class="col-12"><label class="form-label small" for="sx-url">or a station web-service query</label>
+            <input class="form-control form-control-sm mono" id="sx-url" name="url" placeholder="https://…/fdsnws/station/1/query?network=…&amp;level=response"></div>
+          <div class="col-8"><label class="form-label small" for="sx-src">Data source of these stations</label>
+            <select class="form-select form-select-sm" id="sx-src" name="source">
+              {% for s in sources %}<option value="{{ s.ref }}">{{ s.ref }} · {{ s.name }}</option>{% endfor %}
+            </select></div>
+        </div>
+        <button class="btn btn-sm btn-primary mt-2">Import</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-xl-6">
+    <div class="panel" id="add-station">
+      <h2>Add a station by hand</h2>
+      <p class="small muted">Only stations in this list are scanned: add a few to scan only them in a large archive. Coordinates can come later from StationXML.</p>
+      <form method="post" action="{{ url_for('web.station_add') }}">
+        {{ csrf() }}
+        <label class="form-label small" for="new-code">Station (NET.STA)</label>
+        <input class="form-control form-control-sm mono mb-2" id="new-code" name="code" required placeholder="BE.UCC" style="width: 12em">
+        {{ station_fields(none, 'new') }}
+        <button class="btn btn-sm btn-primary mt-2">Add station</button>
+      </form>
+    </div>
+  </div>
+</div>
+
 {% if avail %}<div class="panel mt-3">{% with figs=avail %}{% include "web/_figs.html" %}{% endwith %}</div>{% endif %}
 {% endblock %}

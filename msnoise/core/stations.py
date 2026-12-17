@@ -4,6 +4,12 @@ __all__ = [
     "pair_distance",
     "ARCHIVE_STRUCTURES",
     "add_data_source",
+    "add_station",
+    "match_stations",
+    "remove_data_source",
+    "remove_stations",
+    "set_stations",
+    "station_value",
     "check_stations_uniqueness",
     "get_data_availability",
     "get_data_source",
@@ -547,6 +553,163 @@ def update_data_source(session, id, **kwargs):
     session.commit()
     logger.info(f"Updated DataSource id={id}: {kwargs}")
     return ds
+
+
+def remove_data_source(session, ds):
+    """Delete a data source that no station uses (never the default, id 1).
+
+    :raises ValueError: default source, or stations still use it.
+    """
+    from ..msnoise_table_def import DataSource
+    if ds.ref == 1:
+        raise ValueError("Data source 1 is the project default and cannot be "
+                         "removed; change its location instead.")
+    n = session.query(Station).filter(Station.data_source_id == ds.ref).count()
+    if n:
+        raise ValueError(f"{n} station(s) use data source {ds.name!r}: assign "
+                         f"them to another source first.")
+    session.query(DataSource).filter(DataSource.ref == ds.ref).delete()
+    session.commit()
+
+
+# Station editing (shared by ``msnoise station`` and the web interface)
+
+STATION_KEYS = {
+    "used": "used (Y/N)",
+    "loc": "location codes, comma separated, '--' = empty, '' = all",
+    "chan": "channel names, comma separated (HHZ,HHE,HHN), '' = all",
+    "x": "longitude (DEG) or easting (UTM)",
+    "y": "latitude (DEG) or northing (UTM)",
+    "altitude": "altitude, m",
+    "coordinates": "DEG or UTM",
+    "source": "data source name or id ('' = project default)",
+}
+STATION_ATTR = {"used": "used", "loc": "used_location_codes",
+                "chan": "used_channel_names", "x": "X", "y": "Y",
+                "altitude": "altitude", "coordinates": "coordinates",
+                "source": "data_source_id"}
+
+
+def match_stations(session, patterns):
+    """Stations whose ``NET.STA`` matches one of *patterns* (wildcards, any case)."""
+    import fnmatch
+    pats = [p.upper() for p in patterns]
+    return [s for s in get_stations(session, all=True)
+            if any(fnmatch.fnmatchcase(f"{s.net}.{s.sta}".upper(), p)
+                   for p in pats)]
+
+
+def station_value(session, key, value):
+    """Check one station field given as text; return the value to store.
+
+    :param key: one of :data:`STATION_KEYS`.
+    :raises ValueError: unknown key or invalid value.
+    """
+    value = "" if value is None else str(value).strip()
+    if key == "used":
+        if value.upper() not in ("Y", "N", "1", "0", "TRUE", "FALSE", "ON", "OFF"):
+            raise ValueError(f"used={value!r}: use Y or N.")
+        return value.upper() in ("Y", "1", "TRUE", "ON")
+    if key in ("loc", "chan"):
+        return value.replace(" ", "") or None
+    if key in ("x", "y", "altitude"):
+        try:
+            return float(value or 0)
+        except ValueError:
+            raise ValueError(f"{key}={value!r} is not a number.")
+    if key == "coordinates":
+        if value.upper() not in ("DEG", "UTM"):
+            raise ValueError("coordinates: DEG or UTM.")
+        return value.upper()
+    if key == "source":
+        if value in ("", "default"):
+            return None
+        ds = (get_data_source(session, id=int(value)) if value.isdigit()
+              else get_data_source(session, name=value))
+        if ds is None:
+            raise ValueError(f"No data source {value!r}.")
+        return ds.ref
+    raise ValueError(f"Unknown key {key!r}. Keys: " + ", ".join(STATION_KEYS))
+
+
+def _check_coordinates(st):
+    if st.coordinates == "DEG" and not (-90 <= (st.Y or 0) <= 90
+                                        and -180 <= (st.X or 0) <= 180):
+        raise ValueError(f"{st.net}.{st.sta}: x/y are not a valid "
+                         f"longitude/latitude.")
+
+
+def add_station(session, code, x=0.0, y=0.0, altitude=0.0, coordinates="DEG",
+                used=True, loc=None, chan=None, source=None):
+    """Add station *code* (``NET.STA``, no wildcard); values as text or typed.
+
+    :raises ValueError: bad code, station exists, or an invalid value.
+    """
+    code = (code or "").strip()
+    if code.count(".") != 1 or any(c in code for c in "*?[ "):
+        raise ValueError(f"{code!r}: expected NET.STA (no wildcard).")
+    net, sta = code.upper().split(".")
+    if not net or not sta:
+        raise ValueError(f"{code!r}: expected NET.STA.")
+    if session.query(Station).filter(Station.net == net,
+                                     Station.sta == sta).first():
+        raise ValueError(f"{net}.{sta} exists already.")
+    st = Station(net, sta, station_value(session, "x", x),
+                 station_value(session, "y", y),
+                 station_value(session, "altitude", altitude),
+                 station_value(session, "coordinates", coordinates),
+                 used if isinstance(used, bool) else station_value(session, "used", used))
+    st.used_location_codes = station_value(session, "loc", loc)
+    st.used_channel_names = station_value(session, "chan", chan)
+    st.data_source_id = station_value(session, "source",
+                                      "" if source is None else source)
+    _check_coordinates(st)
+    session.add(st)
+    session.commit()
+    return st
+
+
+def set_stations(session, stations, changes):
+    """Apply ``{key: text value}`` (keys of :data:`STATION_KEYS`) to *stations*.
+
+    All or nothing: an invalid value changes no station.
+
+    :returns: the typed values that were stored.
+    :raises ValueError: an invalid value or coordinates.
+    """
+    typed = {k: station_value(session, k, v) for k, v in changes.items()}
+    try:
+        for s in stations:
+            for k, v in typed.items():
+                setattr(s, STATION_ATTR[k], v)
+            _check_coordinates(s)
+    except ValueError:
+        session.rollback()
+        raise
+    session.commit()
+    return typed
+
+
+def remove_stations(session, stations, force=False):
+    """Delete *stations*; with scanned files only if *force* (their data
+    availability goes too, files on disk are not touched).
+
+    :raises ValueError: a station has scanned files and *force* is False.
+    """
+    for s in stations:
+        q = session.query(DataAvailability).filter(
+            DataAvailability.net == s.net, DataAvailability.sta == s.sta)
+        n = q.count()
+        if n and not force:
+            session.rollback()
+            raise ValueError(f"{s.net}.{s.sta} has {n} scanned file(s): set "
+                             f"it unused instead, or remove it with its data "
+                             f"availability.")
+        if n:
+            q.delete(synchronize_session=False)
+        session.query(Station).filter(Station.ref == s.ref).delete(
+            synchronize_session=False)
+    session.commit()
 
 
 def resolve_data_source(session, station):
