@@ -213,19 +213,49 @@ notebook.</p></div><section id="Reading-results:-a-project,-an-archive-or-a-publ
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-Paper:   2016_DePlaen_PitonDeLaFournaise
-  journal_abbrev: GRL
-  region: Piton de la Fournaise, La Réunion
-  network: PF
-  short_description: Single-station SC + AC, 4 frequency bands
-  msnoise_version_min: 2.0.0
-  levels_available: [&#39;preprocess&#39;, &#39;cc&#39;, &#39;stack&#39;, &#39;mwcs&#39;, &#39;dvv&#39;]
-  data_open: True
-  uses_msnoise: True
-  validated: False
-  projects: [{&#39;file&#39;: &#39;project_paper.yaml&#39;, &#39;variant&#39;: &#39;paper&#39;, &#39;site&#39;: None, &#39;validated_with&#39;: &#39;2.0.0a1.dev (master + #656), 2026-12-10; run with keep_all N and dtt_maxerr_cycles 0.15&#39;, &#39;result&#39;: &#39;SC 1–2 Hz pre-eruptive drop FOR −0.32 % (paper ~0.3 %, onset 10–12 June vs 11 June); FJS −0.20, CSS −0.11 % (paper &lt; 0.1 %)&#39;}, {&#39;file&#39;: &#39;project_recommended.yaml&#39;, &#39;variant&#39;: &#39;recommended&#39;, &#39;site&#39;: None, &#39;validated_with&#39;: &#39;2.0.0a1.dev (master + #658), 2026-12-11&#39;, &#39;result&#39;: &#39;SC 1–2 Hz FOR −0.31/−0.33/−0.31 % (MWCS/stretching/WCT); PCC autocorrelations usable at 1–4 Hz (FOR −0.30 %, CC: mostly rejected); WCT weak below 1 Hz&#39;}]
-  bundle_levels_available: [&#39;preprocess&#39;, &#39;cc&#39;, &#39;stack&#39;, &#39;mwcs&#39;, &#39;dvv&#39;]
-/home/runner/.cache/msnoise-mrp/2016_DePlaen_PitonDeLaFournaise/default/level_dvv+stack
+<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
+<span class="ansi-red-fg">FileNotFoundError</span>                         Traceback (most recent call last)
+<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[1]</span><span class="ansi-green-fg">, line 14</span>
+<span class="ansi-green-fg">     10</span> local = os.environ.get(<span class="ansi-yellow-fg">&#34;MSNOISE_NB_PROJECT&#34;</span>)     <span style="color: rgb(95,135,135)"># a project folder, to test offline</span>
+<span class="ansi-green-fg">     11</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> local:
+<span class="ansi-green-fg">     12</span>     project = MSNoiseProject.from_project_dir(local)
+<span class="ansi-green-fg">     13</span> <span class="ansi-bold" style="color: rgb(0,135,0)">else</span>:
+<span class="ansi-green-fg">---&gt; </span><span class="ansi-green-fg">14</span>     paper = MRP().get_paper(<span class="ansi-yellow-fg">&#34;2016_DePlaen_PitonDeLaFournaise&#34;</span>)
+<span class="ansi-green-fg">     15</span>     paper.info()
+<span class="ansi-green-fg">     16</span>     project = paper.get_project([<span class="ansi-yellow-fg">&#34;stack&#34;</span>, <span class="ansi-yellow-fg">&#34;dvv&#34;</span>])   <span style="color: rgb(95,135,135)"># downloaded once, then cached</span>
+<span class="ansi-green-fg">     17</span> print(project.project_dir)
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">~/work/MSNoise/MSNoise/msnoise/papers.py:57</span>, in <span class="ansi-cyan-fg">MRP.__init__</span><span class="ansi-blue-fg">(self, cache_dir, force_refresh)</span>
+<span class="ansi-green-fg">     54</span> <span style="color: rgb(0,135,0)">self</span>.cache_dir = Path(cache_dir)
+<span class="ansi-green-fg">     55</span> <span style="color: rgb(0,135,0)">self</span>.cache_dir.mkdir(parents=<span class="ansi-bold" style="color: rgb(0,135,0)">True</span>, exist_ok=<span class="ansi-bold" style="color: rgb(0,135,0)">True</span>)
+<span class="ansi-green-fg">---&gt; </span><span class="ansi-green-fg">57</span> <span style="color: rgb(0,135,0)">self</span>._registry: <span style="color: rgb(0,135,0)">dict</span> = <span class="ansi-black-fg ansi-yellow-bg">self</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">_fetch_registry</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">force_refresh</span><span class="ansi-black-fg ansi-yellow-bg">)</span>
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">~/work/MSNoise/MSNoise/msnoise/papers.py:69</span>, in <span class="ansi-cyan-fg">MRP._fetch_registry</span><span class="ansi-blue-fg">(self, force_refresh)</span>
+<span class="ansi-green-fg">     67</span> registry_cache = <span style="color: rgb(0,135,0)">self</span>.cache_dir / <span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">registry.yaml</span><span class="ansi-yellow-fg">&#34;</span>
+<span class="ansi-green-fg">     68</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> force_refresh <span class="ansi-bold" style="color: rgb(175,0,255)">or</span> <span class="ansi-bold" style="color: rgb(175,0,255)">not</span> registry_cache.exists():
+<span class="ansi-green-fg">---&gt; </span><span class="ansi-green-fg">69</span>     <span class="ansi-black-fg ansi-yellow-bg">self</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">_download</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">_REGISTRY_URL</span><span class="ansi-black-fg ansi-yellow-bg">,</span><span class="ansi-black-fg ansi-yellow-bg"> </span><span class="ansi-black-fg ansi-yellow-bg">registry_cache</span><span class="ansi-black-fg ansi-yellow-bg">)</span>
+<span class="ansi-green-fg">     70</span> <span class="ansi-bold" style="color: rgb(0,135,0)">with</span> <span style="color: rgb(0,135,0)">open</span>(registry_cache, encoding=<span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">utf-8</span><span class="ansi-yellow-fg">&#34;</span>) <span class="ansi-bold" style="color: rgb(0,135,0)">as</span> fh:
+<span class="ansi-green-fg">     71</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">return</span> yaml.safe_load(fh)
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">~/work/MSNoise/MSNoise/msnoise/papers.py:106</span>, in <span class="ansi-cyan-fg">MRP._download</span><span class="ansi-blue-fg">(url, dest)</span>
+<span class="ansi-green-fg">    104</span> <span class="ansi-bold" style="color: rgb(0,135,0)">try</span>:
+<span class="ansi-green-fg">    105</span>     urllib.request.urlretrieve(url, <span style="color: rgb(0,135,0)">str</span>(tmp), reporthook=_reporthook)
+<span class="ansi-green-fg">--&gt; </span><span class="ansi-green-fg">106</span>     <span class="ansi-black-fg ansi-yellow-bg">tmp</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">replace</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">dest</span><span class="ansi-black-fg ansi-yellow-bg">)</span>
+<span class="ansi-green-fg">    107</span> <span class="ansi-bold" style="color: rgb(0,135,0)">except</span> <span class="ansi-bold" style="color: rgb(215,95,95)">Exception</span>:
+<span class="ansi-green-fg">    108</span>     tmp.unlink(missing_ok=<span class="ansi-bold" style="color: rgb(0,135,0)">True</span>)
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/pathlib/__init__.py:1091</span>, in <span class="ansi-cyan-fg">Path.replace</span><span class="ansi-blue-fg">(self, target)</span>
+<span class="ansi-green-fg">   1081</span> <span class="ansi-bold" style="color: rgb(0,135,0)">def</span><span style="color: rgb(188,188,188)"> </span><span class="ansi-blue-fg">replace</span>(<span style="color: rgb(0,135,0)">self</span>, target):
+<span class="ansi-green-fg">   1082</span> <span style="color: rgb(188,188,188)">    </span><span class="ansi-yellow-fg">&#34;&#34;&#34;</span>
+<span class="ansi-green-fg">   1083</span> <span class="ansi-yellow-fg">    Rename this path to the target path, overwriting if that path exists.</span>
+<span class="ansi-green-fg">   1084</span>
+<span class="ansi-green-fg">   (...)</span><span class="ansi-green-fg">   1089</span> <span class="ansi-yellow-fg">    Returns the new Path instance pointing to the target path.</span>
+<span class="ansi-green-fg">   1090</span> <span class="ansi-yellow-fg">    &#34;&#34;&#34;</span>
+<span class="ansi-green-fg">-&gt; </span><span class="ansi-green-fg">1091</span>     <span class="ansi-black-fg ansi-yellow-bg">os</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">replace</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">self</span><span class="ansi-black-fg ansi-yellow-bg">,</span><span class="ansi-black-fg ansi-yellow-bg"> </span><span class="ansi-black-fg ansi-yellow-bg">target</span><span class="ansi-black-fg ansi-yellow-bg">)</span>
+<span class="ansi-green-fg">   1092</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> <span class="ansi-bold" style="color: rgb(175,0,255)">not</span> <span style="color: rgb(0,135,0)">hasattr</span>(target, <span class="ansi-yellow-fg">&#39;</span><span class="ansi-yellow-fg">with_segments</span><span class="ansi-yellow-fg">&#39;</span>):
+<span class="ansi-green-fg">   1093</span>         target = <span style="color: rgb(0,135,0)">self</span>.with_segments(target)
+
+<span class="ansi-red-fg">FileNotFoundError</span>: [Errno 2] No such file or directory: &#39;/home/runner/.cache/msnoise-mrp/registry.tmp&#39; -&gt; &#39;/home/runner/.cache/msnoise-mrp/registry.yaml&#39;
 </pre></div></div>
 </div>
 <section id="1-·-What-the-project-holds">
@@ -246,18 +276,14 @@ Paper:   2016_DePlaen_PitonDeLaFournaise
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-stack          preprocess_1/cc_1/filter_1/stack_1
-stack          preprocess_1/cc_1/filter_2/stack_2
-stack          preprocess_1/cc_1/filter_3/stack_3
-stack          preprocess_1/cc_1/filter_4/stack_4
-refstack       preprocess_1/cc_1/filter_1/refstack_1
-refstack       preprocess_1/cc_1/filter_2/refstack_2
-refstack       preprocess_1/cc_1/filter_3/refstack_3
-refstack       preprocess_1/cc_1/filter_4/refstack_4
-mwcs_dtt_dvv   preprocess_1/cc_1/filter_1/stack_1/refstack_1/mwcs_1/mwcs_dtt_1/mwcs_dtt_dvv_1
-mwcs_dtt_dvv   preprocess_1/cc_1/filter_2/stack_2/refstack_2/mwcs_2/mwcs_dtt_1/mwcs_dtt_dvv_1
-mwcs_dtt_dvv   preprocess_1/cc_1/filter_3/stack_3/refstack_3/mwcs_3/mwcs_dtt_1/mwcs_dtt_dvv_1
-mwcs_dtt_dvv   preprocess_1/cc_1/filter_4/stack_4/refstack_4/mwcs_4/mwcs_dtt_1/mwcs_dtt_dvv_1
+<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
+<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
+<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[2]</span><span class="ansi-green-fg">, line 2</span>
+<span class="ansi-green-fg">      1</span> <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> category <span class="ansi-bold" style="color: rgb(0,135,0)">in</span> (<span class="ansi-yellow-fg">&#34;stack&#34;</span>, <span class="ansi-yellow-fg">&#34;refstack&#34;</span>, <span class="ansi-yellow-fg">&#34;mwcs_dtt_dvv&#34;</span>):
+<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">2</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> r <span class="ansi-bold" style="color: rgb(0,135,0)">in</span> project.list(category):
+<span class="ansi-green-fg">      3</span>         print(f&#34;{category:14s} {<span class="ansi-yellow-fg">&#39;/&#39;</span>.join(r.lineage_names)}&#34;)
+
+<span class="ansi-red-fg">NameError</span>: name &#39;project&#39; is not defined
 </pre></div></div>
 </div>
 </section>
@@ -286,8 +312,17 @@ mwcs_dtt_dvv   preprocess_1/cc_1/filter_4/stack_4/refstack_4/mwcs_4/mwcs_dtt_1/m
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_mrp_analysis_6_0.png" src="../_images/notebooks_nb_mrp_analysis_6_0.png" />
-</div>
+<div class="highlight"><pre>
+<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
+<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
+<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[3]</span><span class="ansi-green-fg">, line 1</span>
+<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">1</span> ref_result = project.list(<span class="ansi-yellow-fg">&#34;refstack&#34;</span>)[<span class="ansi-green-fg">0</span>]
+<span class="ansi-green-fg">      2</span> refs = ref_result.get_ref()
+<span class="ansi-green-fg">      3</span> keys = sorted(refs)[:<span class="ansi-green-fg">40</span>]                     <span style="color: rgb(95,135,135)"># at most 40 traces</span>
+<span class="ansi-green-fg">      4</span> fig, ax = plt.subplots(figsize=(<span class="ansi-green-fg">10</span>, max(<span class="ansi-green-fg">3</span>, <span class="ansi-green-fg">0.35</span> * len(keys))))
+
+<span class="ansi-red-fg">NameError</span>: name &#39;project&#39; is not defined
+</pre></div></div>
 </div>
 </section>
 <section id="3-·-Moving-stacks-of-one-pair">
@@ -314,8 +349,17 @@ mwcs_dtt_dvv   preprocess_1/cc_1/filter_4/stack_4/refstack_4/mwcs_4/mwcs_dtt_1/m
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_mrp_analysis_8_0.png" src="../_images/notebooks_nb_mrp_analysis_8_0.png" />
-</div>
+<div class="highlight"><pre>
+<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
+<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
+<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[4]</span><span class="ansi-green-fg">, line 1</span>
+<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">1</span> stack_result = project.list(<span class="ansi-yellow-fg">&#34;stack&#34;</span>)[<span class="ansi-green-fg">0</span>]
+<span class="ansi-green-fg">      2</span> ccfs = stack_result.get_ccf()
+<span class="ansi-green-fg">      3</span> key = sorted(ccfs)[<span class="ansi-green-fg">0</span>]
+<span class="ansi-green-fg">      4</span> da = ccfs[key]
+
+<span class="ansi-red-fg">NameError</span>: name &#39;project&#39; is not defined
+</pre></div></div>
 </div>
 </section>
 <section id="4-·-dv/v">
@@ -349,8 +393,17 @@ mwcs_dtt_dvv   preprocess_1/cc_1/filter_4/stack_4/refstack_4/mwcs_4/mwcs_dtt_1/m
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_mrp_analysis_10_0.png" src="../_images/notebooks_nb_mrp_analysis_10_0.png" />
-</div>
+<div class="highlight"><pre>
+<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
+<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
+<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[5]</span><span class="ansi-green-fg">, line 1</span>
+<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">1</span> dvv_results = project.list(<span class="ansi-yellow-fg">&#34;mwcs_dtt_dvv&#34;</span>)
+<span class="ansi-green-fg">      2</span> fig, axes = plt.subplots(len(dvv_results), 1, figsize=(11, 2.6 * len(dvv_results)),
+<span class="ansi-green-fg">      3</span>                          sharex=<span class="ansi-bold" style="color: rgb(0,135,0)">True</span>, squeeze=<span class="ansi-bold" style="color: rgb(0,135,0)">False</span>)
+<span class="ansi-green-fg">      4</span> <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> ax, res <span class="ansi-bold" style="color: rgb(0,135,0)">in</span> zip(axes[:, <span class="ansi-green-fg">0</span>], dvv_results):
+
+<span class="ansi-red-fg">NameError</span>: name &#39;project&#39; is not defined
+</pre></div></div>
 </div>
 </section>
 <section id="5-·-A-second-paper:-Lecocq-et-al.-(2014),-UnderVolc">
@@ -415,7 +468,7 @@ mwcs_dtt_dvv   preprocess_1/cc_1/filter_4/stack_4/refstack_4/mwcs_4/mwcs_dtt_1/m
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 07:40.
+      <span class="lastupdated">Last updated on 2026-12-17 08:44.
       </span></p>
   </div>
 

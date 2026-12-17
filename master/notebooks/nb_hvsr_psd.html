@@ -188,7 +188,7 @@ notebook.</p></div><section id="H/V-from-the-PSDs,-with-or-without-the-instrumen
 <p><strong>Shortcut for this documentation.</strong> <code class="docutils literal notranslate"><span class="pre">fetch_testdata</span></code> downloads a small prepared archive (miniSEED + responses) from <code class="docutils literal notranslate"><span class="pre">ROBelgium/msnoise-testdata</span></code>, once.</p>
 <p><strong>With your own data.</strong> Point MSNoise at your archive (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">datasource</span> <span class="pre">set</span> <span class="pre">local</span> <span class="pre">--uri</span> <span class="pre">/path/to/SDS</span> <span class="pre">--structure</span> <span class="pre">SDS</span></code>) or at a data centre (<code class="docutils literal notranslate"><span class="pre">--uri</span> <span class="pre">fdsn://https://…</span></code>, FDSN or EIDA), then download the waveforms in bulk (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">download</span></code>) or let the steps stream them: <a class="reference external" href="../getting_started.html">Getting started</a>, <a class="reference external" href="../workflow_000/002c_fdsn_download.html">Bulk waveform download</a>.</p>
 </div>
-<div class="nbinput docutils container">
+<div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
 </pre></div>
 </div>
@@ -213,43 +213,6 @@ notebook.</p></div><section id="H/V-from-the-PSDs,-with-or-without-the-instrumen
 <span class="n">data</span><span class="p">,</span> <span class="n">resp</span> <span class="o">=</span> <span class="n">fetch_testdata</span><span class="p">(</span><span class="s2">"3C"</span><span class="p">)</span>     <span class="c1"># cached after the first run</span>
 </pre></div>
 </div>
-</div>
-<div class="nboutput nblast docutils container">
-<div class="prompt empty docutils container">
-</div>
-<div class="output_area stderr docutils container">
-<div class="highlight"><pre>
-Downloading file &#39;3C/data/2014/PF/CSS/HHE.D/PF.CSS.00.HHE.D.2014.171&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/CSS/HHE.D/PF.CSS.00.HHE.D.2014.171&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
-Downloading file &#39;3C/data/2014/PF/CSS/HHE.D/PF.CSS.00.HHE.D.2014.172&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/CSS/HHE.D/PF.CSS.00.HHE.D.2014.172&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
-Downloading file &#39;3C/data/2014/PF/CSS/HHE.D/PF.CSS.00.HHE.D.2014.173&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/CSS/HHE.D/PF.CSS.00.HHE.D.2014.173&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
-Downloading file &#39;3C/data/2014/PF/CSS/HHN.D/PF.CSS.00.HHN.D.2014.171&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/CSS/HHN.D/PF.CSS.00.HHN.D.2014.171&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
-Downloading file &#39;3C/data/2014/PF/CSS/HHN.D/PF.CSS.00.HHN.D.2014.172&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/CSS/HHN.D/PF.CSS.00.HHN.D.2014.172&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
-Downloading file &#39;3C/data/2014/PF/CSS/HHN.D/PF.CSS.00.HHN.D.2014.173&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/CSS/HHN.D/PF.CSS.00.HHN.D.2014.173&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
-Downloading file &#39;3C/data/2014/PF/CSS/HHZ.D/PF.CSS.00.HHZ.D.2014.171&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/CSS/HHZ.D/PF.CSS.00.HHZ.D.2014.171&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
-Downloading file &#39;3C/data/2014/PF/CSS/HHZ.D/PF.CSS.00.HHZ.D.2014.172&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/CSS/HHZ.D/PF.CSS.00.HHZ.D.2014.172&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
-Downloading file &#39;3C/data/2014/PF/CSS/HHZ.D/PF.CSS.00.HHZ.D.2014.173&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/CSS/HHZ.D/PF.CSS.00.HHZ.D.2014.173&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
-Downloading file &#39;3C/data/2014/PF/FJS/HHE.D/PF.FJS.00.HHE.D.2014.171&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FJS/HHE.D/PF.FJS.00.HHE.D.2014.171&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
-Downloading file &#39;3C/data/2014/PF/FJS/HHE.D/PF.FJS.00.HHE.D.2014.172&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FJS/HHE.D/PF.FJS.00.HHE.D.2014.172&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
-Downloading file &#39;3C/data/2014/PF/FJS/HHE.D/PF.FJS.00.HHE.D.2014.173&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FJS/HHE.D/PF.FJS.00.HHE.D.2014.173&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
-Downloading file &#39;3C/data/2014/PF/FJS/HHN.D/PF.FJS.00.HHN.D.2014.171&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FJS/HHN.D/PF.FJS.00.HHN.D.2014.171&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
-Downloading file &#39;3C/data/2014/PF/FJS/HHN.D/PF.FJS.00.HHN.D.2014.172&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FJS/HHN.D/PF.FJS.00.HHN.D.2014.172&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
-Downloading file &#39;3C/data/2014/PF/FJS/HHN.D/PF.FJS.00.HHN.D.2014.173&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FJS/HHN.D/PF.FJS.00.HHN.D.2014.173&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
-Downloading file &#39;3C/data/2014/PF/FJS/HHZ.D/PF.FJS.00.HHZ.D.2014.171&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FJS/HHZ.D/PF.FJS.00.HHZ.D.2014.171&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
-Downloading file &#39;3C/data/2014/PF/FJS/HHZ.D/PF.FJS.00.HHZ.D.2014.172&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FJS/HHZ.D/PF.FJS.00.HHZ.D.2014.172&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
-Downloading file &#39;3C/data/2014/PF/FJS/HHZ.D/PF.FJS.00.HHZ.D.2014.173&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FJS/HHZ.D/PF.FJS.00.HHZ.D.2014.173&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
-Downloading file &#39;3C/data/2014/PF/FOR/HHE.D/PF.FOR.00.HHE.D.2014.171&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FOR/HHE.D/PF.FOR.00.HHE.D.2014.171&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
-Downloading file &#39;3C/data/2014/PF/FOR/HHE.D/PF.FOR.00.HHE.D.2014.172&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FOR/HHE.D/PF.FOR.00.HHE.D.2014.172&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
-Downloading file &#39;3C/data/2014/PF/FOR/HHE.D/PF.FOR.00.HHE.D.2014.173&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FOR/HHE.D/PF.FOR.00.HHE.D.2014.173&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
-Downloading file &#39;3C/data/2014/PF/FOR/HHN.D/PF.FOR.00.HHN.D.2014.171&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FOR/HHN.D/PF.FOR.00.HHN.D.2014.171&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
-Downloading file &#39;3C/data/2014/PF/FOR/HHN.D/PF.FOR.00.HHN.D.2014.172&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FOR/HHN.D/PF.FOR.00.HHN.D.2014.172&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
-Downloading file &#39;3C/data/2014/PF/FOR/HHN.D/PF.FOR.00.HHN.D.2014.173&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FOR/HHN.D/PF.FOR.00.HHN.D.2014.173&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
-Downloading file &#39;3C/data/2014/PF/FOR/HHZ.D/PF.FOR.00.HHZ.D.2014.171&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FOR/HHZ.D/PF.FOR.00.HHZ.D.2014.171&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
-Downloading file &#39;3C/data/2014/PF/FOR/HHZ.D/PF.FOR.00.HHZ.D.2014.172&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FOR/HHZ.D/PF.FOR.00.HHZ.D.2014.172&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
-Downloading file &#39;3C/data/2014/PF/FOR/HHZ.D/PF.FOR.00.HHZ.D.2014.173&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/data/2014/PF/FOR/HHZ.D/PF.FOR.00.HHZ.D.2014.173&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
-Downloading file &#39;3C/resp/PF.CSS.xml&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/resp/PF.CSS.xml&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
-Downloading file &#39;3C/resp/PF.FJS.xml&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/resp/PF.FJS.xml&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
-Downloading file &#39;3C/resp/PF.FOR.xml&#39; from &#39;https://github.com/ROBelgium/msnoise-testdata/raw/1.1/3C/resp/PF.FOR.xml&#39; to &#39;/home/runner/.cache/msnoise-testdata/1.1&#39;.
-</pre></div></div>
 </div>
 <section id="The-project:-two-PSD-sets">
 <h2>The project: two PSD sets<a class="headerlink" href="#The-project:-two-PSD-sets" title="Link to this heading"></a></h2>
@@ -444,7 +407,7 @@ PF.FOR.00: counts / response removed: median 1.0067; with the sensitivities: 1.0
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-&lt;matplotlib.legend.Legend at 0x75181ead74d0&gt;
+&lt;matplotlib.legend.Legend at 0x719deefc57f0&gt;
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -497,7 +460,7 @@ PF.FOR.00: counts / response removed: median 1.0067; with the sensitivities: 1.0
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-&lt;matplotlib.colorbar.Colorbar at 0x75181a7cef90&gt;
+&lt;matplotlib.colorbar.Colorbar at 0x719de9c912b0&gt;
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -536,7 +499,7 @@ PF.FOR.00: counts / response removed: median 1.0067; with the sensitivities: 1.0
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-&lt;matplotlib.colorbar.Colorbar at 0x75181a4a1400&gt;
+&lt;matplotlib.colorbar.Colorbar at 0x719de990b620&gt;
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -570,7 +533,7 @@ PF.FOR.00: counts / response removed: median 1.0067; with the sensitivities: 1.0
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 07:40.
+      <span class="lastupdated">Last updated on 2026-12-17 08:44.
       </span></p>
   </div>
 

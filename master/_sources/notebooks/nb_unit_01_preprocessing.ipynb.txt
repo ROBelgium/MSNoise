@@ -2,7 +2,7 @@
  "cells": [
   {
    "cell_type": "markdown",
-   "id": "17c6617b",
+   "id": "e247168c",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -26,13 +26,13 @@
   {
    "cell_type": "code",
    "execution_count": 1,
-   "id": "0024b6ed",
+   "id": "a93c9b49",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-16T13:47:10.750620Z",
-     "iopub.status.busy": "2026-12-16T13:47:10.750461Z",
-     "iopub.status.idle": "2026-12-16T13:47:11.952199Z",
-     "shell.execute_reply": "2026-12-16T13:47:11.951577Z"
+     "iopub.execute_input": "2026-12-17T08:43:52.781497Z",
+     "iopub.status.busy": "2026-12-17T08:43:52.780463Z",
+     "iopub.status.idle": "2026-12-17T08:43:54.263745Z",
+     "shell.execute_reply": "2026-12-17T08:43:54.262547Z"
     }
    },
    "outputs": [
@@ -105,7 +105,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "bb379e32",
+   "id": "85ac8839",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -116,13 +116,13 @@
   {
    "cell_type": "code",
    "execution_count": 2,
-   "id": "f4339eab",
+   "id": "9b73c2d0",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-16T13:47:11.953806Z",
-     "iopub.status.busy": "2026-12-16T13:47:11.953650Z",
-     "iopub.status.idle": "2026-12-16T13:47:11.959784Z",
-     "shell.execute_reply": "2026-12-16T13:47:11.959254Z"
+     "iopub.execute_input": "2026-12-17T08:43:54.266057Z",
+     "iopub.status.busy": "2026-12-17T08:43:54.265364Z",
+     "iopub.status.idle": "2026-12-17T08:43:54.274590Z",
+     "shell.execute_reply": "2026-12-17T08:43:54.273727Z"
     }
    },
    "outputs": [
@@ -159,7 +159,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "8b57be85",
+   "id": "4f992e0b",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -172,13 +172,13 @@
   {
    "cell_type": "code",
    "execution_count": 3,
-   "id": "e08bc116",
+   "id": "a784e45c",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-16T13:47:11.961201Z",
-     "iopub.status.busy": "2026-12-16T13:47:11.961066Z",
-     "iopub.status.idle": "2026-12-16T13:47:12.009780Z",
-     "shell.execute_reply": "2026-12-16T13:47:12.008891Z"
+     "iopub.execute_input": "2026-12-17T08:43:54.276068Z",
+     "iopub.status.busy": "2026-12-17T08:43:54.275905Z",
+     "iopub.status.idle": "2026-12-17T08:43:54.333107Z",
+     "shell.execute_reply": "2026-12-17T08:43:54.332094Z"
     }
    },
    "outputs": [
@@ -203,7 +203,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "24c070f2",
+   "id": "f1d8348f",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -217,13 +217,13 @@
   {
    "cell_type": "code",
    "execution_count": 4,
-   "id": "e7c1815a",
+   "id": "7d92708b",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-16T13:47:12.011274Z",
-     "iopub.status.busy": "2026-12-16T13:47:12.010917Z",
-     "iopub.status.idle": "2026-12-16T13:47:12.532902Z",
-     "shell.execute_reply": "2026-12-16T13:47:12.532104Z"
+     "iopub.execute_input": "2026-12-17T08:43:54.336332Z",
+     "iopub.status.busy": "2026-12-17T08:43:54.334488Z",
+     "iopub.status.idle": "2026-12-17T08:43:54.800210Z",
+     "shell.execute_reply": "2026-12-17T08:43:54.799512Z"
     }
    },
    "outputs": [
@@ -262,7 +262,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "d63380b9",
+   "id": "df89e1ac",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -278,13 +278,13 @@
   {
    "cell_type": "code",
    "execution_count": 5,
-   "id": "4380e39b",
+   "id": "e9fa3238",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-16T13:47:12.534329Z",
-     "iopub.status.busy": "2026-12-16T13:47:12.534179Z",
-     "iopub.status.idle": "2026-12-16T13:47:12.878584Z",
-     "shell.execute_reply": "2026-12-16T13:47:12.877827Z"
+     "iopub.execute_input": "2026-12-17T08:43:54.801666Z",
+     "iopub.status.busy": "2026-12-17T08:43:54.801464Z",
+     "iopub.status.idle": "2026-12-17T08:43:55.077958Z",
+     "shell.execute_reply": "2026-12-17T08:43:55.077406Z"
     }
    },
    "outputs": [
@@ -293,14 +293,14 @@
      "output_type": "stream",
      "text": [
       "Decimate: 2 trace(s), delay [0.143 0.006 0.039] ms\n",
-      "Lanczos : 2 trace(s), delay [0.142 0.006 0.038] ms\n"
+      "Lanczos : 2 trace(s), delay [0.142 0.006 0.038] ms\n",
+      "preprocess_max_gap  2.0 s: station B in 2 piece(s)\n"
      ]
     },
     {
      "name": "stdout",
      "output_type": "stream",
      "text": [
-      "preprocess_max_gap  2.0 s: station B in 2 piece(s)\n",
       "preprocess_max_gap 10.0 s: station B in 1 piece(s)\n"
      ]
     }
@@ -320,7 +320,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "acab08b7",
+   "id": "805ce356",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -363,9 +363,9 @@
   },
   "msnoise_doc": {
    "errors": 0,
-   "executed": "2026-12-16T13:47:13+00:00",
+   "executed": "2026-12-17T08:43:55+00:00",
    "key": "8b3b83fb24bf9cf3db38f920af171fb3bf4e9427202ad2bd1f501743ba22df94",
-   "seconds": 3.5
+   "seconds": 3.6
   }
  },
  "nbformat": 4,
