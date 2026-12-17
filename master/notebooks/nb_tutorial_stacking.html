@@ -68,8 +68,8 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <p class="caption" role="heading"><span class="caption-text">Start here</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="nb_quickstart_demo.html">Quickstart: your first dv/v in 15 minutes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="nb_quickstart_demo.html">Quickstart: your first dv/v in 15 minutes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../using_ai.html">Using MSNoise with an AI assistant</a></li>
@@ -166,7 +166,12 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="Tutorial-2:-stacking,-and-why-more-windows-give-a-better-CCF">
+  <div class="admonition note"><p class="admonition-title">Note</p>
+<p><strong>Run this notebook yourself</strong>:
+<a href="../installation.html">install MSNoise</a> first, then
+<a href="nb_tutorial_stacking.ipynb" download>download nb_tutorial_stacking.ipynb</a>
+and open it in Jupyter. The outputs below come from a run of this
+notebook.</p></div><section id="Tutorial-2:-stacking,-and-why-more-windows-give-a-better-CCF">
 <h1>Tutorial 2: stacking, and why more windows give a better CCF<a class="headerlink" href="#Tutorial-2:-stacking,-and-why-more-windows-give-a-better-CCF" title="Link to this heading"></a></h1>
 <p>A correlation of 30 minutes of noise is mostly noise. Averaging many of them (stacking) keeps what they share, the waves between the stations, and averages the rest away. This tutorial shows the law behind it, then measures it on real data, and compares the linear stack with the phase-weighted ones (<code class="docutils literal notranslate"><span class="pre">pws</span></code>, <code class="docutils literal notranslate"><span class="pre">tfpws</span></code>).</p>
 <ol class="arabic simple">
@@ -526,7 +531,7 @@ one 30-min window: SNR 0.27; r = 0.9 × r_ref after 56 windows (1.2 days)
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 01:10.
+      <span class="lastupdated">Last updated on 2026-12-17 07:20.
       </span></p>
   </div>
 

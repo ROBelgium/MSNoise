@@ -68,8 +68,8 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <p class="caption" role="heading"><span class="caption-text">Start here</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="nb_quickstart_demo.html">Quickstart: your first dv/v in 15 minutes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="nb_quickstart_demo.html">Quickstart: your first dv/v in 15 minutes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../using_ai.html">Using MSNoise with an AI assistant</a></li>
@@ -166,7 +166,12 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="Per-pair-dv/v:-select,-group,-compare">
+  <div class="admonition note"><p class="admonition-title">Note</p>
+<p><strong>Run this notebook yourself</strong>:
+<a href="../installation.html">install MSNoise</a> first, then
+<a href="nb_dvv_pairs.ipynb" download>download nb_dvv_pairs.ipynb</a>
+and open it in Jupyter. The outputs below come from a run of this
+notebook.</p></div><section id="Per-pair-dv/v:-select,-group,-compare">
 <h1>Per-pair dv/v: select, group, compare<a class="headerlink" href="#Per-pair-dv/v:-select,-group,-compare" title="Link to this heading"></a></h1>
 <p>The <code class="docutils literal notranslate"><span class="pre">*_dvv</span></code> steps write the network curve <strong>and</strong> the dv/v of every pair. This notebook works with the pairs: one pair, a close pair against a distant one, removing the seasonal signal pair by pair, and virtual sources (all the pairs of one station).</p>
 <p>Data: the recommended run of Taira &amp; Brenguier (2016), Lassen Volcanic Center, from the MSNoise Reproducible Papers registry: 4 stations (6 pairs, 3–9 km), 2012–2016, three bands, MWCS, stretching and WCT, 5-day and 30-day stacks. The dv/v level is 2.5 MB (<a class="reference external" href="https://doi.org/10.5281/zenodo.25124027">doi:10.5281/zenodo.25124027</a>).</p>
@@ -690,7 +695,7 @@ LRR   -0.093
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 01:10.
+      <span class="lastupdated">Last updated on 2026-12-17 07:20.
       </span></p>
   </div>
 

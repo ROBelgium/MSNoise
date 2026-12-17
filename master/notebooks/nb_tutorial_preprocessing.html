@@ -68,8 +68,8 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <p class="caption" role="heading"><span class="caption-text">Start here</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="nb_quickstart_demo.html">Quickstart: your first dv/v in 15 minutes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="nb_quickstart_demo.html">Quickstart: your first dv/v in 15 minutes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../using_ai.html">Using MSNoise with an AI assistant</a></li>
@@ -166,7 +166,12 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="Tutorial-1:-from-noise-records-to-a-correlation-function">
+  <div class="admonition note"><p class="admonition-title">Note</p>
+<p><strong>Run this notebook yourself</strong>:
+<a href="../installation.html">install MSNoise</a> first, then
+<a href="nb_tutorial_preprocessing.ipynb" download>download nb_tutorial_preprocessing.ipynb</a>
+and open it in Jupyter. The outputs below come from a run of this
+notebook.</p></div><section id="Tutorial-1:-from-noise-records-to-a-correlation-function">
 <h1>Tutorial 1: from noise records to a correlation function<a class="headerlink" href="#Tutorial-1:-from-noise-records-to-a-correlation-function" title="Link to this heading"></a></h1>
 <p>Before two records are correlated, MSNoise normalises them in time (clipping, one-bit or running-mean normalisation) and flattens their spectrum (whitening). This tutorial shows what each choice does to the records, in time and in frequency, and then to the correlation functions (CCFs) of real data.</p>
 <ol class="arabic simple">
@@ -658,7 +663,7 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 01:10.
+      <span class="lastupdated">Last updated on 2026-12-17 07:20.
       </span></p>
   </div>
 

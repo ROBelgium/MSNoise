@@ -68,8 +68,8 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <p class="caption" role="heading"><span class="caption-text">Start here</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="nb_quickstart_demo.html">Quickstart: your first dv/v in 15 minutes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="nb_quickstart_demo.html">Quickstart: your first dv/v in 15 minutes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../using_ai.html">Using MSNoise with an AI assistant</a></li>
@@ -166,7 +166,12 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="Tutorial-4:-one-bit-normalisation-and-its-ringing">
+  <div class="admonition note"><p class="admonition-title">Note</p>
+<p><strong>Run this notebook yourself</strong>:
+<a href="../installation.html">install MSNoise</a> first, then
+<a href="nb_tutorial_onebit.ipynb" download>download nb_tutorial_onebit.ipynb</a>
+and open it in Jupyter. The outputs below come from a run of this
+notebook.</p></div><section id="Tutorial-4:-one-bit-normalisation-and-its-ringing">
 <h1>Tutorial 4: one-bit normalisation and its ringing<a class="headerlink" href="#Tutorial-4:-one-bit-normalisation-and-its-ringing" title="Link to this heading"></a></h1>
 <p>One-bit normalisation is often found to give “more stable” CCFs. Is that because the non-linearity creates harmonics (“ringing”) and those harmonics are what we then measure? This tutorial answers with the theory, synthetics and Ridgecrest records (CI.JRC2, CI.TOW2), following <a class="reference internal" href="nb_tutorial_preprocessing.html"><span class="doc">Tutorial 1</span></a> (what each normalisation does to a record).</p>
 <p><strong>Short answer.</strong> It depends on one number: <span class="math notranslate nohighlight">\(a\)</span>, the peak correlation between the two <em>broadband</em> records in one window, in the band of the strongest source. Small <span class="math notranslate nohighlight">\(a\)</span> (most cross-correlations): one-bit is linear, nothing rings, it only costs data. Large <span class="math notranslate nohighlight">\(a\)</span> (autocorrelations at short lags; a strong, coherent, narrow-band source such as the microseism at close stations): one-bit applied to the broadband record copies that source into the analysis band at
@@ -1037,7 +1042,7 @@ one_bit_on                 analysis
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 01:10.
+      <span class="lastupdated">Last updated on 2026-12-17 07:20.
       </span></p>
   </div>
 

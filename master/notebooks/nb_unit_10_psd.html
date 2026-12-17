@@ -68,8 +68,8 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <p class="caption" role="heading"><span class="caption-text">Start here</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="nb_quickstart_demo.html">Quickstart: your first dv/v in 15 minutes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="nb_quickstart_demo.html">Quickstart: your first dv/v in 15 minutes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../using_ai.html">Using MSNoise with an AI assistant</a></li>
@@ -166,7 +166,12 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="Benchmark-10:-PSD-and-RMS-of-a-known-signal">
+  <div class="admonition note"><p class="admonition-title">Note</p>
+<p><strong>Run this notebook yourself</strong>:
+<a href="../installation.html">install MSNoise</a> first, then
+<a href="nb_unit_10_psd.ipynb" download>download nb_unit_10_psd.ipynb</a>
+and open it in Jupyter. The outputs below come from a run of this
+notebook.</p></div><section id="Benchmark-10:-PSD-and-RMS-of-a-known-signal">
 <h1>Benchmark 10: PSD and RMS of a known signal<a class="headerlink" href="#Benchmark-10:-PSD-and-RMS-of-a-known-signal" title="Link to this heading"></a></h1>
 <p><strong>Steps:</strong> <code class="docutils literal notranslate"><span class="pre">psd</span></code> (ObsPy PPSD, McNamara &amp; Buland 2004) → <code class="docutils literal notranslate"><span class="pre">psd_rms</span></code> (RMS in frequency bands). <strong>Functions used:</strong> <code class="docutils literal notranslate"><span class="pre">obspy.signal.PPSD</span></code> with the parameters of the <code class="docutils literal notranslate"><span class="pre">psd</span></code> step, <code class="docutils literal notranslate"><span class="pre">msnoise.core.io.psd_ppsd_to_dataset</span></code> and <code class="docutils literal notranslate"><span class="pre">msnoise.core.signal.psd_df_rms</span></code>, as in the steps.</p>
 <p>What the step does, with its equations: the <a class="reference internal" href="../workflow_psd/009_compute_psd.html"><span class="doc">PSD step</span></a>.</p>
@@ -325,7 +330,7 @@ from ~25 % to ~35 % of the true RMS).</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 01:10.
+      <span class="lastupdated">Last updated on 2026-12-17 07:20.
       </span></p>
   </div>
 

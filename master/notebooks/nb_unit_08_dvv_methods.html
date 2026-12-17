@@ -68,8 +68,8 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <p class="caption" role="heading"><span class="caption-text">Start here</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="nb_quickstart_demo.html">Quickstart: your first dv/v in 15 minutes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="nb_quickstart_demo.html">Quickstart: your first dv/v in 15 minutes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../using_ai.html">Using MSNoise with an AI assistant</a></li>
@@ -166,7 +166,12 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="Benchmark-08:-three-dv/v-methods-on-the-same-input">
+  <div class="admonition note"><p class="admonition-title">Note</p>
+<p><strong>Run this notebook yourself</strong>:
+<a href="../installation.html">install MSNoise</a> first, then
+<a href="nb_unit_08_dvv_methods.ipynb" download>download nb_unit_08_dvv_methods.ipynb</a>
+and open it in Jupyter. The outputs below come from a run of this
+notebook.</p></div><section id="Benchmark-08:-three-dv/v-methods-on-the-same-input">
 <h1>Benchmark 08: three dv/v methods on the same input<a class="headerlink" href="#Benchmark-08:-three-dv/v-methods-on-the-same-input" title="Link to this heading"></a></h1>
 <p><strong>Steps:</strong> <code class="docutils literal notranslate"><span class="pre">mwcs</span></code>+<code class="docutils literal notranslate"><span class="pre">mwcs_dtt</span></code>, <code class="docutils literal notranslate"><span class="pre">stretching</span></code>, <code class="docutils literal notranslate"><span class="pre">wavelet</span></code>+<code class="docutils literal notranslate"><span class="pre">wavelet_dtt</span></code>, each with the option <code class="docutils literal notranslate"><span class="pre">*_whiten</span></code>. <strong>Functions used:</strong> <code class="docutils literal notranslate"><span class="pre">msnoise.demo.dvv.mwcs</span></code>, <code class="docutils literal notranslate"><span class="pre">.stretching</span></code>, <code class="docutils literal notranslate"><span class="pre">.wct</span></code> (the kernels of Benchmarks 05–07 with the MSNoise default parameters) and <code class="docutils literal notranslate"><span class="pre">msnoise.core.signal.whiten_ccf</span></code>.</p>
 <p>Three experiments, each with a known answer:</p>
@@ -545,7 +550,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 01:10.
+      <span class="lastupdated">Last updated on 2026-12-17 07:20.
       </span></p>
   </div>
 

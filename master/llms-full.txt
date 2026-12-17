@@ -34,6 +34,8 @@ Databases
 
 Step 3: check the installation
 
+Next
+
 SQLite (quick local tests only)
 
 Your own MariaDB or PostgreSQL server
@@ -194,6 +196,13 @@ msnoise utils bugreport -s -m
 
 It needs no project folder. Then go to /workflow_000/000_installer to create your
 first MSNoise project and connect it to MSNoiseDB.
+
+Next
+
+Check the installation on real data: download the
+Quickstart notebook and run it
+(about 5 minutes, ~180 MB of data downloaded once). Then
+getting_started with your own data.
 
 
 

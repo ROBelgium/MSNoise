@@ -4,8 +4,8 @@
 
 ## Start here
 
-- [Quickstart: your first dv/v in 15 minutes](notebooks/nb_quickstart_demo.html)
 - [Installation](installation.html)
+- [Quickstart: your first dv/v in 15 minutes](notebooks/nb_quickstart_demo.html)
 - [Getting started: a first project in 10 steps](getting_started.html)
 - [Coming from MSNoise 1.x](migration_1x.html)
 - [Using MSNoise with an AI assistant](using_ai.html)
