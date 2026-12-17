@@ -634,9 +634,9 @@ def _bar_summary(path):
     lines = tail.new_lines()
     for ln in lines:
         if " WARNING " not in ln:
-            print(ln)
+            print(ln)  # noqa: T201 (console summary)
     n = tail.reset()
-    print(f"log: {path}" + (f" ({n} warning(s))" if n else ""))
+    print(f"log: {path}" + (f" ({n} warning(s))" if n else ""))  # noqa: T201
 
 
 def _main(init, threads, crondays, forced_path, forced_path_recursive):

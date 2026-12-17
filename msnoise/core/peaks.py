@@ -1,5 +1,6 @@
-"""Tracking a peak of a time × axis table (H/V against frequency, power against
-azimuth, a spectrum against period…).
+"""Tracking a peak of a time × axis table.
+
+H/V against frequency, power against azimuth, a spectrum against period…
 
 :func:`track_peak` finds, at each time, the local maxima of the curve inside a
 *band* of the axis and picks one per time so that the track is continuous: a
@@ -29,8 +30,11 @@ _BLOCK = 4096           # rows per block in track_peak
 
 
 def _table(data, dim):
-    """(times, axis, 2-D values) of a DataArray (time first, *dim*) or a
-    DataFrame (index times, columns axis)."""
+    """Split *data* into (times, axis, 2-D values).
+
+    From a DataArray (time first, *dim*) or a DataFrame (index times, columns
+    axis).
+    """
     if isinstance(data, pd.DataFrame):
         return pd.DatetimeIndex(data.index), np.asarray(data.columns, float), data.to_numpy(float)
     if dim is None:
@@ -67,9 +71,11 @@ def _dist(a, b, period):
 
 
 def _vertex(u, v):
-    """Vertex of the parabolas through 3 points each: *u*, *v* ``(m, 3)``,
-    *u* not evenly spaced. Returns ``(uc, vc)``: the middle point where the
-    parabola is not concave; the vertex is kept between the outer points."""
+    """Vertex of the parabolas through 3 points each: *u*, *v* ``(m, 3)``, *u* not evenly spaced.
+
+    Returns ``(uc, vc)``: the middle point where the parabola is not concave;
+    the vertex is kept between the outer points.
+    """
     u0, u1, u2 = u.T
     v0, v1, v2 = v.T
     with np.errstate(divide="ignore", invalid="ignore"):
@@ -84,8 +90,10 @@ def _vertex(u, v):
 
 
 def _maxima(A, x, inb, period, log):
-    """Local maxima of every row of *A* (rows × axis) where *inb*:
-    ``(rows, idx, positions, amplitudes)``, flat arrays in row order."""
+    """Local maxima of every row of *A* (rows × axis) where *inb*.
+
+    ``(rows, idx, positions, amplitudes)``, flat arrays in row order.
+    """
     A = np.asarray(A, float)
     n = A.shape[1]
     if period and n > 1:      # wrap only an axis that covers the whole period
@@ -136,11 +144,13 @@ def _maxima(A, x, inb, period, log):
 
 
 def local_maxima(y, x, band=None, period=None, log=False):
-    """Local maxima of the curve *y*(*x*) inside *band* (all the axis if None):
+    """Local maxima of the curve *y*(*x*) inside *band* (all the axis if None).
+
     ``(positions, amplitudes, indices)``, refined by a parabola through the
     maximum and its two neighbours (on ln *y* for positive curves; in log2 *x*
     if *log*). A maximum needs a lower neighbour on each side (the axis wraps
-    if *period*); NaN samples are never maxima."""
+    if *period*); NaN samples are never maxima.
+    """
     x = np.asarray(x, float)
     inb = np.ones(len(x), bool) if band is None else _in_band(x, band, period)
     _, idx, pos, amp = _maxima(np.atleast_2d(y), x, inb, period, log)
@@ -148,8 +158,10 @@ def local_maxima(y, x, band=None, period=None, log=False):
 
 
 def _contrast(A, inb, rows, amp):
-    """Contrast of each maximum against its row: ln(amp / median) for
-    positive curves, else (amp − median) / (1.4826 MAD)."""
+    """Contrast of each maximum against its row.
+
+    ln(amp / median) for positive curves, else (amp − median) / (1.4826 MAD).
+    """
     B = np.where(inb[None, :] & np.isfinite(A), A, np.nan)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)               # all-NaN rows
@@ -162,8 +174,9 @@ def _contrast(A, inb, rows, amp):
 
 
 def track_peak(data, band, dim=None, period=None, log=False, max_jump=None, penalty=1.0):
-    """Track a peak of *data* (time × axis) inside *band* = ``(lo, hi)``
-    (circular: may cross 0, ``(0, 360)`` is the whole circle).
+    """Track a peak of *data* (time × axis) inside *band* = ``(lo, hi)``.
+
+    Circular axes: the band may cross 0, ``(0, 360)`` is the whole circle.
 
     :param data: DataArray (time, *dim*), e.g. from
         :meth:`~msnoise.results.MSNoiseResult.get_hvsr`, or DataFrame

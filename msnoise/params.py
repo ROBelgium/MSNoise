@@ -190,9 +190,11 @@ class MSNoiseParams:
 
     @classmethod
     def from_yaml_string(cls, s: str) -> "MSNoiseParams":
-        """As :meth:`from_yaml`, from a string: e.g. the ``msnoise_params``
-        attribute of a dv/v file written by
-        :meth:`~msnoise.results.MSNoiseResult.export_dvv`."""
+        """As :meth:`from_yaml`, from a string.
+
+        E.g. the ``msnoise_params`` attribute of a dv/v file written by
+        :meth:`~msnoise.results.MSNoiseResult.export_dvv`.
+        """
         import yaml
         doc = yaml.safe_load(s)
         return cls._from_doc(doc)

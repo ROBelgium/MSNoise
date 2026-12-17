@@ -851,9 +851,12 @@ def xr_get_ccf_all(root, lineage, step_name, station1, station2,
 
 def save_daily_ccf(root, lineage, step_name, station1, station2,
                    components, date, corr, taxis):
-    """Save a daily-stacked CCF *corr* (lag axis *taxis*) of one pair and
-    day at ``<root>/<lineage>/<step_name>/_output/daily/<components>/<sta1>_<sta2>/<date>.nc``
-    (:func:`xr_save_ccf_daily`)."""
+    """Save a daily-stacked CCF of one pair and day.
+
+    *corr* on the lag axis *taxis*, at
+    ``<root>/<lineage>/<step_name>/_output/daily/<components>/<sta1>_<sta2>/<date>.nc``
+    (:func:`xr_save_ccf_daily`).
+    """
     xr_save_ccf_daily(root, lineage, step_name, station1, station2,
                       components, date, taxis, corr)
 

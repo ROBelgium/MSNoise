@@ -790,8 +790,7 @@ _SINGLE_COMPONENTS = ("preprocess_components", "psd_components", "amp_components
 
 
 def _check_components_and_rates(name, value):
-    """Reject unknown component letters and non-positive rates when they
-    are set, not at run time."""
+    """Reject unknown component letters and non-positive rates when set (not at run time)."""
     v = str(value).strip()
     if not v:
         return

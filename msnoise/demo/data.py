@@ -333,8 +333,10 @@ def fetch_doc_data(name, dest=None):
 
 
 def prefetch_doc_data():
-    """All the doc data, before the notebooks run (failures: warnings; the
-    notebooks then download from the data centres)."""
+    """Fetch all the doc data before the notebooks run.
+
+    Failures are warnings: the notebooks then download from the data centres.
+    """
     import warnings
     for name in ("ridgecrest", "mrp"):
         try:

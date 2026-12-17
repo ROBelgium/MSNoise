@@ -56,8 +56,10 @@ def _ar1_from_diff(y, phi_max=0.8):
 
 
 def _r1_adj(x):
-    """Lag-1 autocorrelation of *x* (:func:`_r1`) corrected for its small-sample
-    bias, r1 + (1 + 3 r1)/n (Kendall 1954), in [0, 0.95]."""
+    """Lag-1 autocorrelation of *x*, corrected for its small-sample bias.
+
+    r1 + (1 + 3 r1)/n (Kendall 1954) of :func:`_r1`, in [0, 0.95].
+    """
     x = np.asarray(x, float)
     x = x[np.isfinite(x)]
     r = _r1(x)
@@ -67,8 +69,11 @@ def _r1_adj(x):
 
 
 def _inflation(r1):
-    """Variance inflation (1 + r1) / (1 − r1) of the mean of an AR(1) series
-    (lag-1 effective sample size n (1 − r1)/(1 + r1)); 1 for r1 ≤ 0."""
+    """Variance inflation of the mean of an AR(1) series.
+
+    (1 + r1) / (1 − r1); the lag-1 effective sample size is n (1 − r1)/(1 +
+    r1); 1 for r1 ≤ 0.
+    """
     r1 = min(max(r1, 0.0), 0.98)
     return (1 + r1) / (1 - r1)
 
@@ -196,8 +201,10 @@ def groups(index, by="hour", day_night=(7.0, 19.0)) -> pd.Series:
 
 
 def cycle_table(s, rows="halfhour", cols="weekday", agg="median") -> pd.DataFrame:
-    """Pivot of *agg* of *s* by *rows* × *cols* (default: time of day × weekday,
-    the clock plot); *cols* ``None``: one column."""
+    """Pivot of *agg* of *s* by *rows* × *cols* (default: time of day × weekday, the clock plot).
+
+    *cols* ``None``: one column.
+    """
     s = as_series(s).dropna()
     df = pd.DataFrame({"v": s.values, "r": groups(s.index, rows).values}, index=s.index)
     if cols is None:
@@ -207,10 +214,12 @@ def cycle_table(s, rows="halfhour", cols="weekday", agg="median") -> pd.DataFram
 
 
 def cycle_spectrum(df, by="hour", agg="median") -> pd.DataFrame:
-    """*agg* of a time × frequency table *df* (columns: frequencies, e.g. PSD
-    or SSAM) per *by* group: groups (rows) × frequencies (columns), the
-    circular spectrogram of Bowman et al. (SSA 2025). Convert to local time
-    first (index only)."""
+    """*agg* of a time × frequency table *df* per *by* group.
+
+    Columns: frequencies (e.g. PSD or SSAM); result: groups (rows) ×
+    frequencies (columns), the circular spectrogram of Bowman et al. (SSA
+    2025). Convert to local time first (index only).
+    """
     df = df.copy()
     df.index = pd.DatetimeIndex(df.index)
     g = groups(df.index, by).values
@@ -218,8 +227,11 @@ def cycle_spectrum(df, by="hour", agg="median") -> pd.DataFrame:
 
 
 def day_hour_matrix(s) -> pd.DataFrame:
-    """Days (rows, midnight timestamps) × time of day in hours (columns) of *s*
-    (regular bins, e.g. after :func:`to_local`)."""
+    """Days × time of day table of *s*.
+
+    Rows: days (midnight timestamps); columns: time of day in hours; regular
+    bins, e.g. after :func:`to_local`.
+    """
     s = as_series(s)
     df = pd.DataFrame({"v": s.values, "day": s.index.normalize(),
                        "t": s.index.hour + s.index.minute / 60.0})
@@ -231,10 +243,13 @@ def day_hour_matrix(s) -> pd.DataFrame:
 # baseline, decomposition
 
 def baseline_change(s, ref, by="hour_of_week", relative=True) -> pd.Series:
-    """Change of *s* from its median in the reference period *ref* = (start, end),
-    for the same *by* group (Lecocq et al. 2020: noise relative to the same hour
-    of the week before the lockdown). *relative*: in % (positive amplitudes
-    only); else in units of *s* (dB, dv/v: use ``relative=False``)."""
+    """Change of *s* from its median in the reference period, per *by* group.
+
+    *ref* = (start, end); the same *by* group (Lecocq et al. 2020: noise
+    relative to the same hour of the week before the lockdown). *relative*: in
+    % (positive amplitudes only); else in units of *s* (dB, dv/v: use
+    ``relative=False``).
+    """
     s = as_series(s)
     r = s.loc[ref[0]:ref[1]].dropna()
     if r.empty:
@@ -305,8 +320,10 @@ def _aggregate(s, by, freq, agg):
 
 
 def _run_breaks(index, lab_s):
-    """True where a new run starts after the first value: the group changes,
-    or the time step exceeds 1.5 × the median step (a gap)."""
+    """True where a new run starts after the first value.
+
+    The group changes, or the time step exceeds 1.5 × the median step (a gap).
+    """
     new = lab_s[1:] != lab_s[:-1]
     if len(index) > 2:
         dt = np.diff(pd.DatetimeIndex(index).asi8)
@@ -315,10 +332,12 @@ def _run_breaks(index, lab_s):
 
 
 def _run_means(s, by, warn=True):
-    """Mean of each run of consecutive values of *s* in the same *by* group
-    (one value per month and year, per day or night, per weekend...): values
-    within a run share the persistence of the series, run means much less
-    (when runs are longer than the correlation time). Returns (means, labels)."""
+    """Mean of each run of consecutive values of *s* in the same *by* group.
+
+    One value per month and year, per day or night, per weekend...: values
+    within a run share the persistence of the series, run means much less (when
+    runs are longer than the correlation time). Returns (means, labels).
+    """
     lab = groups(s.index, by).values
     if warn and by in _CONTIGUOUS and len(s) and \
             s.index[-1] - s.index[0] < pd.Timedelta("730D"):
@@ -333,9 +352,11 @@ def _run_means(s, by, warn=True):
 
 
 def _welch_anova(vals):
-    """Welch (1951) one-way ANOVA for unequal variances: (F, p); NaN when a
-    group has fewer than ten values (its variance is then too uncertain: the
-    test becomes very liberal) or no spread."""
+    """Welch (1951) one-way ANOVA for unequal variances.
+
+    (F, p); NaN when a group has fewer than ten values (its variance is then
+    too uncertain: the test becomes very liberal) or no spread.
+    """
     from scipy import stats
     n = np.array([len(v) for v in vals], float)
     var = np.array([np.var(v, ddof=1) if len(v) > 1 else np.nan for v in vals])
@@ -358,8 +379,10 @@ _CYCLE_BLOCK = {"weekday": "W", "weekend": "W", "hour_of_week": "W",
 
 
 def _blocks(s, by, freq, agg):
-    """Aggregated *s* as a table blocks × groups (mean per cell; incomplete
-    blocks dropped, with a warning above 20 %)."""
+    """Aggregated *s* as a table blocks × groups.
+
+    Mean per cell; incomplete blocks dropped, with a warning above 20 %.
+    """
     s = _aggregate(as_series(s), by, freq, agg).dropna()
     lab = groups(s.index, by).astype(str).values
     blk = s.index.to_period(_CYCLE_BLOCK[by]).astype(str).values
@@ -462,11 +485,13 @@ def group_test(s, by="weekday", freq="auto", agg="median"):
 
 
 def pairwise(s, by="weekday", freq="auto", agg="median") -> pd.DataFrame:
-    """Every pair of groups, Holm-corrected (Holm 1979): Wilcoxon signed-rank
-    of the block-paired values for cyclic groupings (blocks as in
-    :func:`group_test`; ``U`` holds the signed-rank statistic), Mann–Whitney U
-    on the run means for contiguous ones. With few run means per group
-    (months of a few years) Holm cannot reach significance: warning."""
+    """Every pair of groups, Holm-corrected (Holm 1979).
+
+    Wilcoxon signed-rank of the block-paired values for cyclic groupings
+    (blocks as in :func:`group_test`; ``U`` holds the signed-rank statistic),
+    Mann–Whitney U on the run means for contiguous ones. With few run means per
+    group (months of a few years) Holm cannot reach significance: warning.
+    """
     from scipy import stats
     rows = []
     if by in _CYCLE_BLOCK:
@@ -504,15 +529,19 @@ def pairwise(s, by="weekday", freq="auto", agg="median") -> pd.DataFrame:
 
 
 def _comb2(n):
-    """Number of arrangements of two groups of *n* (smallest two-sided
-    Mann–Whitney p is 2 / C(2n, n))."""
+    """Number of arrangements of two groups of *n*.
+
+    The smallest two-sided Mann–Whitney p is 2 / C(2n, n).
+    """
     from math import comb
     return comb(2 * n, n)
 
 
 def cliffs_delta(a, b) -> float:
-    """Cliff's δ: P(a > b) − P(a < b), in [−1, 1] (Cliff 1993), from the
-    Mann–Whitney U (ties count half; O(n log n))."""
+    """Cliff's δ = P(a > b) − P(a < b), in [−1, 1] (Cliff 1993).
+
+    From the Mann–Whitney U (ties count half; O(n log n)).
+    """
     from scipy import stats
     a, b = np.asarray(a, float), np.asarray(b, float)
     a, b = a[np.isfinite(a)], b[np.isfinite(b)]
@@ -523,9 +552,11 @@ def cliffs_delta(a, b) -> float:
 
 
 def _block_len(parts):
-    """Block length (values) for the block bootstrap of *parts*: at least
-    n^(1/3) and 2 (1 + r1)/(1 − r1), twice the decorrelation length of an
-    AR(1) series with lag-1 autocorrelation r1. Returns (block, r1)."""
+    """Block length (values) for the block bootstrap of *parts*.
+
+    At least n^(1/3) and 2 (1 + r1)/(1 − r1), twice the decorrelation length of
+    an AR(1) series with lag-1 autocorrelation r1. Returns (block, r1).
+    """
     n = min(len(x) for x in parts)
     r1 = max(_r1(x) for x in parts)
     r = min(max(r1, 0.0), 0.95)
@@ -533,8 +564,10 @@ def _block_len(parts):
 
 
 def _block_medians(x, n_boot, block, rng):
-    """Medians of circular block bootstrap resamples of *x* (Künsch 1989;
-    Politis & Romano 1992: blocks wrap around the end)."""
+    """Medians of circular block bootstrap resamples of *x*.
+
+    Künsch 1989; Politis & Romano 1992: blocks wrap around the end.
+    """
     n = len(x)
     block = max(1, min(block, n))
     nb = int(np.ceil(n / block))
@@ -651,9 +684,12 @@ def trend(s, freq="1D", method="theilsen", **kw):
 
 
 def _huber_irls(X, y, c=1.345, max_iter=200, tol=1e-10):
-    """Huber M-estimate of y = X β (Huber 1964): iteratively reweighted least
-    squares, scale re-estimated each iteration as the median absolute residual
-    / 0.6745 (as statsmodels RLM). Returns (β, scale, residuals, weights)."""
+    """Huber M-estimate of y = X β (Huber 1964).
+
+    Iteratively reweighted least squares, scale re-estimated each iteration as
+    the median absolute residual / 0.6745 (as statsmodels RLM). Returns (β,
+    scale, residuals, weights).
+    """
     beta = np.linalg.lstsq(X, y, rcond=None)[0]
     sig = 1.0
     for _ in range(max_iter):
@@ -678,8 +714,10 @@ def _huber_irls(X, y, c=1.345, max_iter=200, tol=1e-10):
 
 
 def _bartlett_lrv(G, lags):
-    """Bartlett-weighted long-run covariance Σ_ℓ (1 − ℓ/(L+1)) (Γ_ℓ + Γ_ℓᵀ) of
-    the rows of *G* (a regular grid; gaps are zero rows)."""
+    """Bartlett-weighted long-run covariance of the rows of *G*.
+
+    Σ_ℓ (1 − ℓ/(L+1)) (Γ_ℓ + Γ_ℓᵀ); *G* on a regular grid, gaps are zero rows.
+    """
     S = G.T @ G
     for ell in range(1, lags + 1):
         g = G[ell:].T @ G[:-ell]
@@ -688,17 +726,22 @@ def _bartlett_lrv(G, lags):
 
 
 def _andrews_lags(rho, T):
-    """Andrews (1991) AR(1) plug-in bandwidth of the Bartlett kernel:
-    ⌊1.1447 (α(1) T)^{1/3}⌋, α(1) = 4ρ²/((1 − ρ)²(1 + ρ)²)."""
+    """Andrews (1991) AR(1) plug-in bandwidth of the Bartlett kernel.
+
+    ⌊1.1447 (α(1) T)^{1/3}⌋, α(1) = 4ρ²/((1 − ρ)²(1 + ρ)²).
+    """
     a1 = 4 * rho ** 2 / ((1 - rho) ** 2 * (1 + rho) ** 2)
     return int(np.floor(1.1447 * (a1 * T) ** (1 / 3)))
 
 
 def _lrv_prewhitened(v, cap=0.97):
-    """Long-run variance of a regular series *v*: Bartlett kernel with the
-    Andrews (1991) bandwidth after AR(1) prewhitening (Andrews & Monahan 1992),
-    as the scores of :func:`robust_trend`. Returns ``(lrv, rho)``, *rho* the
-    prewhitening lag-1 autocorrelation (clipped to [0, *cap*])."""
+    """Long-run variance of a regular series *v*.
+
+    Bartlett kernel with the Andrews (1991) bandwidth after AR(1) prewhitening
+    (Andrews & Monahan 1992), as the scores of :func:`robust_trend`. Returns
+    ``(lrv, rho)``, *rho* the prewhitening lag-1 autocorrelation (clipped to
+    [0, *cap*]).
+    """
     v = np.asarray(v, float)
     v = v[np.isfinite(v)]
     rho = min(max(_r1(v), 0.0), cap)
@@ -710,9 +753,12 @@ def _lrv_prewhitened(v, cap=0.97):
 
 
 def _ma_length(y, max_lag=90, thr=-0.3):
-    """Length k of a moving average (moving stack) in *y*: the lag 2…*max_lag*
-    of the most negative autocorrelation of the differences, if ≤ *thr*
-    (a k-sample moving sum differenced is x_t − x_{t−k}); else None."""
+    """Length k of a moving average (moving stack) in *y*.
+
+    The lag 2…*max_lag* of the most negative autocorrelation of the
+    differences, if ≤ *thr* (a k-sample moving sum differenced is x_t −
+    x_{t−k}); else None.
+    """
     d = np.diff(np.asarray(y, float))
     d = d - d.mean()
     if len(d) < 3 * max_lag or not d.std() > 0:
@@ -726,8 +772,10 @@ def _ma_length(y, max_lag=90, thr=-0.3):
 
 
 def _grid_r1(v, has):
-    """Lag-1 autocorrelation of a grid series *v* over the pairs of cells that
-    both hold data (*has*)."""
+    """Lag-1 autocorrelation of a grid series *v*.
+
+    Over the pairs of cells that both hold data (*has*).
+    """
     m = has[1:] & has[:-1]
     if m.sum() < 3:
         return 0.0
@@ -739,11 +787,14 @@ def _grid_r1(v, has):
 
 
 def _hac_cov(X, r, sig, c, pos, lags="auto", prewhiten=True):
-    """Sandwich covariance σ² A⁻¹ S A⁻¹ of the Huber estimate (A = Σ ψ'(u) x xᵀ),
-    S the long-run covariance of the scores x ψ(r/σ) on the regular grid *pos*
-    (gaps: zero scores; samples in the same cell are summed): Bartlett kernel
-    (Newey & West 1987) after AR(1) prewhitening of the scores (Andrews &
-    Monahan 1992) when *prewhiten*. Returns (cov, lags, rho)."""
+    """Sandwich covariance σ² A⁻¹ S A⁻¹ of the Huber estimate.
+
+    A = Σ ψ'(u) x xᵀ; S the long-run covariance of the scores x ψ(r/σ) on the
+    regular grid *pos* (gaps: zero scores; samples in the same cell are
+    summed): Bartlett kernel (Newey & West 1987) after AR(1) prewhitening of
+    the scores (Andrews & Monahan 1992) when *prewhiten*. Returns (cov, lags,
+    rho).
+    """
     u = r / sig
     psi = np.clip(u, -c, c)
     dpsi = (np.abs(u) <= c).astype(float)
@@ -778,9 +829,11 @@ def _hac_cov(X, r, sig, c, pos, lags="auto", prewhiten=True):
 
 
 def _rec_basis(tday, t0, kind, tau):
-    """Recovery shape g(t − t0): 1 at t0, 0 before. ``exp``: e^{−Δt/τ};
-    ``log``: [E1(Δt/τmax) − E1(Δt/τmin)] / ln(τmax/τmin) (Snieder et al. 2017),
-    *tau* = (τmin, τmax). Days."""
+    """Recovery shape g(t − t0): 1 at t0, 0 before.
+
+    ``exp``: e^{−Δt/τ}; ``log``: [E1(Δt/τmax) − E1(Δt/τmin)] / ln(τmax/τmin)
+    (Snieder et al. 2017), *tau* = (τmin, τmax). Days.
+    """
     from scipy import special
     dt = tday - t0
     x = np.zeros_like(tday, dtype=float)
@@ -795,8 +848,11 @@ def _rec_basis(tday, t0, kind, tau):
 
 
 def _parse_recoveries(recoveries, step_days):
-    """[(time, kind, tau)] with tau None (searched), a number (exp), or
-    (τmin, τmax) / (τmin, None) (log; τmin default: one *freq* step)."""
+    """Recovery terms as [(time, kind, tau)].
+
+    tau None (searched), a number (exp), or (τmin, τmax) / (τmin, None) (log;
+    τmin default: one *freq* step).
+    """
     out = []
     for item in recoveries:
         item = (item,) if isinstance(item, (str, pd.Timestamp)) else tuple(item)
@@ -864,8 +920,7 @@ TAU_MIN_STEPS = 30
 
 
 def _tau_bounds(tau_bounds, step_days, span):
-    """(lo, hi) in days; default :data:`TAU_MIN_STEPS` *freq* steps to the
-    record length."""
+    """(lo, hi) in days; default :data:`TAU_MIN_STEPS` *freq* steps to the record length."""
     lo, hi = tau_bounds if tau_bounds is not None else (None, None)
     days = [None if v is None else (pd.Timedelta(v) / pd.Timedelta("1D") if isinstance(v, str)
                                     else float(v)) for v in (lo, hi)]
@@ -889,11 +944,13 @@ def _refit(ctx, recs):
 
 
 def _tau_uncertainty(ctx, recs, free, grids, rtab, coef, q, bounds, df):
-    """``ci_*_tau``, ``p_tau`` and drop intervals: union of the conditional
-    intervals (and largest conditional p) over the τ confidence set,
-    [tau_lo, tau_hi] with an open end extended to *bounds* (Berger & Boos
-    1994: coverage ≥ 1 − α − γ). Returns the sensitivity table (step,
-    recovery, drop at 5 τ across *bounds*)."""
+    """``ci_*_tau``, ``p_tau`` and drop intervals.
+
+    Union of the conditional intervals (and largest conditional p) over the τ
+    confidence set, [tau_lo, tau_hi] with an open end extended to *bounds*
+    (Berger & Boos 1994: coverage ≥ 1 − α − γ). Returns the sensitivity table
+    (step, recovery, drop at 5 τ across *bounds*).
+    """
     from scipy import stats
     rows = []
     for j in free:
@@ -941,14 +998,17 @@ def _tau_uncertainty(ctx, recs, free, grids, rtab, coef, q, bounds, df):
 
 
 def _presence_p(ctx, recs, j, grid):
-    """Is there a recovery at ``recs[j]`` at all? Sup-score test over the τ
-    *grid* under the model without it (the other terms kept, other
-    recoveries at their τ): Z(τ) = g̃ᵀψ / √V, g̃ the recovery column with
-    the null design partialled out (weights ψ′), ψ the Huber scores of the
-    null fit, V their Bartlett long-run variance (Andrews AR(1) lags). As τ
-    exists only under the alternative, sup Z² is not χ²₁: p from the bound of
-    Davies (1987), P(χ²₁ > M²) + V_Z e^{−M²/2}/√(2π), V_Z the total variation
-    of Z over the grid (conservative). Returns ``(p, sup Z², τ at the sup)``."""
+    """Sup-score test: is there a recovery at ``recs[j]`` at all?
+
+    Is there a recovery at ``recs[j]`` at all? Sup-score test over the τ *grid*
+    under the model without it (the other terms kept, other recoveries at their
+    τ): Z(τ) = g̃ᵀψ / √V, g̃ the recovery column with the null design
+    partialled out (weights ψ′), ψ the Huber scores of the null fit, V their
+    Bartlett long-run variance (Andrews AR(1) lags). As τ exists only under the
+    alternative, sup Z² is not χ²₁: p from the bound of Davies (1987), P(χ²₁ >
+    M²) + V_Z e^{−M²/2}/√(2π), V_Z the total variation of Z over the grid
+    (conservative). Returns ``(p, sup Z², τ at the sup)``.
+    """
     d, tday, y, harmonics, steps, slope_changes, c, pos, _lags, _pw = ctx
     from scipy import stats
     others = [r for k, r in enumerate(recs) if k != j]
@@ -983,9 +1043,12 @@ def _presence_p(ctx, recs, j, grid):
 
 
 def _fit_taus(d, tday, y, harmonics, steps, slope_changes, recs, free, grids, c):
-    """Coordinate-descent grid search of the free τ (Huber loss at the scale of
-    the model without recoveries); returns the profile of each free τ at the
-    optimum of the others: {j: residuals per grid value}."""
+    """Coordinate-descent grid search of the free τ.
+
+    Huber loss at the scale of the model without recoveries. Returns the
+    profile of each free τ at the optimum of the others: {j: residuals per grid
+    value}.
+    """
     X0, _, _ = _trend_design(d, tday, harmonics, steps, slope_changes, [])
     sig0 = _huber_irls(X0, y, c)[1]
     for j in free:                                   # start: middle of the grid
@@ -1021,8 +1084,11 @@ def _fit_taus(d, tday, y, harmonics, steps, slope_changes, recs, free, grids, c)
 
 
 def _crossings(lg, stat, k, crit):
-    """τ where the profile statistic *stat* (on log τ grid *lg*, minimum at
-    *k*) crosses *crit* on each side, linear in log τ; NaN: no crossing."""
+    """τ where the profile statistic *stat* crosses *crit* on each side.
+
+    *stat* on the log τ grid *lg*, minimum at *k*; linear in log τ; NaN: no
+    crossing.
+    """
     out = []
     for step in (-1, 1):
         i = k
@@ -1074,9 +1140,11 @@ def _tau_table(recs, free, grids, resid, X, r, sig, c, pos, cov, names, span):
 
 
 def _drop_update(rtab, recs, names, beta, cov, q, first=False):
-    """Drop at each recovery with a step at the same time: step + recovery
-    amplitude (identified even when τ is not); its interval widened to the
-    union over the fits given."""
+    """Drop at each recovery with a step at the same time.
+
+    Step + recovery amplitude (identified even when τ is not); its interval
+    widened to the union over the fits given.
+    """
     for k, (st, _, _) in enumerate(recs):
         sn, rn = f"step {st.date()}", f"recovery {st.date()}"
         if sn not in names:
@@ -1093,9 +1161,11 @@ def _drop_update(rtab, recs, names, beta, cov, q, first=False):
 
 
 def _amp_ci(W, sbar, alpha=0.05):
-    """Interval of the amplitude A from the Wald statistic *W* ~ χ'²₂(A²/σ̄²)
-    (Rice): equal-tailed inversion of the noncentral χ² in λ; lower end 0
-    when W is not significant at α/2."""
+    """Interval of the amplitude A from the Wald statistic *W* ~ χ'²₂(A²/σ̄²) (Rice).
+
+    Equal-tailed inversion of the noncentral χ² in λ; lower end 0 when W is not
+    significant at α/2.
+    """
     from scipy import optimize, stats
 
     def lam(target):
@@ -1109,9 +1179,12 @@ def _amp_ci(W, sbar, alpha=0.05):
 
 
 def _phase_arc(beta, S, z):
-    """Arc of phases φ not rejected by |u⊥(φ)ᵀβ̂| ≤ z √(u⊥ᵀ S u⊥),
-    u⊥ = (−sin φ, cos φ), that contains φ̂ (radians; Fieller-type test
-    inversion, Bingham et al. 1982). NaN, NaN when it is the whole circle."""
+    """Arc of phases φ not rejected by the Fieller-type test, containing φ̂.
+
+    Not rejected: |u⊥(φ)ᵀβ̂| ≤ z √(u⊥ᵀ S u⊥), u⊥ = (−sin φ, cos φ) (radians;
+    Fieller-type test inversion, Bingham et al. 1982). NaN, NaN when it is the
+    whole circle.
+    """
     phi_hat = np.arctan2(beta[1], beta[0])
     g = phi_hat + np.radians(np.arange(-1800, 1801) / 10.0)        # φ̂ ± 180°, 0.1°
     u = np.stack([-np.sin(g), np.cos(g)], axis=1)
@@ -1175,8 +1248,10 @@ def _harmonics_table(coef, cov, names, harmonics, t0, q):
 def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, c=1.345,
                  lags="auto", prewhiten=True, agg="median", slope_changes=(), recoveries=(),
                  tau_bounds=None):
-    """Robust linear trend with seasonal terms, known steps, slope changes and
-    post-event recoveries (Huber 1964).
+    """Robust linear trend with seasonal terms, steps, slope changes and recoveries.
+
+    Steps known in advance, slope changes and post-event recoveries; Huber
+    (1964) regression.
 
     Fits, on the *freq* aggregates of *s* (*agg*), y(t) = a + b·t
     + Σ_P [c_P cos(2πt/P) + d_P sin(2πt/P)] + Σ_s e_s·1(t ≥ s)
@@ -1326,15 +1401,17 @@ def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, c=1.
             "harmonics": _harmonics_table(coef, cov, names, harmonics, d.index[0], q),
             "fit": fit, "log": bool(log)}
 
-# breaks
+# --- change points of the mean ---
 
 def _segment(y, pen, min_size):
-    """Optimal partitioning of *y* for changes of the mean (L2 cost, penalty
-    *pen* per segment, segments of at least *min_size*), exact: the result PELT
-    (Killick et al. 2012) prunes its way to, without pruning (O(n²), vectorised;
-    fine for daily series of decades). *y* may be (n, d): changes of a
-    d-dimensional mean, cost summed over d. Returns the indices where new segments
-    start."""
+    """Optimal partitioning of *y* for changes of the mean.
+
+    L2 cost, penalty *pen* per segment, segments of at least *min_size*. Exact:
+    the result PELT (Killick et al. 2012) prunes its way to, without pruning
+    (O(n²), vectorised; fine for daily series of decades). *y* may be (n, d):
+    changes of a d-dimensional mean, cost summed over d. Returns the indices
+    where new segments start.
+    """
     y = np.asarray(y, float)
     y2 = y.reshape(len(y), -1)                    # (n, d): d-dimensional means
     n = len(y2)
@@ -1479,9 +1556,12 @@ def _demean_segments(y, bk):
 # spectral
 
 def _ls_grid(k, y, M):
-    """Classic Lomb–Scargle power (as :func:`scipy.signal.lombscargle`) of *y*
+    """Classic Lomb–Scargle power of *y* sampled at integer steps *k*.
+
+    Classic Lomb–Scargle power (as :func:`scipy.signal.lombscargle`) of *y*
     sampled at integer steps *k*, at all frequencies j/M (cycles per step),
-    from FFTs of the zero-filled samples and weights: exact, O(M log M)."""
+    from FFTs of the zero-filled samples and weights: exact, O(M log M).
+    """
     yy, w = np.zeros(M), np.zeros(M)
     yy[k], w[k] = y, 1.0
     Fy, Fw = np.fft.fft(yy), np.fft.fft(w)
@@ -1546,8 +1626,11 @@ def periodogram(s, min_period="2h", max_period="30D", oversample=5, max_freqs=50
 # relations between two series
 
 def align(x, y, freq="1h", agg="mean") -> pd.DataFrame:
-    """*x* and *y* on a common regular grid (``x``, ``y`` columns, NaN kept,
-    gaps included: shifts by one row are shifts by *freq*)."""
+    """*x* and *y* on a common regular grid.
+
+    ``x``, ``y`` columns, NaN kept, gaps included: shifts by one row are shifts
+    by *freq*.
+    """
     x, y = as_series(x), as_series(y)
     df = pd.DataFrame({"x": x.resample(freq).agg(agg), "y": y.resample(freq).agg(agg)})
     if len(df):
@@ -1695,10 +1778,12 @@ def granger(x, y, freq="1D", step="auto", max_lag=10, lags="bic") -> dict:
 
 
 def hysteresis(x, y, by="month", freq="auto"):
-    """Mean cycle of *x* and *y* per *by* group (``month`` or ``week``: annual,
-    ISO week 53 is a partial group;
-    ``hour``: daily), its loop area (shoelace, in units of x·y; sign: + anticlockwise)
-    and the lag of *y* behind *x* on that cycle (cross-correlation, in groups).
+    """Mean cycle of *x* and *y* per *by* group, its loop area and lag.
+
+    *by*: ``month`` or ``week`` (annual, ISO week 53 is a partial group) or
+    ``hour`` (daily). Loop area: shoelace, in units of x·y (sign: +
+    anticlockwise); lag of *y* behind *x* on that cycle: cross-correlation, in
+    groups.
 
     :returns: ``(cycle DataFrame [x, y], area, lag)``.
     """

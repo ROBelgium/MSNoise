@@ -57,8 +57,10 @@ def wrap(d, period=360.0):
 
 
 def _ser(obj):
-    """:func:`~msnoise.core.tsa.as_series`, keeping repeated times (the
-    autumn hour after :func:`local_index`)."""
+    """As :func:`~msnoise.core.tsa.as_series`, keeping repeated times.
+
+    The autumn hour after :func:`local_index`.
+    """
     if not isinstance(obj, pd.Series):
         return as_series(obj)
     s = obj.copy()
@@ -91,9 +93,11 @@ def phasor(s, period=360.0, weights=None) -> pd.Series:
 
 
 def local_index(s, time_zone="UTC"):
-    """*s* with its naive-UTC index converted to local time *time_zone*,
-    values untouched (for angles: :func:`msnoise.core.tsa.to_local` averages
-    linearly)."""
+    """*s* with its naive-UTC index converted to local time *time_zone*.
+
+    Values untouched (for angles: :func:`msnoise.core.tsa.to_local` averages
+    linearly).
+    """
     out = s.copy()
     if time_zone not in (None, "UTC"):
         out.index = (pd.DatetimeIndex(out.index).tz_localize("UTC")
@@ -102,8 +106,10 @@ def local_index(s, time_zone="UTC"):
 
 
 def _a1inv(R):
-    """Concentration κ of a von Mises distribution with mean resultant length R
-    (Fisher 1993, approximation)."""
+    """Concentration κ of a von Mises distribution with mean resultant length R.
+
+    Fisher 1993, approximation.
+    """
     R = float(R)
     if R < 0.53:
         return 2 * R + R ** 3 + 5 * R ** 5 / 6
@@ -114,10 +120,12 @@ def _a1inv(R):
 
 
 def debias_R(R, n_eff):
-    """R with its small-sample bias removed from R²: √max(0, (n R² − 1)/(n − 1))
-    ((n R² − 1)/(n − 1) is unbiased for ρ², the square of the population R;
-    its clipped square root is not exactly unbiased for ρ; 0 for n ≤ 1). R of
-    n random directions is about 1/√n, not 0."""
+    """R with its small-sample bias removed from R².
+
+    √max(0, (n R² − 1)/(n − 1)) ((n R² − 1)/(n − 1) is unbiased for ρ², the
+    square of the population R; its clipped square root is not exactly unbiased
+    for ρ; 0 for n ≤ 1). R of n random directions is about 1/√n, not 0.
+    """
     R, n = np.asarray(R, float), np.asarray(n_eff, float)
     with np.errstate(invalid="ignore", divide="ignore"):
         v = np.where(n > 1, (n * R ** 2 - 1) / (n - 1), 0.0)
@@ -126,8 +134,11 @@ def debias_R(R, n_eff):
 
 
 def rayleigh(n, R):
-    """p of the Rayleigh test of uniformity (no preferred direction) for *n*
-    independent angles with mean resultant length *R* (Zar 2010 approximation)."""
+    """p of the Rayleigh test of uniformity (no preferred direction).
+
+    For *n* independent angles with mean resultant length *R* (Zar 2010
+    approximation).
+    """
     if n < 2:
         return np.nan
     Rn = n * R
@@ -136,11 +147,12 @@ def rayleigh(n, R):
 
 
 def circ_stats(theta, period=360.0, weights=None) -> dict:
-    """Mean direction, mean resultant length R (0: uniform … 1: all equal),
-    circular standard deviation √(−2 ln R)/k in degrees (unbounded as R → 0), κ,
-    and the
-    Rayleigh p (with the effective number of weights; assumes independence;
-    conservative for few, very unequal weights).
+    """Circular summary statistics of the angles.
+
+    Mean direction, mean resultant length R (0: uniform … 1: all equal),
+    circular standard deviation √(−2 ln R)/k in degrees (unbounded as R → 0),
+    κ, and the Rayleigh p (with the effective number of weights; assumes
+    independence; conservative for few, very unequal weights).
 
     The mean direction is NaN when R < 1e-8 (no direction: e.g. 0° and 180°).
     For axial data (*period* 180) κ is that of the doubled angles. κ is the
@@ -170,10 +182,13 @@ def circ_stats(theta, period=360.0, weights=None) -> dict:
 # resampling, cycles
 
 def circ_resample(s, freq="1D", period=360.0, weights=None, min_count=1) -> pd.DataFrame:
-    """Weighted phasor mean of *s* per *freq* bin: ``mean`` (degrees), ``R``
-    (mean resultant length of the bin), ``n`` (samples), ``w`` (sum of weights),
-    ``n_eff`` (effective number of weighted samples, for :func:`debias_R`).
-    Bins with fewer than *min_count* samples: NaN."""
+    """Weighted phasor mean of *s* per *freq* bin.
+
+    ``mean`` (degrees), ``R`` (mean resultant length of the bin), ``n``
+    (samples), ``w`` (sum of weights), ``n_eff`` (effective number of weighted
+    samples, for :func:`debias_R`). Bins with fewer than *min_count* samples:
+    NaN.
+    """
     s = _ser(s)
     w = _weights(s, weights)
     z = pd.Series(w.values * _units(s.values, period), index=s.index)
@@ -192,8 +207,11 @@ def circ_resample(s, freq="1D", period=360.0, weights=None, min_count=1) -> pd.D
 
 def circ_rolling(s, window, period=360.0, weights=None, min_count=1, center=True) -> pd.DataFrame:
     """Rolling weighted phasor mean of *s*: ``mean`` (degrees), ``R``, ``n``.
+
     *window*: a number of samples or a time span (``"15D"``, time windows are
-    trailing as in pandas: *center* applies to sample windows only). Windows with fewer than *min_count* angles: NaN."""
+    trailing as in pandas: *center* applies to sample windows only). Windows
+    with fewer than *min_count* angles: NaN.
+    """
     s = _ser(s)
     w = _weights(s, weights)
     z = w.values * _units(s.values, period)
@@ -214,8 +232,9 @@ def circ_rolling(s, window, period=360.0, weights=None, min_count=1, center=True
 
 
 def unwrap(s, period=360.0, start=None):
-    """Phasor walker: the angles *s* as a continuous track (no wrap), the
-    cumulative sum of the wrapped steps. *start*: value of the first angle
+    """Phasor walker: the angles *s* as a continuous track (no wrap).
+
+    The cumulative sum of the wrapped steps. *start*: value of the first angle
     (default: as given, in [0, *period*)). NaN are skipped (the step is taken
     over the gap). Take ``% period`` to go back.
 
@@ -240,9 +259,12 @@ def unwrap(s, period=360.0, start=None):
 
 
 def circ_tf(df, freq="1D", period=360.0, weights=None, debias=False):
-    """Time × frequency angles *df* (columns: frequencies) → ``(mean, R)``
+    """``(mean, R)`` per *freq* bin of a time × frequency table of angles.
+
+    Time × frequency angles *df* (columns: frequencies) → ``(mean, R)``
     DataFrames per *freq* bin and column (*weights*: same shape or None;
-    *debias*: R corrected for few samples, :func:`debias_R`)."""
+    *debias*: R corrected for few samples, :func:`debias_R`).
+    """
     means, Rs = {}, {}
     for c in df.columns:
         w = None if weights is None else weights[c]
@@ -253,8 +275,10 @@ def circ_tf(df, freq="1D", period=360.0, weights=None, debias=False):
 
 
 def circ_cycle_tf(df, by="hour", period=360.0, weights=None, debias=False):
-    """``(mean, R)`` of a time × frequency table of angles *df* per *by* group:
-    groups (rows) × frequencies (columns); convert to local time first."""
+    """``(mean, R)`` of a time × frequency table of angles *df* per *by* group.
+
+    Groups (rows) × frequencies (columns); convert to local time first.
+    """
     means, Rs = {}, {}
     for c in df.columns:
         m, R = circ_cycle_table(df[c], by, None, period,
@@ -286,9 +310,11 @@ def _grouped(s, keys, period, weights, debias=False):
 
 def circ_cycle_table(s, rows="halfhour", cols="weekday", period=360.0, weights=None,
                      debias=False):
-    """``(mean, R)`` tables of *rows* × *cols* groups (the circular clock plot);
+    """``(mean, R)`` tables of *rows* × *cols* groups (the circular clock plot).
+
     *cols* ``None``: one column; *debias*: R corrected for few samples
-    (:func:`debias_R`). Convert to local time first with :func:`local_index`."""
+    (:func:`debias_R`). Convert to local time first with :func:`local_index`.
+    """
     keys = {"r": rows} if cols is None else {"r": rows, "c": cols}
     mean, R = _grouped(s, keys, period, weights, debias)
     if cols is None:
@@ -297,9 +323,12 @@ def circ_cycle_table(s, rows="halfhour", cols="weekday", period=360.0, weights=N
 
 
 def circ_day_hour_matrix(s, freq="1h", period=360.0, weights=None, smooth=1, debias=False):
-    """``(mean, R)``: days (rows) × time of day in hours (columns) of *freq*
-    bins (the circular grid map); *smooth*: phasors summed over that many
-    days (centred), per time of day; *debias*: R corrected for few samples."""
+    """``(mean, R)``: days × time of day of *freq* bins (circular grid map).
+
+    ``(mean, R)``: days (rows) × time of day in hours (columns) of *freq* bins
+    (the circular grid map); *smooth*: phasors summed over that many days
+    (centred), per time of day; *debias*: R corrected for few samples.
+    """
     s = _ser(s)
     w = _weights(s, weights)
     z = pd.Series(w.values * _units(s.values, period), index=s.index)
@@ -333,14 +362,15 @@ WW_KAPPA_MIN = 2.0
 
 
 def watson_williams(samples, period=360.0):
-    """Watson–Williams F test of equal mean directions of the *samples*
-    (sequences of angles; Watson & Williams 1956). Assumes von Mises samples of
-    equal concentration κ, and its F approximation holds only for concentrated
-    samples (Mardia & Jupp 2000, §7.3). For dispersed samples it rejects far
-    too often: on uniform data the between-group term grows like √n, and so
-    does the correction 1 + 3/(8κ̂). *p* is NaN (with a warning) when the
-    pooled κ̂ < 2 (the threshold of R's ``circular`` for two groups; used here
-    for any number of groups).
+    """Watson–Williams F test of equal mean directions of the *samples*.
+
+    *samples*: sequences of angles (Watson & Williams 1956). Assumes von Mises
+    samples of equal concentration κ, and its F approximation holds only for
+    concentrated samples (Mardia & Jupp 2000, §7.3). For dispersed samples it
+    rejects far too often: on uniform data the between-group term grows like
+    √n, and so does the correction 1 + 3/(8κ̂). *p* is NaN (with a warning)
+    when the pooled κ̂ < 2 (the threshold of R's ``circular`` for two groups;
+    used here for any number of groups).
 
     :returns: ``(F, p, kappa)``.
     """
@@ -367,8 +397,10 @@ def watson_williams(samples, period=360.0):
 
 
 def _bin_units(s, freq, period, weights):
-    """Unit vectors (k-space) of the *freq* phasor means of *s* (bins with data;
-    *freq* None: the raw angles, *weights* not used)."""
+    """Unit vectors (k-space) of the *freq* phasor means of *s*.
+
+    Bins with data; *freq* None: the raw angles, *weights* not used.
+    """
     if freq:
         r = circ_resample(s, freq, period, weights).dropna(subset=["mean"])
         return pd.Series(_units(r["mean"].values, period), index=r.index)
@@ -406,9 +438,11 @@ def _sum_r(v, G, q):
 
 
 def _fisher_yr(v, G, q):
-    """Fisher's (1993, §5.3.5) heterogeneous-concentration statistic Y_r for
-    each row of *G*: 2 (Σ w_j − |Σ w_j ê_j|), w_j = 1/σ̂_j² with σ̂_j² the
-    squared standard error of the mean direction of group j."""
+    """Fisher's (1993, §5.3.5) heterogeneous-concentration statistic Y_r for each row of *G*.
+
+    2 (Σ w_j − |Σ w_j ê_j|), w_j = 1/σ̂_j² with σ̂_j² the squared standard
+    error of the mean direction of group j.
+    """
     Z1, Z2, n = _group_sums(v, G, q)
     with np.errstate(invalid="ignore", divide="ignore"):
         R = np.abs(Z1) / n
@@ -431,8 +465,10 @@ def _n_within_perms(g, blocks):
 
 def circ_group_test(s, by="month", period=360.0, weights=None, freq="auto", n_perm=999,
                     seed=0):
-    """Are the directions of the *by* groups different? Permutation test on
-    the mean direction of each run of consecutive *freq* bins in the same group
+    """Permutation test: are the directions of the *by* groups different?
+
+    Are the directions of the *by* groups different? Permutation test on the
+    mean direction of each run of consecutive *freq* bins in the same group
     (``freq="auto"``: daily for day-level groups, hourly otherwise), with the
     labels permuted among the runs of the same block only: the calendar week
     for ``weekday``, ``weekend``, ``hour_of_week``; the year for ``month``,
@@ -515,8 +551,10 @@ def circ_group_test(s, by="month", period=360.0, weights=None, freq="auto", n_pe
 
 
 def _se_mean_dir(u, f=1.0):
-    """Standard error (radians, k-space) of the mean direction of unit vectors
-    *u*: √((1 − R₂) / (2 n R²)) (Fisher 1993), with n divided by *f*."""
+    """Standard error (radians, k-space) of the mean direction of unit vectors *u*.
+
+    √((1 − R₂) / (2 n R²)) (Fisher 1993), with n divided by *f*.
+    """
     n = len(u) / f
     z = u.mean()
     R = abs(z)
@@ -527,8 +565,10 @@ def _se_mean_dir(u, f=1.0):
 
 
 def _block_idx(n, n_boot, block, rng):
-    """Circular block bootstrap indices (Politis & Romano 1992): blocks may wrap
-    around the end, so every value is drawn equally often."""
+    """Circular block bootstrap indices (Politis & Romano 1992).
+
+    Blocks may wrap around the end, so every value is drawn equally often.
+    """
     nb = int(np.ceil(n / block))
     starts = rng.integers(0, n, size=(n_boot, nb))
     idx = (starts[:, :, None] + np.arange(block)[None, None, :]) % n
@@ -536,8 +576,11 @@ def _block_idx(n, n_boot, block, rng):
 
 
 def _auto_block(parts, n):
-    """Block length: at least n^(1/3) and 2 (1 + r1)/(1 − r1) (twice the
-    decorrelation length of an AR(1) series)."""
+    """Block length for the circular block bootstrap.
+
+    At least n^(1/3) and 2 (1 + r1)/(1 − r1) (twice the decorrelation length of
+    an AR(1) series).
+    """
     r1 = max(max(_r1(u.real), _r1(u.imag)) for u in parts)
     r = min(max(r1, 0.0), 0.95)
     b = int(np.ceil(max(n ** (1 / 3), 2 * (1 + r) / (1 - r) if r1 > 0 else 1)))
@@ -546,15 +589,16 @@ def _auto_block(parts, n):
 
 def circ_compare_periods(s, a, b, period=360.0, weights=None, freq="1D", n_boot=2000,
                          block="auto", seed=0):
-    """Mean direction of period *b* against period *a* (each ``(start, end)``),
-    on *freq* phasor means: ``change`` (signed, in [−period/2, period/2)) with a
-    95 % interval, the wider of a circular block bootstrap (blocks of at most
-    n/3; skipped with a warning when the periods are too short) and the
-    analytic standard error of the mean directions (Fisher 1993) with n
-    reduced for the bias-corrected lag-1 autocorrelation; the mean
-    resultant lengths, and *p* (two-sided, normal) of a zero change with the
-    standard error read from the interval on the side of zero, so that
-    p < 0.05 exactly when 0 is outside ``ci95``.
+    """Mean direction of period *b* against period *a*, with a 95 % interval.
+
+    Periods as ``(start, end)``, on *freq* phasor means: ``change`` (signed, in
+    [−period/2, period/2)); the interval is the wider of a circular block
+    bootstrap (blocks of at most n/3; skipped with a warning when the periods
+    are too short) and the analytic standard error of the mean directions
+    (Fisher 1993) with n reduced for the bias-corrected lag-1 autocorrelation.
+    Also the mean resultant lengths, and *p* (two-sided, normal) of a zero
+    change with the standard error read from the interval on the side of zero,
+    so that p < 0.05 exactly when 0 is outside ``ci95``.
 
     A period without a preferred direction has no mean direction to compare:
     when the Rayleigh test of either period (n reduced for the lag-1
@@ -647,18 +691,18 @@ def _best_rate(k, u, max_w=None):
 
 def circ_trend(s, period=360.0, weights=None, freq="1D", max_rate=None, n_boot=500,
                block="auto", seed=0):
-    """Steady rotation: θ(t) = θ0 + rate·t (mod *period*), fitted on the *freq*
-    phasor means by maximising the resultant length of the rotated phasors
-    (least circular distance; a 16× oversampled FFT grid then a local
-    refinement, any number of turns; *max_rate*: largest absolute rate in
+    """Steady rotation θ(t) = θ0 + rate·t (mod *period*) of the angles.
+
+    Fitted on the *freq* phasor means by maximising the resultant length of the
+    rotated phasors (least circular distance; a 16× oversampled FFT grid then a
+    local refinement, any number of turns; *max_rate*: largest absolute rate in
     degrees per day searched, default the Nyquist rate of *freq*). 95 %
     interval: the wider of a circular block bootstrap (capped at n/3 values per
-    block) and the linearised standard error of the rate with n reduced for
-    the lag-1 autocorrelation of the residual directions.
+    block) and the linearised standard error of the rate (n reduced for the
+    lag-1 autocorrelation).
 
-    :returns: dict ``rate_per_day``, ``ci95``, ``start`` (θ0 at the first bin),
-        ``R`` (of the detrended phasors), ``R0`` (without the rotation), ``n``,
-        ``block``.
+    :returns: dict ``rate_per_day``, ``ci95``, ``start`` (θ0, first bin), ``R``
+        (detrended phasors), ``R0`` (no rotation), ``n``, ``block``.
     """
     kk = _k(period)
     u = _bin_units(s, freq, period, weights)
@@ -703,12 +747,14 @@ def circ_trend(s, period=360.0, weights=None, freq="1D", max_rate=None, n_boot=5
 
 
 def circ_change_points(s, period=360.0, weights=None, freq="1D", min_size=7, penalty="bic"):
-    """Changes of the mean direction: changes of the mean of the unit vectors
-    (cos kθ, sin kθ) of the *freq* phasor means, exact optimal partitioning
-    (as :func:`msnoise.core.tsa.change_points`: a liberal first pass, then a
-    penalty from the long-run variance of the residuals of the two
-    components, summed). Seasonal swings of the direction are approximated by
-    steps: breaks remain candidates.
+    """Changes of the mean direction.
+
+    Changes of the mean of the unit vectors (cos kθ, sin kθ) of the *freq*
+    phasor means, exact optimal partitioning (as
+    :func:`msnoise.core.tsa.change_points`: a liberal first pass, then a
+    penalty from the long-run variance of the residuals of the two components,
+    summed). Seasonal swings of the direction are approximated by steps: breaks
+    remain candidates.
 
     :returns: DataFrame of segments (``start``, ``end``, ``mean``, ``R``, ``n``).
     """
@@ -766,9 +812,11 @@ def _lin_r2(c, s_, x):
 
 
 def circ_lin_corr(theta, x, period=360.0, weights=None, freq="1D") -> dict:
-    """Circular–linear correlation of angles *theta* and values *x* (Mardia
-    1976), on *freq* bins: r in [0, 1], p from χ²(2) with an effective n for
-    the lag-1 autocorrelations (approximate)."""
+    """Circular–linear correlation of angles *theta* and values *x* (Mardia 1976), on *freq* bins.
+
+    r in [0, 1], p from χ²(2) with an effective n for the lag-1
+    autocorrelations (approximate).
+    """
     from scipy import stats
     u = _bin_units(theta, freq, period, weights)
     xv = as_series(x).resample(freq).mean() if freq else as_series(x)
@@ -794,9 +842,11 @@ def _cc_r(a, b):
 
 def circ_circ_corr(a, b, period_a=360.0, period_b=None, weights_a=None, weights_b=None,
                    freq="1D") -> dict:
-    """Circular–circular correlation of two angle series (Jammalamadaka &
-    SenGupta 2001), on *freq* bins: r in [−1, 1], p (normal approximation)
-    with an effective n for the lag-1 autocorrelations (approximate)."""
+    """Circular–circular correlation of two angle series, on *freq* bins.
+
+    Jammalamadaka & SenGupta (2001): r in [−1, 1], p (normal approximation)
+    with an effective n for the lag-1 autocorrelations (approximate).
+    """
     from scipy import stats
     period_b = period_a if period_b is None else period_b
     ua = _bin_units(a, freq, period_a, weights_a)
@@ -813,9 +863,11 @@ def circ_circ_corr(a, b, period_a=360.0, period_b=None, weights_a=None, weights_
 
 def circ_lagged_corr(theta, x, max_lag="7D", freq="1h", period=360.0, period_x=None,
                      weights=None) -> pd.Series:
-    """Correlation of the angles *theta* (t) with *x* (t − lag) for lags in
-    ±*max_lag*: circular–linear r (Mardia) when *period_x* is None, else
-    circular–circular r of two angle series. Indexed by lag (Timedelta)."""
+    """Correlation of the angles *theta* (t) with *x* (t − lag) for lags in ±*max_lag*.
+
+    Circular–linear r (Mardia) when *period_x* is None, else circular–circular
+    r of two angle series. Indexed by lag (Timedelta).
+    """
     u = _bin_units(theta, freq, period, weights)
     grid = pd.date_range(u.index[0], u.index[-1], freq=freq)
     u = u.reindex(grid)
@@ -843,10 +895,12 @@ def circ_lagged_corr(theta, x, max_lag="7D", freq="1h", period=360.0, period_x=N
 
 
 def circ_periodogram(s, period=360.0, weights=None, **kw) -> pd.Series:
-    """Lomb–Scargle periodogram of the unit vectors of *s*: the powers of cos kθ
-    and sin kθ, weighted by their variances (:func:`msnoise.core.tsa.periodogram`
-    for *kw*; weights are ignored). A rotating or alternating direction shows
-    its period."""
+    """Lomb–Scargle periodogram of the unit vectors of *s*.
+
+    The powers of cos kθ and sin kθ, weighted by their variances
+    (:func:`msnoise.core.tsa.periodogram` for *kw*; weights are ignored). A
+    rotating or alternating direction shows its period.
+    """
     from .tsa import periodogram
     s = _ser(s).dropna()
     u = _units(s.values, period)

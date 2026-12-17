@@ -1080,8 +1080,10 @@ def _rule_band_scale(p, names, ctx):
 
 
 def _rule_normalisation(p, names, ctx):
-    """Time normalisation (one-bit, RAMN, low clip, PCC) on a band wider than
-    the filter band (background: :ref:`project_checks`)."""
+    """Time normalisation on a band wider than the filter band.
+
+    One-bit, RAMN, low clip or PCC (background: :ref:`project_checks`).
+    """
     flt, cc, pp = _layer(p, "filter"), _layer(p, "cc"), _layer(p, "preprocess")
     if flt is None or cc is None:
         return []
@@ -1804,7 +1806,7 @@ def _response_issues(response_path, stations, max_listed=5):
     for fn in sorted(_glob.glob(os.path.join(response_path, "*"))):
         try:
             inv += read_inventory(fn)
-        except Exception:  # noqa: BLE001 (not an inventory file)
+        except Exception:  # noqa: BLE001, S112 (not an inventory file)
             continue
     bad, missing = [], []
     for net, sta in stations:

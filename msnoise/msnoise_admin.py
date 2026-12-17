@@ -112,7 +112,7 @@ def main(port=5000, host="127.0.0.1", debug=False):
     app.config['ACCESS_TOKEN'] = (os.environ.get('MSNOISE_ADMIN_TOKEN')
                                   or secrets.token_urlsafe(16))
     shown = "localhost" if host in ("127.0.0.1", "::1") else host
-    print(f"\nMSNoise web interface: http://{shown}:{port}/?token={app.config['ACCESS_TOKEN']}\n",
+    print(f"\nMSNoise web interface: http://{shown}:{port}/?token={app.config['ACCESS_TOKEN']}\n",  # noqa: T201
           flush=True)
     app.config['TEMPLATES_AUTO_RELOAD'] = True
     app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0

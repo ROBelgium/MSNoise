@@ -1231,8 +1231,11 @@ class MSNoiseResult:
         return da
 
     def _psd_source(self, station, channel=None):
-        """Where the PSDs of *station* are: ``(lineage, step_name, (Z, H1, H2)
-        seed ids, days present on the three)``."""
+        """Where the PSDs of *station* are.
+
+        ``(lineage, step_name, (Z, H1, H2) seed ids, days present on the
+        three)``.
+        """
         if "psd" not in self._present_categories:
             raise ValueError("method='psd' needs a psd step in the lineage")
         net, sta, loc = (station.split(".") + ["", ""])[:3]
@@ -1448,8 +1451,10 @@ class MSNoiseResult:
         return _hv_assemble(_hv_map(H.ac_day, jobs, n_jobs, band), band, attrs)
 
     def _ac_window_source(self, station):
-        """Where the windowed autocorrelations of *station* are:
-        ``(cc_lineage, filter_step, (Z, H1, H2) components, days)``."""
+        """Where the windowed autocorrelations of *station* are.
+
+        ``(cc_lineage, filter_step, (Z, H1, H2) components, days)``.
+        """
         from .core.io import tile_blocks, tile_inventory
         names = self.lineage_names
         cc_idx = next(i for i, n in enumerate(names) if n.startswith("cc_"))
@@ -1734,9 +1739,11 @@ def _pair_parts(pair):
 
 
 def select_pairs(ds, pairs=None, stations=None):
-    """Pairs of a per-pair Dataset (``pair`` dimension, labels
-    ``NET.STA.LOC:NET.STA.LOC``) chosen by pair and/or station names; see
-    :meth:`MSNoiseResult.get_dvv_pairs`."""
+    """Pairs of a per-pair Dataset chosen by pair and/or station names.
+
+    ``pair`` dimension, labels ``NET.STA.LOC:NET.STA.LOC``; see
+    :meth:`MSNoiseResult.get_dvv_pairs`.
+    """
     labels = [str(p) for p in ds["pair"].values]
     ids = [tuple(lbl.split(":", 1)) if ":" in lbl else (lbl, lbl) for lbl in labels]
     keep = [True] * len(labels)
@@ -1765,9 +1772,11 @@ def _label_stack(da, mov_stack):
 
 
 def _channel_id(seed_id):
-    """Seed id as the per-channel outputs (PSD, psd_rms, amplitude) store it:
-    an empty location. ``OV.CRPO.--.HHZ`` (the CC convention for an empty
-    location) → ``OV.CRPO..HHZ``; other ids unchanged."""
+    """Seed id as the per-channel outputs (PSD, psd_rms, amplitude) store it: an empty location.
+
+    ``OV.CRPO.--.HHZ`` (the CC convention for an empty location) →
+    ``OV.CRPO..HHZ``; other ids unchanged.
+    """
     if seed_id is None:
         return None
     parts = str(seed_id).split(".")
@@ -1777,8 +1786,10 @@ def _channel_id(seed_id):
 
 
 def _hv_crop(o, band):
-    """A worker output cut to *band* and stored in float32, as it arrives:
-    days are held only in the size the result will have."""
+    """A worker output cut to *band* and stored in float32, as it arrives.
+
+    Days are held only in the size the result will have.
+    """
     if o is None:
         return None
     labels, hv, n, f = o
@@ -1787,8 +1798,10 @@ def _hv_crop(o, band):
 
 
 def _hv_map(worker, jobs, n_jobs, band=(-np.inf, np.inf)):
-    """*worker* over *jobs*, in *n_jobs* processes if > 1; outputs cropped to
-    *band* (``None``: returned as they are)."""
+    """*worker* over *jobs*, in *n_jobs* processes if > 1.
+
+    Outputs cropped to *band* (``None``: returned as they are).
+    """
     def keep(o):
         return o if band is None else _hv_crop(o, band)
     if n_jobs and n_jobs > 1:
