@@ -194,8 +194,13 @@ stations or days (planning a larger array or a longer period).</p>
 </figcaption>
 </figure>
 </dd>
-<dt><strong>Stations &amp; data</strong></dt><dd><p>Data sources, a station map and the number of stations with data per
-day.</p>
+<dt><strong>Stations &amp; data</strong></dt><dd><p>Data sources, a station map, the station list and the number of stations
+with data per day. Add, edit and remove data sources (location, archive
+layout, network and channel filters, credentials prefix) and stations
+(coordinates, used or not, location codes, channels, data source; one
+click to use or drop a station, or all stations matching <code class="docutils literal notranslate"><span class="pre">BE.*</span></code>), add
+stations by hand, or import StationXML from a file or an FDSN station
+query.</p>
 <figure class="align-default" id="id2">
 <a class="reference internal image-reference" href="_images/web_data.png"><img alt="_images/web_data.png" src="_images/web_data.png" style="width: 100%;" />
 </a>
@@ -253,8 +258,9 @@ a new band (same as <code class="docutils literal notranslate"><span class="pre"
 </figure>
 </dd>
 </dl>
-<p>Stations, data sources and single workflow links are edited with the CLI
-(<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">station</span> <span class="pre">set</span></code>, <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">datasource</span> <span class="pre">set</span></code>, <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">link</span></code>).</p>
+<p>Single workflow links are edited with the CLI (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">link</span></code>);
+stations and data sources also with <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">station</span></code> and <code class="docutils literal notranslate"><span class="pre">msnoise</span>
+<span class="pre">datasource</span></code>.</p>
 </section>
 <section id="checks-and-previews-while-you-type">
 <h2>Checks and previews while you type<a class="headerlink" href="#checks-and-previews-while-you-type" title="Link to this heading"></a></h2>
@@ -344,7 +350,7 @@ unreliable locking for parallel workers).</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 08:44.
+      <span class="lastupdated">Last updated on 2026-12-17 15:09.
       </span></p>
   </div>
 

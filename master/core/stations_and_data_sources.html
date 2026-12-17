@@ -242,6 +242,75 @@ Ignored for FDSN/EIDA.</p></li>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.stations.add_station">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.stations.</span></span><span class="sig-name descname"><span class="pre">add_station</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">code</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">altitude</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coordinates</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'DEG'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">used</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">loc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chan</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.stations.add_station" title="Link to this definition"></a></dt>
+<dd><p>Add station <em>code</em> (<code class="docutils literal notranslate"><span class="pre">NET.STA</span></code>, no wildcard); values as text or typed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – bad code, station exists, or an invalid value.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.stations.match_stations">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.stations.</span></span><span class="sig-name descname"><span class="pre">match_stations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">patterns</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.stations.match_stations" title="Link to this definition"></a></dt>
+<dd><p>Stations whose <code class="docutils literal notranslate"><span class="pre">NET.STA</span></code> matches one of <em>patterns</em> (wildcards, any case).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.stations.remove_data_source">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.stations.</span></span><span class="sig-name descname"><span class="pre">remove_data_source</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ds</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.stations.remove_data_source" title="Link to this definition"></a></dt>
+<dd><p>Delete a data source that no station uses (never the default, id 1).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – default source, or stations still use it.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.stations.remove_stations">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.stations.</span></span><span class="sig-name descname"><span class="pre">remove_stations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stations</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">force</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.stations.remove_stations" title="Link to this definition"></a></dt>
+<dd><p>Delete <em>stations</em>; with scanned files only if <em>force</em> (their data
+availability goes too, files on disk are not touched).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – a station has scanned files and <em>force</em> is False.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.stations.set_stations">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.stations.</span></span><span class="sig-name descname"><span class="pre">set_stations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stations</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">changes</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.stations.set_stations" title="Link to this definition"></a></dt>
+<dd><p>Apply <code class="docutils literal notranslate"><span class="pre">{key:</span> <span class="pre">text</span> <span class="pre">value}</span></code> (keys of <code class="xref py py-data docutils literal notranslate"><span class="pre">STATION_KEYS</span></code>) to <em>stations</em>.</p>
+<p>All or nothing: an invalid value changes no station.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>the typed values that were stored.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – an invalid value or coordinates.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.stations.station_value">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.stations.</span></span><span class="sig-name descname"><span class="pre">station_value</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.stations.station_value" title="Link to this definition"></a></dt>
+<dd><p>Check one station field given as text; return the value to store.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>key</strong> – one of <code class="xref py py-data docutils literal notranslate"><span class="pre">STATION_KEYS</span></code>.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – unknown key or invalid value.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.stations.check_stations_uniqueness">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.stations.</span></span><span class="sig-name descname"><span class="pre">check_stations_uniqueness</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.stations.check_stations_uniqueness" title="Link to this definition"></a></dt>
 <dd><p>Check that a station id is unique, expanding NET.STA to NET.STA.LOC.</p>
@@ -666,7 +735,7 @@ directory must export a <code class="docutils literal notranslate"><span class="
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 08:44.
+      <span class="lastupdated">Last updated on 2026-12-17 15:09.
       </span></p>
   </div>
 
