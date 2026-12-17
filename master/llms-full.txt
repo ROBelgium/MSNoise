@@ -7229,9 +7229,9 @@ Richard L. Weaver, Céline Hadziioannou, Eric Larose, and Michel Campillo. On t
 
 msnoise.s10_stretching.stretch_mat_creation(refcc, str_range=0.01, nstr=1001, keep=None)
 
-Matrix of the reference stretched by each factor in
-1 \pm \varepsilon_\text{max} (cubic spline; formula on the
-stretching page).
+Reference stretched by each factor in 1 \pm \varepsilon_\text{max}.
+
+Cubic spline; formula on the stretching page.
 
 Parameters
 
@@ -7239,10 +7239,8 @@ refcc – the reference trace.
 
 str_range – \varepsilon_\text{max} (one side).
 
-nstr – number of stretch factors. The step passes
-stretching.stretching_max and
-stretching.stretching_nsteps (0.02 and 1000 by default);
-the defaults here only serve direct calls.
+nstr – number of stretch factors (the step passes
+stretching.stretching_nsteps; defaults for direct calls).
 
 keep – mask of the samples to compute (coda_keep()), the others
 are 0; None: all.

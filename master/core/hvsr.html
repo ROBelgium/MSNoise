@@ -181,29 +181,84 @@
   <section id="h-v-spectral-ratio">
 <h1>H/V spectral ratio<a class="headerlink" href="#h-v-spectral-ratio" title="Link to this heading"></a></h1>
 <p>Reader: <a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult.get_hvsr" title="msnoise.results.MSNoiseResult.get_hvsr"><code class="xref py py-meth docutils literal notranslate"><span class="pre">msnoise.results.MSNoiseResult.get_hvsr()</span></code></a>.</p>
-<p id="module-msnoise.core.hvsr">H/V spectral ratio (diffuse field) from autocorrelations or PSDs.</p>
 <p>Under the diffuse-field assumption (Sánchez-Sesma et al. 2011) the H/V ratio
 of the noise power is</p>
 <div class="math notranslate nohighlight">
 \[H/V(f) = \sqrt{\frac{P_E(f) + P_N(f)}{P_Z(f)}}\]</div>
 <p>with <span class="math notranslate nohighlight">\(P_c\)</span> the power of component <em>c</em>: the spectrum of its
-autocorrelation (<a class="reference internal" href="#msnoise.core.hvsr.ac_power" title="msnoise.core.hvsr.ac_power"><code class="xref py py-func docutils literal notranslate"><span class="pre">ac_power()</span></code></a>) or its PSD in linear units.</p>
-<p>Convention: this is the “total horizontal energy” ratio of Geopsy and
-hvsrpy (Sánchez-Sesma et al. 2011, eq. 4). It is √2 times the “squared
-average” <span class="math notranslate nohighlight">\(\sqrt{(P_E + P_N)/2}/\sqrt{P_Z}\)</span> that Geopsy shows by
-default: divide by √2 to compare.</p>
+autocorrelation (<a class="reference internal" href="#msnoise.core.hvsr.ac_power" title="msnoise.core.hvsr.ac_power"><code class="xref py py-func docutils literal notranslate"><span class="pre">ac_power()</span></code></a>) or its PSD in linear
+units.</p>
+<section id="convention">
+<h2>Convention<a class="headerlink" href="#convention" title="Link to this heading"></a></h2>
+<p>This is the “total horizontal energy” ratio of Geopsy and hvsrpy
+(Sánchez-Sesma et al. 2011, eq. 4). It is √2 times the “squared average”
+<span class="math notranslate nohighlight">\(\sqrt{(P_E + P_N)/2}/\sqrt{P_Z}\)</span> that Geopsy shows by default: divide
+by √2 to compare.</p>
+</section>
+<section id="power-spectrum-of-the-autocorrelations">
+<h2>Power spectrum of the autocorrelations<a class="headerlink" href="#power-spectrum-of-the-autocorrelations" title="Link to this heading"></a></h2>
+<p>The autocorrelation of a window is even, so the real part of its FFT is its
+power (Blackman–Tukey). The lags (±``cc.maxlag``) are tapered by a Parzen
+window: its transform is ≥ 0 (no negative power) and its side lobes decay as
+1/f⁴. A Bartlett window (side lobes in 1/f²) leaked the microseism, 10⁴
+times stronger than the noise at a few Hz on Z, into the higher bands: on a
+synthetic with H/V = 3.5 at 5.5 Hz it gave 2.9, a peak at 0.8 Hz was
+flattened, and the result depended on <code class="docutils literal notranslate"><span class="pre">maxlag</span></code>. With Parzen: 3.4 (the
+truth after smoothing), whatever <code class="docutils literal notranslate"><span class="pre">maxlag</span></code>. A peak of quality <em>Q</em> at <em>f0</em>
+loses &lt; 5 % of its amplitude when <code class="docutils literal notranslate"><span class="pre">maxlag</span></code> ≥ 3 Q / f0.</p>
+</section>
+<section id="comparison-with-geopsy-and-hvsrpy">
+<h2>Comparison with Geopsy and hvsrpy<a class="headerlink" href="#comparison-with-geopsy-and-hvsrpy" title="Link to this heading"></a></h2>
 <p>Geopsy and hvsrpy combine the horizontals at each frequency sample of a
-window, before the smoothing, on amplitudes of noise: that biases their
-curves up. On Gaussian noise the bias is exp(½(ψ(2) − ln 2 − ψ(1))) ≈ 1.17
-for Geopsy (Konno–Ohmachi on log amplitudes, its default) and
-Γ(5/2) / (√2 Γ(3/2)) ≈ 1.06 for hvsrpy (linear smoothing). MSNoise sums the
-powers after the smoothing: unbiased. A synthetic with a known H/V (3.5 at
-5.5 Hz) gives Geopsy 3.98, hvsrpy 3.59, MSNoise 3.43 (AC) and 3.46 (PSD);
-on BE stations MSNoise / √2 matches Geopsy / 1.17 and hvsrpy / 1.06 within
-3 %, with the same f0.</p>
-<p>Functions used by <a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult.get_hvsr" title="msnoise.results.MSNoiseResult.get_hvsr"><code class="xref py py-meth docutils literal notranslate"><span class="pre">msnoise.results.MSNoiseResult.get_hvsr()</span></code></a>: power of
-autocorrelations, window selection by time of day and by transients,
-estimators over windows, and the 1/n-octave smoothing of ObsPy’s PPSD.</p>
+window, before the smoothing. On noise each sample is random, and that
+biases their curves up. On Gaussian noise the bias is
+exp(½(ψ(2) − ln 2 − ψ(1))) ≈ 1.17 for Geopsy (Konno–Ohmachi on log
+amplitudes, its default) and Γ(5/2) / (√2 Γ(3/2)) ≈ 1.06 for hvsrpy (linear
+smoothing). MSNoise smooths the power of each component, then takes the
+ratio: no bias.</p>
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-text">Benchmark, 120 s windows, all windows kept (H/V in the
+squared-average convention)</span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>case</p></th>
+<th class="head"><p>truth</p></th>
+<th class="head"><p>Geopsy 3.5.2</p></th>
+<th class="head"><p>hvsrpy 2.1.0</p></th>
+<th class="head"><p>MSNoise AC</p></th>
+<th class="head"><p>MSNoise PSD</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>synthetic, 5.5 Hz</p></td>
+<td><p>3.39</p></td>
+<td><p>3.98</p></td>
+<td><p>3.59</p></td>
+<td><p>3.43</p></td>
+<td><p>3.46</p></td>
+</tr>
+<tr class="row-odd"><td><p>BE.TGA, 5.5 Hz</p></td>
+<td></td>
+<td><p>3.89 (÷ 1.17: 3.34)</p></td>
+<td><p>3.54 (÷ 1.06: 3.34)</p></td>
+<td><p>3.41</p></td>
+<td><p>3.28</p></td>
+</tr>
+<tr class="row-even"><td><p>BE.OPT, 0.26 Hz</p></td>
+<td></td>
+<td><p>4.63 (÷ 1.17: 3.97)</p></td>
+<td><p>4.26 (÷ 1.06: 4.02)</p></td>
+<td><p>4.05</p></td>
+<td><p>3.96</p></td>
+</tr>
+</tbody>
+</table>
+<p>The peak frequency is the same with all four. To compare an MSNoise curve
+with a Geopsy one, divide MSNoise by √2 and Geopsy by about 1.17.</p>
+<p id="module-msnoise.core.hvsr">H/V spectral ratio (diffuse field) from autocorrelations or PSDs.</p>
+<p>H/V = √((P_E + P_N) / P_Z), P the power of each component: the spectrum of
+its autocorrelation (<a class="reference internal" href="#msnoise.core.hvsr.ac_power" title="msnoise.core.hvsr.ac_power"><code class="xref py py-func docutils literal notranslate"><span class="pre">ac_power()</span></code></a>) or its PSD. √2 × Geopsy’s “squared
+average”; conventions and the benchmark against Geopsy and hvsrpy:
+<a class="reference internal" href="#"><span class="doc">H/V spectral ratio</span></a>. Used by <a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult.get_hvsr" title="msnoise.results.MSNoiseResult.get_hvsr"><code class="xref py py-meth docutils literal notranslate"><span class="pre">msnoise.results.MSNoiseResult.get_hvsr()</span></code></a>.</p>
 <dl class="py data">
 <dt class="sig sig-object py" id="msnoise.core.hvsr.ESTIMATORS">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.hvsr.</span></span><span class="sig-name descname"><span class="pre">ESTIMATORS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('mean',</span> <span class="pre">'geometric',</span> <span class="pre">'median')</span></span><a class="headerlink" href="#msnoise.core.hvsr.ESTIMATORS" title="Link to this definition"></a></dt>
@@ -234,15 +289,9 @@ frequency survives, its amplitude does not).</p>
 <dt class="sig sig-object py" id="msnoise.core.hvsr.ac_power">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.hvsr.</span></span><span class="sig-name descname"><span class="pre">ac_power</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ac</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nfft</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.hvsr.ac_power" title="Link to this definition"></a></dt>
 <dd><p>Power spectrum of two-sided autocorrelations <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">lags)</span></code>.</p>
-<p>Lag 0 is in the middle (MSNoise CCF layout). It is moved to index 0, the
-negative lags wrapped to the end: the FFT of an even function is real,
-so the real part is the power (Blackman–Tukey). A Parzen window over
-the lags keeps it positive (its transform is ≥ 0) and its side lobes
-decay as 1/f⁴: a strong band (the microseism) does not leak into the
-weak bands of the spectrum. A Bartlett window (side lobes in 1/f²) did:
-on a synthetic with H/V = 3.5 at 5.5 Hz and a microseism 3·10⁴ times
-stronger on Z, it gave 2.9 (Parzen: 3.4, the smoothed truth). NaN
-samples count as 0.</p>
+<p>Blackman–Tukey: lag 0 (middle of the MSNoise layout) moved to index 0,
+Parzen lag window (power ≥ 0, no microseism leakage: <a class="reference internal" href="#"><span class="doc">H/V spectral ratio</span></a>),
+real part of the FFT. NaN samples count as 0.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>nfft</strong> – FFT length (≥ number of lags); default the next power of 2.</p>
@@ -365,6 +414,7 @@ ids; <em>band</em>: <code class="docutils literal notranslate"><span class="pre"
 </dd></dl>
 
 </section>
+</section>
 
 
            </div>
@@ -378,7 +428,7 @@ ids; <em>band</em>: <code class="docutils literal notranslate"><span class="pre"
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 20:51.
+      <span class="lastupdated">Last updated on 2026-12-17 21:06.
       </span></p>
   </div>
 
