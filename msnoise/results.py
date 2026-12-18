@@ -259,7 +259,7 @@ class MSNoiseResult:
     @_lineage_method("stack")
     def get_clock(self, components=None, mov_stack=("10D", "1D"), fmin=0.1, fmax=0.3,
                   vmin=1.0, vmax=4.5, min_lag=10.0, mode="lapse", reference=None,
-                  stations=None, min_coh=0.0, jump_threshold=None):
+                  stations=None, min_coh=0.0, jump_threshold=None, iterations=2):
         """Station clock errors from the moving stacks (OBS, free-running clocks).
 
         Per pair and component, measures the shift common to the causal and
@@ -277,6 +277,10 @@ class MSNoiseResult:
             ``"NET.STA.LOC"`` or ``"NET.STA"``; none: mean-zero solution.
         :param stations: restrict to pairs between these stations.
         :param jump_threshold: s, for jump detection in the per-station fit.
+        :param iterations: ``"lapse"`` without refstack: the reference (mean
+            stack) is rebuilt after aligning the stacks with the clock model
+            of the previous iteration, so that a drift does not blur it
+            (Hable et al. 2018 iterate the same way).
         :returns: dict ``obs`` (one row per pair, component and time),
             ``delta`` and ``sigma`` (clock error per epoch and station, s),
             ``fit`` (per station: drift s/day, offset s, jumps, residual std).
@@ -295,15 +299,12 @@ class MSNoiseResult:
             sym = {"ZZ", "HH", "GG", "FF", "EE", "NN", "RR", "TT"}
             comps = [c for c in (comps or sorted(sym)) if c in sym]
         data = self.get_ccf(mov_stack=mov_stack)
-        rows = []
-        refs = {}
+        items = []
         for (pair, comp, ms), da in data.items():
             if comps is not None and comp not in comps:
                 continue
             s1, s2 = pair.split(":")
-            if stations is not None and not (_in(s1, stations) and _in(s2, stations)):
-                continue
-            if s1 == s2:
+            if s1 == s2 or (stations is not None and not (_in(s1, stations) and _in(s2, stations))):
                 continue
             dist = self.get_distance(pair)
             tmin = max(min_lag, dist / vmax)
@@ -311,28 +312,40 @@ class MSNoiseResult:
             if tmax <= tmin:
                 continue
             df = da.to_pandas() if hasattr(da, "to_pandas") else da
-            if mode == "lapse":
-                ref = None
-                if "refstack" in self._present_categories:
-                    try:
-                        ref = np.asarray(self.get_ref(pair=pair, components=comp))
-                    except Exception:  # noqa: BLE001
-                        ref = None
-                if ref is None or ref.shape != taxis.shape:
-                    ref = np.nanmean(df.values, axis=0)
-                refs[(pair, comp)] = ref
-                sh = ck.pair_shifts(df, ref, taxis, fs, fmin, fmax, tmin, tmax, "lapse")
-            else:
-                sh = ck.pair_shifts(df, None, taxis, fs, fmin, fmax, tmin, tmax, "symmetry")
-            sh = sh.reset_index().rename(columns={sh.index.name or "index": "time"})
-            sh["sta1"], sh["sta2"], sh["comp"], sh["dist"] = s1, s2, comp, dist
-            rows.append(sh)
-        if not rows:
+            ref0 = None
+            if mode == "lapse" and "refstack" in self._present_categories:
+                try:
+                    ref0 = np.asarray(self.get_ref(pair=pair, components=comp))
+                except Exception:  # noqa: BLE001
+                    ref0 = None
+            items.append((pair, comp, s1, s2, dist, tmin, tmax, df, ref0))
+        if not items:
             raise ValueError("no stack found for get_clock (check components, mov_stack)")
-        obs = pd.concat(rows, ignore_index=True)
-        allsta = sorted(set(obs.sta1) | set(obs.sta2))
+        allsta = sorted({it[2] for it in items} | {it[3] for it in items})
         ref_ids = [s for s in allsta if reference and _in(s, reference)]
-        delta, sigma = ck.invert_epochs(obs, allsta, reference=ref_ids, min_coh=min_coh)
+        delta = None
+        nit = max(1, int(iterations)) if mode == "lapse" else 1
+        for it_ in range(nit):
+            rows = []
+            for pair, comp, s1, s2, dist, tmin, tmax, df, ref0 in items:
+                if mode == "lapse":
+                    ref = ref0
+                    if ref is None or ref.shape != taxis.shape:
+                        arr = df.values
+                        if delta is not None:
+                            # align the stacks with the current clock model
+                            # before averaging them into the reference
+                            dd = (delta[s2] - delta[s1]).reindex(df.index).fillna(0.0).values
+                            arr = np.array([_shift_line(line, -d, fs) for line, d in zip(arr, dd)])
+                        ref = np.nanmean(arr, axis=0)
+                    sh = ck.pair_shifts(df, ref, taxis, fs, fmin, fmax, tmin, tmax, "lapse")
+                else:
+                    sh = ck.pair_shifts(df, None, taxis, fs, fmin, fmax, tmin, tmax, "symmetry")
+                sh = sh.reset_index().rename(columns={sh.index.name or "index": "time"})
+                sh["sta1"], sh["sta2"], sh["comp"], sh["dist"] = s1, s2, comp, dist
+                rows.append(sh)
+            obs = pd.concat(rows, ignore_index=True)
+            delta, sigma = ck.invert_epochs(obs, allsta, reference=ref_ids, min_coh=min_coh)
         fit = pd.DataFrame({s: ck.fit_drift(delta[s], sigma[s], jump_threshold)
                             for s in allsta if s not in ref_ids}).T
         return {"obs": obs, "delta": delta, "sigma": sigma, "fit": fit}
@@ -1924,6 +1937,17 @@ def select_pairs(ds, pairs=None, stations=None):
         keep = [k and any(_station_matches(st, s1) or _station_matches(st, s2) for st in sts)
                 for k, (s1, s2) in zip(keep, ids)]
     return ds.isel(pair=[i for i, k in enumerate(keep) if k])
+
+
+def _shift_line(x, d, fs):
+    """*x* delayed by *d* seconds (fractional, frequency domain)."""
+    x = np.asarray(x, float)
+    if not np.all(np.isfinite(x)) or d == 0:
+        return x
+    n = len(x)
+    X = np.fft.rfft(x, 2 * n)
+    f = np.fft.rfftfreq(2 * n, 1.0 / fs)
+    return np.fft.irfft(X * np.exp(-2j * np.pi * f * d), 2 * n)[:n]
 
 
 def _in(sta, stations):
