@@ -238,7 +238,7 @@ class MSNoiseResult:
         return get_interstation_distance(st1, st2, coordinates=coords)
 
     def _pair_geometry(self, pair: str):
-        """``(distance_km, azimuth_1to2, azimuth_2to1)`` for *pair* (DB or archive)."""
+        """``(distance_km, azimuth_1to2, azimuth_2to1)`` of *pair* (DB or archive)."""
         from msnoise.core.stations import get_azimuth, get_interstation_distance
 
         sta1_id, sta2_id = pair.split(":")
@@ -333,8 +333,9 @@ class MSNoiseResult:
     def get_orientation(self, station, mov_stack=("30D", "1D"), fmin=0.05, fmax=0.15,
                         vmin=2.0, vmax=5.0, h1="1", h2="2", min_rrz=0.5, min_snr=3.0,
                         nboot=500):
-        """Azimuth of a station's horizontal channel *h1* from noise
-        (Zha et al. 2013, :mod:`msnoise.core.orientation`).
+        """Azimuth of a station's horizontal channel *h1* from noise.
+
+        Zha et al. (2013), :mod:`msnoise.core.orientation`.
 
         Needs the stacks of ``ZZ`` and of *h1*/*h2* against the partners'
         Z (``1Z, 2Z`` when the station is first in the pair, ``Z1, Z2`` when
@@ -1918,8 +1919,9 @@ def select_pairs(ds, pairs=None, stations=None):
 
 
 def _in(sta, stations):
-    """True when ``NET.STA.LOC`` *sta* is listed in *stations* (``NET.STA.LOC``
-    or ``NET.STA`` or ``STA``)."""
+    """True when ``NET.STA.LOC`` *sta* is listed in *stations*.
+
+    *stations* may hold ``NET.STA.LOC``, ``NET.STA`` or ``STA``."""
     parts = sta.split(".")
     keys = {sta, ".".join(parts[:2]), parts[1] if len(parts) > 1 else sta}
     return any(s in keys for s in stations)

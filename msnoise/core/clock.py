@@ -236,8 +236,9 @@ def invert_epochs(obs, stations, reference=None, min_coh=0.0):
 
 def invert_network(obs, stations, reference=None, t0=None, min_coh=0.0,
                    nboot=0, seed=0):
-    """Linear clock model :math:`\\delta_i(t) = a_i (t - t_0) + b_i` for all
-    stations at once (Naranjo et al. 2024, eq. 5-6), weighted least squares.
+    """Linear clock model :math:`\\delta_i(t) = a_i (t - t_0) + b_i`, all stations at once.
+
+    Naranjo et al. (2024), eq. 5-6; weighted least squares.
 
     :param obs: as in :func:`invert_epochs`; ``time`` must be datetime-like.
     :param nboot: bootstrap resamples (over rows) for confidence intervals.

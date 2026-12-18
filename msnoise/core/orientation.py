@@ -32,7 +32,6 @@ alone.
 """
 
 import numpy as np
-import pandas as pd
 from scipy.signal import hilbert
 
 __all__ = ["pair_orientation", "orient_station", "sign_target"]

@@ -33,7 +33,8 @@ G = 9.81
 
 
 def infragravity_cutoff(depth_m):
-    """Highest frequency (Hz) of infragravity waves felt at depth *depth_m*:
+    """Highest frequency (Hz) of infragravity waves felt at depth *depth_m*.
+
     :math:`f_c = \\sqrt{g/(2\\pi H)}` (deep-water dispersion, kH ≈ 1)."""
     return np.sqrt(G / (2 * np.pi * abs(depth_m)))
 
@@ -64,8 +65,9 @@ def _spectra(chans, fs, nperseg, quiet=None):
 
 
 def quiet_windows(z, fs, nperseg, band=(0.01, 0.1), nmad=3.0):
-    """Boolean mask of windows whose band-limited Z energy is not an outlier
-    (earthquakes, glitches): log energy within *nmad* MADs of the median."""
+    """Boolean mask of the quiet windows of *z*.
+
+    Windows whose band-limited Z energy is not an outlier (earthquakes, glitches): log energy within *nmad* MADs of the median."""
     f, S = _spectra({"z": z}, fs, nperseg)
     sel = (f >= band[0]) & (f <= band[1])
     e = np.log10(np.sum(np.abs(S["z"][:, sel]) ** 2, axis=1) + 1e-300)
@@ -84,8 +86,9 @@ def _fsmooth(x, k):
 
 
 def transfer_function(X, Y, smooth=5):
-    """``(H, coh2)`` from window spectra X, Y (nwin, nfreq): H = Gxy/Gxx,
-    cross-spectra averaged over windows and over *smooth* frequency bins."""
+    """``(H, coh2)`` from window spectra X, Y (nwin, nfreq): H = Gxy/Gxx.
+
+    Cross-spectra averaged over windows and over *smooth* frequency bins."""
     gxy = _fsmooth(np.mean(np.conj(X) * Y, axis=0), smooth)
     gxx = _fsmooth(np.mean(np.abs(X) ** 2, axis=0), smooth)
     gyy = _fsmooth(np.mean(np.abs(Y) ** 2, axis=0), smooth)
@@ -169,8 +172,9 @@ def _clean_tiskitpy(z, h1, h2, p, fs, window_s, fmax):
 
 
 def tilt_direction(z, h1, h2, fs=1.0, window_s=7200.0, band=(0.01, 0.05)):
-    """Azimuth of maximum Z–horizontal coherence (Bell et al. 2015), in the
-    sensor frame (degrees from channel 1 towards channel 2), and the
+    """Azimuth of maximum Z–horizontal coherence (Bell et al. 2015).
+
+    In the sensor frame (degrees from channel 1 towards channel 2), and the
     coherence there.  Grid search in 1° steps."""
     nper = int(window_s * fs)
     f, S = _spectra({"z": z, "1": h1, "2": h2}, fs, nper, quiet_windows(z, fs, nper))
@@ -189,8 +193,9 @@ def tilt_direction(z, h1, h2, fs=1.0, window_s=7200.0, band=(0.01, 0.05)):
 
 
 def compliance(z_acc, p, fs=1.0, window_s=7200.0, depth_m=4000.0):
-    """Normalised seafloor compliance :math:`\\xi(f) = k(f)\\,|Z/P|` with Z the
-    vertical displacement (m) and P pressure (Pa), from the transfer function
+    """Normalised seafloor compliance :math:`\\xi(f) = k(f)\\,|Z/P|`.
+
+    Z is the vertical displacement (m) and P pressure (Pa), from the transfer function
     of P to vertical acceleration (m/s^2): :math:`Z/P = H_{PA}/\\omega^2`.
     *k* from the gravity-wave dispersion :math:`\\omega^2 = g k \\tanh(kH)`.
 

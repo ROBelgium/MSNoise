@@ -223,9 +223,10 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
     return stream
 
 def _obs_clean_stream(stream, pp, responses, logger):
-    """Tilt/compliance cleaning of the Z traces of one station's day
-    (:func:`msnoise.core.obs_clean.clean_vertical`), segment by segment where
-    Z and the other channels overlap for at least two windows."""
+    """Tilt/compliance cleaning of the Z traces of one station's day.
+
+    :func:`msnoise.core.obs_clean.clean_vertical`, segment by segment where Z
+    and the other channels overlap for at least two windows."""
     from .obs_clean import clean_vertical
     window = float(getattr(pp, "obs_clean_window", 7200.0))
     fmax_t = float(getattr(pp, "obs_clean_fmax_tilt", 0.1))
