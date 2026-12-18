@@ -237,6 +237,161 @@ class MSNoiseResult:
         coords = getattr(st1, "coordinates", "DEG")
         return get_interstation_distance(st1, st2, coordinates=coords)
 
+    def _pair_geometry(self, pair: str):
+        """``(distance_km, azimuth_1to2, azimuth_2to1)`` for *pair* (DB or archive)."""
+        from msnoise.core.stations import get_azimuth, get_interstation_distance
+
+        sta1_id, sta2_id = pair.split(":")
+        n1, s1 = sta1_id.split(".")[:2]
+        n2, s2 = sta2_id.split(".")[:2]
+        if self._db is not None:
+            from msnoise.api import get_station
+            st1 = get_station(self._db, n1, s1)
+            st2 = get_station(self._db, n2, s2)
+        else:
+            smap = self._station_map()
+            st1, st2 = smap[f"{n1}.{s1}"], smap[f"{n2}.{s2}"]
+        coords = getattr(st1, "coordinates", "DEG")
+        return (get_interstation_distance(st1, st2, coordinates=coords),
+                get_azimuth(st1, st2, coordinates=coords) % 360.0,
+                get_azimuth(st2, st1, coordinates=coords) % 360.0)
+
+    @_lineage_method("stack")
+    def get_clock(self, components=None, mov_stack=("10D", "1D"), fmin=0.1, fmax=0.3,
+                  vmin=1.0, vmax=4.5, min_lag=10.0, mode="lapse", reference=None,
+                  stations=None, min_coh=0.0, jump_threshold=None):
+        """Station clock errors from the moving stacks (OBS, free-running clocks).
+
+        Per pair and component, measures the shift common to the causal and
+        acausal sides (:mod:`msnoise.core.clock`) in the window of group
+        velocities [*vmin*, *vmax*] km/s (at least *min_lag* s), then inverts
+        all pairs for station clock errors.
+
+        :param mode: ``"lapse"`` (each stack against the reference stack, or
+            the mean of all stacks when there is no refstack: clock changes
+            only) or ``"symmetry"`` (causal against time-reversed acausal:
+            absolute, needs symmetric illumination on average).
+        :param reference: stations held at zero (GPS-timed land stations),
+            ``"NET.STA.LOC"`` or ``"NET.STA"``; none: mean-zero solution.
+        :param stations: restrict to pairs between these stations.
+        :param jump_threshold: s, for jump detection in the per-station fit.
+        :returns: dict ``obs`` (one row per pair, component and time),
+            ``delta`` and ``sigma`` (clock error per epoch and station, s),
+            ``fit`` (per station: drift s/day, offset s, jumps, residual std).
+        """
+        import pandas as pd
+        from .core import clock as ck
+        from .core.workflow import get_t_axis
+
+        taxis = np.asarray(get_t_axis(self.params))
+        fs = float(self.params.cc.cc_sampling_rate)
+        comps = ([components] if isinstance(components, str) else components)
+        data = self.get_ccf(mov_stack=mov_stack)
+        rows = []
+        refs = {}
+        for (pair, comp, ms), da in data.items():
+            if comps is not None and comp not in comps:
+                continue
+            s1, s2 = pair.split(":")
+            if stations is not None and not (_in(s1, stations) and _in(s2, stations)):
+                continue
+            if s1 == s2:
+                continue
+            dist = self.get_distance(pair)
+            tmin = max(min_lag, dist / vmax)
+            tmax = min(taxis.max() * 0.95, max(dist / vmin, tmin + 4.0 / fmin))
+            if tmax <= tmin:
+                continue
+            df = da.to_pandas() if hasattr(da, "to_pandas") else da
+            if mode == "lapse":
+                ref = None
+                if "refstack" in self._present_categories:
+                    try:
+                        ref = np.asarray(self.get_ref(pair=pair, components=comp))
+                    except Exception:  # noqa: BLE001
+                        ref = None
+                if ref is None or ref.shape != taxis.shape:
+                    ref = np.nanmean(df.values, axis=0)
+                refs[(pair, comp)] = ref
+                sh = ck.pair_shifts(df, ref, taxis, fs, fmin, fmax, tmin, tmax, "lapse")
+            else:
+                sh = ck.pair_shifts(df, None, taxis, fs, fmin, fmax, tmin, tmax, "symmetry")
+            sh = sh.reset_index().rename(columns={sh.index.name or "index": "time"})
+            sh["sta1"], sh["sta2"], sh["comp"], sh["dist"] = s1, s2, comp, dist
+            rows.append(sh)
+        if not rows:
+            raise ValueError("no stack found for get_clock (check components, mov_stack)")
+        obs = pd.concat(rows, ignore_index=True)
+        allsta = sorted(set(obs.sta1) | set(obs.sta2))
+        ref_ids = [s for s in allsta if reference and _in(s, reference)]
+        delta, sigma = ck.invert_epochs(obs, allsta, reference=ref_ids, min_coh=min_coh)
+        fit = pd.DataFrame({s: ck.fit_drift(delta[s], sigma[s], jump_threshold)
+                            for s in allsta if s not in ref_ids}).T
+        return {"obs": obs, "delta": delta, "sigma": sigma, "fit": fit}
+
+    @_lineage_method("stack")
+    def get_orientation(self, station, mov_stack=("30D", "1D"), fmin=0.05, fmax=0.15,
+                        vmin=2.0, vmax=5.0, h1="1", h2="2", min_rrz=0.5, min_snr=3.0,
+                        nboot=500):
+        """Azimuth of a station's horizontal channel *h1* from noise
+        (Zha et al. 2013, :mod:`msnoise.core.orientation`).
+
+        Needs the stacks of ``ZZ`` and of *h1*/*h2* against the partners'
+        Z (``1Z, 2Z`` when the station is first in the pair, ``Z1, Z2`` when
+        it is second).  Every pair and moving-stack window gives one
+        estimate; they are combined with a weighted circular mean.
+
+        :returns: dict ``theta`` (azimuth of *h1*, degrees from North),
+            ``ci95``, ``R``, ``n``, ``handedness`` and ``estimates`` (one row
+            per partner and window).
+        """
+        import pandas as pd
+        from .core.orientation import pair_orientation, orient_station
+        from .core.workflow import get_t_axis
+
+        taxis = np.asarray(get_t_axis(self.params))
+        fs = float(self.params.cc.cc_sampling_rate)
+        data = self.get_ccf(mov_stack=mov_stack)
+        pairs = {k[0] for k in data if _in(k[0].split(":")[0], [station])
+                 or _in(k[0].split(":")[1], [station])}
+        rows = []
+        for pair in sorted(pairs):
+            s1, s2 = pair.split(":")
+            first = _in(s1, [station])
+            if s1 == s2:
+                continue
+            k1 = (pair, (h1 + "Z") if first else ("Z" + h1))
+            k2 = (pair, (h2 + "Z") if first else ("Z" + h2))
+            kz = (pair, "ZZ")
+            ms = tuple(mov_stack)
+            try:
+                x = data[k1 + (ms,)].to_pandas()
+                y = data[k2 + (ms,)].to_pandas()
+                z = data[kz + (ms,)].to_pandas()
+            except KeyError:
+                continue
+            dist, az12, az21 = self._pair_geometry(pair)
+            az = az12 if first else az21
+            other = s2 if first else s1
+            for t in x.index.intersection(y.index).intersection(z.index):
+                a, b, c = x.loc[t].values, y.loc[t].values, z.loc[t].values
+                if not (np.all(np.isfinite(a)) and np.all(np.isfinite(b)) and np.all(np.isfinite(c))):
+                    continue
+                if not first:
+                    a, b, c = a[::-1], b[::-1], c[::-1]
+                r = pair_orientation(a, b, c, taxis, fs, fmin, fmax, dist, vmin, vmax, az)
+                rl = pair_orientation(a, b, c, taxis, fs, fmin, fmax, dist, vmin, vmax, az,
+                                      left_handed=True)
+                r.update(partner=other, time=t, dist=dist, azimuth=az,
+                         theta_left=rl["theta"], rrz_left=rl["rrz"])
+                rows.append(r)
+        est = pd.DataFrame(rows)
+        if est.empty:
+            raise ValueError(f"no {h1}Z/{h2}Z/ZZ stacks found for {station}")
+        res = orient_station(est, min_rrz=min_rrz, min_snr=min_snr, nboot=nboot)
+        res["estimates"] = est
+        return res
+
     def branches(self, include_empty: bool = False) -> list:
         """Return downstream MSNoiseResult objects one step below this lineage.
 
@@ -1760,6 +1915,14 @@ def select_pairs(ds, pairs=None, stations=None):
         keep = [k and any(_station_matches(st, s1) or _station_matches(st, s2) for st in sts)
                 for k, (s1, s2) in zip(keep, ids)]
     return ds.isel(pair=[i for i, k in enumerate(keep) if k])
+
+
+def _in(sta, stations):
+    """True when ``NET.STA.LOC`` *sta* is listed in *stations* (``NET.STA.LOC``
+    or ``NET.STA`` or ``STA``)."""
+    parts = sta.split(".")
+    keys = {sta, ".".join(parts[:2]), parts[1] if len(parts) > 1 else sta}
+    return any(s in keys for s in stations)
 
 
 def _label_stack(da, mov_stack):

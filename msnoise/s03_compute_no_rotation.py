@@ -782,6 +782,9 @@ def main(loglevel="INFO", chunk_size=0):
             # is required for CCF-tensor rotation (msnoise cc rotate).
             share = [c for c in params.cc.whitening_psd_share.upper()
                      if c in "ZEN"]
+            # unrotated horizontals 1, 2 share like N, E (pressure H, G, F
+            # never: other units)
+            share += [{"N": "1", "E": "2"}[c] for c in share if c in "NE"]
             for chan in channel_index:
                 comps = channel_index[chan].keys()
                 idx = [channel_index[chan][c] for c in share if c in comps]
