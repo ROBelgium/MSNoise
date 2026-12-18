@@ -291,37 +291,72 @@ def invert_network(obs, stations, reference=None, t0=None, min_coh=0.0,
     return res
 
 
-def fit_drift(series, sigma=None, jump_threshold=None):
-    """Linear fit of one station's clock series, with optional jump detection.
+def _huber_lstsq(G, y, w0, k=1.345, niter=20):
+    """Weighted least squares with Huber reweighting (IRLS)."""
+    w = w0.copy()
+    x = np.linalg.lstsq(G * w[:, None], y * w, rcond=None)[0]
+    for _ in range(niter):
+        r = y - G @ x
+        sc = 1.4826 * np.median(np.abs(r - np.median(r))) + 1e-12
+        u = np.abs(r) / (k * sc)
+        w = w0 * np.where(u <= 1, 1.0, 1.0 / np.maximum(u, 1e-12))
+        x_new = np.linalg.lstsq(G * np.sqrt(w)[:, None], y * np.sqrt(w), rcond=None)[0]
+        if np.allclose(x_new, x, atol=1e-9):
+            x = x_new
+            break
+        x = x_new
+    return x, y - G @ x
+
+
+def fit_drift(series, sigma=None, jump_threshold=None, min_side=3, max_jumps=3):
+    """Robust linear fit of one station's clock series, with jump detection.
+
+    Huber-reweighted least squares (single bad epochs do not tilt the
+    drift).  Jumps: a step is accepted where the medians of the *min_side*
+    detrended epochs before and after differ by more than *jump_threshold*
+    (s); the strongest is taken first, up to *max_jumps*.  Each segment gets
+    its own offset; the drift is shared.
 
     :param series: pandas Series (datetime index) of clock errors (s).
-    :param jump_threshold: if set (s), consecutive-epoch jumps larger than
-        this (after removing the linear trend) split the series; each segment
-        gets its own offset, sharing the drift.
-    :returns: dict with ``drift_s_per_day, offset_s, jumps`` (list of
-        ``(time, size)``) and ``residual_std``.
+    :returns: dict ``drift_s_per_day, offset_s, jumps`` (list of
+        ``(time, size)``), ``residual_std`` (robust, s).
     """
     s = series.dropna()
     if len(s) < 3:
         return {"drift_s_per_day": np.nan, "offset_s": np.nan, "jumps": [],
                 "residual_std": np.nan}
     td = (s.index - s.index[0]).total_seconds().values / 86400.0
-    w = np.ones(len(s)) if sigma is None else 1.0 / np.maximum(sigma.reindex(s.index).values, 1e-6)
+    y = s.values.astype(float)
+    w0 = np.ones(len(s)) if sigma is None else \
+        1.0 / np.maximum(sigma.reindex(s.index).fillna(np.nanmedian(sigma)).values, 1e-6)
+    w0 = w0 / np.mean(w0)
     seg = np.zeros(len(s), int)
     jumps = []
+
+    def design(seg):
+        nseg = seg.max() + 1
+        G = np.zeros((len(s), 1 + nseg))
+        G[:, 0] = td
+        G[np.arange(len(s)), 1 + seg] = 1.0
+        return G
+    x, res = _huber_lstsq(design(seg), y, w0)
     if jump_threshold is not None:
-        # robust: median of first differences as drift guess, flag outliers
-        dif = np.diff(s.values)
-        med = np.median(dif / np.maximum(np.diff(td), 1e-9)) * np.diff(td)
-        big = np.flatnonzero(np.abs(dif - med) > jump_threshold)
-        for k in big:
-            seg[k + 1:] += 1
-            jumps.append((s.index[k + 1], float(dif[k] - med[k])))
-    nseg = seg.max() + 1
-    G = np.zeros((len(s), 1 + nseg))
-    G[:, 0] = td
-    G[np.arange(len(s)), 1 + seg] = 1.0
-    x, *_ = np.linalg.lstsq(G * w[:, None], s.values * w, rcond=None)
-    res = s.values - G @ x
+        for _ in range(max_jumps):
+            best = None
+            for k in range(min_side, len(s) - min_side + 1):
+                if seg[k] != seg[k - 1]:
+                    continue
+                step = np.median(res[k:k + min_side]) - np.median(res[k - min_side:k])
+                if abs(step) > jump_threshold and (best is None or abs(step) > abs(best[1])):
+                    best = (k, step)
+            if best is None:
+                break
+            seg[best[0]:] += 1
+            x, res = _huber_lstsq(design(seg), y, w0)
+        # sizes of the accepted jumps from the fitted segment offsets
+        for j in range(1, seg.max() + 1):
+            k = int(np.flatnonzero(seg == j)[0])
+            jumps.append((s.index[k], float(x[1 + j] - x[j])))
+    mad = 1.4826 * np.median(np.abs(res - np.median(res)))
     return {"drift_s_per_day": float(x[0]), "offset_s": float(x[1]),
-            "jumps": jumps, "residual_std": float(np.std(res))}
+            "jumps": jumps, "residual_std": float(mad)}
