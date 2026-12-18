@@ -1882,7 +1882,8 @@ def xr_load_psd(root, lineage, step_name, seed_id, day):
     Returns
     -------
     :class:`xarray.Dataset` or None
-        The stored dataset, or ``None`` if the file does not exist.
+        The stored dataset, or ``None`` if the file does not exist or holds
+        no window of *day*.
     """
     import pandas as pd
     day_str = day if isinstance(day, str) else day.strftime("%Y-%m-%d")
@@ -1898,6 +1899,9 @@ def xr_load_psd(root, lineage, step_name, seed_id, day):
     t = pd.DatetimeIndex(ds["times"].values).round("1s")
     d0 = pd.Timestamp(day_str)
     inside = (t >= d0) & (t < d0 + pd.Timedelta("1D"))
+    if not inside.any():                    # only margin windows (data from 23:45 on)
+        ds.close()
+        return None
     return ds if inside.all() else ds.isel(times=np.flatnonzero(inside))
 
 

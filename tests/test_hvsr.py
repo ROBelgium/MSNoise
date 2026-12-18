@@ -213,6 +213,15 @@ def test_psd_day_files_overlap_at_midnight(tmp_path):
     assert hv.sizes["times"] == 2 and list(hv.n_windows.values) == [288, 288]
     pw = r.get_window_power(STA, method="psd")
     assert not pw.index.duplicated().any() and len(pw) == 576
+    # a day file with margin windows only (data start 23:45 the day before)
+    times = pd.date_range(pd.Timestamp("2016-01-06") - pd.Timedelta("15min"), periods=3, freq="5min")
+    for c, db in (("Z", -100.0), ("E", -94.0), ("N", -94.0)):
+        ds = xr.Dataset({"PSD": (("times", "periods"), np.full((3, periods.size), db))},
+                        coords={"times": times, "periods": periods})
+        xr_save_psd(root, [], "psd_1", f"XX.AAA..HH{c}", "2016-01-06", ds)
+    assert xr_load_psd(root, [], "psd_1", "XX.AAA..HHZ", "2016-01-06") is None
+    assert r.get_hvsr(STA, method="psd").sizes["times"] == 2
+    assert len(r.get_window_power(STA, method="psd")) == 576
 
 
 def test_get_hvsr_errors(project):
