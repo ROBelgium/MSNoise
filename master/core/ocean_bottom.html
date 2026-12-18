@@ -1,0 +1,653 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ocean-bottom stations &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=8b895a45" />
+      <link rel="stylesheet" type="text/css" href="../_static/vivid.css?v=49aa5a02" />
+      <link rel="stylesheet" type="text/css" href="../_static/dark_mode_css/general.css?v=c0a7eb24" />
+      <link rel="stylesheet" type="text/css" href="../_static/dark_mode_css/dark.css?v=70edf1c7" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=30d551ce"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      <script src="../_static/theme-auto.js?v=1296d7e7"></script>
+      <script src="../_static/versions.js?v=4dba8bf9"></script>
+      <script src="../_static/a11y.js?v=39f38ce3"></script>
+      <script src="../_static/dark_mode_js/default_light.js?v=c2e647ce"></script>
+      <script src="../_static/dark_mode_js/theme_switcher.js?v=358d3910"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="H/V spectral ratio" href="hvsr.html" />
+    <link rel="prev" title="Rotation" href="rotation.html" /><script>document.documentElement.setAttribute("data-part", "reference");</script>
+   
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            MSNoise
+              <img src="../_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Start here</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/nb_quickstart_demo.html">Quickstart: your first dv/v in 15 minutes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../using_ai.html">Using MSNoise with an AI assistant</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Choose &amp; check</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../choosing_parameters.html">Choosing parameters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../choose_dvv_method.html">Which dv/v method?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../result_quality.html">Is my result good?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Results &amp; examples</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example notebooks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plot_themes.html">Plot themes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tsa.html">Time-series analysis of results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../share_project.html">Share a project</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">Reproducible papers</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">MSNoise 2 workflow concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../methods.html">How dv/v is measured</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../audit_chain.html">Audit the processing chain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../comparison.html">Comparison with MSNoise 1.x</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration parameter reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../core.html">Core modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="database_and_connection.html">Database and connection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="configuration_and_parameters.html">Configuration and parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="workflow_and_jobs.html">Workflow and jobs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="logging_and_progress.html">Logging and progress</a></li>
+<li class="toctree-l2"><a class="reference internal" href="io.html">I/O</a></li>
+<li class="toctree-l2"><a class="reference internal" href="signal_processing.html">Signal processing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="computation.html">Computation (CC / MWCS / WCT)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="preprocessing.html">Preprocessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="stations_and_data_sources.html">Stations and data sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fdsn_and_eida_data_access.html">FDSN and EIDA data access</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rotation.html">Rotation</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Ocean-bottom stations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="hvsr.html">H/V spectral ratio</a></li>
+<li class="toctree-l2"><a class="reference internal" href="peak_tracking.html">Peak tracking</a></li>
+<li class="toctree-l2"><a class="reference internal" href="window_quality_control.html">Window quality control</a></li>
+<li class="toctree-l2"><a class="reference internal" href="project_io.html">Project archive I/O</a></li>
+<li class="toctree-l2"><a class="reference internal" href="time_series_analysis.html">Time-series analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot_themes.html">Plot theme functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="benchmarks_and_synthetics.html">Benchmarks and synthetics (<code class="docutils literal notranslate"><span class="pre">msnoise.demo</span></code>)</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced.html">Advanced workflow topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with plugins</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">About &amp; contribute</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reviewing_papers.html">Reporting and reviewing MSNoise processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">Databases and performance</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item part-crumb">Reference</li>
+          <li class="breadcrumb-item"><a href="../core.html">Core modules</a></li>
+      <li class="breadcrumb-item active">Ocean-bottom stations</li>
+
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/core/ocean_bottom.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="ocean-bottom-stations">
+<h1>Ocean-bottom stations<a class="headerlink" href="#ocean-bottom-stations" title="Link to this heading"></a></h1>
+<p>Readers: <a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult.get_clock" title="msnoise.results.MSNoiseResult.get_clock"><code class="xref py py-meth docutils literal notranslate"><span class="pre">msnoise.results.MSNoiseResult.get_clock()</span></code></a> and
+<a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult.get_orientation" title="msnoise.results.MSNoiseResult.get_orientation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">msnoise.results.MSNoiseResult.get_orientation()</span></code></a>; preprocessing option
+<a class="reference internal" href="../config_reference.html#confval-preprocess.obs_clean"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.obs_clean</span></code></a>.</p>
+<p>Free-fall ocean-bottom seismometers (OBS), lake-bottom and other autonomous
+stations share three problems that land networks rarely have: a free-running
+clock, unknown horizontal orientation and long-period noise from currents
+(tilt) and infragravity waves (compliance). Most also record pressure
+(hydrophone <code class="docutils literal notranslate"><span class="pre">BDH</span></code> or differential pressure gauge), which MSNoise treats as a
+component (<code class="docutils literal notranslate"><span class="pre">H</span></code>, <code class="docutils literal notranslate"><span class="pre">G</span></code> or <code class="docutils literal notranslate"><span class="pre">F</span></code>) like <code class="docutils literal notranslate"><span class="pre">Z</span></code>, <code class="docutils literal notranslate"><span class="pre">1</span></code> or <code class="docutils literal notranslate"><span class="pre">2</span></code>.</p>
+<section id="components">
+<h2>Components<a class="headerlink" href="#components" title="Link to this heading"></a></h2>
+<p>Channels named 1, 2 (unknown orientation) and the pressure channel are used as
+they are: list them in <a class="reference internal" href="../config_reference.html#confval-preprocess.preprocess_components"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_components</span></code></a>
+(<code class="docutils literal notranslate"><span class="pre">Z,1,2,H</span></code>) and in <a class="reference internal" href="../config_reference.html#confval-cc.components_to_compute"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.components_to_compute</span></code></a> (<code class="docutils literal notranslate"><span class="pre">ZZ,1Z,2Z,Z1,Z2,</span>
+<span class="pre">ZH,HZ,HH</span></code>…). The PSD whitening shares one spectrum between Z, 1 and 2 (as
+between Z, E and N) so their relative amplitudes, needed for the orientation,
+are kept; pressure is never shared (other units).</p>
+</section>
+<section id="module-msnoise.core.clock">
+<span id="clock-errors"></span><h2>Clock errors<a class="headerlink" href="#module-msnoise.core.clock" title="Link to this heading"></a></h2>
+<p>Clock errors from noise cross-correlations (OBS and other free-running clocks).</p>
+<section id="convention">
+<h3>Convention<a class="headerlink" href="#convention" title="Link to this heading"></a></h3>
+<p>MSNoise correlates pair “AB” as <code class="docutils literal notranslate"><span class="pre">C_AB(tau)</span> <span class="pre">=</span> <span class="pre">sum_t</span> <span class="pre">A(t)</span> <span class="pre">B(t</span> <span class="pre">+</span> <span class="pre">tau)</span></code>.  If the
+clock of station <em>i</em> reads true time plus <span class="math notranslate nohighlight">\(\delta_i\)</span> (a sample stamped
+<em>t</em> holds the ground motion of true time <span class="math notranslate nohighlight">\(t-\delta_i\)</span>), then</p>
+<div class="math notranslate nohighlight">
+\[C^{rec}_{ij}(\tau) = C^{true}_{ij}(\tau - \Delta_{ij}),
+\qquad \Delta_{ij} = \delta_j - \delta_i .\]</div>
+<p>The whole function moves by <span class="math notranslate nohighlight">\(\Delta_{ij}\)</span> towards positive lags.  A
+velocity change <span class="math notranslate nohighlight">\(\varepsilon = -dv/v\)</span> instead stretches it: an arrival
+at <span class="math notranslate nohighlight">\(\pm T\)</span> moves to <span class="math notranslate nohighlight">\(\pm T(1+\varepsilon)\)</span>.  With <span class="math notranslate nohighlight">\(s^+\)</span>
+and <span class="math notranslate nohighlight">\(s^-\)</span> the shifts (towards positive lag) measured on the causal and
+acausal sides,</p>
+<div class="math notranslate nohighlight">
+\[s^\pm = \Delta_{ij} \pm \varepsilon T
+\;\Rightarrow\; \Delta_{ij} = (s^+ + s^-)/2 .\]</div>
+<p>Two measurements follow (Stehly et al. 2007; Sens-Schönfelder 2008;
+Gouédard et al. 2014; Hable et al. 2018; Naranjo et al. 2024):</p>
+<ul class="simple">
+<li><p><strong>time-lapse</strong> (<a class="reference internal" href="#msnoise.core.clock.lapse_shift" title="msnoise.core.clock.lapse_shift"><code class="xref py py-func docutils literal notranslate"><span class="pre">lapse_shift()</span></code></a>): <span class="math notranslate nohighlight">\(s^\pm\)</span> of each stack against
+a reference.  Gives <span class="math notranslate nohighlight">\(\Delta_{ij}(t) - \Delta_{ij}^{ref}\)</span>; robust to
+asymmetric noise sources.</p></li>
+<li><p><strong>symmetry</strong> (<a class="reference internal" href="#msnoise.core.clock.symmetry_shift" title="msnoise.core.clock.symmetry_shift"><code class="xref py py-func docutils literal notranslate"><span class="pre">symmetry_shift()</span></code></a>): the acausal side, time-reversed,
+against the causal side of the same function.  Causal arrival at
+<span class="math notranslate nohighlight">\(T + \Delta\)</span>, reversed acausal at <span class="math notranslate nohighlight">\(T - \Delta\)</span>, so the lag
+between them is <span class="math notranslate nohighlight">\(2\Delta\)</span>.  Absolute, but biased by asymmetric
+illumination (only the average over many pairs is reliable).</p></li>
+</ul>
+<p>The per-pair <span class="math notranslate nohighlight">\(\Delta_{ij}\)</span> are then inverted for station clock errors
+(<a class="reference internal" href="#msnoise.core.clock.invert_network" title="msnoise.core.clock.invert_network"><code class="xref py py-func docutils literal notranslate"><span class="pre">invert_network()</span></code></a>), with reference stations (GPS-timed land stations)
+held at zero.</p>
+<p>Shifts are measured by the slope of the cross-spectrum phase over a band
+(as in MWCS, Clarke et al. 2011), which is accurate to a small fraction of a
+sample.  Methods ported (re-implemented) from OCloC (Naranjo et al. 2024,
+Apache-2.0) and the descriptions in Gouédard et al. (2014) and Hable et al.
+(2018).</p>
+</section>
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.clock.phase_delay">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.clock.</span></span><span class="sig-name descname"><span class="pre">phase_delay</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cur</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smooth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.clock.phase_delay" title="Link to this definition"></a></dt>
+<dd><p>Delay of <em>cur</em> with respect to <em>ref</em> (s, positive: <em>cur</em> is late).</p>
+<p>Cross-spectrum phase slope fitted through the origin over [fmin, fmax],
+weighted by coherence (MWCS formula, Clarke et al. 2011).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(delay,</span> <span class="pre">error,</span> <span class="pre">mean_coherence)</span></code></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.clock.lapse_shift">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.clock.</span></span><span class="sig-name descname"><span class="pre">lapse_shift</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ccf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">taxis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmax</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.clock.lapse_shift" title="Link to this definition"></a></dt>
+<dd><p>Time-lapse clock shift of <em>ccf</em> against <em>ref</em>.</p>
+<p>Measures the delay on the causal window [tmin, tmax] and the acausal
+window [-tmax, -tmin] separately; returns
+<code class="docutils literal notranslate"><span class="pre">(clock,</span> <span class="pre">dvv_term,</span> <span class="pre">err,</span> <span class="pre">coh)</span></code> with <code class="docutils literal notranslate"><span class="pre">clock</span> <span class="pre">=</span> <span class="pre">(s+</span> <span class="pre">+</span> <span class="pre">s-)/2</span></code> (the shift
+common to both sides) and <code class="docutils literal notranslate"><span class="pre">dvv_term</span> <span class="pre">=</span> <span class="pre">(s+</span> <span class="pre">-</span> <span class="pre">s-)/2</span></code> (the opposite
+part, <span class="math notranslate nohighlight">\(\varepsilon T\)</span> from a velocity change).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.clock.symmetry_shift">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.clock.</span></span><span class="sig-name descname"><span class="pre">symmetry_shift</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ccf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">taxis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmax</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.clock.symmetry_shift" title="Link to this definition"></a></dt>
+<dd><p>Absolute clock shift <span class="math notranslate nohighlight">\(\Delta\)</span> from the causal/acausal symmetry.</p>
+<p>The acausal window is time-reversed and its delay to the causal window
+measured; <span class="math notranslate nohighlight">\(\Delta\)</span> is half that delay.
+:returns: <code class="docutils literal notranslate"><span class="pre">(delta,</span> <span class="pre">err,</span> <span class="pre">coh)</span></code></p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.clock.invert_network">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.clock.</span></span><span class="sig-name descname"><span class="pre">invert_network</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">obs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stations</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reference</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_coh</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nboot</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.clock.invert_network" title="Link to this definition"></a></dt>
+<dd><p>Linear clock model <span class="math notranslate nohighlight">\(\delta_i(t) = a_i (t - t_0) + b_i\)</span>, all stations at once.</p>
+<p>Naranjo et al. (2024), eq. 5-6; weighted least squares.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>obs</strong> – as in <a class="reference internal" href="#msnoise.core.clock.invert_epochs" title="msnoise.core.clock.invert_epochs"><code class="xref py py-func docutils literal notranslate"><span class="pre">invert_epochs()</span></code></a>; <code class="docutils literal notranslate"><span class="pre">time</span></code> must be datetime-like.</p></li>
+<li><p><strong>nboot</strong> – bootstrap resamples (over rows) for confidence intervals.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>DataFrame (index station) with <code class="docutils literal notranslate"><span class="pre">drift_s_per_day,</span> <span class="pre">offset_s</span></code>
+and, when <code class="docutils literal notranslate"><span class="pre">nboot</span></code>, <code class="docutils literal notranslate"><span class="pre">drift_lo,</span> <span class="pre">drift_hi,</span> <span class="pre">offset_lo,</span> <span class="pre">offset_hi</span></code>
+(2.5 and 97.5 percentiles).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.clock.invert_epochs">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.clock.</span></span><span class="sig-name descname"><span class="pre">invert_epochs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">obs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stations</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reference</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_coh</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.clock.invert_epochs" title="Link to this definition"></a></dt>
+<dd><p>Station clock errors per epoch from pair shifts.</p>
+<p>Solves, for every epoch independently, <span class="math notranslate nohighlight">\(d_{ij} = \delta_j - \delta_i\)</span>
+by weighted least squares (weights <span class="math notranslate nohighlight">\(1/\sigma^2\)</span>).  With
+<em>reference</em> stations their <span class="math notranslate nohighlight">\(\delta\)</span> is fixed to 0; without, the
+minimum-norm solution (mean zero) is returned, which synchronises the
+network but not to UTC.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>obs</strong> – DataFrame with columns <code class="docutils literal notranslate"><span class="pre">time,</span> <span class="pre">sta1,</span> <span class="pre">sta2,</span> <span class="pre">shift,</span> <span class="pre">err</span></code>
+(and optionally <code class="docutils literal notranslate"><span class="pre">coh</span></code>); several rows per pair (components) allowed.</p></li>
+<li><p><strong>stations</strong> – list of station names (all unknowns).</p></li>
+<li><p><strong>reference</strong> – list of station names held at zero.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(delta,</span> <span class="pre">sigma)</span></code> DataFrames (index time, columns stations).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.clock.fit_drift">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.clock.</span></span><span class="sig-name descname"><span class="pre">fit_drift</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">series</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">jump_threshold</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_side</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_jumps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.clock.fit_drift" title="Link to this definition"></a></dt>
+<dd><p>Robust linear fit of one station’s clock series, with jump detection.</p>
+<p>Huber-reweighted least squares (single bad epochs do not tilt the
+drift).  Jumps: a step is accepted where the medians of the <em>min_side</em>
+detrended epochs before and after differ by more than <em>jump_threshold</em>
+(s); the strongest is taken first, up to <em>max_jumps</em>.  Each segment gets
+its own offset; the drift is shared.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>series</strong> – pandas Series (datetime index) of clock errors (s).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict <code class="docutils literal notranslate"><span class="pre">drift_s_per_day,</span> <span class="pre">offset_s,</span> <span class="pre">jumps</span></code> (list of
+<code class="docutils literal notranslate"><span class="pre">(time,</span> <span class="pre">size)</span></code>), <code class="docutils literal notranslate"><span class="pre">residual_std</span></code> (robust, s).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.clock.pair_shifts">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.clock.</span></span><span class="sig-name descname"><span class="pre">pair_shifts</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stacks</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">taxis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'lapse'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.clock.pair_shifts" title="Link to this definition"></a></dt>
+<dd><p>Shifts of a (times, taxis) array of stacks for one pair/component.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>stacks</strong> – <code class="docutils literal notranslate"><span class="pre">pandas.DataFrame</span></code> (index: times, columns: lag) or 2-D
+array with a <code class="docutils literal notranslate"><span class="pre">times</span></code> attribute ignored.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>DataFrame indexed like <em>stacks</em> with columns
+<code class="docutils literal notranslate"><span class="pre">shift,</span> <span class="pre">err,</span> <span class="pre">coh</span></code> (and <code class="docutils literal notranslate"><span class="pre">dvv_term</span></code> for <code class="docutils literal notranslate"><span class="pre">mode=&quot;lapse&quot;</span></code>).</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-msnoise.core.orientation">
+<span id="orientation"></span><h2>Orientation<a class="headerlink" href="#module-msnoise.core.orientation" title="Link to this heading"></a></h2>
+<p>Horizontal sensor orientation from noise cross-correlations (Zha et al. 2013).</p>
+<p>For a station A with unoriented horizontals 1, 2 (channel 2 assumed 90°
+clockwise from channel 1, seen from above) and a partner B, the Rayleigh
+waves in the correlations of A’s horizontals with B’s vertical are tied to
+the vertical-vertical correlation by a quarter-period phase shift.</p>
+<p>Convention (MSNoise): <code class="docutils literal notranslate"><span class="pre">C_AB(tau)</span> <span class="pre">=</span> <span class="pre">sum_t</span> <span class="pre">A(t)</span> <span class="pre">B(t</span> <span class="pre">+</span> <span class="pre">tau)</span></code>; positive lags hold
+waves travelling from A to B.  With R the horizontal direction at A that
+points towards B (azimuth <span class="math notranslate nohighlight">\(\varphi\)</span>), and retrograde Rayleigh motion
+(<span class="math notranslate nohighlight">\(u_z = \mathcal{H}[u_{prop}]\)</span>, with <span class="math notranslate nohighlight">\(\mathcal{H}\)</span> the Hilbert
+transform, <span class="math notranslate nohighlight">\(\mathcal{H}[\cos] = \sin\)</span>):</p>
+<ul class="simple">
+<li><p>waves A→B (causal): <span class="math notranslate nohighlight">\(C_{RZ} = +\mathcal{H}[C_{ZZ}]\)</span></p></li>
+<li><p>waves B→A (acausal): <span class="math notranslate nohighlight">\(C_{RZ} = -\mathcal{H}[C_{ZZ}]\)</span></p></li>
+</ul>
+<p>(using <span class="math notranslate nohighlight">\(C_{\mathcal{H}a,b} = -\mathcal{H}[C_{ab}]\)</span>).  So the target is
+<span class="math notranslate nohighlight">\(G(\tau) = \mathrm{sgn}(\tau)\,\mathcal{H}[C_{ZZ}](\tau)\)</span>.  With
+<span class="math notranslate nohighlight">\(\theta\)</span> the azimuth of channel 1,
+<span class="math notranslate nohighlight">\(C_{RZ}(\theta) = \cos(\varphi-\theta) C_{1Z} + \sin(\varphi-\theta) C_{2Z}\)</span>
+and the maximum of <span class="math notranslate nohighlight">\(\langle C_{RZ}, G\rangle\)</span> is reached for
+<span class="math notranslate nohighlight">\(\varphi - \theta = \operatorname{atan2}(\langle C_{2Z},G\rangle, \langle C_{1Z},G\rangle)\)</span>
+(closed form; no grid search needed).</p>
+<p>Quality: <span class="math notranslate nohighlight">\(R_{RZ}\)</span>, the normalised correlation of <span class="math notranslate nohighlight">\(C_{RZ}\)</span> with
+<span class="math notranslate nohighlight">\(G\)</span> at the optimum (Zha et al. keep <span class="math notranslate nohighlight">\(R_{RZ} &gt; 0.5\)</span>), and the
+transverse/radial energy ratio.  A reversed channel 2 (left-handed sensor)
+gives the same <span class="math notranslate nohighlight">\(R_{RZ}\)</span> per pair but inconsistent azimuths across
+partners; <a class="reference internal" href="#msnoise.core.orientation.orient_station" title="msnoise.core.orientation.orient_station"><code class="xref py py-func docutils literal notranslate"><span class="pre">orient_station()</span></code></a> tests both and reports the more consistent.
+A reversed vertical turns the answer by 180° and cannot be seen from noise
+alone.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.orientation.pair_orientation">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.orientation.</span></span><span class="sig-name descname"><span class="pre">pair_orientation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">c1z</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c2z</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">czz</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">taxis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dist_km</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vmin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">azimuth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">left_handed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prograde</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.orientation.pair_orientation" title="Link to this definition"></a></dt>
+<dd><p>Orientation of A’s channel 1 from one partner B.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>c1z</strong><strong>,</strong><strong>​c2z</strong><strong>,</strong><strong>​czz</strong> – correlations <code class="docutils literal notranslate"><span class="pre">C(A1,</span> <span class="pre">BZ)</span></code>, <code class="docutils literal notranslate"><span class="pre">C(A2,</span> <span class="pre">BZ)</span></code>,
+<code class="docutils literal notranslate"><span class="pre">C(AZ,</span> <span class="pre">BZ)</span></code> on lags <em>taxis</em> (A first).</p></li>
+<li><p><strong>dist_km</strong> – A–B distance; the window keeps group velocities in
+[vmin, vmax] km/s on both sides.</p></li>
+<li><p><strong>azimuth</strong> – azimuth from A to B (degrees, clockwise from North).</p></li>
+<li><p><strong>prograde</strong> – the particle motion is prograde in the band (thick soft
+sediments, near and above the sediment resonance): the target changes
+sign, i.e. the answer turns by 180°.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict <code class="docutils literal notranslate"><span class="pre">theta</span></code> (azimuth of channel 1, degrees in [0, 360)),
+<code class="docutils literal notranslate"><span class="pre">rrz</span></code>, <code class="docutils literal notranslate"><span class="pre">t_over_r</span></code>, <code class="docutils literal notranslate"><span class="pre">snr</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.orientation.orient_station">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.orientation.</span></span><span class="sig-name descname"><span class="pre">orient_station</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_rrz</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_snr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nboot</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">500</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">left_margin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.15</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.orientation.orient_station" title="Link to this definition"></a></dt>
+<dd><p>Combine per-partner (and per-epoch) estimates for one station.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>rows</strong> – DataFrame with columns <code class="docutils literal notranslate"><span class="pre">theta,</span> <span class="pre">rrz,</span> <span class="pre">snr</span></code> and optionally
+<code class="docutils literal notranslate"><span class="pre">theta_left,</span> <span class="pre">rrz_left</span></code> (from <code class="docutils literal notranslate"><span class="pre">left_handed=True</span></code>).</p></li>
+<li><p><strong>left_margin</strong> – a left-handed (reversed channel 2) sensor is
+reported only when its azimuths are clearly more consistent: mean
+resultant length larger by this margin.  With few partners in a
+narrow range of azimuths both hypotheses fit; right-handed (the SEED
+convention) is then kept.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict <code class="docutils literal notranslate"><span class="pre">theta</span></code>, <code class="docutils literal notranslate"><span class="pre">ci95</span></code> (half-width, bootstrap, degrees),
+<code class="docutils literal notranslate"><span class="pre">R</span></code> (mean resultant length), <code class="docutils literal notranslate"><span class="pre">n</span></code>, <code class="docutils literal notranslate"><span class="pre">handedness</span></code>
+(<code class="docutils literal notranslate"><span class="pre">&quot;right&quot;</span></code>/<code class="docutils literal notranslate"><span class="pre">&quot;left&quot;</span></code>) and <code class="docutils literal notranslate"><span class="pre">R_left</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.orientation.sign_target">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.orientation.</span></span><span class="sig-name descname"><span class="pre">sign_target</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">czz</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">taxis</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.orientation.sign_target" title="Link to this definition"></a></dt>
+<dd><p><span class="math notranslate nohighlight">\(G(\tau) = \mathrm{sgn}(\tau)\,\mathcal{H}[C_{ZZ}](\tau)\)</span>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.orientation.resolve_180">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.orientation.</span></span><span class="sig-name descname"><span class="pre">resolve_180</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta_precise</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theta_coarse</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.orientation.resolve_180" title="Link to this definition"></a></dt>
+<dd><p><em>theta_precise</em> or <em>theta_precise</em> + 180°, whichever is closer to <em>theta_coarse</em>.</p>
+<p>Use it to combine a precise azimuth from a band where the sense of the
+particle motion is unknown (microseisms over sediments) with a coarse one
+from a band where it is retrograde (longer periods).</p>
+</dd></dl>
+
+<p>Once the azimuth of channel 1 is known, write it (and 2 = 1 + 90°) into the
+StationXML and set <a class="reference internal" href="../config_reference.html#confval-preprocess.rotate_to_zne"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.rotate_to_zne</span></code></a> to get Z, N, E (and R,
+T with <a class="reference internal" href="../config_reference.html#confval-cc.rotation_components"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.rotation_components</span></code></a>).</p>
+</section>
+<section id="module-msnoise.core.obs_clean">
+<span id="tilt-and-compliance"></span><h2>Tilt and compliance<a class="headerlink" href="#module-msnoise.core.obs_clean" title="Link to this heading"></a></h2>
+<p>Tilt and compliance noise removal for ocean-bottom vertical channels.</p>
+<p>Method (Crawford &amp; Webb 2000; Bell et al. 2015; Janiszewski et al. 2019,
+ATaCR; re-implemented here following the published equations, OBStools is
+MIT-licensed): the vertical channel is cleaned by removing, frequency by
+frequency, the parts that are coherent with the horizontals (tilt from
+currents) and with pressure (compliance), in sequence and each time with the
+previous channels removed from the next ones (“conditioned” spectra, Bendat &amp;
+Piersol 2010):</p>
+<ol class="arabic simple">
+<li><p>remove channel 1 from Z, 2 and P;</p></li>
+<li><p>remove the cleaned 2 from the cleaned Z and P;</p></li>
+<li><p>remove the cleaned P from the cleaned Z.</p></li>
+</ol>
+<p>For an input x and an output y, the frequency response function is
+<span class="math notranslate nohighlight">\(H_{xy} = G_{xy}/G_{xx}\)</span> (noise on the output), estimated by averaging
+cross-spectra over the quiet windows of a day.  It is applied only where the
+coherence <span class="math notranslate nohighlight">\(\gamma^2_{xy}\)</span> exceeds its 95 % significance level for
+<span class="math notranslate nohighlight">\(n_d\)</span> independent windows, <span class="math notranslate nohighlight">\(1-0.05^{1/(n_d-1)}\)</span>, and below
+<em>fmax</em> (tilt: ~0.1 Hz; compliance: below the infragravity cut-off
+<span class="math notranslate nohighlight">\(\sqrt{g/(2\pi H)}\)</span>, <a class="reference internal" href="#msnoise.core.obs_clean.infragravity_cutoff" title="msnoise.core.obs_clean.infragravity_cutoff"><code class="xref py py-func docutils literal notranslate"><span class="pre">infragravity_cutoff()</span></code></a>).</p>
+<p><code class="docutils literal notranslate"><span class="pre">backend=&quot;tiskitpy&quot;</span></code> calls tiskitpy’s <code class="docutils literal notranslate"><span class="pre">DataCleaner</span></code> (Crawford, GPL-3,
+optional, not vendored) on the same stream instead.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.obs_clean.infragravity_cutoff">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.obs_clean.</span></span><span class="sig-name descname"><span class="pre">infragravity_cutoff</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">depth_m</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.obs_clean.infragravity_cutoff" title="Link to this definition"></a></dt>
+<dd><p>Highest frequency (Hz) of infragravity waves felt at depth <em>depth_m</em>.</p>
+<p><span class="math notranslate nohighlight">\(f_c = \sqrt{g/(2\pi H)}\)</span> (deep-water dispersion, kH ≈ 1).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.obs_clean.transfer_function">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.obs_clean.</span></span><span class="sig-name descname"><span class="pre">transfer_function</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">X</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smooth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.obs_clean.transfer_function" title="Link to this definition"></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(H,</span> <span class="pre">coh2)</span></code> from window spectra X, Y (nwin, nfreq): H = Gxy/Gxx.</p>
+<p>Cross-spectra averaged over windows and over <em>smooth</em> frequency bins.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.obs_clean.clean_vertical">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.obs_clean.</span></span><span class="sig-name descname"><span class="pre">clean_vertical</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">z</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h1</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h2</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">7200.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmax_tilt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmax_compliance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">depth_m</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('1',</span> <span class="pre">'2',</span> <span class="pre">'P')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quiet</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_info</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'msnoise'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rotate_first</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.obs_clean.clean_vertical" title="Link to this definition"></a></dt>
+<dd><p>Remove tilt and compliance noise from a vertical record.</p>
+<p>All inputs are 1-D arrays of the same length (one day, raw or corrected
+data, same sampling rate).  Missing channels are skipped.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>fmax_tilt</strong> – highest frequency corrected with the horizontals.</p></li>
+<li><p><strong>fmax_compliance</strong> – highest frequency corrected with pressure;
+default: the infragravity cut-off for <em>depth_m</em> (×1.5), or 0.03 Hz.</p></li>
+<li><p><strong>order</strong> – removal sequence (“1”, “2”, “P”).</p></li>
+<li><p><strong>rotate_first</strong> – first remove the frequency-independent tilt leak
+(<a class="reference internal" href="#msnoise.core.obs_clean.clean_rotate" title="msnoise.core.obs_clean.clean_rotate"><code class="xref py py-func docutils literal notranslate"><span class="pre">clean_rotate()</span></code></a>), then the frequency-dependent residue with the
+transfer functions: the transfer functions then only fit what is left,
+with less estimation noise.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>cleaned Z (same length); with <em>return_info</em>, also a dict of
+transfer functions, coherences and the frequency axis.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.obs_clean.clean_rotate">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.obs_clean.</span></span><span class="sig-name descname"><span class="pre">clean_rotate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">z</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">band</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(0.005,</span> <span class="pre">0.05)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">7200.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.obs_clean.clean_rotate" title="Link to this definition"></a></dt>
+<dd><p>Remove a frequency-independent tilt leak: <span class="math notranslate nohighlight">\(Z - a H_1 - b H_2\)</span>.</p>
+<p>A sensor that is not exactly level records <span class="math notranslate nohighlight">\(\sin\beta\)</span> times the
+horizontal motion along its tilt azimuth on Z, the same at all
+frequencies (Crawford &amp; Webb 2000; tiskitpy <code class="docutils literal notranslate"><span class="pre">CleanRotator</span></code>).  <em>a</em> and
+<em>b</em> are fitted by least squares on the band-passed quiet windows of the
+day, so earthquakes and the signal above <em>band</em> do not bias them.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(z_clean,</span> <span class="pre">a,</span> <span class="pre">b)</span></code>; the tilt is <code class="docutils literal notranslate"><span class="pre">asin(hypot(a,</span> <span class="pre">b))</span></code> towards
+<code class="docutils literal notranslate"><span class="pre">atan2(b,</span> <span class="pre">a)</span></code> in the sensor frame.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.obs_clean.tilt_direction">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.obs_clean.</span></span><span class="sig-name descname"><span class="pre">tilt_direction</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">z</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">7200.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">band</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(0.01,</span> <span class="pre">0.05)</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.obs_clean.tilt_direction" title="Link to this definition"></a></dt>
+<dd><p>Azimuth of maximum Z–horizontal coherence (Bell et al. 2015).</p>
+<p>In the sensor frame (degrees from channel 1 towards channel 2), and the
+coherence there.  Grid search in 1° steps.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.obs_clean.compliance">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.obs_clean.</span></span><span class="sig-name descname"><span class="pre">compliance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">z_acc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">7200.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">depth_m</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4000.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.obs_clean.compliance" title="Link to this definition"></a></dt>
+<dd><p>Normalised seafloor compliance <span class="math notranslate nohighlight">\(\xi(f) = k(f)\,|Z/P|\)</span>.</p>
+<p>Z is the vertical displacement (m) and P pressure (Pa), from the transfer function
+of P to vertical acceleration (m/s^2): <span class="math notranslate nohighlight">\(Z/P = H_{PA}/\omega^2\)</span>.
+<em>k</em> from the gravity-wave dispersion <span class="math notranslate nohighlight">\(\omega^2 = g k \tanh(kH)\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(f,</span> <span class="pre">xi,</span> <span class="pre">coh2)</span></code></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.obs_clean.coherence_threshold">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.obs_clean.</span></span><span class="sig-name descname"><span class="pre">coherence_threshold</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nwin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.95</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.obs_clean.coherence_threshold" title="Link to this definition"></a></dt>
+<dd><p>Coherence (squared) significance level for <em>nwin</em> independent windows.</p>
+</dd></dl>
+
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Bell, S. W., Forsyth, D. W., Ruan, Y. (2015). Removing noise from the
+vertical component records of ocean-bottom seismometers. BSSA 105(1).</p></li>
+<li><p>Crawford, W. C., Webb, S. C. (2000). Identifying and removing tilt noise
+from low-frequency (&lt;0.1 Hz) seafloor vertical seismic data. BSSA 90(4).</p></li>
+<li><p>Doran, A. K., Laske, G. (2017). Ocean-bottom seismometer instrument
+orientations via automated Rayleigh-wave arrival-angle measurements.
+BSSA 107(2).</p></li>
+<li><p>Gouédard, P., Seher, T., McGuire, J. J., Collins, J. A., van der Hilst,
+R. D. (2014). Correction of ocean-bottom seismometer instrumental clock
+errors using ambient seismic noise. BSSA 104(3).</p></li>
+<li><p>Hable, S., Sigloch, K., Barruol, G., Stähler, S. C., Hadziioannou, C.
+(2018). Clock errors in land and ocean bottom seismograms: high-accuracy
+estimates from multiple-component noise cross-correlations. GJI 214(3).</p></li>
+<li><p>Janiszewski, H. A., Gaherty, J. B., Abers, G. A., Gao, H., Eilon, Z. C.
+(2019). Amphibious surface-wave phase-velocity measurements of the Cascadia
+subduction zone. GJI 217(3) (ATaCR).</p></li>
+<li><p>Naranjo, D., Parisi, L., Jónsson, S., Jousset, P., Werthmüller, D.,
+Weemstra, C. (2024). Ocean bottom seismometer clock correction using
+ambient seismic noise. Seismica 3(1).</p></li>
+<li><p>Scholz, J.-R., Barruol, G., Fontaine, F. R., Sigloch, K., Crawford, W.,
+Deen, M. (2017). Orienting ocean-bottom seismometers from P-wave and
+Rayleigh wave polarizations. GJI 208(3).</p></li>
+<li><p>Zha, Y., Webb, S. C., Menke, W. (2013). Determining the orientations of
+ocean bottom seismometers using ambient noise correlation. GRL 40.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="rotation.html" class="btn btn-neutral float-left" title="Rotation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="hvsr.html" class="btn btn-neutral float-right" title="H/V spectral ratio" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-18 21:51.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>

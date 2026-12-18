@@ -1436,6 +1436,14 @@ preprocess.remove_response — Y: remove the instrument response (files in globa
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
 
+preprocess.obs_clean — Y: remove tilt and compliance noise from the vertical channel of ocean-bottom stations (ATaCR-style transfer functions from the horizontals 1/2 or E/N and the pressure channel H, G or F, applied where the coherence is significant; msnoise.core.obs_clean). Needs those channels in preprocess_components. After the response removal, before the rotation. (default=N)
+
+preprocess.obs_clean_window — Window length for the transfer functions of obs_clean (50 % overlap, quiet windows only). (s, default=7200.0)
+
+preprocess.obs_clean_fmax_tilt — Highest frequency corrected with the horizontals (tilt noise). (Hz, default=0.1)
+
+preprocess.obs_clean_fmax_compliance — Highest frequency corrected with pressure (compliance). 0: 1.5 × the infragravity cut-off sqrt(g / (2 pi H)) for the station depth H (from its elevation). (Hz, default=0.0)
+
 preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
 preprocess.preprocess_components — Components to preprocess: Z only is enough for ZZ Cross-Correlation (CC) jobs, while E,N,Z is needed if e.g. SC jobs are desired. Channels named 1, 2: 1,2,Z with rotate_to_zne (they come out as N and E). (default=E,N,Z)
@@ -1993,6 +2001,14 @@ preprocess.remove_response — Y: remove the instrument response (files in globa
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
 
+preprocess.obs_clean — Y: remove tilt and compliance noise from the vertical channel of ocean-bottom stations (ATaCR-style transfer functions from the horizontals 1/2 or E/N and the pressure channel H, G or F, applied where the coherence is significant; msnoise.core.obs_clean). Needs those channels in preprocess_components. After the response removal, before the rotation. (default=N)
+
+preprocess.obs_clean_window — Window length for the transfer functions of obs_clean (50 % overlap, quiet windows only). (s, default=7200.0)
+
+preprocess.obs_clean_fmax_tilt — Highest frequency corrected with the horizontals (tilt noise). (Hz, default=0.1)
+
+preprocess.obs_clean_fmax_compliance — Highest frequency corrected with pressure (compliance). 0: 1.5 × the infragravity cut-off sqrt(g / (2 pi H)) for the station depth H (from its elevation). (Hz, default=0.0)
+
 preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
 preprocess.preprocess_components — Components to preprocess: Z only is enough for ZZ Cross-Correlation (CC) jobs, while E,N,Z is needed if e.g. SC jobs are desired. Channels named 1, 2: 1,2,Z with rotate_to_zne (they come out as N and E). (default=E,N,Z)
@@ -2509,6 +2525,14 @@ preprocess.preprocess_taper_length — Duration of the taper applied at the begi
 preprocess.remove_response — Y: remove the instrument response (files in global.response_path, or the stations' StationXML). (default=N)
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
+
+preprocess.obs_clean — Y: remove tilt and compliance noise from the vertical channel of ocean-bottom stations (ATaCR-style transfer functions from the horizontals 1/2 or E/N and the pressure channel H, G or F, applied where the coherence is significant; msnoise.core.obs_clean). Needs those channels in preprocess_components. After the response removal, before the rotation. (default=N)
+
+preprocess.obs_clean_window — Window length for the transfer functions of obs_clean (50 % overlap, quiet windows only). (s, default=7200.0)
+
+preprocess.obs_clean_fmax_tilt — Highest frequency corrected with the horizontals (tilt noise). (Hz, default=0.1)
+
+preprocess.obs_clean_fmax_compliance — Highest frequency corrected with pressure (compliance). 0: 1.5 × the infragravity cut-off sqrt(g / (2 pi H)) for the station depth H (from its elevation). (Hz, default=0.0)
 
 preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
@@ -3259,6 +3283,14 @@ preprocess.remove_response — Y: remove the instrument response (files in globa
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
 
+preprocess.obs_clean — Y: remove tilt and compliance noise from the vertical channel of ocean-bottom stations (ATaCR-style transfer functions from the horizontals 1/2 or E/N and the pressure channel H, G or F, applied where the coherence is significant; msnoise.core.obs_clean). Needs those channels in preprocess_components. After the response removal, before the rotation. (default=N)
+
+preprocess.obs_clean_window — Window length for the transfer functions of obs_clean (50 % overlap, quiet windows only). (s, default=7200.0)
+
+preprocess.obs_clean_fmax_tilt — Highest frequency corrected with the horizontals (tilt noise). (Hz, default=0.1)
+
+preprocess.obs_clean_fmax_compliance — Highest frequency corrected with pressure (compliance). 0: 1.5 × the infragravity cut-off sqrt(g / (2 pi H)) for the station depth H (from its elevation). (Hz, default=0.0)
+
 preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
 preprocess.preprocess_components — Components to preprocess: Z only is enough for ZZ Cross-Correlation (CC) jobs, while E,N,Z is needed if e.g. SC jobs are desired. Channels named 1, 2: 1,2,Z with rotate_to_zne (they come out as N and E). (default=E,N,Z)
@@ -3817,6 +3849,14 @@ preprocess.preprocess_taper_length — Duration of the taper applied at the begi
 preprocess.remove_response — Y: remove the instrument response (files in global.response_path, or the stations' StationXML). (default=N)
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
+
+preprocess.obs_clean — Y: remove tilt and compliance noise from the vertical channel of ocean-bottom stations (ATaCR-style transfer functions from the horizontals 1/2 or E/N and the pressure channel H, G or F, applied where the coherence is significant; msnoise.core.obs_clean). Needs those channels in preprocess_components. After the response removal, before the rotation. (default=N)
+
+preprocess.obs_clean_window — Window length for the transfer functions of obs_clean (50 % overlap, quiet windows only). (s, default=7200.0)
+
+preprocess.obs_clean_fmax_tilt — Highest frequency corrected with the horizontals (tilt noise). (Hz, default=0.1)
+
+preprocess.obs_clean_fmax_compliance — Highest frequency corrected with pressure (compliance). 0: 1.5 × the infragravity cut-off sqrt(g / (2 pi H)) for the station depth H (from its elevation). (Hz, default=0.0)
 
 preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
@@ -4519,6 +4559,30 @@ rotate_to_zne
 N
 
 Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped.
+
+obs_clean
+
+N
+
+Y: remove tilt and compliance noise from the vertical channel of ocean-bottom stations (ATaCR-style transfer functions from the horizontals 1/2 or E/N and the pressure channel H, G or F, applied where the coherence is significant; msnoise.core.obs_clean). Needs those channels in preprocess_components. After the response removal, before the rotation.
+
+obs_clean_window
+
+7200.0 s
+
+Window length for the transfer functions of obs_clean (50 % overlap, quiet windows only).
+
+obs_clean_fmax_tilt
+
+0.1 Hz
+
+Highest frequency corrected with the horizontals (tilt noise).
+
+obs_clean_fmax_compliance
+
+0.0 Hz
+
+Highest frequency corrected with pressure (compliance). 0: 1.5 × the infragravity cut-off sqrt(g / (2 pi H)) for the station depth H (from its elevation).
 
 response_prefilt
 
@@ -9456,6 +9520,14 @@ preprocess.remove_response — Y: remove the instrument response (files in globa
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
 
+preprocess.obs_clean — Y: remove tilt and compliance noise from the vertical channel of ocean-bottom stations (ATaCR-style transfer functions from the horizontals 1/2 or E/N and the pressure channel H, G or F, applied where the coherence is significant; msnoise.core.obs_clean). Needs those channels in preprocess_components. After the response removal, before the rotation. (default=N)
+
+preprocess.obs_clean_window — Window length for the transfer functions of obs_clean (50 % overlap, quiet windows only). (s, default=7200.0)
+
+preprocess.obs_clean_fmax_tilt — Highest frequency corrected with the horizontals (tilt noise). (Hz, default=0.1)
+
+preprocess.obs_clean_fmax_compliance — Highest frequency corrected with pressure (compliance). 0: 1.5 × the infragravity cut-off sqrt(g / (2 pi H)) for the station depth H (from its elevation). (Hz, default=0.0)
+
 preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
 preprocess.preprocess_components — Components to preprocess: Z only is enough for ZZ Cross-Correlation (CC) jobs, while E,N,Z is needed if e.g. SC jobs are desired. Channels named 1, 2: 1,2,Z with rotate_to_zne (they come out as N and E). (default=E,N,Z)
@@ -11713,6 +11785,14 @@ preprocess.remove_response — Y: remove the instrument response (files in globa
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
 
+preprocess.obs_clean — Y: remove tilt and compliance noise from the vertical channel of ocean-bottom stations (ATaCR-style transfer functions from the horizontals 1/2 or E/N and the pressure channel H, G or F, applied where the coherence is significant; msnoise.core.obs_clean). Needs those channels in preprocess_components. After the response removal, before the rotation. (default=N)
+
+preprocess.obs_clean_window — Window length for the transfer functions of obs_clean (50 % overlap, quiet windows only). (s, default=7200.0)
+
+preprocess.obs_clean_fmax_tilt — Highest frequency corrected with the horizontals (tilt noise). (Hz, default=0.1)
+
+preprocess.obs_clean_fmax_compliance — Highest frequency corrected with pressure (compliance). 0: 1.5 × the infragravity cut-off sqrt(g / (2 pi H)) for the station depth H (from its elevation). (Hz, default=0.0)
+
 preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
 preprocess.preprocess_components — Components to preprocess: Z only is enough for ZZ Cross-Correlation (CC) jobs, while E,N,Z is needed if e.g. SC jobs are desired. Channels named 1, 2: 1,2,Z with rotate_to_zne (they come out as N and E). (default=E,N,Z)
@@ -12714,6 +12794,14 @@ preprocess.preprocess_taper_length — Duration of the taper applied at the begi
 preprocess.remove_response — Y: remove the instrument response (files in global.response_path, or the stations' StationXML). (default=N)
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
+
+preprocess.obs_clean — Y: remove tilt and compliance noise from the vertical channel of ocean-bottom stations (ATaCR-style transfer functions from the horizontals 1/2 or E/N and the pressure channel H, G or F, applied where the coherence is significant; msnoise.core.obs_clean). Needs those channels in preprocess_components. After the response removal, before the rotation. (default=N)
+
+preprocess.obs_clean_window — Window length for the transfer functions of obs_clean (50 % overlap, quiet windows only). (s, default=7200.0)
+
+preprocess.obs_clean_fmax_tilt — Highest frequency corrected with the horizontals (tilt noise). (Hz, default=0.1)
+
+preprocess.obs_clean_fmax_compliance — Highest frequency corrected with pressure (compliance). 0: 1.5 × the infragravity cut-off sqrt(g / (2 pi H)) for the station depth H (from its elevation). (Hz, default=0.0)
 
 preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
@@ -14101,6 +14189,74 @@ pair – "NET.STA.LOC:NET.STA.LOC" formatted pair string.
 Returns
 
 Distance in kilometres.
+
+!! processed by numpydoc !!
+
+
+
+get_clock(components=None, mov_stack=('10D', '1D'), fmin=0.1, fmax=0.3, vmin=1.0, vmax=4.5, min_lag=10.0, mode='lapse', reference=None, stations=None, min_coh=0.0, jump_threshold=None, iterations=2)
+
+Station clock errors from the moving stacks (OBS, free-running clocks).
+
+Per pair and component, measures the shift common to the causal and
+acausal sides (msnoise.core.clock) in the window of group
+velocities [vmin, vmax] km/s (at least min_lag s), then inverts
+all pairs for station clock errors.
+
+Parameters
+
+mode – "lapse" (each stack against the reference stack, or
+the mean of all stacks when there is no refstack: clock changes
+only; any component) or "symmetry" (causal against
+time-reversed acausal: absolute, needs symmetric illumination on
+average; only ZZ, HH, EE, NN, RR, TT are used, the others are not
+even functions of the lag).
+
+reference – stations held at zero (GPS-timed land stations),
+"NET.STA.LOC" or "NET.STA"; none: mean-zero solution.
+
+stations – restrict to pairs between these stations.
+
+jump_threshold – s, for jump detection in the per-station fit.
+
+iterations – "lapse" without refstack: the reference (mean
+stack) is rebuilt after aligning the stacks with the clock model
+of the previous iteration, so that a drift does not blur it
+(Hable et al. 2018 iterate the same way).
+
+Returns
+
+dict obs (one row per pair, component and time),
+delta and sigma (clock error per epoch and station, s),
+fit (per station: drift s/day, offset s, jumps, residual std).
+
+!! processed by numpydoc !!
+
+
+
+get_orientation(station, mov_stack=('30D', '1D'), fmin=0.05, fmax=0.15, vmin=2.0, vmax=5.0, h1='1', h2='2', min_rrz=0.5, min_snr=3.0, nboot=500, prograde=False)
+
+Azimuth of a station’s horizontal channel h1 from noise.
+
+Zha et al. (2013), msnoise.core.orientation.
+
+Needs the stacks of ZZ and of h1/h2 against the partners’
+Z (1Z, 2Z when the station is first in the pair, Z1, Z2 when
+it is second).  Every pair and moving-stack window gives one
+estimate; they are combined with a weighted circular mean.
+
+Parameters
+
+prograde – assume prograde particle motion in the band (OBS
+over thick sediments in the microseism band; check with
+msnoise.core.orientation.resolve_180() against a
+longer-period estimate).
+
+Returns
+
+dict theta (azimuth of h1, degrees from North),
+ci95, R, n, handedness and estimates (one row
+per partner and window).
 
 !! processed by numpydoc !!
 
@@ -16598,6 +16754,14 @@ preprocess.remove_response — Y: remove the instrument response (files in globa
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
 
+preprocess.obs_clean — Y: remove tilt and compliance noise from the vertical channel of ocean-bottom stations (ATaCR-style transfer functions from the horizontals 1/2 or E/N and the pressure channel H, G or F, applied where the coherence is significant; msnoise.core.obs_clean). Needs those channels in preprocess_components. After the response removal, before the rotation. (default=N)
+
+preprocess.obs_clean_window — Window length for the transfer functions of obs_clean (50 % overlap, quiet windows only). (s, default=7200.0)
+
+preprocess.obs_clean_fmax_tilt — Highest frequency corrected with the horizontals (tilt noise). (Hz, default=0.1)
+
+preprocess.obs_clean_fmax_compliance — Highest frequency corrected with pressure (compliance). 0: 1.5 × the infragravity cut-off sqrt(g / (2 pi H)) for the station depth H (from its elevation). (Hz, default=0.0)
+
 preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
 preprocess.preprocess_components — Components to preprocess: Z only is enough for ZZ Cross-Correlation (CC) jobs, while E,N,Z is needed if e.g. SC jobs are desired. Channels named 1, 2: 1,2,Z with rotate_to_zne (they come out as N and E). (default=E,N,Z)
@@ -17440,6 +17604,14 @@ preprocess.preprocess_taper_length — Duration of the taper applied at the begi
 preprocess.remove_response — Y: remove the instrument response (files in global.response_path, or the stations' StationXML). (default=N)
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
+
+preprocess.obs_clean — Y: remove tilt and compliance noise from the vertical channel of ocean-bottom stations (ATaCR-style transfer functions from the horizontals 1/2 or E/N and the pressure channel H, G or F, applied where the coherence is significant; msnoise.core.obs_clean). Needs those channels in preprocess_components. After the response removal, before the rotation. (default=N)
+
+preprocess.obs_clean_window — Window length for the transfer functions of obs_clean (50 % overlap, quiet windows only). (s, default=7200.0)
+
+preprocess.obs_clean_fmax_tilt — Highest frequency corrected with the horizontals (tilt noise). (Hz, default=0.1)
+
+preprocess.obs_clean_fmax_compliance — Highest frequency corrected with pressure (compliance). 0: 1.5 × the infragravity cut-off sqrt(g / (2 pi H)) for the station depth H (from its elevation). (Hz, default=0.0)
 
 preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
@@ -19232,6 +19404,14 @@ preprocess.remove_response — Y: remove the instrument response (files in globa
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
 
+preprocess.obs_clean — Y: remove tilt and compliance noise from the vertical channel of ocean-bottom stations (ATaCR-style transfer functions from the horizontals 1/2 or E/N and the pressure channel H, G or F, applied where the coherence is significant; msnoise.core.obs_clean). Needs those channels in preprocess_components. After the response removal, before the rotation. (default=N)
+
+preprocess.obs_clean_window — Window length for the transfer functions of obs_clean (50 % overlap, quiet windows only). (s, default=7200.0)
+
+preprocess.obs_clean_fmax_tilt — Highest frequency corrected with the horizontals (tilt noise). (Hz, default=0.1)
+
+preprocess.obs_clean_fmax_compliance — Highest frequency corrected with pressure (compliance). 0: 1.5 × the infragravity cut-off sqrt(g / (2 pi H)) for the station depth H (from its elevation). (Hz, default=0.0)
+
 preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
 preprocess.preprocess_components — Components to preprocess: Z only is enough for ZZ Cross-Correlation (CC) jobs, while E,N,Z is needed if e.g. SC jobs are desired. Channels named 1, 2: 1,2,Z with rotate_to_zne (they come out as N and E). (default=E,N,Z)
@@ -19730,6 +19910,14 @@ preprocess.preprocess_taper_length — Duration of the taper applied at the begi
 preprocess.remove_response — Y: remove the instrument response (files in global.response_path, or the stations' StationXML). (default=N)
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
+
+preprocess.obs_clean — Y: remove tilt and compliance noise from the vertical channel of ocean-bottom stations (ATaCR-style transfer functions from the horizontals 1/2 or E/N and the pressure channel H, G or F, applied where the coherence is significant; msnoise.core.obs_clean). Needs those channels in preprocess_components. After the response removal, before the rotation. (default=N)
+
+preprocess.obs_clean_window — Window length for the transfer functions of obs_clean (50 % overlap, quiet windows only). (s, default=7200.0)
+
+preprocess.obs_clean_fmax_tilt — Highest frequency corrected with the horizontals (tilt noise). (Hz, default=0.1)
+
+preprocess.obs_clean_fmax_compliance — Highest frequency corrected with pressure (compliance). 0: 1.5 × the infragravity cut-off sqrt(g / (2 pi H)) for the station depth H (from its elevation). (Hz, default=0.0)
 
 preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
@@ -21175,6 +21363,52 @@ preprocess.rotate_to_zne
 bool · default N · one of Y/N
 
 Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped.
+
+
+
+
+
+preprocess.obs_clean
+
+bool · default N · one of Y/N
+
+Y: remove tilt and compliance noise from the vertical channel of ocean-bottom stations (ATaCR-style transfer functions from the horizontals 1/2 or E/N and the pressure channel H, G or F, applied where the coherence is significant; msnoise.core.obs_clean). Needs those channels in preprocess_components. After the response removal, before the rotation.
+
+
+
+
+
+preprocess.obs_clean_window
+
+s · float · default 7200.0
+
+Window length for the transfer functions of obs_clean (50 % overlap, quiet windows only).
+
+Used when obs_clean = Y.
+
+
+
+
+
+preprocess.obs_clean_fmax_tilt
+
+Hz · float · default 0.1
+
+Highest frequency corrected with the horizontals (tilt noise).
+
+Used when obs_clean = Y.
+
+
+
+
+
+preprocess.obs_clean_fmax_compliance
+
+Hz · float · default 0.0
+
+Highest frequency corrected with pressure (compliance). 0: 1.5 × the infragravity cut-off sqrt(g / (2 pi H)) for the station depth H (from its elevation).
+
+Used when obs_clean = Y.
 
 
 
@@ -23715,6 +23949,14 @@ preprocess.remove_response — Y: remove the instrument response (files in globa
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
 
+preprocess.obs_clean — Y: remove tilt and compliance noise from the vertical channel of ocean-bottom stations (ATaCR-style transfer functions from the horizontals 1/2 or E/N and the pressure channel H, G or F, applied where the coherence is significant; msnoise.core.obs_clean). Needs those channels in preprocess_components. After the response removal, before the rotation. (default=N)
+
+preprocess.obs_clean_window — Window length for the transfer functions of obs_clean (50 % overlap, quiet windows only). (s, default=7200.0)
+
+preprocess.obs_clean_fmax_tilt — Highest frequency corrected with the horizontals (tilt noise). (Hz, default=0.1)
+
+preprocess.obs_clean_fmax_compliance — Highest frequency corrected with pressure (compliance). 0: 1.5 × the infragravity cut-off sqrt(g / (2 pi H)) for the station depth H (from its elevation). (Hz, default=0.0)
+
 preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
 preprocess.preprocess_components — Components to preprocess: Z only is enough for ZZ Cross-Correlation (CC) jobs, while E,N,Z is needed if e.g. SC jobs are desired. Channels named 1, 2: 1,2,Z with rotate_to_zne (they come out as N and E). (default=E,N,Z)
@@ -24226,6 +24468,14 @@ preprocess.preprocess_taper_length — Duration of the taper applied at the begi
 preprocess.remove_response — Y: remove the instrument response (files in global.response_path, or the stations' StationXML). (default=N)
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
+
+preprocess.obs_clean — Y: remove tilt and compliance noise from the vertical channel of ocean-bottom stations (ATaCR-style transfer functions from the horizontals 1/2 or E/N and the pressure channel H, G or F, applied where the coherence is significant; msnoise.core.obs_clean). Needs those channels in preprocess_components. After the response removal, before the rotation. (default=N)
+
+preprocess.obs_clean_window — Window length for the transfer functions of obs_clean (50 % overlap, quiet windows only). (s, default=7200.0)
+
+preprocess.obs_clean_fmax_tilt — Highest frequency corrected with the horizontals (tilt noise). (Hz, default=0.1)
+
+preprocess.obs_clean_fmax_compliance — Highest frequency corrected with pressure (compliance). 0: 1.5 × the infragravity cut-off sqrt(g / (2 pi H)) for the station depth H (from its elevation). (Hz, default=0.0)
 
 preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
@@ -25086,6 +25336,14 @@ preprocess.remove_response — Y: remove the instrument response (files in globa
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
 
+preprocess.obs_clean — Y: remove tilt and compliance noise from the vertical channel of ocean-bottom stations (ATaCR-style transfer functions from the horizontals 1/2 or E/N and the pressure channel H, G or F, applied where the coherence is significant; msnoise.core.obs_clean). Needs those channels in preprocess_components. After the response removal, before the rotation. (default=N)
+
+preprocess.obs_clean_window — Window length for the transfer functions of obs_clean (50 % overlap, quiet windows only). (s, default=7200.0)
+
+preprocess.obs_clean_fmax_tilt — Highest frequency corrected with the horizontals (tilt noise). (Hz, default=0.1)
+
+preprocess.obs_clean_fmax_compliance — Highest frequency corrected with pressure (compliance). 0: 1.5 × the infragravity cut-off sqrt(g / (2 pi H)) for the station depth H (from its elevation). (Hz, default=0.0)
+
 preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
 preprocess.preprocess_components — Components to preprocess: Z only is enough for ZZ Cross-Correlation (CC) jobs, while E,N,Z is needed if e.g. SC jobs are desired. Channels named 1, 2: 1,2,Z with rotate_to_zne (they come out as N and E). (default=E,N,Z)
@@ -25916,6 +26174,14 @@ preprocess.preprocess_taper_length — Duration of the taper applied at the begi
 preprocess.remove_response — Y: remove the instrument response (files in global.response_path, or the stations' StationXML). (default=N)
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
+
+preprocess.obs_clean — Y: remove tilt and compliance noise from the vertical channel of ocean-bottom stations (ATaCR-style transfer functions from the horizontals 1/2 or E/N and the pressure channel H, G or F, applied where the coherence is significant; msnoise.core.obs_clean). Needs those channels in preprocess_components. After the response removal, before the rotation. (default=N)
+
+preprocess.obs_clean_window — Window length for the transfer functions of obs_clean (50 % overlap, quiet windows only). (s, default=7200.0)
+
+preprocess.obs_clean_fmax_tilt — Highest frequency corrected with the horizontals (tilt noise). (Hz, default=0.1)
+
+preprocess.obs_clean_fmax_compliance — Highest frequency corrected with pressure (compliance). 0: 1.5 × the infragravity cut-off sqrt(g / (2 pi H)) for the station depth H (from its elevation). (Hz, default=0.0)
 
 preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
@@ -26932,6 +27198,14 @@ preprocess.preprocess_taper_length — Duration of the taper applied at the begi
 preprocess.remove_response — Y: remove the instrument response (files in global.response_path, or the stations' StationXML). (default=N)
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
+
+preprocess.obs_clean — Y: remove tilt and compliance noise from the vertical channel of ocean-bottom stations (ATaCR-style transfer functions from the horizontals 1/2 or E/N and the pressure channel H, G or F, applied where the coherence is significant; msnoise.core.obs_clean). Needs those channels in preprocess_components. After the response removal, before the rotation. (default=N)
+
+preprocess.obs_clean_window — Window length for the transfer functions of obs_clean (50 % overlap, quiet windows only). (s, default=7200.0)
+
+preprocess.obs_clean_fmax_tilt — Highest frequency corrected with the horizontals (tilt noise). (Hz, default=0.1)
+
+preprocess.obs_clean_fmax_compliance — Highest frequency corrected with pressure (compliance). 0: 1.5 × the infragravity cut-off sqrt(g / (2 pi H)) for the station depth H (from its elevation). (Hz, default=0.0)
 
 preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 
@@ -28731,6 +29005,14 @@ preprocess.preprocess_taper_length — Duration of the taper applied at the begi
 preprocess.remove_response — Y: remove the instrument response (files in global.response_path, or the stations' StationXML). (default=N)
 
 preprocess.rotate_to_zne — Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as remove_response). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in preprocess_components). Times where one of the three components is missing are dropped. (default=N)
+
+preprocess.obs_clean — Y: remove tilt and compliance noise from the vertical channel of ocean-bottom stations (ATaCR-style transfer functions from the horizontals 1/2 or E/N and the pressure channel H, G or F, applied where the coherence is significant; msnoise.core.obs_clean). Needs those channels in preprocess_components. After the response removal, before the rotation. (default=N)
+
+preprocess.obs_clean_window — Window length for the transfer functions of obs_clean (50 % overlap, quiet windows only). (s, default=7200.0)
+
+preprocess.obs_clean_fmax_tilt — Highest frequency corrected with the horizontals (tilt noise). (Hz, default=0.1)
+
+preprocess.obs_clean_fmax_compliance — Highest frequency corrected with pressure (compliance). 0: 1.5 × the infragravity cut-off sqrt(g / (2 pi H)) for the station depth H (from its elevation). (Hz, default=0.0)
 
 preprocess.response_prefilt — Remove instrument correction pre-filter (four corners in Hz, as in ObsPy's Trace.remove_response). The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners. (Hz, default=(0.005, 0.006, 30.0, 35.0))
 

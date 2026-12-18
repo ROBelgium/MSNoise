@@ -195,6 +195,44 @@ Configuration set category: ``preprocess``
 
    Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as ``remove_response``). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in ``preprocess_components``). Times where one of the three components is missing are dropped.
 
+.. _param-preprocess-obs_clean:
+
+.. confval:: preprocess.obs_clean
+
+   bool · default ``N`` · one of ``Y/N``
+
+   Y: remove tilt and compliance noise from the vertical channel of ocean-bottom stations (ATaCR-style transfer functions from the horizontals 1/2 or E/N and the pressure channel H, G or F, applied where the coherence is significant; msnoise.core.obs_clean). Needs those channels in ``preprocess_components``. After the response removal, before the rotation.
+
+.. _param-preprocess-obs_clean_window:
+
+.. confval:: preprocess.obs_clean_window
+
+   s · float · default ``7200.0``
+
+   Window length for the transfer functions of ``obs_clean`` (50 % overlap, quiet windows only).
+
+   *Used when obs_clean = Y.*
+
+.. _param-preprocess-obs_clean_fmax_tilt:
+
+.. confval:: preprocess.obs_clean_fmax_tilt
+
+   Hz · float · default ``0.1``
+
+   Highest frequency corrected with the horizontals (tilt noise).
+
+   *Used when obs_clean = Y.*
+
+.. _param-preprocess-obs_clean_fmax_compliance:
+
+.. confval:: preprocess.obs_clean_fmax_compliance
+
+   Hz · float · default ``0.0``
+
+   Highest frequency corrected with pressure (compliance). 0: 1.5 × the infragravity cut-off sqrt(g / (2 pi H)) for the station depth H (from its elevation).
+
+   *Used when obs_clean = Y.*
+
 .. _param-preprocess-response_prefilt:
 
 .. confval:: preprocess.response_prefilt

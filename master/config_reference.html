@@ -358,6 +358,37 @@ Grouped by workflow category in pipeline order.</p>
 <p>Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as <code class="docutils literal notranslate"><span class="pre">remove_response</span></code>). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in <code class="docutils literal notranslate"><span class="pre">preprocess_components</span></code>). Times where one of the three components is missing are dropped.</p>
 </dd></dl>
 
+<dl class="std confval" id="param-preprocess-obs-clean">
+<dt class="sig sig-object std" id="confval-preprocess.obs_clean">
+<span class="sig-name descname"><span class="pre">preprocess.obs_clean</span></span><a class="headerlink" href="#confval-preprocess.obs_clean" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">N</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code></p>
+<p>Y: remove tilt and compliance noise from the vertical channel of ocean-bottom stations (ATaCR-style transfer functions from the horizontals 1/2 or E/N and the pressure channel H, G or F, applied where the coherence is significant; msnoise.core.obs_clean). Needs those channels in <code class="docutils literal notranslate"><span class="pre">preprocess_components</span></code>. After the response removal, before the rotation.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-preprocess-obs-clean-window">
+<dt class="sig sig-object std" id="confval-preprocess.obs_clean_window">
+<span class="sig-name descname"><span class="pre">preprocess.obs_clean_window</span></span><a class="headerlink" href="#confval-preprocess.obs_clean_window" title="Link to this definition"></a></dt>
+<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">7200.0</span></code></p>
+<p>Window length for the transfer functions of <code class="docutils literal notranslate"><span class="pre">obs_clean</span></code> (50 % overlap, quiet windows only).</p>
+<p><em>Used when obs_clean = Y.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-preprocess-obs-clean-fmax-tilt">
+<dt class="sig sig-object std" id="confval-preprocess.obs_clean_fmax_tilt">
+<span class="sig-name descname"><span class="pre">preprocess.obs_clean_fmax_tilt</span></span><a class="headerlink" href="#confval-preprocess.obs_clean_fmax_tilt" title="Link to this definition"></a></dt>
+<dd><p>Hz · float · default <code class="docutils literal notranslate"><span class="pre">0.1</span></code></p>
+<p>Highest frequency corrected with the horizontals (tilt noise).</p>
+<p><em>Used when obs_clean = Y.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-preprocess-obs-clean-fmax-compliance">
+<dt class="sig sig-object std" id="confval-preprocess.obs_clean_fmax_compliance">
+<span class="sig-name descname"><span class="pre">preprocess.obs_clean_fmax_compliance</span></span><a class="headerlink" href="#confval-preprocess.obs_clean_fmax_compliance" title="Link to this definition"></a></dt>
+<dd><p>Hz · float · default <code class="docutils literal notranslate"><span class="pre">0.0</span></code></p>
+<p>Highest frequency corrected with pressure (compliance). 0: 1.5 × the infragravity cut-off sqrt(g / (2 pi H)) for the station depth H (from its elevation).</p>
+<p><em>Used when obs_clean = Y.</em></p>
+</dd></dl>
+
 <dl class="std confval" id="param-preprocess-response-prefilt">
 <dt class="sig sig-object std" id="confval-preprocess.response_prefilt">
 <span class="sig-name descname"><span class="pre">preprocess.response_prefilt</span></span><a class="headerlink" href="#confval-preprocess.response_prefilt" title="Link to this definition"></a></dt>
@@ -1861,7 +1892,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-18 09:53.
+      <span class="lastupdated">Last updated on 2026-12-18 21:51.
       </span></p>
   </div>
 

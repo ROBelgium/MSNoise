@@ -498,6 +498,65 @@ in the lineage (ready for <a class="reference internal" href="#msnoise.results.M
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.get_clock">
+<span class="sig-name descname"><span class="pre">get_clock</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">components</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('10D',</span> <span class="pre">'1D')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vmin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_lag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'lapse'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reference</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_coh</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">jump_threshold</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">iterations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.MSNoiseResult.get_clock" title="Link to this definition"></a></dt>
+<dd><p>Station clock errors from the moving stacks (OBS, free-running clocks).</p>
+<p>Per pair and component, measures the shift common to the causal and
+acausal sides (<a class="reference internal" href="core/ocean_bottom.html#module-msnoise.core.clock" title="msnoise.core.clock"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.clock</span></code></a>) in the window of group
+velocities [<em>vmin</em>, <em>vmax</em>] km/s (at least <em>min_lag</em> s), then inverts
+all pairs for station clock errors.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>mode</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;lapse&quot;</span></code> (each stack against the reference stack, or
+the mean of all stacks when there is no refstack: clock changes
+only; any component) or <code class="docutils literal notranslate"><span class="pre">&quot;symmetry&quot;</span></code> (causal against
+time-reversed acausal: absolute, needs symmetric illumination on
+average; only ZZ, HH, EE, NN, RR, TT are used, the others are not
+even functions of the lag).</p></li>
+<li><p><strong>reference</strong> – stations held at zero (GPS-timed land stations),
+<code class="docutils literal notranslate"><span class="pre">&quot;NET.STA.LOC&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;NET.STA&quot;</span></code>; none: mean-zero solution.</p></li>
+<li><p><strong>stations</strong> – restrict to pairs between these stations.</p></li>
+<li><p><strong>jump_threshold</strong> – s, for jump detection in the per-station fit.</p></li>
+<li><p><strong>iterations</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;lapse&quot;</span></code> without refstack: the reference (mean
+stack) is rebuilt after aligning the stacks with the clock model
+of the previous iteration, so that a drift does not blur it
+(Hable et al. 2018 iterate the same way).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict <code class="docutils literal notranslate"><span class="pre">obs</span></code> (one row per pair, component and time),
+<code class="docutils literal notranslate"><span class="pre">delta</span></code> and <code class="docutils literal notranslate"><span class="pre">sigma</span></code> (clock error per epoch and station, s),
+<code class="docutils literal notranslate"><span class="pre">fit</span></code> (per station: drift s/day, offset s, jumps, residual std).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.get_orientation">
+<span class="sig-name descname"><span class="pre">get_orientation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">station</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('30D',</span> <span class="pre">'1D')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.15</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vmin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h1</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'1'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h2</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'2'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_rrz</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_snr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nboot</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">500</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prograde</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.MSNoiseResult.get_orientation" title="Link to this definition"></a></dt>
+<dd><p>Azimuth of a station’s horizontal channel <em>h1</em> from noise.</p>
+<p>Zha et al. (2013), <a class="reference internal" href="core/ocean_bottom.html#module-msnoise.core.orientation" title="msnoise.core.orientation"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.orientation</span></code></a>.</p>
+<p>Needs the stacks of <code class="docutils literal notranslate"><span class="pre">ZZ</span></code> and of <em>h1</em>/<em>h2</em> against the partners’
+Z (<code class="docutils literal notranslate"><span class="pre">1Z,</span> <span class="pre">2Z</span></code> when the station is first in the pair, <code class="docutils literal notranslate"><span class="pre">Z1,</span> <span class="pre">Z2</span></code> when
+it is second).  Every pair and moving-stack window gives one
+estimate; they are combined with a weighted circular mean.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>prograde</strong> – assume prograde particle motion in the band (OBS
+over thick sediments in the microseism band; check with
+<a class="reference internal" href="core/ocean_bottom.html#msnoise.core.orientation.resolve_180" title="msnoise.core.orientation.resolve_180"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.orientation.resolve_180()</span></code></a> against a
+longer-period estimate).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict <code class="docutils literal notranslate"><span class="pre">theta</span></code> (azimuth of <em>h1</em>, degrees from North),
+<code class="docutils literal notranslate"><span class="pre">ci95</span></code>, <code class="docutils literal notranslate"><span class="pre">R</span></code>, <code class="docutils literal notranslate"><span class="pre">n</span></code>, <code class="docutils literal notranslate"><span class="pre">handedness</span></code> and <code class="docutils literal notranslate"><span class="pre">estimates</span></code> (one row
+per partner and window).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.branches">
 <span class="sig-name descname"><span class="pre">branches</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">include_empty</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a></span></span><a class="headerlink" href="#msnoise.results.MSNoiseResult.branches" title="Link to this definition"></a></dt>
 <dd><p>Return downstream MSNoiseResult objects one step below this lineage.</p>
@@ -974,7 +1033,7 @@ or one <code class="docutils literal notranslate"><span class="pre">.nc</span></
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-18 09:53.
+      <span class="lastupdated">Last updated on 2026-12-18 21:51.
       </span></p>
   </div>
 
