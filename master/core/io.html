@@ -400,6 +400,10 @@ variables <code class="docutils literal notranslate"><span class="pre">dvv</span
 <dt class="sig sig-object py" id="msnoise.core.io.xr_load_psd">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.io.</span></span><span class="sig-name descname"><span class="pre">xr_load_psd</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineage</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">day</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.io.xr_load_psd" title="Link to this definition"></a></dt>
 <dd><p>Load a daily PSD NetCDF written by <a class="reference internal" href="#msnoise.core.io.xr_save_psd" title="msnoise.core.io.xr_save_psd"><code class="xref py py-func docutils literal notranslate"><span class="pre">xr_save_psd()</span></code></a>.</p>
+<p>The PSD step reads each day from 1.5 PSD windows before midnight, so a
+day file also holds the last windows of the previous day (which are in
+that day’s own file too). Only the windows starting in <em>day</em> (start
+rounded to 1 s) are returned: each window comes from one file.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><dl class="simple">
@@ -621,7 +625,7 @@ dropped the earlier ones.)</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-18 08:41.
+      <span class="lastupdated">Last updated on 2026-12-18 09:40.
       </span></p>
   </div>
 
