@@ -139,6 +139,25 @@ def test_plots_smoke(tmp_path):
     plt.close("all")
 
 
+def test_frequency_axes_have_hz_ticks():
+    """Time-frequency and polar-frequency plots label their frequency axis."""
+    import matplotlib.pyplot as plt
+    from msnoise.plots import tsa_circular as tc
+    from msnoise.plots.tsa import freq_ticks
+    assert freq_ticks(0.3, 10) == [0.5, 1, 2, 5, 10]
+    assert freq_ticks(1.2, 1.9) == [1.5]                     # inside one 1-2-5 step
+    assert freq_ticks(1.1, 4.5) == [1.5, 2, 3]               # one 1-2-5 tick: finer steps
+    assert freq_ticks(0, 10, log=False)[-1] == 10
+    assert freq_ticks(5, 1) == []
+    az, ww = synthetic_hv_azimuths(end="2021-03-01")
+    fig = tc.circ_tf(az, 180, ww)
+    labels = [t.get_text() for t in fig.axes[0].get_yticklabels()]
+    assert any(lab in ("0.5", "1", "2", "5") for lab in labels)
+    fig = tc.circ_rose_freq(az, 180, ww)
+    assert any(t.get_text().endswith("Hz") for t in fig.axes[0].get_yticklabels())
+    plt.close("all")
+
+
 def test_local_time_keeps_repeated_hour_and_weights():
     from msnoise.core import tsa_circular as C
     t = pd.date_range("2024-10-26 22:00", periods=8, freq="1h")      # crosses the fall-back
