@@ -17,7 +17,7 @@ import pandas as pd
 
 from ..core import tsa as T
 from ..core import tsa_circular as C
-from .tsa import _cycle_mesh, _finish, _new, _polar_hours
+from .tsa import _cycle_mesh, _finish, _freq_label, _new, _polar_hours, _radial_labels, freq_ticks
 
 from matplotlib.colors import LinearSegmentedColormap
 from .theme import ink, paper, tok
@@ -234,6 +234,13 @@ def circ_tf(df, period=360.0, weights=None, freq="1D", compass=True, ax=None, ti
     mesh.set_facecolor(_colors(mean.values.T, R.values.T, period).reshape(-1, 3))
     if log:
         ax.set_yscale("log")
+    from matplotlib.ticker import FixedLocator, NullFormatter
+    ticks = freq_ticks(fe[0], fe[-1], log)
+    if ticks:
+        ax.yaxis.set_major_locator(FixedLocator(ticks))
+        ax.set_yticklabels([_freq_label(x) for x in ticks])
+        ax.yaxis.set_minor_formatter(NullFormatter())
+    ax.set_ylim(fe[0], fe[-1])
     ax.xaxis_date()
     ax.set_ylabel(ylabel)
     if ax.figure.axes[0] is ax:
@@ -267,9 +274,10 @@ def circ_rose_freq(df, period=360.0, weights=None, bins=36, compass=True, title=
     ax = fig.add_subplot(projection="polar")
     m = ax.pcolormesh(th, re - re[0], H, cmap=tok("seq"), shading="flat")
     _compass(ax, compass)
-    ticks = [x for x in (0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50) if f[0] <= x <= f[-1]]
+    ticks = freq_ticks(f[0], f[-1], log)
     ax.set_yticks([(np.log10(x) if log else x) - re[0] for x in ticks])
     ax.set_yticklabels([f"{x:g} Hz" for x in ticks])
+    _radial_labels(ax)
     fig.colorbar(m, ax=ax, pad=0.1, shrink=0.7, label="share per frequency")
     return _finish(fig, title, show, outfile)
 
@@ -293,6 +301,7 @@ def circ_cycle_spectrogram(df, period=360.0, weights=None, by="hour", time_zone=
     mesh = ax.pcolormesh(th, re, np.zeros(mean.shape).T, shading="flat")
     mesh.set_array(None)
     mesh.set_facecolor(_colors(mean.values.T, R.values.T, period).reshape(-1, 3))
+    _radial_labels(ax)
     _wheel_inset(fig, period, compass)
     return _finish(fig, title or f"Mean direction per {by} and frequency ({time_zone})",
                    show, outfile)

@@ -595,6 +595,35 @@ _CYCLES = {"hour": (24, 1.0, 0), "halfhour": (24, 0.5, 0), "hour_of_week": (168,
            "weekday": (7, 1.0, 0), "month": (12, 1.0, 1), "doy": (366, 1.0, 1)}
 
 
+def freq_ticks(fmin, fmax, log=True):
+    """Readable frequency ticks in [*fmin*, *fmax*]: 1-2-5 per decade (log)
+    or about six round values (linear)."""
+    if not (np.isfinite(fmin) and np.isfinite(fmax)) or fmax <= fmin:
+        return []
+    if log:
+        lo, hi = int(np.floor(np.log10(fmin))), int(np.ceil(np.log10(fmax)))
+        t = [m * 10.0 ** e for e in range(lo, hi + 1) for m in (1, 2, 5)]
+        t = [x for x in t if fmin <= x <= fmax]
+        if len(t) < 2:                     # less than a 1-2-5 step: 1-1.5-2-3-5-7
+            t = [m * 10.0 ** e for e in range(lo, hi + 1) for m in (1, 1.5, 2, 3, 5, 7)]
+            t = [x for x in t if fmin <= x <= fmax]
+        return t
+    from matplotlib.ticker import MaxNLocator
+    return [x for x in MaxNLocator(6).tick_values(fmin, fmax) if fmin <= x <= fmax]
+
+
+def _freq_label(x):
+    return f"{x:g}"
+
+
+def _radial_labels(ax):
+    """Radial (frequency) tick labels readable on top of a colour image."""
+    ax.set_rlabel_position(22.5)
+    for t in ax.get_yticklabels():
+        t.set_fontsize(8)
+        t.set_bbox(dict(boxstyle="round,pad=0.15", fc=paper(), ec="none", alpha=0.8))
+
+
 def _cycle_mesh(ax, table, by, log_freq=True):
     """Polar mesh edges of a groups × frequencies *table*: angle = position in
     the *by* cycle (clockwise from the top), radius = frequency."""
@@ -633,11 +662,10 @@ def _cycle_mesh(ax, table, by, log_freq=True):
         ax.set_xticks(2 * np.pi * np.arange(7) * 24 / 168)
         ax.set_xticklabels([d[:3] for d in WEEKDAYS])
     lo = re[0]
-    ticks = [x for x in (0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100)
-             if f[0] <= x <= f[-1]]
+    ticks = freq_ticks(f[0], f[-1], log_freq)
     ax.set_yticks([(np.log10(x) if log_freq else x) - lo for x in ticks])
     ax.set_yticklabels([f"{x:g} Hz" for x in ticks])
-    ax.set_rlabel_position(0)
+    _radial_labels(ax)
     return th, re - lo, table
 
 
