@@ -191,6 +191,30 @@ def test_get_hvsr_psd_subsample_time_offsets(tmp_path):
     assert np.allclose(hv.values, np.sqrt(2 * 10 ** 0.6))
 
 
+def test_psd_day_files_overlap_at_midnight(tmp_path):
+    """The PSD step starts each day 1.5 windows early: the margin windows of
+    the previous day are in two files, and must be counted once (one daily
+    H/V per day, no duplicated window times)."""
+    from msnoise.core.io import xr_load_psd
+    root = str(tmp_path)
+    periods = 1 / np.geomspace(0.2, 9, 30)
+    for day in DAYS:
+        times = pd.date_range(pd.Timestamp(day) - pd.Timedelta("15min"),
+                              pd.Timestamp(day) + pd.Timedelta("23h55min"), freq="5min")
+        for c, db in (("Z", -100.0), ("E", -94.0), ("N", -94.0)):
+            ds = xr.Dataset({"PSD": (("times", "periods"), np.full((len(times), periods.size), db))},
+                            coords={"times": times, "periods": periods})
+            xr_save_psd(root, [], "psd_1", f"XX.AAA..HH{c}", day, ds)
+    with xr_load_psd(root, [], "psd_1", "XX.AAA..HHZ", DAYS[1]) as ds:
+        t = pd.DatetimeIndex(ds.times.values)
+    assert t.min() == pd.Timestamp(DAYS[1]) and len(t) == 288
+    r = _res(root, ["psd_1"])
+    hv = r.get_hvsr(STA, method="psd")
+    assert hv.sizes["times"] == 2 and list(hv.n_windows.values) == [288, 288]
+    pw = r.get_window_power(STA, method="psd")
+    assert not pw.index.duplicated().any() and len(pw) == 576
+
+
 def test_get_hvsr_errors(project):
     r = _res(project, ["preprocess_1", "cc_1", "filter_1"])
     with pytest.raises(ValueError, match="freq"):

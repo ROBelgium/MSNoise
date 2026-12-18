@@ -1874,11 +1874,17 @@ def xr_save_psd(root, lineage, step_name, seed_id, day, dataset):
 def xr_load_psd(root, lineage, step_name, seed_id, day):
     """Load a daily PSD NetCDF written by :func:`xr_save_psd`.
 
+    The PSD step reads each day from 1.5 PSD windows before midnight, so a
+    day file also holds the last windows of the previous day (which are in
+    that day's own file too). Only the windows starting in *day* (start
+    rounded to 1 s) are returned: each window comes from one file.
+
     Returns
     -------
     :class:`xarray.Dataset` or None
         The stored dataset, or ``None`` if the file does not exist.
     """
+    import pandas as pd
     day_str = day if isinstance(day, str) else day.strftime("%Y-%m-%d")
     fn = os.path.join(
         root, *lineage, step_name, "_output", "daily",
@@ -1886,7 +1892,13 @@ def xr_load_psd(root, lineage, step_name, seed_id, day):
     )
     if not os.path.isfile(fn):
         return None
-    return xr.open_dataset(fn)
+    ds = xr.open_dataset(fn)
+    if "times" not in ds.dims:
+        return ds
+    t = pd.DatetimeIndex(ds["times"].values).round("1s")
+    d0 = pd.Timestamp(day_str)
+    inside = (t >= d0) & (t < d0 + pd.Timedelta("1D"))
+    return ds if inside.all() else ds.isel(times=np.flatnonzero(inside))
 
 
 def amplitude_path(root, step_name, kind, seed_id, day):
