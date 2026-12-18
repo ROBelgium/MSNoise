@@ -98,29 +98,37 @@ def _circ_mean_deg(a, w=None):
     return np.degrees(np.arctan2(S, C)) % 360.0, R
 
 
-def orient_station(rows, min_rrz=0.5, min_snr=5.0, nboot=500, seed=0):
+def orient_station(rows, min_rrz=0.5, min_snr=5.0, nboot=500, seed=0, left_margin=0.15):
     """Combine per-partner (and per-epoch) estimates for one station.
 
     :param rows: DataFrame with columns ``theta, rrz, snr`` and optionally
         ``theta_left, rrz_left`` (from ``left_handed=True``).
+    :param left_margin: a left-handed (reversed channel 2) sensor is
+        reported only when its azimuths are clearly more consistent: mean
+        resultant length larger by this margin.  With few partners in a
+        narrow range of azimuths both hypotheses fit; right-handed (the SEED
+        convention) is then kept.
     :returns: dict ``theta``, ``ci95`` (half-width, bootstrap, degrees),
-        ``R`` (mean resultant length), ``n`` and ``handedness``
-        (``"right"``/``"left"``).
+        ``R`` (mean resultant length), ``n``, ``handedness``
+        (``"right"``/``"left"``) and ``R_left``.
     """
     rows = rows.dropna(subset=["theta"])
-    ok = rows[(rows.rrz >= min_rrz) & ((rows.snr >= min_snr) | rows.snr.isna())]
+    good_snr = (rows.snr >= min_snr) | rows.snr.isna()
     out = {}
     for hand, col, rcol in (("right", "theta", "rrz"), ("left", "theta_left", "rrz_left")):
-        if col not in ok:
+        if col not in rows:
             continue
-        sel = ok if hand == "right" else rows[(rows.get(rcol, 0) >= min_rrz)]
+        sel = rows[good_snr & (rows[rcol] >= min_rrz)]
         if len(sel) == 0:
             continue
         m, R = _circ_mean_deg(sel[col], sel[rcol])
         out[hand] = (m, R, sel[col].values, sel[rcol].values)
     if not out:
-        return {"theta": np.nan, "ci95": np.nan, "R": np.nan, "n": 0, "handedness": None}
-    hand = max(out, key=lambda h: out[h][1])
+        return {"theta": np.nan, "ci95": np.nan, "R": np.nan, "n": 0, "handedness": None,
+                "R_left": np.nan}
+    hand = "right" if "right" in out else "left"
+    if "left" in out and "right" in out and out["left"][1] > out["right"][1] + left_margin:
+        hand = "left"
     m, R, th, w = out[hand]
     rng = np.random.default_rng(seed)
     bs = []
@@ -131,7 +139,8 @@ def orient_station(rows, min_rrz=0.5, min_snr=5.0, nboot=500, seed=0):
     if bs:
         d = (np.asarray(bs) - m + 180) % 360 - 180
         ci = float(np.percentile(np.abs(d), 95))
-    return {"theta": float(m), "ci95": ci, "R": float(R), "n": int(len(th)), "handedness": hand}
+    return {"theta": float(m), "ci95": ci, "R": float(R), "n": int(len(th)), "handedness": hand,
+            "R_left": float(out["left"][1]) if "left" in out else np.nan}
 
 
 def resolve_180(theta_precise, theta_coarse):
