@@ -121,7 +121,7 @@ Configuration set category: ``global``
 
    bool · default ``N`` · one of ``Y/N``
 
-   Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching
+   Y: keep the raw waveforms fetched from FDSN/EIDA in _raw/<date>/ (in the output folder); every step (preprocess, psd, amplitude) reads them there instead of downloading the same day again
 
 
 .. _preprocess_params:

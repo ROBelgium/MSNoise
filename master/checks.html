@@ -320,6 +320,10 @@ at run time.</p>
 <li><p><strong>warning</strong> — Used stations mix coordinate systems (…; e.g. …): pairs across them have no distance (left out by max/min_distance, no dynamic lag window). <em>Fix:</em> msnoise station set NET.STA coordinates=DEG X=lon Y=lat (or all UTM).</p></li>
 </ul>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">data.fetch</span></code></dt><dd><ul class="simple">
+<li><p><strong>warning</strong> — Data source … is remote and read by … steps (…): each one downloads the same data. <em>Fix:</em> Download once (msnoise utils download) and use the SDS archive, or set global.fdsn_keep_raw Y (the steps then share the raw cache).</p></li>
+</ul>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">data.source</span></code></dt><dd><ul class="simple">
 <li><p><strong>error</strong> — No data source is defined. <em>Fix:</em> msnoise datasource set local –uri /path/to/SDS –structure SDS</p></li>
 <li><p><strong>error</strong> — Data source ‘…’ has no URI. <em>Fix:</em> msnoise datasource set … –uri PATH</p></li>
@@ -721,7 +725,7 @@ disk space (counts the jobs: not for live checks); a dict from
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-18 02:09.
+      <span class="lastupdated">Last updated on 2026-12-18 02:48.
       </span></p>
   </div>
 

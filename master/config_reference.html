@@ -295,7 +295,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-global.fdsn_keep_raw">
 <span class="sig-name descname"><span class="pre">global.fdsn_keep_raw</span></span><a class="headerlink" href="#confval-global.fdsn_keep_raw" title="Link to this definition"></a></dt>
 <dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">N</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code></p>
-<p>Y: cache raw fetched waveforms to _output/raw/&lt;date&gt;/ for re-use by other preprocess configsets without re-fetching</p>
+<p>Y: keep the raw waveforms fetched from FDSN/EIDA in _raw/&lt;date&gt;/ (in the output folder); every step (preprocess, psd, amplitude) reads them there instead of downloading the same day again</p>
 </dd></dl>
 
 </section>
@@ -1861,7 +1861,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-18 02:09.
+      <span class="lastupdated">Last updated on 2026-12-18 02:48.
       </span></p>
   </div>
 

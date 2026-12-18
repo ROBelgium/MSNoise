@@ -339,6 +339,10 @@ each was tested.</p>
 cached per day; local and FDSN/EIDA stations mixed; sub-sample alignment
 without per-chunk taper; Lanczos with 20 lobes; one channel per component
 (HHZ or BHZ, not both).</p></li>
+<li><p>FDSN/EIDA sources: with <a class="reference internal" href="../config_reference.html#confval-global.fdsn_keep_raw"><code class="xref std std-confval docutils literal notranslate"><span class="pre">global.fdsn_keep_raw</span></code></a> the raw days go
+to one cache (<code class="docutils literal notranslate"><span class="pre">_raw/&lt;date&gt;/</span></code>) that every step reads (preprocess, psd,
+amplitude): a step downloads only what the cache lacks. <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span>
+<span class="pre">check</span></code> warns when a remote source is read by several steps without it.</p></li>
 <li><p>Cross-correlation (<a class="reference internal" href="../workflow_ccf/005_compute_cc.html#module-msnoise.s03_compute_no_rotation" title="msnoise.s03_compute_no_rotation"><code class="xref py py-mod docutils literal notranslate"><span class="pre">s03_compute_no_rotation</span></code></a>): two-stage
 time normalisation; RAMN window from the band (<a class="reference internal" href="../config_reference.html#confval-cc.ramn_window"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.ramn_window</span></code></a>
 0); sub-daily windows kept (<a class="reference internal" href="../config_reference.html#confval-cc.keep_all"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.keep_all</span></code></a>) or daily stacks only;
@@ -515,7 +519,7 @@ everyone who tested the development versions and reported problems.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-18 02:09.
+      <span class="lastupdated">Last updated on 2026-12-18 02:48.
       </span></p>
   </div>
 

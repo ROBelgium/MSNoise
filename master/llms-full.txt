@@ -1350,7 +1350,7 @@ global.fdsn_bulk_channels — At most this many channels per FDSN/EIDA bulk requ
 
 global.fdsn_min_coverage — Minimum fraction of the requested time window that must be returned by FDSN/EIDA for the job to succeed (0.0-1.0) (fraction, default=0.5)
 
-global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
+global.fdsn_keep_raw — Y: keep the raw waveforms fetched from FDSN/EIDA in _raw/<date>/ (in the output folder); every step (preprocess, psd, amplitude) reads them there instead of downloading the same day again (default=N)
 
 mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -1907,7 +1907,7 @@ global.fdsn_bulk_channels — At most this many channels per FDSN/EIDA bulk requ
 
 global.fdsn_min_coverage — Minimum fraction of the requested time window that must be returned by FDSN/EIDA for the job to succeed (0.0-1.0) (fraction, default=0.5)
 
-global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
+global.fdsn_keep_raw — Y: keep the raw waveforms fetched from FDSN/EIDA in _raw/<date>/ (in the output folder); every step (preprocess, psd, amplitude) reads them there instead of downloading the same day again (default=N)
 
 mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -2424,7 +2424,7 @@ global.fdsn_bulk_channels — At most this many channels per FDSN/EIDA bulk requ
 
 global.fdsn_min_coverage — Minimum fraction of the requested time window that must be returned by FDSN/EIDA for the job to succeed (0.0-1.0) (fraction, default=0.5)
 
-global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
+global.fdsn_keep_raw — Y: keep the raw waveforms fetched from FDSN/EIDA in _raw/<date>/ (in the output folder); every step (preprocess, psd, amplitude) reads them there instead of downloading the same day again (default=N)
 
 mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -3173,7 +3173,7 @@ global.fdsn_bulk_channels — At most this many channels per FDSN/EIDA bulk requ
 
 global.fdsn_min_coverage — Minimum fraction of the requested time window that must be returned by FDSN/EIDA for the job to succeed (0.0-1.0) (fraction, default=0.5)
 
-global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
+global.fdsn_keep_raw — Y: keep the raw waveforms fetched from FDSN/EIDA in _raw/<date>/ (in the output folder); every step (preprocess, psd, amplitude) reads them there instead of downloading the same day again (default=N)
 
 mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -3732,7 +3732,7 @@ global.fdsn_bulk_channels — At most this many channels per FDSN/EIDA bulk requ
 
 global.fdsn_min_coverage — Minimum fraction of the requested time window that must be returned by FDSN/EIDA for the job to succeed (0.0-1.0) (fraction, default=0.5)
 
-global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
+global.fdsn_keep_raw — Y: keep the raw waveforms fetched from FDSN/EIDA in _raw/<date>/ (in the output folder); every step (preprocess, psd, amplitude) reads them there instead of downloading the same day again (default=N)
 
 mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -9370,7 +9370,7 @@ global.fdsn_bulk_channels — At most this many channels per FDSN/EIDA bulk requ
 
 global.fdsn_min_coverage — Minimum fraction of the requested time window that must be returned by FDSN/EIDA for the job to succeed (0.0-1.0) (fraction, default=0.5)
 
-global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
+global.fdsn_keep_raw — Y: keep the raw waveforms fetched from FDSN/EIDA in _raw/<date>/ (in the output folder); every step (preprocess, psd, amplitude) reads them there instead of downloading the same day again (default=N)
 
 mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -11057,6 +11057,10 @@ data.coordinates
 
 warning — Used stations mix coordinate systems (…; e.g. …): pairs across them have no distance (left out by max/min_distance, no dynamic lag window). Fix: msnoise station set NET.STA coordinates=DEG X=lon Y=lat (or all UTM).
 
+data.fetch
+
+warning — Data source … is remote and read by … steps (…): each one downloads the same data. Fix: Download once (msnoise utils download) and use the SDS archive, or set global.fdsn_keep_raw Y (the steps then share the raw cache).
+
 data.source
 
 error — No data source is defined. Fix: msnoise datasource set local –uri /path/to/SDS –structure SDS
@@ -11623,7 +11627,7 @@ global.fdsn_bulk_channels — At most this many channels per FDSN/EIDA bulk requ
 
 global.fdsn_min_coverage — Minimum fraction of the requested time window that must be returned by FDSN/EIDA for the job to succeed (0.0-1.0) (fraction, default=0.5)
 
-global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
+global.fdsn_keep_raw — Y: keep the raw waveforms fetched from FDSN/EIDA in _raw/<date>/ (in the output folder); every step (preprocess, psd, amplitude) reads them there instead of downloading the same day again (default=N)
 
 mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -12625,7 +12629,7 @@ global.fdsn_bulk_channels — At most this many channels per FDSN/EIDA bulk requ
 
 global.fdsn_min_coverage — Minimum fraction of the requested time window that must be returned by FDSN/EIDA for the job to succeed (0.0-1.0) (fraction, default=0.5)
 
-global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
+global.fdsn_keep_raw — Y: keep the raw waveforms fetched from FDSN/EIDA in _raw/<date>/ (in the output folder); every step (preprocess, psd, amplitude) reads them there instead of downloading the same day again (default=N)
 
 mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -16508,7 +16512,7 @@ global.fdsn_bulk_channels — At most this many channels per FDSN/EIDA bulk requ
 
 global.fdsn_min_coverage — Minimum fraction of the requested time window that must be returned by FDSN/EIDA for the job to succeed (0.0-1.0) (fraction, default=0.5)
 
-global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
+global.fdsn_keep_raw — Y: keep the raw waveforms fetched from FDSN/EIDA in _raw/<date>/ (in the output folder); every step (preprocess, psd, amplitude) reads them there instead of downloading the same day again (default=N)
 
 mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -17351,7 +17355,7 @@ global.fdsn_bulk_channels — At most this many channels per FDSN/EIDA bulk requ
 
 global.fdsn_min_coverage — Minimum fraction of the requested time window that must be returned by FDSN/EIDA for the job to succeed (0.0-1.0) (fraction, default=0.5)
 
-global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
+global.fdsn_keep_raw — Y: keep the raw waveforms fetched from FDSN/EIDA in _raw/<date>/ (in the output folder); every step (preprocess, psd, amplitude) reads them there instead of downloading the same day again (default=N)
 
 mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -19142,7 +19146,7 @@ global.fdsn_bulk_channels — At most this many channels per FDSN/EIDA bulk requ
 
 global.fdsn_min_coverage — Minimum fraction of the requested time window that must be returned by FDSN/EIDA for the job to succeed (0.0-1.0) (fraction, default=0.5)
 
-global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
+global.fdsn_keep_raw — Y: keep the raw waveforms fetched from FDSN/EIDA in _raw/<date>/ (in the output folder); every step (preprocess, psd, amplitude) reads them there instead of downloading the same day again (default=N)
 
 mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -19641,7 +19645,7 @@ global.fdsn_bulk_channels — At most this many channels per FDSN/EIDA bulk requ
 
 global.fdsn_min_coverage — Minimum fraction of the requested time window that must be returned by FDSN/EIDA for the job to succeed (0.0-1.0) (fraction, default=0.5)
 
-global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
+global.fdsn_keep_raw — Y: keep the raw waveforms fetched from FDSN/EIDA in _raw/<date>/ (in the output folder); every step (preprocess, psd, amplitude) reads them there instead of downloading the same day again (default=N)
 
 mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -21084,7 +21088,7 @@ global.fdsn_keep_raw
 
 bool · default N · one of Y/N
 
-Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching
+Y: keep the raw waveforms fetched from FDSN/EIDA in _raw/<date>/ (in the output folder); every step (preprocess, psd, amplitude) reads them there instead of downloading the same day again
 
 
 
@@ -23625,7 +23629,7 @@ global.fdsn_bulk_channels — At most this many channels per FDSN/EIDA bulk requ
 
 global.fdsn_min_coverage — Minimum fraction of the requested time window that must be returned by FDSN/EIDA for the job to succeed (0.0-1.0) (fraction, default=0.5)
 
-global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
+global.fdsn_keep_raw — Y: keep the raw waveforms fetched from FDSN/EIDA in _raw/<date>/ (in the output folder); every step (preprocess, psd, amplitude) reads them there instead of downloading the same day again (default=N)
 
 mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -24137,7 +24141,7 @@ global.fdsn_bulk_channels — At most this many channels per FDSN/EIDA bulk requ
 
 global.fdsn_min_coverage — Minimum fraction of the requested time window that must be returned by FDSN/EIDA for the job to succeed (0.0-1.0) (fraction, default=0.5)
 
-global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
+global.fdsn_keep_raw — Y: keep the raw waveforms fetched from FDSN/EIDA in _raw/<date>/ (in the output folder); every step (preprocess, psd, amplitude) reads them there instead of downloading the same day again (default=N)
 
 mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -24996,7 +25000,7 @@ global.fdsn_bulk_channels — At most this many channels per FDSN/EIDA bulk requ
 
 global.fdsn_min_coverage — Minimum fraction of the requested time window that must be returned by FDSN/EIDA for the job to succeed (0.0-1.0) (fraction, default=0.5)
 
-global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
+global.fdsn_keep_raw — Y: keep the raw waveforms fetched from FDSN/EIDA in _raw/<date>/ (in the output folder); every step (preprocess, psd, amplitude) reads them there instead of downloading the same day again (default=N)
 
 mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -25495,6 +25499,11 @@ cached per day; local and FDSN/EIDA stations mixed; sub-sample alignment
 without per-chunk taper; Lanczos with 20 lobes; one channel per component
 (HHZ or BHZ, not both).
 
+FDSN/EIDA sources: with global.fdsn_keep_raw the raw days go
+to one cache (_raw/<date>/) that every step reads (preprocess, psd,
+amplitude): a step downloads only what the cache lacks. msnoise config
+check warns when a remote source is read by several steps without it.
+
 Cross-correlation (s03_compute_no_rotation): two-stage
 time normalisation; RAMN window from the band (cc.ramn_window
 0); sub-daily windows kept (cc.keep_all) or daily stacks only;
@@ -25822,7 +25831,7 @@ global.fdsn_bulk_channels — At most this many channels per FDSN/EIDA bulk requ
 
 global.fdsn_min_coverage — Minimum fraction of the requested time window that must be returned by FDSN/EIDA for the job to succeed (0.0-1.0) (fraction, default=0.5)
 
-global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
+global.fdsn_keep_raw — Y: keep the raw waveforms fetched from FDSN/EIDA in _raw/<date>/ (in the output folder); every step (preprocess, psd, amplitude) reads them there instead of downloading the same day again (default=N)
 
 mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -26838,7 +26847,7 @@ global.fdsn_bulk_channels — At most this many channels per FDSN/EIDA bulk requ
 
 global.fdsn_min_coverage — Minimum fraction of the requested time window that must be returned by FDSN/EIDA for the job to succeed (0.0-1.0) (fraction, default=0.5)
 
-global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
+global.fdsn_keep_raw — Y: keep the raw waveforms fetched from FDSN/EIDA in _raw/<date>/ (in the output folder); every step (preprocess, psd, amplitude) reads them there instead of downloading the same day again (default=N)
 
 mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -28637,7 +28646,7 @@ global.fdsn_bulk_channels — At most this many channels per FDSN/EIDA bulk requ
 
 global.fdsn_min_coverage — Minimum fraction of the requested time window that must be returned by FDSN/EIDA for the job to succeed (0.0-1.0) (fraction, default=0.5)
 
-global.fdsn_keep_raw — Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching (default=N)
+global.fdsn_keep_raw — Y: keep the raw waveforms fetched from FDSN/EIDA in _raw/<date>/ (in the output folder); every step (preprocess, psd, amplitude) reads them there instead of downloading the same day again (default=N)
 
 mwcs.freqmin — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
