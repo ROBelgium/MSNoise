@@ -34,7 +34,7 @@ alone.
 import numpy as np
 from scipy.signal import hilbert
 
-__all__ = ["pair_orientation", "orient_station", "sign_target"]
+__all__ = ["pair_orientation", "orient_station", "sign_target", "resolve_180"]
 
 
 def _band(x, fs, fmin, fmax):
@@ -50,7 +50,8 @@ def sign_target(czz, taxis):
 
 
 def pair_orientation(c1z, c2z, czz, taxis, fs, fmin, fmax, dist_km,
-                     vmin=2.5, vmax=5.0, azimuth=0.0, left_handed=False):
+                     vmin=2.5, vmax=5.0, azimuth=0.0, left_handed=False,
+                     prograde=False):
     """Orientation of A's channel 1 from one partner B.
 
     :param c1z, c2z, czz: correlations ``C(A1, BZ)``, ``C(A2, BZ)``,
@@ -58,6 +59,9 @@ def pair_orientation(c1z, c2z, czz, taxis, fs, fmin, fmax, dist_km,
     :param dist_km: A–B distance; the window keeps group velocities in
         [vmin, vmax] km/s on both sides.
     :param azimuth: azimuth from A to B (degrees, clockwise from North).
+    :param prograde: the particle motion is prograde in the band (thick soft
+        sediments, near and above the sediment resonance): the target changes
+        sign, i.e. the answer turns by 180°.
     :returns: dict ``theta`` (azimuth of channel 1, degrees in [0, 360)),
         ``rrz``, ``t_over_r``, ``snr``.
     """
@@ -68,6 +72,8 @@ def pair_orientation(c1z, c2z, czz, taxis, fs, fmin, fmax, dist_km,
     if left_handed:
         y = -y
     g = sign_target(z, taxis)
+    if prograde:
+        g = -g
     tmin, tmax = dist_km / vmax, dist_km / vmin
     win = (np.abs(taxis) >= tmin) & (np.abs(taxis) <= tmax)
     if win.sum() < 3:
@@ -126,3 +132,17 @@ def orient_station(rows, min_rrz=0.5, min_snr=5.0, nboot=500, seed=0):
         d = (np.asarray(bs) - m + 180) % 360 - 180
         ci = float(np.percentile(np.abs(d), 95))
     return {"theta": float(m), "ci95": ci, "R": float(R), "n": int(len(th)), "handedness": hand}
+
+
+def resolve_180(theta_precise, theta_coarse):
+    """*theta_precise* or *theta_precise* + 180°, whichever is closer to *theta_coarse*.
+
+    Use it to combine a precise azimuth from a band where the sense of the
+    particle motion is unknown (microseisms over sediments) with a coarse one
+    from a band where it is retrograde (longer periods).
+    """
+    a = theta_precise % 360.0
+    b = (a + 180.0) % 360.0
+    da = abs((a - theta_coarse + 180) % 360 - 180)
+    db = abs((b - theta_coarse + 180) % 360 - 180)
+    return a if da <= db else b

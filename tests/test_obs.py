@@ -11,7 +11,7 @@ import pytest
 from scipy.signal import hilbert
 
 from msnoise.core import clock as ck
-from msnoise.core.orientation import pair_orientation, orient_station
+from msnoise.core.orientation import pair_orientation, orient_station, resolve_180
 from msnoise.core.obs_clean import (clean_vertical, infragravity_cutoff,
                                     coherence_threshold, compliance)
 
@@ -118,7 +118,8 @@ def test_clock_network_inversion_and_jumps():
         assert lin.loc[k, "drift_lo"] <= lin.loc[k, "drift_s_per_day"] <= lin.loc[k, "drift_hi"]
 
 
-def _rayleigh_field(rng, pos, theta0, left=False, n=32400, fs=2.0, c=3.5, nw=200):
+def _rayleigh_field(rng, pos, theta0, left=False, n=32400, fs=2.0, c=3.5, nw=200,
+                    prograde=False):
     """Plane retrograde Rayleigh waves from random azimuths (u_z = H[u_prop])."""
     f = np.fft.rfftfreq(n, 1 / fs)
     out = {k: {cc: np.zeros(n) for cc in "Z12"} for k in pos}
@@ -129,7 +130,7 @@ def _rayleigh_field(rng, pos, theta0, left=False, n=32400, fs=2.0, c=3.5, nw=200
         for k, (x, y) in pos.items():
             tau = (x * np.sin(psi) + y * np.cos(psi)) / c
             up = np.fft.irfft(S * np.exp(-2j * np.pi * f * tau), n)
-            uz = np.imag(hilbert(up))
+            uz = np.imag(hilbert(up)) * (-1 if prograde else 1)
             uE, uN = up * np.sin(psi), up * np.cos(psi)
             th = np.radians(theta0.get(k, 0.0))
             u1 = uN * np.cos(th) + uE * np.sin(th)
@@ -213,3 +214,24 @@ def test_compliance_deep_water_limit():
     sel = (f > 0.015) & (f < 0.03)          # kH = 3.6 .. 14: deep water
     assert np.all(c2[sel] > 0.99)
     assert np.allclose(xi[sel], 1e-4 / 9.81, rtol=0.02)
+
+
+def test_orientation_prograde_and_resolve_180():
+    rng = np.random.default_rng(4)
+    fs, maxlag = 2.0, 300
+    tax = np.arange(-maxlag, maxlag + 1) / fs
+    partners = {"B": (150., 80.), "C": (-120., 60.), "D": (30., -200.)}
+    pos = {"A": (0., 0.), **partners}
+    u = _rayleigh_field(rng, pos, {"A": 200.0}, prograde=True)
+    th, thp = [], []
+    for k, (x, y) in partners.items():
+        az = np.degrees(np.arctan2(x, y)) % 360
+        args = (_cc(u["A"]["1"], u[k]["Z"], maxlag), _cc(u["A"]["2"], u[k]["Z"], maxlag),
+                _cc(u["A"]["Z"], u[k]["Z"], maxlag), tax, fs, 0.05, 0.2, np.hypot(x, y))
+        th.append(pair_orientation(*args, azimuth=az)["theta"])
+        thp.append(pair_orientation(*args, azimuth=az, prograde=True)["theta"])
+    for a, b in zip(th, thp):
+        assert abs((a - 20.0 + 180) % 360 - 180) < 12     # retrograde assumption: 180° off
+        assert abs((b - 200.0 + 180) % 360 - 180) < 12
+    assert resolve_180(20.0, 190.0) == pytest.approx(200.0)
+    assert resolve_180(20.0, 350.0) == pytest.approx(20.0)

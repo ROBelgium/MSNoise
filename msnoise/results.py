@@ -353,7 +353,7 @@ class MSNoiseResult:
     @_lineage_method("stack")
     def get_orientation(self, station, mov_stack=("30D", "1D"), fmin=0.05, fmax=0.15,
                         vmin=2.0, vmax=5.0, h1="1", h2="2", min_rrz=0.5, min_snr=3.0,
-                        nboot=500):
+                        nboot=500, prograde=False):
         """Azimuth of a station's horizontal channel *h1* from noise.
 
         Zha et al. (2013), :mod:`msnoise.core.orientation`.
@@ -363,6 +363,10 @@ class MSNoiseResult:
         it is second).  Every pair and moving-stack window gives one
         estimate; they are combined with a weighted circular mean.
 
+        :param prograde: assume prograde particle motion in the band (OBS
+            over thick sediments in the microseism band; check with
+            :func:`msnoise.core.orientation.resolve_180` against a
+            longer-period estimate).
         :returns: dict ``theta`` (azimuth of *h1*, degrees from North),
             ``ci95``, ``R``, ``n``, ``handedness`` and ``estimates`` (one row
             per partner and window).
@@ -401,9 +405,10 @@ class MSNoiseResult:
                     continue
                 if not first:
                     a, b, c = a[::-1], b[::-1], c[::-1]
-                r = pair_orientation(a, b, c, taxis, fs, fmin, fmax, dist, vmin, vmax, az)
+                r = pair_orientation(a, b, c, taxis, fs, fmin, fmax, dist, vmin, vmax, az,
+                                     prograde=prograde)
                 rl = pair_orientation(a, b, c, taxis, fs, fmin, fmax, dist, vmin, vmax, az,
-                                      left_handed=True)
+                                      left_handed=True, prograde=prograde)
                 r.update(partner=other, time=t, dist=dist, azimuth=az,
                          theta_left=rl["theta"], rrz_left=rl["rrz"])
                 rows.append(r)
