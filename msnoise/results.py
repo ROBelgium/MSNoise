@@ -269,8 +269,10 @@ class MSNoiseResult:
 
         :param mode: ``"lapse"`` (each stack against the reference stack, or
             the mean of all stacks when there is no refstack: clock changes
-            only) or ``"symmetry"`` (causal against time-reversed acausal:
-            absolute, needs symmetric illumination on average).
+            only; any component) or ``"symmetry"`` (causal against
+            time-reversed acausal: absolute, needs symmetric illumination on
+            average; only ZZ, HH, EE, NN, RR, TT are used, the others are not
+            even functions of the lag).
         :param reference: stations held at zero (GPS-timed land stations),
             ``"NET.STA.LOC"`` or ``"NET.STA"``; none: mean-zero solution.
         :param stations: restrict to pairs between these stations.
@@ -286,6 +288,12 @@ class MSNoiseResult:
         taxis = np.asarray(get_t_axis(self.params))
         fs = float(self.params.cc.cc_sampling_rate)
         comps = ([components] if isinstance(components, str) else components)
+        if mode == "symmetry":
+            # only same-type pairs have an even Green's function (ZZ, HH,
+            # EE, NN, RR, TT); Z-horizontal and Z-pressure pairs are not
+            # symmetric even without clock errors.
+            sym = {"ZZ", "HH", "GG", "FF", "EE", "NN", "RR", "TT"}
+            comps = [c for c in (comps or sorted(sym)) if c in sym]
         data = self.get_ccf(mov_stack=mov_stack)
         rows = []
         refs = {}
