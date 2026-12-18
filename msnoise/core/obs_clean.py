@@ -27,7 +27,7 @@ optional, not vendored) on the same stream instead.
 import numpy as np
 
 __all__ = ["infragravity_cutoff", "transfer_function", "clean_vertical",
-           "tilt_direction", "compliance", "coherence_threshold"]
+           "clean_rotate", "tilt_direction", "compliance", "coherence_threshold"]
 
 G = 9.81
 
@@ -100,7 +100,7 @@ def transfer_function(X, Y, smooth=5):
 def clean_vertical(z, h1=None, h2=None, p=None, fs=1.0, window_s=7200.0,
                    fmax_tilt=0.1, fmax_compliance=None, depth_m=None,
                    order=("1", "2", "P"), quiet=True, return_info=False,
-                   backend="msnoise"):
+                   backend="msnoise", rotate_first=True):
     """Remove tilt and compliance noise from a vertical record.
 
     All inputs are 1-D arrays of the same length (one day, raw or corrected
@@ -110,6 +110,10 @@ def clean_vertical(z, h1=None, h2=None, p=None, fs=1.0, window_s=7200.0,
     :param fmax_compliance: highest frequency corrected with pressure;
         default: the infragravity cut-off for *depth_m* (×1.5), or 0.03 Hz.
     :param order: removal sequence ("1", "2", "P").
+    :param rotate_first: first remove the frequency-independent tilt leak
+        (:func:`clean_rotate`), then the frequency-dependent residue with the
+        transfer functions: the transfer functions then only fit what is left,
+        with less estimation noise.
     :returns: cleaned Z (same length); with *return_info*, also a dict of
         transfer functions, coherences and the frequency axis.
     """
@@ -118,6 +122,16 @@ def clean_vertical(z, h1=None, h2=None, p=None, fs=1.0, window_s=7200.0,
     z = np.asarray(z, float)
     n = len(z)
     nper = int(window_s * fs)
+    if rotate_first and h1 is not None and h2 is not None:
+        _zr, a_, b_ = clean_rotate(z, h1, h2, fs=fs, band=(0.005, min(0.05, fmax_tilt)),
+                                   window_s=window_s)
+        # applied below fmax_tilt only (cosine roll-off to 1.2 fmax_tilt), so
+        # the band used for the correlations is never touched
+        ff_ = np.fft.rfftfreq(n, 1.0 / fs)
+        w_ = np.clip((1.2 * fmax_tilt - ff_) / (0.2 * fmax_tilt), 0, 1)
+        w_ = 0.5 - 0.5 * np.cos(np.pi * w_)
+        leak = np.fft.irfft(np.fft.rfft(a_ * np.asarray(h1, float) + b_ * np.asarray(h2, float)) * w_, n)
+        z = z - leak
     chans = {"Z": z}
     for k, v in (("1", h1), ("2", h2), ("P", p)):
         if v is not None:
@@ -141,7 +155,10 @@ def clean_vertical(z, h1=None, h2=None, p=None, fs=1.0, window_s=7200.0,
         targets = [k for k in chans if k not in done and k != src]
         for tgt in targets:
             H, c2 = transfer_function(S[src], S[tgt])
-            use = (c2 >= cth) & (f > 0) & (f <= fmax)
+            # significant where most of the 9 neighbouring bins are: an
+            # isolated dip below the threshold would leave a spike of noise
+            sig = np.convolve((c2 >= cth).astype(float), np.ones(9) / 9, "same") >= 0.5
+            use = sig & (f > 0) & (f <= fmax)
             Hm = np.where(use, H, 0.0)
             # interpolate the window-resolution TF to the full-length grid
             Hi = (np.interp(ff, f, Hm.real) + 1j * np.interp(ff, f, Hm.imag))
@@ -169,6 +186,42 @@ def _clean_tiskitpy(z, h1, h2, p, fs, window_s, fmax):
     remove = [c for c in ("*1", "*2", "*H") if st.select(channel="BH" + c[-1]) or st.select(channel="BD" + c[-1])]
     dc = DataCleaner(st, remove, window_s=window_s, max_freq=fmax)
     return dc.apply(st).select(channel="*Z")[0].data
+
+
+def clean_rotate(z, h1, h2, fs=1.0, band=(0.005, 0.05), window_s=7200.0):
+    """Remove a frequency-independent tilt leak: :math:`Z - a H_1 - b H_2`.
+
+    A sensor that is not exactly level records :math:`\\sin\\beta` times the
+    horizontal motion along its tilt azimuth on Z, the same at all
+    frequencies (Crawford & Webb 2000; tiskitpy ``CleanRotator``).  *a* and
+    *b* are fitted by least squares on the band-passed quiet windows of the
+    day, so earthquakes and the signal above *band* do not bias them.
+
+    :returns: ``(z_clean, a, b)``; the tilt is ``asin(hypot(a, b))`` towards
+        ``atan2(b, a)`` in the sensor frame.
+    """
+    z, h1, h2 = (np.asarray(x, float) for x in (z, h1, h2))
+    n = len(z)
+    f = np.fft.rfftfreq(n, 1.0 / fs)
+    sel = (f >= band[0]) & (f <= band[1])
+
+    def bp(x):
+        X = np.fft.rfft(x - x.mean())
+        X[~sel] = 0
+        return np.fft.irfft(X, n)
+    zb, ab, bb = bp(z), bp(h1), bp(h2)
+    nper = int(window_s * fs)
+    q = quiet_windows(z, fs, nper, band=band)
+    keep = np.zeros(n, bool)
+    step = max(1, nper // 2)
+    for k, ok in enumerate(q):
+        if ok:
+            keep[k * step:k * step + nper] = True
+    keep[: int(0.05 * n)] = keep[-int(0.05 * n):] = False   # FFT edge effects
+    A = np.column_stack([ab[keep], bb[keep]])
+    coef, *_ = np.linalg.lstsq(A, zb[keep], rcond=None)
+    a, b = coef
+    return z - a * h1 - b * h2, float(a), float(b)
 
 
 def tilt_direction(z, h1, h2, fs=1.0, window_s=7200.0, band=(0.01, 0.05)):
