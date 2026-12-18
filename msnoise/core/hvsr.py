@@ -309,6 +309,10 @@ def psd_day(args):
         with ds:
             df = ds["PSD"].load().to_pandas()
         df.columns = 1.0 / df.columns.values.astype(float)        # periods → Hz
+        # window times start at the first sample: components can differ by
+        # a fraction of a sample (00:00:00.004999 and .005000), which no
+        # exact intersection matches
+        df.index = pd.DatetimeIndex(df.index).round("1s")
         dfs.append(10 ** (df.sort_index(axis=1) / 10))            # dB → linear power
     common = dfs[0].index.intersection(dfs[1].index).intersection(dfs[2].index)
     if not len(common):

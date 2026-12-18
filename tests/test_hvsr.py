@@ -176,6 +176,21 @@ def test_get_hvsr_psd(project):
     assert hv.attrs["seed_ids"] == "XX.AAA..HHZ,XX.AAA..HHE,XX.AAA..HHN"
 
 
+def test_get_hvsr_psd_subsample_time_offsets(tmp_path):
+    """PSD windows start at the first sample: components can differ by a
+    microsecond (00:00:00.004999 and .005000); they are the same windows."""
+    root = str(tmp_path)
+    periods = 1 / np.geomspace(0.2, 9, 30)
+    for c, db, off in (("Z", -100.0, 4999), ("E", -94.0, 4999), ("N", -94.0, 5000)):
+        times = pd.date_range(DAYS[0], periods=24, freq="1h") + pd.Timedelta(microseconds=off)
+        ds = xr.Dataset({"PSD": (("times", "periods"), np.full((24, periods.size), db))},
+                        coords={"times": times, "periods": periods})
+        xr_save_psd(root, [], "psd_1", f"XX.AAA..HH{c}", DAYS[0], ds)
+    hv = _res(root, ["psd_1"]).get_hvsr(STA, method="psd", freq=None)
+    assert hv is not None and hv.sizes["times"] == 24
+    assert np.allclose(hv.values, np.sqrt(2 * 10 ** 0.6))
+
+
 def test_get_hvsr_errors(project):
     r = _res(project, ["preprocess_1", "cc_1", "filter_1"])
     with pytest.raises(ValueError, match="freq"):
