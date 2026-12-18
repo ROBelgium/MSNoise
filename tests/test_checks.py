@@ -451,3 +451,15 @@ def test_corr_duration_not_longer_than_twice_maxlag(project):
     assert "cc.maxlag" in _codes(project, "error")
     _set(project, "cc.maxlag", "50")
     assert "cc.maxlag" not in _codes(project, "error")
+
+
+def test_remote_source_read_by_several_steps(project):
+    from msnoise.core.stations import update_data_source
+    from msnoise.msnoise_table_def import WorkflowStep
+    cats = {s.category for s in project.query(WorkflowStep).all() if s.is_active}
+    assert {"preprocess", "psd"} <= cats
+    assert "data.fetch" not in _codes(project)
+    update_data_source(project, 1, uri="fdsn://https://eida.orfeus-eu.org")
+    assert "data.fetch" in _codes(project, "warning")
+    _set(project, "global.fdsn_keep_raw", "Y")
+    assert "data.fetch" not in _codes(project)

@@ -14,6 +14,7 @@ __all__ = [
 
 
 import logging
+import contextlib
 import os
 import time
 from pathlib import Path
@@ -181,6 +182,33 @@ def fetch_waveforms_bulk(client, bulk_request, retries=3):
 
 # High-level: fetch + optional raw cache + per-station result
 
+def _bulk_request(db, jobs, components, t1, t2):
+    """``(net, sta, loc, chan, t1, t2)`` rows for the stations of *jobs*.
+
+    Only the wanted components (a Z-only project fetched and preprocessed
+    every channel otherwise).
+    """
+    from .stations import get_station
+    if isinstance(components, str):
+        components = [c.strip() for c in components.split(",") if c.strip()]
+    comps = set(components or [])
+    bulk = []
+    for job in jobs:
+        net, sta, loc = job.pair.split(".")
+        fdsn_loc = "" if loc == "--" else loc
+        station_obj = get_station(db, net, sta)
+        chans = [c for c in (station_obj.chans() if station_obj and station_obj.chans() else []) if c]
+        if comps:
+            chans = [c for c in chans if c[-1] in comps]
+        if chans:
+            bulk += [(net, sta, fdsn_loc, chan, t1, t2) for chan in chans]
+        elif comps:            # no channel list: wildcard per wanted component
+            bulk += [(net, sta, fdsn_loc, "??" + c, t1, t2) for c in sorted(comps)]
+        else:                  # fallback: wildcard per station
+            bulk.append((net, sta, fdsn_loc, "*", t1, t2))
+    return bulk
+
+
 def fetch_raw_waveforms(db, jobs, goal_day, params, t_start=None, t_end=None,
                         client=None, components=None):
     """Raw waveforms of the stations of *jobs* for *goal_day*.
@@ -214,37 +242,23 @@ def fetch_raw_waveforms(db, jobs, goal_day, params, t_start=None, t_end=None,
     t1 = t_start if t_start is not None else UTCDateTime(goal_day)
     t2 = t_end   if t_end   is not None else t1 + 86400
 
-    # Build bulk request from station channel info (only the wanted
-    # components: the other channels were downloaded and preprocessed for
-    # nothing, 3x the time and memory for a Z-only project)
-    if isinstance(components, str):
-        components = [c.strip() for c in components.split(",") if c.strip()]
-    comps = set(components or [])
-    bulk = []
-    for job in jobs:
-        net, sta, loc = job.pair.split(".")
-        fdsn_loc = "" if loc == "--" else loc
-        station_obj = get_station(db, net, sta)
-        chans = station_obj.chans() if station_obj and station_obj.chans() else []
-        chans = [c for c in chans if c]
-        if comps:
-            chans = [c for c in chans if c[-1] in comps]
-        if chans:
-            for chan in chans:
-                bulk.append((net, sta, fdsn_loc, chan, t1, t2))
-        elif comps:
-            # no channel list: wildcard per wanted component
-            for c in sorted(comps):
-                bulk.append((net, sta, fdsn_loc, "??" + c, t1, t2))
-        else:
-            # Fallback: wildcard per station
-            bulk.append((net, sta, fdsn_loc, "*", t1, t2))
+    bulk = _bulk_request(db, jobs, components, t1, t2)
 
     log.info(
         f"FDSN raw fetch: {len(jobs)} station(s), {len(bulk)} channel(s), "
         f"day={goal_day}, source={ds.name!r}, window={t1}–{t2}"
     )
 
+    keep = fdsn_keep_raw in ("Y", "y", True)
+    cached, windows = (_read_raw_cache(output_folder, goal_day, bulk, t1, t2) if keep
+                       else (None, [(t1, t2)]))
+    if cached is not None:
+        log.info(f"FDSN raw cache: {len(bulk)} channel(s), day={goal_day}, "
+                 f"{len(windows)} window(s) still to download")
+        if not windows:
+            return cached
+    # only what the cache lacks (e.g. the PSD margins before midnight)
+    bulk = [(n, s, lo, c, a, b) for a, b in windows for n, s, lo, c, *_ in bulk]
     nmax = params.global_.fdsn_bulk_channels
     parts = [bulk[i:i + nmax] for i in range(0, len(bulk), nmax)] if nmax > 0 else [bulk]
     try:
@@ -256,7 +270,7 @@ def fetch_raw_waveforms(db, jobs, goal_day, params, t_start=None, t_end=None,
                 raw_stream += fetch_waveforms_bulk(client, part, retries=retries)
             except FDSNNoDataException:
                 continue
-        if not raw_stream:
+        if not raw_stream and cached is None:
             log.warning(f"No data from {ds.name!r} for {goal_day}")
             return Stream()
     except FDSNConnectionError:
@@ -272,9 +286,12 @@ def fetch_raw_waveforms(db, jobs, goal_day, params, t_start=None, t_end=None,
             log.error(f"FDSN raw fetch failed for {ds.name!r} on {goal_day}: {exc}")
         raise
 
-    if fdsn_keep_raw in ("Y", "y", True):
+    if keep and raw_stream:
         _write_raw_cache(raw_stream, output_folder, step_name, goal_day)
-
+    if cached is not None:
+        raw_stream += cached
+        raw_stream.merge(method=1)
+        raw_stream = raw_stream.split()
     return raw_stream
 
 
@@ -369,26 +386,78 @@ def fetch_and_preprocess(
     return out_stream, done_jobs, failed_jobs
 
 
+def _raw_cache_dir(output_folder, goal_day):
+    """Return ``<output_folder>/_raw/<date>/``.
+
+    One cache for every step (preprocess, psd, amplitude): a day is
+    downloaded once.
+    """
+    return os.path.join(output_folder, "_raw", goal_day)
+
+
 def _write_raw_cache(stream, output_folder, step_name, goal_day):
-    """Write raw fetched stream to ``_output/raw/<date>/<NET.STA.LOC.CHAN>.mseed``."""
-    from obspy import Stream as _Stream
+    """Write the raw fetched stream to ``_raw/<date>/<NET.STA.LOC.CHAN>.mseed``.
 
-    raw_dir = os.path.join(output_folder, step_name, "_output", "raw", goal_day)
+    A channel already cached is extended (merged) with the new samples.
+    """
+    from obspy import Stream as _Stream, read as _read
+
+    raw_dir = _raw_cache_dir(output_folder, goal_day)
     os.makedirs(raw_dir, exist_ok=True)
-
-    # Group by full SEED ID (NET.STA.LOC.CHAN)
     by_id = {}
     for tr in stream:
-        sid = tr.id  # NET.STA.LOC.CHAN
-        by_id.setdefault(sid, _Stream())
-        by_id[sid].append(tr)
-
+        by_id.setdefault(tr.id, _Stream()).append(tr.copy())
     for sid, st in by_id.items():
         fpath = os.path.join(raw_dir, f"{sid}.mseed")
-        for tr in st:
-            tr.data = tr.data.astype("float32")
-        st.write(fpath, format="MSEED")
+        if os.path.exists(fpath):
+            with contextlib.suppress(Exception):   # a broken cache file is rewritten
+                st += _read(fpath)
+            for tr in st:
+                tr.data = tr.data.astype("float64")
+                tr.stats.pop("mseed", None)       # re-encoded as FLOAT64
+            st.merge(method=1)
+            st = st.split()
+        tmp = fpath + ".part"
+        st.write(tmp, format="MSEED")
+        os.replace(tmp, fpath)
         logger.debug(f"Raw cache written: {fpath}")
+
+
+def _read_raw_cache(output_folder, goal_day, bulk, t1, t2):
+    """Cached raw data of *bulk* and the windows still to download.
+
+    *bulk*: ``(net, sta, loc, chan, t1, t2)`` rows. The span cached on every
+    channel serves its part of [t1, t2]; the rest (before or after it) is
+    returned as windows to fetch.
+
+    :returns: ``(Stream or None, [(start, end), ...])``; wildcard channels
+        (``*``, ``??Z``) or no cache: ``(None, [(t1, t2)])``.
+    """
+    from obspy import Stream as _Stream, read as _read
+    none = (None, [(t1, t2)])
+    raw_dir = _raw_cache_dir(output_folder, goal_day)
+    if not os.path.isdir(raw_dir):
+        return none
+    out, starts, ends, dt = _Stream(), [], [], 0.0
+    for net, sta, loc, chan, *_ in bulk:
+        fpath = os.path.join(raw_dir, f"{net}.{sta}.{loc}.{chan}.mseed")
+        if "*" in chan or "?" in chan or not os.path.exists(fpath):
+            return none
+        try:
+            st = _read(fpath, starttime=t1, endtime=t2)
+        except Exception:  # noqa: BLE001 (unreadable cache: fetch again)
+            return none
+        if not st:
+            return none
+        dt = max(dt, st[0].stats.delta)
+        starts.append(min(tr.stats.starttime for tr in st))
+        ends.append(max(tr.stats.endtime for tr in st))
+        out += st
+    cs, ce = max(starts), min(ends)
+    if cs >= ce:
+        return none
+    missing = ([(t1, cs)] if cs > t1 + dt else []) + ([(ce, t2)] if ce < t2 - 2 * dt else [])
+    return out.trim(t1, t2), missing
 
 
 # MassDownloader — bulk SDS population

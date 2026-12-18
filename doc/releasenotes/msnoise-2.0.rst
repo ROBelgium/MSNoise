@@ -148,6 +148,10 @@ each was tested.
   cached per day; local and FDSN/EIDA stations mixed; sub-sample alignment
   without per-chunk taper; Lanczos with 20 lobes; one channel per component
   (HHZ or BHZ, not both).
+- FDSN/EIDA sources: with :confval:`global.fdsn_keep_raw` the raw days go
+  to one cache (``_raw/<date>/``) that every step reads (preprocess, psd,
+  amplitude): a step downloads only what the cache lacks. ``msnoise config
+  check`` warns when a remote source is read by several steps without it.
 - Cross-correlation (:mod:`~msnoise.s03_compute_no_rotation`): two-stage
   time normalisation; RAMN window from the band (:confval:`cc.ramn_window`
   0); sub-daily windows kept (:confval:`cc.keep_all`) or daily stacks only;

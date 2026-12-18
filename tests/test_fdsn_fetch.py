@@ -92,7 +92,7 @@ def test_fetch_raw_waveforms_bulk_and_cache(project, tmp_path):
     t1 = UTCDateTime("2020-01-01")
     assert client.calls[0] == [("XX", "AAA", "", c, t1, t1 + 86400)
                                for c in ("HHE", "HHZ")]
-    assert (tmp_path / "OUT/preprocess_1/_output/raw/2020-01-01/XX.AAA..HHZ.mseed").is_file()
+    assert (tmp_path / "OUT/_raw/2020-01-01/XX.AAA..HHZ.mseed").is_file()
     # only the wanted components are requested (a Z-only project fetched
     # and preprocessed every channel)
     client = FakeClient(st=Stream([tr]))

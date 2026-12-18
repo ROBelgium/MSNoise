@@ -1470,6 +1470,25 @@ def _decimate_issues(session):
     return out
 
 
+def _remote_fetch_issues(session, g, srcs):
+    """Remote data read by several steps: each one downloads it again."""
+    from ..msnoise_table_def import WorkflowStep
+    from .fdsn import is_remote_source
+    remote = [s.name for s in srcs if is_remote_source((s.uri or "").strip())]
+    if not remote or str(_s(g, "fdsn_keep_raw") or "N").upper() in ("Y", "TRUE", "1"):
+        return []
+    cats = {s.category for s in session.query(WorkflowStep).all() if s.is_active}
+    readers = [c for c in ("preprocess", "psd", "amplitude") if c in cats]
+    if len(readers) < 2:
+        return []
+    return [Issue("warning", "data.fetch",
+                  f"Data source {', '.join(remote)} is remote and read by {len(readers)} "
+                  f"steps ({', '.join(readers)}): each one downloads the same data.",
+                  "Download once (msnoise utils download) and use the SDS archive, or "
+                  "set global.fdsn_keep_raw Y (the steps then share the raw cache).",
+                  ("global_1",), ("global.fdsn_keep_raw",))]
+
+
 def _project_rules(session, gparams, ctx):
     from ..msnoise_table_def import (DataSource, Station, WorkflowStep,
                                      WorkflowLink, Config)
@@ -1492,8 +1511,8 @@ def _project_rules(session, gparams, ctx):
                          "Change global.startdate/enddate, or scan the archive "
                          "(msnoise scan-archive --init).",
                          ("global_1",), ("global.startdate", "global.enddate")))
-    out.extend(_decimate_issues(session))
     srcs = session.query(DataSource).all()
+    out.extend(_decimate_issues(session) + _remote_fetch_issues(session, g, srcs))
     if not srcs:
         out.append(Issue("error", "data.source", "No data source is defined.",
                          "msnoise datasource set local --uri /path/to/SDS --structure SDS",
