@@ -205,6 +205,8 @@ Results, analysis and plots
   on a synthetic, a peak at 0.8 Hz flattened). Benchmarked against Geopsy
   and hvsrpy on a synthetic and on four BE stations: same f0; Geopsy and
   hvsrpy are biased up by 17 % and 6 % (see :mod:`msnoise.core.hvsr`).
+  PSD windows are matched across components to the second (their start
+  times can differ by a microsecond, which left no common window).
 - Peak tracking (:func:`msnoise.core.peaks.track_peak`): follows one
   peak (an H/V f0, a spectral line) through time with a Viterbi path, with
   sub-sample positions.
