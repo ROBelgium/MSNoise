@@ -796,7 +796,7 @@ def _check_components_and_rates(name, value):
         return
     if name in _PAIR_COMPONENTS or name in _SINGLE_COMPONENTS:
         size = 2 if name in _PAIR_COMPONENTS else 1
-        letters = "ZRT" if name == "rotation_components" else "ZENRT123"
+        letters = "ZRT" if name == "rotation_components" else "ZENRT123HGF"
         bad = [t for t in (x.strip() for x in v.split(","))
                if len(t) != size or any(c not in letters for c in t.upper())]
         if bad:

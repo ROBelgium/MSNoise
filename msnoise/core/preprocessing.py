@@ -196,6 +196,12 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
                 f"'msnoise config set preprocess.remove_response N'.")
             return _Stream()
 
+    # 5b. Tilt and compliance noise removal (ocean-bottom stations)
+    # flow: ? obs_clean?
+    if bool(getattr(pp, "obs_clean", False)) and len(stream) > 1:
+        # flow: Clean Z with the horizontals and pressure (transfer functions)
+        stream = _obs_clean_stream(stream, pp, responses, logger)
+
     # 6. Rotation to Z, N, E with the channel orientations of the StationXML
     # flow: ? rotate_to_zne?
     if do_rotate and responses is not None and len(stream) > 1:
@@ -215,6 +221,51 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
             tr.stats.location = "--"
 
     return stream
+
+def _obs_clean_stream(stream, pp, responses, logger):
+    """Tilt/compliance cleaning of the Z traces of one station's day.
+
+    :func:`msnoise.core.obs_clean.clean_vertical`, segment by segment where Z
+    and the other channels overlap for at least two windows."""
+    from .obs_clean import clean_vertical
+    window = float(getattr(pp, "obs_clean_window", 7200.0))
+    fmax_t = float(getattr(pp, "obs_clean_fmax_tilt", 0.1))
+    fmax_c = float(getattr(pp, "obs_clean_fmax_compliance", 0.0)) or None
+    depth = None
+    if responses is not None:
+        try:
+            tr0 = stream[0]
+            coo = responses.get_coordinates(tr0.id, tr0.stats.starttime)
+            depth = -float(coo.get("elevation", 0.0)) + float(coo.get("local_depth", 0.0) or 0.0)
+            depth = depth if depth > 10 else None
+        except Exception:  # noqa: BLE001
+            depth = None
+    for z in [tr for tr in stream if tr.stats.channel[-1] == "Z"]:
+        t0, t1 = z.stats.starttime, z.stats.endtime
+        if (t1 - t0) < 2 * window:
+            continue
+        def _pick(letters):
+            for L in letters:
+                for tr in stream:
+                    if tr.stats.channel[-1] == L and tr.stats.starttime <= t0 + 1 \
+                            and tr.stats.endtime >= t1 - 1:
+                        return tr.slice(t0, t1)
+            return None
+        h1, h2, p = _pick("1N"), _pick("2E"), _pick("HGF")
+        if h1 is None and h2 is None and p is None:
+            continue
+        n = z.stats.npts
+        arrs = [None if c is None else c.data[:n] for c in (h1, h2, p)]
+        if any(a is not None and len(a) < n for a in arrs):
+            continue
+        try:
+            z.data = clean_vertical(z.data, *arrs, fs=z.stats.sampling_rate,
+                                    window_s=window, fmax_tilt=fmax_t,
+                                    fmax_compliance=fmax_c, depth_m=depth).astype(z.data.dtype)
+        except Exception as exc:  # noqa: BLE001 (logged)
+            logger.warning(f"obs_clean failed for {z.id} {t0}: {exc}")
+    return stream
+
 
 def one_channel(stream):
     """Keep one channel code in *stream* (the traces of one station and component).
