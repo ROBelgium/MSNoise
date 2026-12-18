@@ -395,7 +395,9 @@ The autocorrelation lags are tapered by a Parzen window: a Bartlett
 window leaked the microseism into the higher bands (H/V −14 % at 5.5 Hz
 on a synthetic, a peak at 0.8 Hz flattened). Benchmarked against Geopsy
 and hvsrpy on a synthetic and on four BE stations: same f0; Geopsy and
-hvsrpy are biased up by 17 % and 6 % (see <a class="reference internal" href="../core/hvsr.html#module-msnoise.core.hvsr" title="msnoise.core.hvsr"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.hvsr</span></code></a>).</p></li>
+hvsrpy are biased up by 17 % and 6 % (see <a class="reference internal" href="../core/hvsr.html#module-msnoise.core.hvsr" title="msnoise.core.hvsr"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.hvsr</span></code></a>).
+PSD windows are matched across components to the second (their start
+times can differ by a microsecond, which left no common window).</p></li>
 <li><p>Peak tracking (<a class="reference internal" href="../core/peak_tracking.html#msnoise.core.peaks.track_peak" title="msnoise.core.peaks.track_peak"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.peaks.track_peak()</span></code></a>): follows one
 peak (an H/V f0, a spectral line) through time with a Viterbi path, with
 sub-sample positions.</p></li>
@@ -513,7 +515,7 @@ everyone who tested the development versions and reported problems.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-17 21:18.
+      <span class="lastupdated">Last updated on 2026-12-18 02:09.
       </span></p>
   </div>
 
