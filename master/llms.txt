@@ -85,6 +85,7 @@
 - [Case study: three-component records](notebooks/nb_case_three_components.html)
 - [dv/v across a large earthquake: Ridgecrest 2019](notebooks/nb_case_large_earthquake.html)
 - [Amplitude: RSAM, DSAR, SARA and noise classes at Ridgecrest 2019](notebooks/nb_case_amplitude.html)
+- [Clock errors from noise: ocean-bottom and land stations (RHUM-RUM)](notebooks/nb_case_obs_clock.html)
 - [Case study: clustering correlation functions, Ridgecrest 2019](notebooks/nb_clustering_ridgecrest.html)
 - [H/V from the PSDs, with or without the instrument response](notebooks/nb_hvsr_psd.html)
 - [Results: plotting a project](notebooks/nb_results_plots.html)

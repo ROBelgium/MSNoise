@@ -193,7 +193,9 @@ report discrepancies.</p>
 <p>Readers: <a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult.get_clock" title="msnoise.results.MSNoiseResult.get_clock"><code class="xref py py-meth docutils literal notranslate"><span class="pre">msnoise.results.MSNoiseResult.get_clock()</span></code></a>,
 <a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult.get_clock_jumps" title="msnoise.results.MSNoiseResult.get_clock_jumps"><code class="xref py py-meth docutils literal notranslate"><span class="pre">msnoise.results.MSNoiseResult.get_clock_jumps()</span></code></a> and
 <a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult.get_orientation" title="msnoise.results.MSNoiseResult.get_orientation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">msnoise.results.MSNoiseResult.get_orientation()</span></code></a>; preprocessing option
-<a class="reference internal" href="../config_reference.html#confval-preprocess.obs_clean"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.obs_clean</span></code></a>.</p>
+<a class="reference internal" href="../config_reference.html#confval-preprocess.obs_clean"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.obs_clean</span></code></a>. Worked example: notebook
+<a class="reference internal" href="../notebooks/nb_case_obs_clock.html"><span class="doc">Clock errors from noise: ocean-bottom and land stations (RHUM-RUM)</span></a> (OBS drift, an OBS clock jump and a land
+station losing its GPS timing).</p>
 <p>Free-fall ocean-bottom seismometers (OBS), lake-bottom and other autonomous
 stations share three problems that land networks rarely have: a free-running
 clock, unknown horizontal orientation and long-period noise from currents
@@ -240,8 +242,12 @@ hydrophones are common, and even working ones change phase near their
 low-frequency corner. <a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult.get_clock" title="msnoise.results.MSNoiseResult.get_clock"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_clock()</span></code></a>
 leaves pressure components out unless they are given explicitly.</p></li>
 <li><p>Give several GPS-timed land stations as <code class="docutils literal notranslate"><span class="pre">reference</span></code>; the reference QC
-compares them pairwise and drops those that disagree with the majority
-(a land station’s GPS can fail too).</p></li>
+compares them pairwise and drops those that disagree with the majority.
+A land station’s timing fails more often than expected: GPS losses and
+drifts were found by noise correlations at Merapi (Sens-Schönfelder
+2008), in Southern California (Stehly et al. 2007), at La Réunion (Hable
+et al. 2018), at Kirishima (Takano &amp; Nishida 2024) and on temporary
+arrays (Abbas et al. 2023).</p></li>
 <li><p>Locate jumps on the daily correlations with
 <a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult.get_clock_jumps" title="msnoise.results.MSNoiseResult.get_clock_jumps"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_clock_jumps()</span></code></a> (time-domain lag:
 exact for large steps), then pass them to <code class="docutils literal notranslate"><span class="pre">get_clock(jumps=...)</span></code>.
@@ -252,7 +258,11 @@ causal and acausal sides carry the same wave train. On RHUM-RUM this
 fails: both the phase and the envelope variants gave offsets of several
 seconds and drifts of tens of ms/day (water-coupled and solid modes,
 one-sided sources). Do not use it on OBS networks without a land
-reference; treat it as a consistency check on land.</p></li>
+reference; treat it as a consistency check on land.
+The fit is linear between jumps. OBS drift is often non-linear (oscillator
+ageing and temperature: deviations of 0.6–2 s in Cabieces et al. 2024 and
+Schmidt-Aursch et al. 2026); check the per-epoch series <code class="docutils literal notranslate"><span class="pre">clk[&quot;delta&quot;]</span></code>
+before applying a linear correction.</p></li>
 <li><p>Apply the result: corrections are not applied automatically yet. Write
 them into the data (miniSEED time stamps or a time-correction table) and
 rerun the cross-station jobs.</p></li>
@@ -301,13 +311,21 @@ Apache-2.0) and the descriptions in Gouédard et al. (2014) and Hable et al.
 </section>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.clock.phase_delay">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.clock.</span></span><span class="sig-name descname"><span class="pre">phase_delay</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cur</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smooth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.clock.phase_delay" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.clock.</span></span><span class="sig-name descname"><span class="pre">phase_delay</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cur</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smooth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">iterations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.clock.phase_delay" title="Link to this definition"></a></dt>
 <dd><p>Delay of <em>cur</em> with respect to <em>ref</em> (s, positive: <em>cur</em> is late).</p>
 <p>Cross-spectrum phase slope fitted through the origin over [fmin, fmax],
 weighted by coherence (MWCS formula, Clarke et al. 2011).</p>
+<p>A single fit is biased towards zero: incoherent frequency bins have
+random phases that add to the denominator of the slope but not to its
+numerator (40 % low on 10-day stacks of a 0.7-coherence pair).  The
+estimate is therefore iterated: <em>cur</em> is shifted back by the current
+delay and the residual slope added, which converges geometrically.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(delay,</span> <span class="pre">error,</span> <span class="pre">mean_coherence)</span></code></p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>iterations</strong> – number of demodulation steps (1: single fit).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(delay,</span> <span class="pre">error,</span> <span class="pre">mean_coherence)</span></code></p>
 </dd>
 </dl>
 </dd></dl>
@@ -798,7 +816,7 @@ ocean bottom seismometers using ambient noise correlation. GRL 40.</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-19 09:22.
+      <span class="lastupdated">Last updated on 2026-12-19 10:43.
       </span></p>
   </div>
 

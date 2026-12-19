@@ -1,0 +1,641 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clock errors from noise: ocean-bottom and land stations (RHUM-RUM) &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/nbsphinx-code-cells.css?v=2aa19091" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=8b895a45" />
+      <link rel="stylesheet" type="text/css" href="../_static/vivid.css?v=49aa5a02" />
+      <link rel="stylesheet" type="text/css" href="../_static/dark_mode_css/general.css?v=c0a7eb24" />
+      <link rel="stylesheet" type="text/css" href="../_static/dark_mode_css/dark.css?v=70edf1c7" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=30d551ce"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      <script src="../_static/theme-auto.js?v=1296d7e7"></script>
+      <script src="../_static/versions.js?v=4dba8bf9"></script>
+      <script src="../_static/a11y.js?v=39f38ce3"></script>
+      <script src="../_static/dark_mode_js/default_light.js?v=c2e647ce"></script>
+      <script src="../_static/dark_mode_js/theme_switcher.js?v=358d3910"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Case study: clustering correlation functions, Ridgecrest 2019" href="nb_clustering_ridgecrest.html" />
+    <link rel="prev" title="Amplitude: RSAM, DSAR, SARA and noise classes at Ridgecrest 2019" href="nb_case_amplitude.html" /><script>document.documentElement.setAttribute("data-part", "results");</script>
+   
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            MSNoise
+              <img src="../_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Start here</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="nb_quickstart_demo.html">Quickstart: your first dv/v in 15 minutes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../using_ai.html">Using MSNoise with an AI assistant</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Choose &amp; check</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../choosing_parameters.html">Choosing parameters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../choose_dvv_method.html">Which dv/v method?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../result_quality.html">Is my result good?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Results &amp; examples</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Example notebooks</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="index.html#tutorials">Tutorials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#benchmarks">Benchmarks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#methods">Methods</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html#case-studies">Case studies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#results-and-reproducible-papers">Results and reproducible papers</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plot_themes.html">Plot themes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tsa.html">Time-series analysis of results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../share_project.html">Share a project</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">Reproducible papers</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">MSNoise 2 workflow concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../methods.html">How dv/v is measured</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../audit_chain.html">Audit the processing chain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../comparison.html">Comparison with MSNoise 1.x</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration parameter reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../core.html">Core modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced.html">Advanced workflow topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with plugins</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">About &amp; contribute</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reviewing_papers.html">Reporting and reviewing MSNoise processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">Databases and performance</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item part-crumb">Results &amp; examples</li>
+          <li class="breadcrumb-item"><a href="index.html">Example notebooks</a></li>
+      <li class="breadcrumb-item active">Clock errors from noise: ocean-bottom and land stations (RHUM-RUM)</li>
+
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/notebooks/nb_case_obs_clock.ipynb.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <div class="admonition note"><p class="admonition-title">Note</p>
+<p><strong>Run this notebook yourself</strong>:
+<a href="../installation.html">install MSNoise</a> first, then
+<a href="nb_case_obs_clock.ipynb" download>download nb_case_obs_clock.ipynb</a>
+and open it in Jupyter. The outputs below come from a run of this
+notebook.</p></div><section id="Clock-errors-from-noise:-ocean-bottom-and-land-stations-(RHUM-RUM)">
+<h1>Clock errors from noise: ocean-bottom and land stations (RHUM-RUM)<a class="headerlink" href="#Clock-errors-from-noise:-ocean-bottom-and-land-stations-(RHUM-RUM)" title="Link to this heading"></a></h1>
+<p>An ocean-bottom seismometer (OBS) has no GPS on the seafloor: its clock runs free for the whole deployment, and the drift is at best corrected linearly from the GPS time at recovery. A land station loses its timing too when the GNSS receiver stops locking (antenna buried in snow, cable, firmware). Noise correlations measure these errors: a clock error moves a whole correlation function, a velocity change stretches it.</p>
+<p>This notebook uses one year of the RHUM-RUM experiment around La Réunion (network YV, October 2012 – November 2013, ZZ, 1 Hz):</p>
+<ul class="simple">
+<li><p><strong>ETAN, SGIL, STPI</strong>: GPS-timed land stations, the references;</p></li>
+<li><p><strong>MAID</strong>: a land station whose GPS timing failed (Hable et al. 2018);</p></li>
+<li><p><strong>RR06</strong>: an OBS whose drift was not corrected in the archive;</p></li>
+<li><p><strong>RR17</strong>: an OBS corrected linearly from the end GPS time;</p></li>
+<li><p><strong>RR07</strong>: an OBS with a clock jump.</p></li>
+</ul>
+<p>Methods: <a class="reference external" href="../core/ocean_bottom.html">Ocean-bottom tools</a>.</p>
+<div class="admonition note">
+<p class="admonition-title fa fa-exclamation-circle"><strong>Data in this notebook</strong></p>
+<p><strong>Shortcut for this documentation.</strong> The daily correlations and 10-day stacks come from the MSNoise Reproducible Papers registry (example <code class="docutils literal notranslate"><span class="pre">2012_RHUMRUM_Clock</span></code>, sha256-checked, downloaded once). They were computed from the YV records at RESIF (doi:10.15778/RESIF.YV2011) with the project file of that example.</p>
+<p><strong>With your own data.</strong> Point MSNoise at your archive or at a data centre (FDSN or EIDA), compute the cross-correlations with <code class="docutils literal notranslate"><span class="pre">keep_days</span> <span class="pre">=</span> <span class="pre">Y</span></code> and a moving stack of a few days, then call <code class="docutils literal notranslate"><span class="pre">get_clock</span></code> and <code class="docutils literal notranslate"><span class="pre">get_clock_jumps</span></code> on the stack result: <a class="reference external" href="../getting_started.html">Getting started</a>.</p>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.dates</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mdates</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.papers</span><span class="w"> </span><span class="kn">import</span> <span class="n">MRP</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.project</span><span class="w"> </span><span class="kn">import</span> <span class="n">MSNoiseProject</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.results</span><span class="w"> </span><span class="kn">import</span> <span class="n">_shift_line</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">rcParams</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s2">"figure.dpi"</span><span class="p">:</span> <span class="mi">100</span><span class="p">,</span> <span class="s2">"axes.grid"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">"grid.alpha"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">})</span>
+<span class="n">local</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"MSNOISE_NB_PROJECT"</span><span class="p">)</span>     <span class="c1"># a project folder, to test offline</span>
+<span class="k">if</span> <span class="n">local</span><span class="p">:</span>
+    <span class="n">project</span> <span class="o">=</span> <span class="n">MSNoiseProject</span><span class="o">.</span><span class="n">from_project_dir</span><span class="p">(</span><span class="n">local</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">project</span> <span class="o">=</span> <span class="n">MRP</span><span class="p">()</span><span class="o">.</span><span class="n">get_example</span><span class="p">(</span><span class="s2">"2012_RHUMRUM_Clock"</span><span class="p">)</span><span class="o">.</span><span class="n">get_project</span><span class="p">([</span><span class="s2">"cc"</span><span class="p">,</span> <span class="s2">"stack"</span><span class="p">])</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">list</span><span class="p">(</span><span class="s2">"stack"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"/"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">lineage_names</span><span class="p">))</span>
+<span class="n">LAND</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"YV.ETAN.00"</span><span class="p">,</span> <span class="s2">"YV.SGIL.00"</span><span class="p">,</span> <span class="s2">"YV.STPI.00"</span><span class="p">,</span> <span class="s2">"YV.MAID.00"</span><span class="p">]</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
+<span class="ansi-red-fg">FileNotFoundError</span>                         Traceback (most recent call last)
+<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[1]</span><span class="ansi-green-fg">, line 17</span>
+<span class="ansi-green-fg">     13</span> local = os.environ.get(<span class="ansi-yellow-fg">&#34;MSNOISE_NB_PROJECT&#34;</span>)     <span style="color: rgb(95,135,135)"># a project folder, to test offline</span>
+<span class="ansi-green-fg">     14</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> local:
+<span class="ansi-green-fg">     15</span>     project = MSNoiseProject.from_project_dir(local)
+<span class="ansi-green-fg">     16</span> <span class="ansi-bold" style="color: rgb(0,135,0)">else</span>:
+<span class="ansi-green-fg">---&gt; </span><span class="ansi-green-fg">17</span>     project = MRP().get_example(<span class="ansi-yellow-fg">&#34;2012_RHUMRUM_Clock&#34;</span>).get_project([<span class="ansi-yellow-fg">&#34;cc&#34;</span>, <span class="ansi-yellow-fg">&#34;stack&#34;</span>])
+<span class="ansi-green-fg">     18</span> r = project.list(<span class="ansi-yellow-fg">&#34;stack&#34;</span>)[<span class="ansi-green-fg">0</span>]
+<span class="ansi-green-fg">     19</span> print(<span class="ansi-yellow-fg">&#34;/&#34;</span>.join(r.lineage_names))
+<span class="ansi-green-fg">     20</span> LAND = [<span class="ansi-yellow-fg">&#34;YV.ETAN.00&#34;</span>, <span class="ansi-yellow-fg">&#34;YV.SGIL.00&#34;</span>, <span class="ansi-yellow-fg">&#34;YV.STPI.00&#34;</span>, <span class="ansi-yellow-fg">&#34;YV.MAID.00&#34;</span>]
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">~/work/MSNoise/MSNoise/msnoise/papers.py:372</span>, in <span class="ansi-cyan-fg">MRPPaper.get_project</span><span class="ansi-blue-fg">(self, level, project)</span>
+<span class="ansi-green-fg">    370</span> available_levels = <span style="color: rgb(0,135,0)">self</span>._pointer.get(<span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">levels</span><span class="ansi-yellow-fg">&#34;</span>, {})
+<span class="ansi-green-fg">    371</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> <span class="ansi-bold" style="color: rgb(175,0,255)">not</span> available_levels:
+<span class="ansi-green-fg">--&gt; </span><span class="ansi-green-fg">372</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">raise</span> <span class="ansi-bold" style="color: rgb(215,95,95)">FileNotFoundError</span>(
+<span class="ansi-green-fg">    373</span>         <span class="ansi-yellow-fg">f</span><span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">No bundle_pointer.yaml found for </span><span class="ansi-bold" style="color: rgb(175,95,135)">{</span><span style="color: rgb(0,135,0)">self</span>.paper_id<span class="ansi-bold" style="color: rgb(175,95,135)">!r}</span><span class="ansi-yellow-fg">.</span><span class="ansi-yellow-fg">&#34;</span>
+<span class="ansi-green-fg">    374</span>     )
+<span class="ansi-green-fg">    376</span> <span style="color: rgb(95,135,135)"># Resolve level list</span>
+<span class="ansi-green-fg">    377</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> level == <span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">all</span><span class="ansi-yellow-fg">&#34;</span>:
+
+<span class="ansi-red-fg">FileNotFoundError</span>: No bundle_pointer.yaml found for &#39;2012_RHUMRUM_Clock&#39;.
+</pre></div></div>
+</div>
+<section id="1-·-Clock-or-velocity?">
+<h2>1 · Clock or velocity?<a class="headerlink" href="#1-·-Clock-or-velocity?" title="Link to this heading"></a></h2>
+<p>MSNoise correlates a pair as <span class="math notranslate nohighlight">\(C_{ij}(\tau) = \sum_t u_i(t)\,u_j(t+\tau)\)</span>. A clock error <span class="math notranslate nohighlight">\(\delta\)</span> (a sample stamped <span class="math notranslate nohighlight">\(t\)</span> holds the motion of <span class="math notranslate nohighlight">\(t-\delta\)</span>) moves the correlation towards positive lags by</p>
+<div class="math notranslate nohighlight">
+\[\Delta_{ij} = \delta_j - \delta_i ,\]</div>
+<p>on <strong>both</strong> sides. A velocity change moves the causal and acausal arrivals in <strong>opposite</strong> directions. Measuring the shifts <span class="math notranslate nohighlight">\(s^\pm\)</span> of the two sides against a reference separates them: <span class="math notranslate nohighlight">\(\Delta = (s^+ + s^-)/2\)</span>, <span class="math notranslate nohighlight">\(\varepsilon T = (s^+ - s^-)/2\)</span>.</p>
+<p>Below: 10-day stacks of a land–OBS pair (ETAN–RR06) and an OBS–OBS pair (RR06–RR17), 0.08–0.2 Hz, zoomed on one zero crossing of the main arrival.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scipy.signal</span><span class="w"> </span><span class="kn">import</span> <span class="n">hilbert</span><span class="p">,</span> <span class="n">resample</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.core.workflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_t_axis</span>
+
+<span class="n">tax</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">get_t_axis</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">params</span><span class="p">))</span>
+<span class="n">fs</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">cc</span><span class="o">.</span><span class="n">cc_sampling_rate</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">band</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">f1</span><span class="p">,</span> <span class="n">f2</span><span class="p">):</span>
+    <span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">rfft</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="n">f</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">rfftfreq</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">fs</span><span class="p">)</span>
+    <span class="n">X</span><span class="p">[(</span><span class="n">f</span> <span class="o">&lt;</span> <span class="n">f1</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">f</span> <span class="o">&gt;</span> <span class="n">f2</span><span class="p">)]</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">irfft</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">stacks</span><span class="p">(</span><span class="n">pair</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">r</span><span class="o">.</span><span class="n">get_ccf</span><span class="p">(</span><span class="n">pair</span><span class="o">=</span><span class="n">pair</span><span class="p">,</span> <span class="n">components</span><span class="o">=</span><span class="s2">"ZZ"</span><span class="p">,</span> <span class="n">mov_stack</span><span class="o">=</span><span class="p">(</span><span class="s2">"10D"</span><span class="p">,</span> <span class="s2">"5D"</span><span class="p">))</span><span class="o">.</span><span class="n">to_pandas</span><span class="p">()</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">zoom</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">side</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">up</span><span class="o">=</span><span class="mi">40</span><span class="p">,</span> <span class="n">half</span><span class="o">=</span><span class="mf">1.0</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Image of the stacks X (rows: epochs) around one zero crossing."""</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">env</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">hilbert</span><span class="p">(</span><span class="n">m</span><span class="p">))</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="p">(</span><span class="n">side</span> <span class="o">*</span> <span class="n">tax</span> <span class="o">&gt;</span> <span class="mi">20</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">side</span> <span class="o">*</span> <span class="n">tax</span> <span class="o">&lt;</span> <span class="mi">300</span><span class="p">)</span>
+    <span class="n">tp</span> <span class="o">=</span> <span class="n">tax</span><span class="p">[</span><span class="n">w</span><span class="p">][</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">env</span><span class="p">[</span><span class="n">w</span><span class="p">])]</span>
+    <span class="n">z</span> <span class="o">=</span> <span class="p">(</span><span class="n">tax</span> <span class="o">&gt;=</span> <span class="n">tp</span> <span class="o">-</span> <span class="mi">6</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">tax</span> <span class="o">&lt;=</span> <span class="n">tp</span> <span class="o">+</span> <span class="mi">6</span><span class="p">)</span>
+    <span class="n">tz</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="n">tax</span><span class="p">[</span><span class="n">z</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="n">tax</span><span class="p">[</span><span class="n">z</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">fs</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">/</span> <span class="p">(</span><span class="n">fs</span> <span class="o">*</span> <span class="n">up</span><span class="p">),</span> <span class="n">z</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">*</span> <span class="n">up</span><span class="p">)</span>
+    <span class="n">mu</span> <span class="o">=</span> <span class="n">resample</span><span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="n">z</span><span class="p">],</span> <span class="n">z</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">*</span> <span class="n">up</span><span class="p">)</span>
+    <span class="n">zc</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">mu</span><span class="p">))</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">tp</span> <span class="o">=</span> <span class="n">tz</span><span class="p">[</span><span class="n">zc</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">tz</span><span class="p">[</span><span class="n">zc</span><span class="p">]</span> <span class="o">-</span> <span class="n">tp</span><span class="p">))]]</span>
+    <span class="n">zz</span> <span class="o">=</span> <span class="p">(</span><span class="n">tz</span> <span class="o">&gt;=</span> <span class="n">tp</span> <span class="o">-</span> <span class="n">half</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">tz</span> <span class="o">&lt;=</span> <span class="n">tp</span> <span class="o">+</span> <span class="n">half</span><span class="p">)</span>
+    <span class="n">Y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">resample</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="n">z</span><span class="p">],</span> <span class="n">z</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">*</span> <span class="n">up</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">X</span><span class="p">])[:,</span> <span class="n">zz</span><span class="p">]</span>
+    <span class="n">Y</span> <span class="o">/=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">Y</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">td</span> <span class="o">=</span> <span class="n">mdates</span><span class="o">.</span><span class="n">date2num</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">pcolormesh</span><span class="p">(</span><span class="n">tz</span><span class="p">[</span><span class="n">zz</span><span class="p">],</span> <span class="n">td</span><span class="p">,</span> <span class="n">Y</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"RdBu_r"</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">shading</span><span class="o">=</span><span class="s2">"nearest"</span><span class="p">,</span>
+                  <span class="n">rasterized</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">model</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">tp</span> <span class="o">+</span> <span class="n">model</span><span class="p">,</span> <span class="n">td</span><span class="p">,</span> <span class="s2">"k--"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.2</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">yaxis_date</span><span class="p">()</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">invert_yaxis</span><span class="p">()</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"lag (s)"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
+<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
+<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[2]</span><span class="ansi-green-fg">, line 4</span>
+<span class="ansi-green-fg">      1</span> <span class="ansi-bold" style="color: rgb(0,135,0)">from</span> scipy.signal <span class="ansi-bold" style="color: rgb(0,135,0)">import</span> hilbert, resample
+<span class="ansi-green-fg">      2</span> <span class="ansi-bold" style="color: rgb(0,135,0)">from</span> msnoise.core.workflow <span class="ansi-bold" style="color: rgb(0,135,0)">import</span> get_t_axis
+<span class="ansi-green-fg">      3</span>
+<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">4</span> tax = np.asarray(get_t_axis(r.params))
+<span class="ansi-green-fg">      5</span> fs = float(r.params.cc.cc_sampling_rate)
+<span class="ansi-green-fg">      6</span>
+<span class="ansi-green-fg">      7</span>
+
+<span class="ansi-red-fg">NameError</span>: name &#39;r&#39; is not defined
+</pre></div></div>
+</div>
+</section>
+<section id="2-·-Clock-errors-of-the-network">
+<h2>2 · Clock errors of the network<a class="headerlink" href="#2-·-Clock-errors-of-the-network" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">get_clock</span></code> measures every pair against a reference correlation, inverts each 10-day epoch for station clock errors with the references fixed at zero, and fits a drift per station. The four land stations are given as references; the reference check compares them with each other first. The RR07 jump is located on the daily correlations by <code class="docutils literal notranslate"><span class="pre">get_clock_jumps</span></code> (section 4) and passed as known.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">jumps</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_clock_jumps</span><span class="p">(</span><span class="s2">"YV.RR07.00"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"RR07 jumps:"</span><span class="p">,</span> <span class="p">[(</span><span class="nb">str</span><span class="p">(</span><span class="n">t</span><span class="p">)[:</span><span class="mi">10</span><span class="p">],</span> <span class="nb">round</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span> <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">jumps</span><span class="p">[</span><span class="s2">"jumps"</span><span class="p">]])</span>
+<span class="n">clk</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_clock</span><span class="p">(</span><span class="n">mov_stack</span><span class="o">=</span><span class="p">(</span><span class="s2">"10D"</span><span class="p">,</span> <span class="s2">"5D"</span><span class="p">),</span> <span class="n">fmin</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">fmax</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mf">4.5</span><span class="p">,</span>
+                  <span class="n">mode</span><span class="o">=</span><span class="s2">"lapse"</span><span class="p">,</span> <span class="n">reference</span><span class="o">=</span><span class="n">LAND</span><span class="p">,</span> <span class="n">iterations</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+                  <span class="n">jumps</span><span class="o">=</span><span class="p">{</span><span class="s2">"RR07"</span><span class="p">:</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">t</span><span class="p">)[:</span><span class="mi">10</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">jumps</span><span class="p">[</span><span class="s2">"jumps"</span><span class="p">]]})</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"references kept:"</span><span class="p">,</span> <span class="n">clk</span><span class="p">[</span><span class="s2">"reference"</span><span class="p">])</span>
+<span class="n">clk</span><span class="p">[</span><span class="s2">"reference_qc"</span><span class="p">]</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
+<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
+<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[3]</span><span class="ansi-green-fg">, line 1</span>
+<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">1</span> jumps = r.get_clock_jumps(<span class="ansi-yellow-fg">&#34;YV.RR07.00&#34;</span>)
+<span class="ansi-green-fg">      2</span> print(<span class="ansi-yellow-fg">&#34;RR07 jumps:&#34;</span>, [(str(t)[:<span class="ansi-green-fg">10</span>], round(s, <span class="ansi-green-fg">2</span>)) <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> t, s <span class="ansi-bold" style="color: rgb(0,135,0)">in</span> jumps[<span class="ansi-yellow-fg">&#34;jumps&#34;</span>]])
+<span class="ansi-green-fg">      3</span> clk = r.get_clock(mov_stack=(&#34;10D&#34;, &#34;5D&#34;), fmin=0.05, fmax=0.3, vmin=1.0, vmax=4.5,
+<span class="ansi-green-fg">      4</span>                   mode=<span class="ansi-yellow-fg">&#34;lapse&#34;</span>, reference=LAND, iterations=<span class="ansi-green-fg">4</span>,
+
+<span class="ansi-red-fg">NameError</span>: name &#39;r&#39; is not defined
+</pre></div></div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fit</span> <span class="o">=</span> <span class="n">clk</span><span class="p">[</span><span class="s2">"fit"</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">fit</span><span class="p">[</span><span class="s2">"drift (ms/day)"</span><span class="p">]</span> <span class="o">=</span> <span class="n">fit</span><span class="o">.</span><span class="n">drift_s_per_day</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span> <span class="o">*</span> <span class="mf">1e3</span>
+<span class="n">fit</span><span class="p">[</span><span class="s2">"scatter (ms)"</span><span class="p">]</span> <span class="o">=</span> <span class="n">fit</span><span class="o">.</span><span class="n">residual_std</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span> <span class="o">*</span> <span class="mf">1e3</span>
+<span class="n">fit</span><span class="p">[[</span><span class="s2">"drift (ms/day)"</span><span class="p">,</span> <span class="s2">"scatter (ms)"</span><span class="p">,</span> <span class="s2">"jumps"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
+<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
+<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[4]</span><span class="ansi-green-fg">, line 1</span>
+<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">1</span> fit = clk[<span class="ansi-yellow-fg">&#34;fit&#34;</span>].copy()
+<span class="ansi-green-fg">      2</span> fit[<span class="ansi-yellow-fg">&#34;drift (ms/day)&#34;</span>] = fit.drift_s_per_day.astype(float) * <span class="ansi-green-fg">1e3</span>
+<span class="ansi-green-fg">      3</span> fit[<span class="ansi-yellow-fg">&#34;scatter (ms)&#34;</span>] = fit.residual_std.astype(float) * <span class="ansi-green-fg">1e3</span>
+<span class="ansi-green-fg">      4</span> fit[[<span class="ansi-yellow-fg">&#34;drift (ms/day)&#34;</span>, <span class="ansi-yellow-fg">&#34;scatter (ms)&#34;</span>, <span class="ansi-yellow-fg">&#34;jumps&#34;</span>]].round(<span class="ansi-green-fg">2</span>)
+
+<span class="ansi-red-fg">NameError</span>: name &#39;clk&#39; is not defined
+</pre></div></div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">delta</span> <span class="o">=</span> <span class="n">clk</span><span class="p">[</span><span class="s2">"delta"</span><span class="p">]</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">fit</span><span class="o">.</span><span class="n">index</span><span class="p">:</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">delta</span><span class="p">[</span><span class="n">s</span><span class="p">]</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">x</span> <span class="o">-</span> <span class="n">x</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:</span><span class="mi">6</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">(),</span> <span class="s2">".-"</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">s</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"."</span><span class="p">)[</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">ylabel</span><span class="o">=</span><span class="s2">"clock error vs references (s)"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Clock error per 10-day epoch"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">ncol</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
+<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
+<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[5]</span><span class="ansi-green-fg">, line 1</span>
+<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">1</span> delta = clk[<span class="ansi-yellow-fg">&#34;delta&#34;</span>]
+<span class="ansi-green-fg">      2</span> fig, ax = plt.subplots(figsize=(<span class="ansi-green-fg">11</span>, <span class="ansi-green-fg">4</span>))
+<span class="ansi-green-fg">      3</span> <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> s <span class="ansi-bold" style="color: rgb(0,135,0)">in</span> fit.index:
+<span class="ansi-green-fg">      4</span>     x = delta[s].dropna()
+
+<span class="ansi-red-fg">NameError</span>: name &#39;clk&#39; is not defined
+</pre></div></div>
+</div>
+<p>RR06 drifts by about 1.1 ms/day (its clock was not corrected in the archive), RR17 stays flat (corrected linearly from the end GPS time), RR07 jumps in June 2013, and MAID, a land station, starts to drift in mid-2013.</p>
+</section>
+<section id="3-·-What-a-drift-looks-like-in-the-correlations">
+<h2>3 · What a drift looks like in the correlations<a class="headerlink" href="#3-·-What-a-drift-looks-like-in-the-correlations" title="Link to this heading"></a></h2>
+<p>10-day stacks of a land–OBS pair (ETAN–RR06) and an OBS–OBS pair (RR06–RR17), 0.08–0.2 Hz, zoomed on one zero crossing of the main arrival. Raw, the arrival tilts with time on both sides in the same direction: a clock error. Shifted by the clock model <span class="math notranslate nohighlight">\(-\Delta(t)\)</span>, it is vertical.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">model</span><span class="p">(</span><span class="n">pair</span><span class="p">,</span> <span class="n">idx</span><span class="p">):</span>
+    <span class="n">s1</span><span class="p">,</span> <span class="n">s2</span> <span class="o">=</span> <span class="n">pair</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">":"</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">idx</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">s</span><span class="p">,</span> <span class="n">sign</span> <span class="ow">in</span> <span class="p">((</span><span class="n">s2</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="n">s1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">fit</span><span class="o">.</span><span class="n">index</span><span class="p">:</span>
+            <span class="n">t</span> <span class="o">=</span> <span class="p">(</span><span class="n">idx</span> <span class="o">-</span> <span class="n">idx</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">days</span><span class="o">.</span><span class="n">values</span>
+            <span class="n">out</span> <span class="o">+=</span> <span class="n">sign</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">s</span><span class="p">,</span> <span class="s2">"drift_s_per_day"</span><span class="p">])</span> <span class="o">*</span> <span class="n">t</span>
+    <span class="k">return</span> <span class="n">out</span> <span class="o">-</span> <span class="n">out</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+
+
+<span class="n">pairs</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"YV.ETAN.00:YV.RR06.00"</span><span class="p">,</span> <span class="s2">"YV.RR06.00:YV.RR17.00"</span><span class="p">]</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">pairs</span><span class="p">),</span> <span class="mi">4</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="mf">4.2</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">pairs</span><span class="p">)),</span> <span class="n">sharey</span><span class="o">=</span><span class="s2">"row"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">row</span><span class="p">,</span> <span class="n">pair</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="n">pairs</span><span class="p">):</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">stacks</span><span class="p">(</span><span class="n">pair</span><span class="p">)</span>
+    <span class="n">dl</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">pair</span><span class="p">,</span> <span class="n">df</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">band</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mf">0.08</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">values</span><span class="p">])</span>
+    <span class="n">cor</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">band</span><span class="p">(</span><span class="n">_shift_line</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="o">-</span><span class="n">d</span><span class="p">,</span> <span class="n">fs</span><span class="p">),</span> <span class="mf">0.08</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">dl</span><span class="p">)])</span>
+    <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">side</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)):</span>
+        <span class="n">zoom</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="mi">2</span> <span class="o">*</span> <span class="n">k</span><span class="p">],</span> <span class="n">raw</span><span class="p">,</span> <span class="n">df</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">side</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="n">dl</span><span class="p">)</span>
+        <span class="n">zoom</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="mi">2</span> <span class="o">*</span> <span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">],</span> <span class="n">cor</span><span class="p">,</span> <span class="n">df</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">side</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="mi">0</span> <span class="o">*</span> <span class="n">dl</span><span class="p">)</span>
+        <span class="n">name</span> <span class="o">=</span> <span class="s2">"causal"</span> <span class="k">if</span> <span class="n">side</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">"acausal"</span>
+        <span class="n">row</span><span class="p">[</span><span class="mi">2</span> <span class="o">*</span> <span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">, raw"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+        <span class="n">row</span><span class="p">[</span><span class="mi">2</span> <span class="o">*</span> <span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">, corrected"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+    <span class="n">row</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="n">pair</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"YV."</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">".00"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
+<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
+<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[6]</span><span class="ansi-green-fg">, line 14</span>
+<span class="ansi-green-fg">     10</span>
+<span class="ansi-green-fg">     11</span> pairs = [<span class="ansi-yellow-fg">&#34;YV.ETAN.00:YV.RR06.00&#34;</span>, <span class="ansi-yellow-fg">&#34;YV.RR06.00:YV.RR17.00&#34;</span>]
+<span class="ansi-green-fg">     12</span> fig, axes = plt.subplots(len(pairs), <span class="ansi-green-fg">4</span>, figsize=(<span class="ansi-green-fg">14</span>, <span class="ansi-green-fg">4.2</span> * len(pairs)), sharey=<span class="ansi-yellow-fg">&#34;row&#34;</span>)
+<span class="ansi-green-fg">     13</span> <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> row, pair <span class="ansi-bold" style="color: rgb(0,135,0)">in</span> zip(axes, pairs):
+<span class="ansi-green-fg">---&gt; </span><span class="ansi-green-fg">14</span>     df = stacks(pair)
+<span class="ansi-green-fg">     15</span>     dl = model(pair, df.index)
+<span class="ansi-green-fg">     16</span>     raw = np.array([band(x, <span class="ansi-green-fg">0.08</span>, <span class="ansi-green-fg">0.2</span>) <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> x <span class="ansi-bold" style="color: rgb(0,135,0)">in</span> df.values])
+<span class="ansi-green-fg">     17</span>     cor = np.array([band(_shift_line(x, -d, fs), <span class="ansi-green-fg">0.08</span>, <span class="ansi-green-fg">0.2</span>) <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> x, d <span class="ansi-bold" style="color: rgb(0,135,0)">in</span> zip(df.values, dl)])
+
+<span class="ansi-red-fg">NameError</span>: name &#39;stacks&#39; is not defined
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_case_obs_clock_10_1.png" src="../_images/notebooks_nb_case_obs_clock_10_1.png" />
+</div>
+</div>
+</section>
+<section id="4-·-A-jump,-located-on-the-daily-correlations">
+<h2>4 · A jump, located on the daily correlations<a class="headerlink" href="#4-·-A-jump,-located-on-the-daily-correlations" title="Link to this heading"></a></h2>
+<p>A jump inside a 10-day stack is smeared over two epochs. <code class="docutils literal notranslate"><span class="pre">get_clock_jumps</span></code> compares each daily correlation of the station’s pairs with the mean of all days (time-domain lag), takes the median over the pairs, and detects steps.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">))</span>
+<span class="n">d</span> <span class="o">=</span> <span class="n">jumps</span><span class="p">[</span><span class="s2">"daily"</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">d</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">d</span><span class="p">[</span><span class="n">c</span><span class="p">],</span> <span class="s2">"."</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"0.7"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">jumps</span><span class="p">[</span><span class="s2">"median"</span><span class="p">]</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">jumps</span><span class="p">[</span><span class="s2">"median"</span><span class="p">],</span> <span class="s2">"k.-"</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"median of the pairs"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">jumps</span><span class="p">[</span><span class="s2">"jumps"</span><span class="p">]:</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"C3"</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">"--"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"jump </span><span class="si">{</span><span class="n">s</span><span class="si">:</span><span class="s2">+.2f</span><span class="si">}</span><span class="s2"> s, </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">t</span><span class="p">)[:</span><span class="mi">10</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"RR07 clock change (s)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
+<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
+<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[7]</span><span class="ansi-green-fg">, line 2</span>
+<span class="ansi-green-fg">      1</span> fig, ax = plt.subplots(figsize=(<span class="ansi-green-fg">11</span>, <span class="ansi-green-fg">3.5</span>))
+<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">2</span> d = jumps[<span class="ansi-yellow-fg">&#34;daily&#34;</span>]
+<span class="ansi-green-fg">      3</span> <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> c <span class="ansi-bold" style="color: rgb(0,135,0)">in</span> d.columns:
+<span class="ansi-green-fg">      4</span>     ax.plot(d.index, d[c], <span class="ansi-yellow-fg">&#34;.&#34;</span>, ms=<span class="ansi-green-fg">2</span>, color=<span class="ansi-yellow-fg">&#34;0.7&#34;</span>)
+<span class="ansi-green-fg">      5</span> ax.plot(jumps[<span class="ansi-yellow-fg">&#34;median&#34;</span>].index, jumps[<span class="ansi-yellow-fg">&#34;median&#34;</span>], <span class="ansi-yellow-fg">&#34;k.-&#34;</span>, ms=<span class="ansi-green-fg">3</span>, lw=<span class="ansi-green-fg">0.8</span>, label=<span class="ansi-yellow-fg">&#34;median of the pairs&#34;</span>)
+
+<span class="ansi-red-fg">NameError</span>: name &#39;jumps&#39; is not defined
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_case_obs_clock_12_1.png" src="../_images/notebooks_nb_case_obs_clock_12_1.png" />
+</div>
+</div>
+</section>
+<section id="5-·-A-land-station-losing-its-timing">
+<h2>5 · A land station losing its timing<a class="headerlink" href="#5-·-A-land-station-losing-its-timing" title="Link to this heading"></a></h2>
+<p>A GPS-timed land station is a reference only while its receiver locks. The reference check estimates each reference with another one fixed: MAID disagrees with the three others, so <code class="docutils literal notranslate"><span class="pre">get_clock</span></code> estimated it as an unknown. Its clock series is flat, then drifts: a hinge fit gives the onset. The same happens when snow covers a GNSS antenna, or when a data logger loses its synchronisation (Hable et al. 2018; Takano &amp; Nishida 2024).</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[8]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">x</span> <span class="o">=</span> <span class="n">delta</span><span class="p">[</span><span class="s2">"YV.MAID.00"</span><span class="p">]</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
+<span class="n">t</span> <span class="o">=</span> <span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">index</span> <span class="o">-</span> <span class="n">x</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">days</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">hinge</span><span class="p">(</span><span class="n">t0</span><span class="p">):</span>
+    <span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">c_</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ones_like</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">t</span> <span class="o">-</span> <span class="n">t0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">)]</span>
+    <span class="n">c</span><span class="p">,</span> <span class="o">*</span><span class="n">_</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">lstsq</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">x</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">rcond</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">((</span><span class="n">X</span> <span class="o">@</span> <span class="n">c</span> <span class="o">-</span> <span class="n">x</span><span class="o">.</span><span class="n">values</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="n">c</span>
+
+
+<span class="n">grid</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">-</span> <span class="mi">30</span><span class="p">)</span>
+<span class="n">t0</span> <span class="o">=</span> <span class="n">grid</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">([</span><span class="n">hinge</span><span class="p">(</span><span class="n">g</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">grid</span><span class="p">])]</span>
+<span class="n">c</span> <span class="o">=</span> <span class="n">hinge</span><span class="p">(</span><span class="n">t0</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">onset</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">t0</span><span class="p">))</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">x</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="s2">"."</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"MAID clock error (noise)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">c_</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ones_like</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">t</span> <span class="o">-</span> <span class="n">t0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">)]</span> <span class="o">@</span> <span class="n">c</span><span class="p">,</span> <span class="s2">"k-"</span><span class="p">,</span>
+        <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"onset </span><span class="si">{</span><span class="n">onset</span><span class="o">.</span><span class="n">date</span><span class="p">()</span><span class="si">}</span><span class="s2">, then </span><span class="si">{</span><span class="n">c</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1e3</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> ms/day"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">ylabel</span><span class="o">=</span><span class="s2">"clock error vs references (s)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
+<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
+<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[8]</span><span class="ansi-green-fg">, line 1</span>
+<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">1</span> x = delta[<span class="ansi-yellow-fg">&#34;YV.MAID.00&#34;</span>].dropna()
+<span class="ansi-green-fg">      2</span> t = (x.index - x.index[<span class="ansi-green-fg">0</span>]).days.values.astype(float)
+<span class="ansi-green-fg">      3</span>
+<span class="ansi-green-fg">      4</span>
+
+<span class="ansi-red-fg">NameError</span>: name &#39;delta&#39; is not defined
+</pre></div></div>
+</div>
+</section>
+<section id="6-·-Using-the-result">
+<h2>6 · Using the result<a class="headerlink" href="#6-·-Using-the-result" title="Link to this heading"></a></h2>
+<p>The clock errors are not applied automatically. Typical next steps:</p>
+<ul class="simple">
+<li><p>write the corrections into the data (time stamps, or a time-correction table of the data centre), then rerun the cross-station steps;</p></li>
+<li><p>or keep the stations with bad timing out of the cross-station dv/v and use autocorrelations and single-station cross-components there, which do not depend on the clock.</p></li>
+</ul>
+<p>Orientation, pressure channels and tilt cleaning: <a class="reference external" href="../core/ocean_bottom.html">Ocean-bottom tools</a>.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="nb_case_amplitude.html" class="btn btn-neutral float-left" title="Amplitude: RSAM, DSAR, SARA and noise classes at Ridgecrest 2019" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="nb_clustering_ridgecrest.html" class="btn btn-neutral float-right" title="Case study: clustering correlation functions, Ridgecrest 2019" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-19 10:43.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>
