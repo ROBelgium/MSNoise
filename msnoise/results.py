@@ -393,7 +393,8 @@ class MSNoiseResult:
     @_lineage_method("stack")
     def get_clock_jumps(self, station, components=("ZZ", "1Z", "2Z", "Z1", "Z2"),
                         fmin=0.05, fmax=0.3, vmin=1.0, vmax=4.5, min_lag=10.0,
-                        threshold=0.3, max_lag=3.0, min_side=5, min_cc=0.2):
+                        threshold=0.3, max_lag=3.0, min_side=5, min_cc=0.2,
+                        window="velocity", ref_period=None):
         """Clock jumps of one station from the daily correlations.
 
         Each daily correlation of every pair with *station* is compared with
@@ -405,6 +406,14 @@ class MSNoiseResult:
         stacks measured as 0.55 s a week late.
 
         Needs ``keep_days`` in the CC step.
+
+        :param window: ``"velocity"``: the lags of group velocities
+            [*vmin*, *vmax*] on both sides; ``"full"``: the whole correlation.
+            Jumps larger than the window (GPS failures of land stations reach
+            minutes: +145 s on MAID, RHUM-RUM) are only found with ``"full"``
+            and *max_lag* of that size (smaller than ``cc.maxlag``).
+        :param ref_period: ``(start, end)`` of the days averaged into the
+            reference; default: all days (a large jump mixes two states).
         :returns: dict ``daily`` (DataFrame, one column per pair/component,
             s, sign: change of *station*'s clock), ``median`` (Series) and
             ``jumps`` (list of ``(day, size)``).
@@ -438,9 +447,13 @@ class MSNoiseResult:
                 dist = self.get_distance(pair)
                 tmin = max(min_lag, dist / vmax)
                 tmax = min(taxis.max() * 0.95, max(dist / vmin, tmin + 4.0 / fmin))
-                w = (np.abs(taxis) >= tmin) & (np.abs(taxis) <= tmax)
+                w = ((np.abs(taxis) >= tmin) & (np.abs(taxis) <= tmax)
+                     if window == "velocity" else None)
                 band = lambda x: ck._bandpass(x, fs, fmin, fmax)  # noqa: E731
-                ref = band(df.values.mean(axis=0))
+                rdf = df if ref_period is None else df.loc[ref_period[0]:ref_period[1]]
+                if not len(rdf):
+                    continue
+                ref = band(rdf.values.mean(axis=0))
                 sign = 1.0 if _in(s2, [station]) else -1.0
                 lags = {}
                 for t, line in df.iterrows():
