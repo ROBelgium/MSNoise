@@ -606,6 +606,8 @@
 </li>
       <li><a href="core/configuration_and_parameters.html#msnoise.core.config.check_project_yaml">check_project_yaml() (in module msnoise.core.config)</a>
 </li>
+      <li><a href="core/ocean_bottom.html#msnoise.core.clock.check_references">check_references() (in module msnoise.core.clock)</a>
+</li>
       <li><a href="core/stations_and_data_sources.html#msnoise.core.stations.check_stations_uniqueness">check_stations_uniqueness() (in module msnoise.core.stations)</a>
 </li>
       <li><a href="core/time_series_analysis.html#msnoise.core.tsa_circular.circ_change_points">circ_change_points() (in module msnoise.core.tsa_circular)</a>
@@ -1245,11 +1247,17 @@
 </li>
       <li><a href="core/time_series_analysis.html#msnoise.plots.tsa.decomposition">decomposition() (in module msnoise.plots.tsa)</a>
 </li>
-      <li><a href="workflow_dvv/013_compute_spectro.html#msnoise.core.spectro.default_band">default_band() (in module msnoise.core.spectro)</a>
+      <li><a href="core/ocean_bottom.html#msnoise.core.orientation.default_band">default_band() (in module msnoise.core.orientation)</a>
+
+      <ul>
+        <li><a href="workflow_dvv/013_compute_spectro.html#msnoise.core.spectro.default_band">(in module msnoise.core.spectro)</a>
 </li>
+      </ul></li>
       <li><a href="core/benchmarks_and_synthetics.html#msnoise.demo.defaults">defaults() (in module msnoise.demo)</a>
 </li>
       <li><a href="core/configuration_and_parameters.html#msnoise.core.config.delete_config_set">delete_config_set() (in module msnoise.core.config)</a>
+</li>
+      <li><a href="core/ocean_bottom.html#msnoise.core.clock.detect_steps">detect_steps() (in module msnoise.core.clock)</a>
 </li>
       <li><a href="core/stations_and_data_sources.html#msnoise.core.stations.distance_from_coords">distance_from_coords() (in module msnoise.core.stations)</a>
 </li>
@@ -1394,6 +1402,8 @@
 </li>
       <li><a href="results.html#msnoise.results.MSNoiseResult.get_clock">get_clock() (msnoise.results.MSNoiseResult method)</a>
 </li>
+      <li><a href="results.html#msnoise.results.MSNoiseResult.get_clock_jumps">get_clock_jumps() (msnoise.results.MSNoiseResult method)</a>
+</li>
       <li><a href="core/configuration_and_parameters.html#msnoise.core.config.get_config">get_config() (in module msnoise.core.config)</a>
 </li>
       <li><a href="core/configuration_and_parameters.html#msnoise.core.config.get_config_categories_definition">get_config_categories_definition() (in module msnoise.core.config)</a>
@@ -1486,10 +1496,10 @@
 </li>
       <li><a href="core/stations_and_data_sources.html#msnoise.core.stations.get_station">get_station() (in module msnoise.core.stations)</a>
 </li>
-      <li><a href="core/stations_and_data_sources.html#msnoise.core.stations.get_station_pairs">get_station_pairs() (in module msnoise.core.stations)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="core/stations_and_data_sources.html#msnoise.core.stations.get_station_pairs">get_station_pairs() (in module msnoise.core.stations)</a>
+</li>
       <li><a href="core/stations_and_data_sources.html#msnoise.core.stations.get_stations">get_stations() (in module msnoise.core.stations)</a>
 
       <ul>
@@ -1739,6 +1749,8 @@
 </li>
       <li><a href="core/time_series_analysis.html#msnoise.core.tsa.lag_regression">lag_regression() (in module msnoise.core.tsa)</a>
 </li>
+      <li><a href="core/ocean_bottom.html#msnoise.core.clock.lag_td">lag_td() (in module msnoise.core.clock)</a>
+</li>
       <li><a href="core/time_series_analysis.html#msnoise.plots.tsa.lagcorr">lagcorr() (in module msnoise.plots.tsa)</a>
 </li>
       <li><a href="core/time_series_analysis.html#msnoise.core.tsa.lagged_correlation">lagged_correlation() (in module msnoise.core.tsa)</a>
@@ -1761,10 +1773,10 @@
 </li>
       <li><a href="core/workflow_and_jobs.html#msnoise.core.workflow.lineage_allowed">lineage_allowed() (in module msnoise.core.workflow)</a>
 </li>
-      <li><a href="core/configuration_and_parameters.html#msnoise.params.MSNoiseParams.lineage_names">lineage_names (msnoise.params.MSNoiseParams property)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="core/configuration_and_parameters.html#msnoise.params.MSNoiseParams.lineage_names">lineage_names (msnoise.params.MSNoiseParams property)</a>
+</li>
       <li><a href="core/workflow_and_jobs.html#msnoise.core.workflow.lineage_str_to_step_names">lineage_str_to_step_names() (in module msnoise.core.workflow)</a>
 </li>
       <li><a href="core/workflow_and_jobs.html#msnoise.core.workflow.lineage_str_to_steps">lineage_str_to_steps() (in module msnoise.core.workflow)</a>
@@ -3197,6 +3209,8 @@
         <li><a href="config_reference.html#confval-preprocess.rotate_to_zne">configuration value</a>
 </li>
       </ul></li>
+      <li><a href="core/ocean_bottom.html#msnoise.core.obs_clean.pressure_coherence">pressure_coherence() (in module msnoise.core.obs_clean)</a>
+</li>
       <li><a href="core/logging_and_progress.html#msnoise.core.progress.ProgressView">ProgressView (class in msnoise.core.progress)</a>
 </li>
       <li><a href="glossary.html#term-project-archive"><strong>project archive</strong></a>
@@ -4411,7 +4425,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-19 08:17.
+      <span class="lastupdated">Last updated on 2026-12-19 09:22.
       </span></p>
   </div>
 

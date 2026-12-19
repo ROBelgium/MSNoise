@@ -181,7 +181,17 @@
              
   <section id="ocean-bottom-stations">
 <h1>Ocean-bottom stations<a class="headerlink" href="#ocean-bottom-stations" title="Link to this heading"></a></h1>
-<p>Readers: <a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult.get_clock" title="msnoise.results.MSNoiseResult.get_clock"><code class="xref py py-meth docutils literal notranslate"><span class="pre">msnoise.results.MSNoiseResult.get_clock()</span></code></a> and
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p><strong>Experimental.</strong> These tools are new in MSNoise 2 and have been checked
+on synthetics and on one experiment (RHUM-RUM, La Réunion, 2012–2013,
+against Hable et al. 2018 and Scholz et al. 2017). Their defaults and
+outputs may change. Cross-check results with the dedicated tools listed
+below before publishing clock corrections or orientations, and please
+report discrepancies.</p>
+</div>
+<p>Readers: <a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult.get_clock" title="msnoise.results.MSNoiseResult.get_clock"><code class="xref py py-meth docutils literal notranslate"><span class="pre">msnoise.results.MSNoiseResult.get_clock()</span></code></a>,
+<a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult.get_clock_jumps" title="msnoise.results.MSNoiseResult.get_clock_jumps"><code class="xref py py-meth docutils literal notranslate"><span class="pre">msnoise.results.MSNoiseResult.get_clock_jumps()</span></code></a> and
 <a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult.get_orientation" title="msnoise.results.MSNoiseResult.get_orientation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">msnoise.results.MSNoiseResult.get_orientation()</span></code></a>; preprocessing option
 <a class="reference internal" href="../config_reference.html#confval-preprocess.obs_clean"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.obs_clean</span></code></a>.</p>
 <p>Free-fall ocean-bottom seismometers (OBS), lake-bottom and other autonomous
@@ -190,6 +200,27 @@ clock, unknown horizontal orientation and long-period noise from currents
 (tilt) and infragravity waves (compliance). Most also record pressure
 (hydrophone <code class="docutils literal notranslate"><span class="pre">BDH</span></code> or differential pressure gauge), which MSNoise treats as a
 component (<code class="docutils literal notranslate"><span class="pre">H</span></code>, <code class="docutils literal notranslate"><span class="pre">G</span></code> or <code class="docutils literal notranslate"><span class="pre">F</span></code>) like <code class="docutils literal notranslate"><span class="pre">Z</span></code>, <code class="docutils literal notranslate"><span class="pre">1</span></code> or <code class="docutils literal notranslate"><span class="pre">2</span></code>.</p>
+<section id="dedicated-tools">
+<h2>Dedicated tools<a class="headerlink" href="#dedicated-tools" title="Link to this heading"></a></h2>
+<p>MSNoise does not replace the specialised OBS software; it re-implements the
+published methods so that they can run directly on the correlations and
+preprocessed data MSNoise already produces. The reference implementations,
+maintained by their authors, are:</p>
+<ul class="simple">
+<li><p><strong>OCloC</strong> (Naranjo et al. 2024) — OBS clock corrections from noise
+correlations, with the full network inversion and its diagnostics.</p></li>
+<li><p><strong>ATaCR</strong> (Janiszewski et al. 2019) and its Python port in <strong>OBStools</strong>
+(Audet and co-authors), and <strong>tiskitpy</strong> (Crawford) — tilt and compliance
+noise removal, transfer functions, data cleaning; tiskitpy can be used from
+MSNoise directly (<code class="docutils literal notranslate"><span class="pre">clean_vertical(...,</span> <span class="pre">backend=&quot;tiskitpy&quot;)</span></code>).</p></li>
+<li><p><strong>DLOPy</strong> (Doran &amp; Laske 2017) and <strong>OrientPy</strong> (Audet and co-authors) —
+sensor orientation from teleseismic P and Rayleigh waves, independent of
+noise and the natural cross-check of
+<a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult.get_orientation" title="msnoise.results.MSNoiseResult.get_orientation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_orientation()</span></code></a>.</p></li>
+</ul>
+<p>Where results differ, the dedicated tools, which have been used on many more
+deployments, should be considered the reference until the cause is understood.</p>
+</section>
 <section id="components">
 <h2>Components<a class="headerlink" href="#components" title="Link to this heading"></a></h2>
 <p>Channels named 1, 2 (unknown orientation) and the pressure channel are used as
@@ -199,9 +230,34 @@ they are: list them in <a class="reference internal" href="../config_reference.h
 between Z, E and N) so their relative amplitudes, needed for the orientation,
 are kept; pressure is never shared (other units).</p>
 </section>
-<section id="module-msnoise.core.clock">
-<span id="clock-errors"></span><h2>Clock errors<a class="headerlink" href="#module-msnoise.core.clock" title="Link to this heading"></a></h2>
-<p>Clock errors from noise cross-correlations (OBS and other free-running clocks).</p>
+<section id="clock-errors">
+<h2>Clock errors<a class="headerlink" href="#clock-errors" title="Link to this heading"></a></h2>
+<p>Recommended sequence (validated on RHUM-RUM against Hable et al. 2018):</p>
+<ol class="arabic simple">
+<li><p>Check every pressure channel with
+<a class="reference internal" href="#msnoise.core.obs_clean.pressure_coherence" title="msnoise.core.obs_clean.pressure_coherence"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.obs_clean.pressure_coherence()</span></code></a> before using it: dead
+hydrophones are common, and even working ones change phase near their
+low-frequency corner. <a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult.get_clock" title="msnoise.results.MSNoiseResult.get_clock"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_clock()</span></code></a>
+leaves pressure components out unless they are given explicitly.</p></li>
+<li><p>Give several GPS-timed land stations as <code class="docutils literal notranslate"><span class="pre">reference</span></code>; the reference QC
+compares them pairwise and drops those that disagree with the majority
+(a land station’s GPS can fail too).</p></li>
+<li><p>Locate jumps on the daily correlations with
+<a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult.get_clock_jumps" title="msnoise.results.MSNoiseResult.get_clock_jumps"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_clock_jumps()</span></code></a> (time-domain lag:
+exact for large steps), then pass them to <code class="docutils literal notranslate"><span class="pre">get_clock(jumps=...)</span></code>.
+Stacks spanning a jump underestimate it and blur its date.</p></li>
+<li><p>Fit the drift in <code class="docutils literal notranslate"><span class="pre">mode=&quot;lapse&quot;</span></code> (any non-pressure component, iterated
+reference). <code class="docutils literal notranslate"><span class="pre">mode=&quot;symmetry&quot;</span></code> (envelope arrival times) assumes the
+causal and acausal sides carry the same wave train. On RHUM-RUM this
+fails: both the phase and the envelope variants gave offsets of several
+seconds and drifts of tens of ms/day (water-coupled and solid modes,
+one-sided sources). Do not use it on OBS networks without a land
+reference; treat it as a consistency check on land.</p></li>
+<li><p>Apply the result: corrections are not applied automatically yet. Write
+them into the data (miniSEED time stamps or a time-correction table) and
+rerun the cross-station jobs.</p></li>
+</ol>
+<p id="module-msnoise.core.clock">Clock errors from noise cross-correlations (OBS and other free-running clocks).</p>
 <section id="convention">
 <h3>Convention<a class="headerlink" href="#convention" title="Link to this heading"></a></h3>
 <p>MSNoise correlates pair “AB” as <code class="docutils literal notranslate"><span class="pre">C_AB(tau)</span> <span class="pre">=</span> <span class="pre">sum_t</span> <span class="pre">A(t)</span> <span class="pre">B(t</span> <span class="pre">+</span> <span class="pre">tau)</span></code>.  If the
@@ -224,18 +280,22 @@ Gouédard et al. 2014; Hable et al. 2018; Naranjo et al. 2024):</p>
 <li><p><strong>time-lapse</strong> (<a class="reference internal" href="#msnoise.core.clock.lapse_shift" title="msnoise.core.clock.lapse_shift"><code class="xref py py-func docutils literal notranslate"><span class="pre">lapse_shift()</span></code></a>): <span class="math notranslate nohighlight">\(s^\pm\)</span> of each stack against
 a reference.  Gives <span class="math notranslate nohighlight">\(\Delta_{ij}(t) - \Delta_{ij}^{ref}\)</span>; robust to
 asymmetric noise sources.</p></li>
-<li><p><strong>symmetry</strong> (<a class="reference internal" href="#msnoise.core.clock.symmetry_shift" title="msnoise.core.clock.symmetry_shift"><code class="xref py py-func docutils literal notranslate"><span class="pre">symmetry_shift()</span></code></a>): the acausal side, time-reversed,
-against the causal side of the same function.  Causal arrival at
-<span class="math notranslate nohighlight">\(T + \Delta\)</span>, reversed acausal at <span class="math notranslate nohighlight">\(T - \Delta\)</span>, so the lag
-between them is <span class="math notranslate nohighlight">\(2\Delta\)</span>.  Absolute, but biased by asymmetric
-illumination (only the average over many pairs is reliable).</p></li>
+<li><p><strong>symmetry</strong> (<a class="reference internal" href="#msnoise.core.clock.symmetry_shift" title="msnoise.core.clock.symmetry_shift"><code class="xref py py-func docutils literal notranslate"><span class="pre">symmetry_shift()</span></code></a>): arrival times on both sides of
+the same function.  Causal arrival at <span class="math notranslate nohighlight">\(T + \Delta\)</span>, acausal at
+<span class="math notranslate nohighlight">\(-T + \Delta\)</span>, so <span class="math notranslate nohighlight">\(\Delta = (t^+ - |t^-|)/2\)</span>.  Absolute, but
+biased by asymmetric illumination and coarse for one pair (envelope
+arrival times).  Assumes the same wave train on both sides: failed on
+the RHUM-RUM OBS network (offsets of seconds), use only as a check.</p></li>
+<li><p><strong>jumps</strong> (<a class="reference internal" href="#msnoise.core.clock.lag_td" title="msnoise.core.clock.lag_td"><code class="xref py py-func docutils literal notranslate"><span class="pre">lag_td()</span></code></a>, <a class="reference internal" href="#msnoise.core.clock.detect_steps" title="msnoise.core.clock.detect_steps"><code class="xref py py-func docutils literal notranslate"><span class="pre">detect_steps()</span></code></a>): daily correlations
+against a reference by time-domain lag, then step detection.  Stacks
+spanning a jump underestimate it.</p></li>
 </ul>
 <p>The per-pair <span class="math notranslate nohighlight">\(\Delta_{ij}\)</span> are then inverted for station clock errors
 (<a class="reference internal" href="#msnoise.core.clock.invert_network" title="msnoise.core.clock.invert_network"><code class="xref py py-func docutils literal notranslate"><span class="pre">invert_network()</span></code></a>), with reference stations (GPS-timed land stations)
 held at zero.</p>
 <p>Shifts are measured by the slope of the cross-spectrum phase over a band
 (as in MWCS, Clarke et al. 2011), which is accurate to a small fraction of a
-sample.  Methods ported (re-implemented) from OCloC (Naranjo et al. 2024,
+sample.  The network inversion follows OCloC (Naranjo et al. 2024,
 Apache-2.0) and the descriptions in Gouédard et al. (2014) and Hable et al.
 (2018).</p>
 </section>
@@ -265,11 +325,27 @@ part, <span class="math notranslate nohighlight">\(\varepsilon T\)</span> from a
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.clock.symmetry_shift">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.clock.</span></span><span class="sig-name descname"><span class="pre">symmetry_shift</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ccf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">taxis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmax</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.clock.symmetry_shift" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.clock.</span></span><span class="sig-name descname"><span class="pre">symmetry_shift</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ccf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">taxis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'envelope'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.clock.symmetry_shift" title="Link to this definition"></a></dt>
 <dd><p>Absolute clock shift <span class="math notranslate nohighlight">\(\Delta\)</span> from the causal/acausal symmetry.</p>
-<p>The acausal window is time-reversed and its delay to the causal window
-measured; <span class="math notranslate nohighlight">\(\Delta\)</span> is half that delay.
-:returns: <code class="docutils literal notranslate"><span class="pre">(delta,</span> <span class="pre">err,</span> <span class="pre">coh)</span></code></p>
+<p>The causal arrival sits at <span class="math notranslate nohighlight">\(T + \Delta\)</span>, the acausal one at
+<span class="math notranslate nohighlight">\(-T + \Delta\)</span>, so <span class="math notranslate nohighlight">\(\Delta = (t^+ - |t^-|)/2\)</span>.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">method=&quot;envelope&quot;</span></code> (default; Naranjo et al. 2024): arrival times are
+the energy centroids around the maxima of the smoothed band-passed
+envelopes on each side.  It does not
+compare waveforms, so it works when the two sides carry different
+signals (one-sided sources, water-coupled modes on OBS pairs).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">method=&quot;phase&quot;</span></code>: phase-slope delay between the causal window and the
+time-reversed acausal window.  Only valid when the two sides have the
+same waveform; on ocean-bottom pairs it is insensitive (it missed
+drifts and a 1 s jump on RHUM-RUM).</p></li>
+</ul>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(delta,</span> <span class="pre">err,</span> <span class="pre">snr)</span></code> – for <code class="docutils literal notranslate"><span class="pre">&quot;envelope&quot;</span></code> the third value is
+the smaller side’s envelope peak over its median (a quality measure).</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -288,6 +364,51 @@ measured; <span class="math notranslate nohighlight">\(\Delta\)</span> is half t
 <dd class="field-even"><p>DataFrame (index station) with <code class="docutils literal notranslate"><span class="pre">drift_s_per_day,</span> <span class="pre">offset_s</span></code>
 and, when <code class="docutils literal notranslate"><span class="pre">nboot</span></code>, <code class="docutils literal notranslate"><span class="pre">drift_lo,</span> <span class="pre">drift_hi,</span> <span class="pre">offset_lo,</span> <span class="pre">offset_hi</span></code>
 (2.5 and 97.5 percentiles).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.clock.lag_td">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.clock.</span></span><span class="sig-name descname"><span class="pre">lag_td</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cur</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_lag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">up</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.clock.lag_td" title="Link to this definition"></a></dt>
+<dd><p>Delay of <em>cur</em> against <em>ref</em> (s): maximum of the time-domain cross-correlation.</p>
+<p>FFT resampling by <em>up</em>, no phase fitting.  Robust for large shifts and for waveform changes (use it for clock
+jumps); <em>window</em> is an optional boolean mask applied to both traces.
+:returns: <code class="docutils literal notranslate"><span class="pre">(delay,</span> <span class="pre">peak_correlation)</span></code></p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.clock.detect_steps">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.clock.</span></span><span class="sig-name descname"><span class="pre">detect_steps</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">series</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_side</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_steps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nmad</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">6.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.clock.detect_steps" title="Link to this definition"></a></dt>
+<dd><p>Steps in a (daily) clock series.</p>
+<p>Candidate steps are the differences between the medians of <em>min_side</em>
+values after and before each sample; the strongest is accepted if it
+exceeds both <em>threshold</em> (s) and <em>nmad</em> times the robust day-to-day
+scatter, then the search repeats within the segments.  Finally each
+step’s size is re-measured between the segment medians and steps below
+<em>threshold</em> are dropped.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list of <code class="docutils literal notranslate"><span class="pre">(time,</span> <span class="pre">size)</span></code>, time being the first sample after
+the step.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.clock.check_references">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.clock.</span></span><span class="sig-name descname"><span class="pre">check_references</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">obs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">references</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_drift</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0001</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_coh</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.clock.check_references" title="Link to this definition"></a></dt>
+<dd><p>Consistency of the reference stations, by majority.</p>
+<p>Every pair of references is compared: one is held at zero, the other
+freed, using all observations, and the freed one’s clock series is
+fitted.  A reference is accepted when it agrees (drift within
+<em>max_drift</em>, s/day) with at least half of the other references.
+(RHUM-RUM: MAID drifted 0.57 ms/day against ETAN, SGIL and STPI, which
+agree within 0.02 ms/day.)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>DataFrame (index station) with <code class="docutils literal notranslate"><span class="pre">median_drift_s_per_day</span></code>,
+<code class="docutils literal notranslate"><span class="pre">n_agree</span></code>, <code class="docutils literal notranslate"><span class="pre">n_other</span></code> and <code class="docutils literal notranslate"><span class="pre">ok</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -318,7 +439,7 @@ network but not to UTC.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.clock.fit_drift">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.clock.</span></span><span class="sig-name descname"><span class="pre">fit_drift</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">series</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">jump_threshold</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_side</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_jumps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.clock.fit_drift" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.clock.</span></span><span class="sig-name descname"><span class="pre">fit_drift</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">series</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">jump_threshold</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_side</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_jumps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">jumps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.clock.fit_drift" title="Link to this definition"></a></dt>
 <dd><p>Robust linear fit of one station’s clock series, with jump detection.</p>
 <p>Huber-reweighted least squares (single bad epochs do not tilt the
 drift).  Jumps: a step is accepted where the medians of the <em>min_side</em>
@@ -327,7 +448,13 @@ detrended epochs before and after differ by more than <em>jump_threshold</em>
 its own offset; the drift is shared.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>series</strong> – pandas Series (datetime index) of clock errors (s).</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>series</strong> – pandas Series (datetime index) of clock errors (s).</p></li>
+<li><p><strong>jumps</strong> – known jump times (e.g. from <a class="reference internal" href="#msnoise.core.clock.detect_steps" title="msnoise.core.clock.detect_steps"><code class="xref py py-func docutils literal notranslate"><span class="pre">detect_steps()</span></code></a> on daily
+correlations, which locate them to the day); the series is split
+there and no detection is run.  Epochs whose stack straddles a jump
+should be removed by the caller.</p></li>
+</ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>dict <code class="docutils literal notranslate"><span class="pre">drift_s_per_day,</span> <span class="pre">offset_s,</span> <span class="pre">jumps</span></code> (list of
@@ -395,9 +522,11 @@ alone.</p>
 <li><p><strong>dist_km</strong> – A–B distance; the window keeps group velocities in
 [vmin, vmax] km/s on both sides.</p></li>
 <li><p><strong>azimuth</strong> – azimuth from A to B (degrees, clockwise from North).</p></li>
-<li><p><strong>prograde</strong> – the particle motion is prograde in the band (thick soft
-sediments, near and above the sediment resonance): the target changes
-sign, i.e. the answer turns by 180°.</p></li>
+<li><p><strong>prograde</strong> – the particle motion is prograde in the band: the
+target changes sign, i.e. the answer turns by 180°.  On the deep
+seafloor the fundamental mode is prograde at periods below about
+2.3 s per km of water (water-coupled mode, group velocity
+1.0–1.4 km/s), even without sediments; see <a class="reference internal" href="#msnoise.core.orientation.default_band" title="msnoise.core.orientation.default_band"><code class="xref py py-func docutils literal notranslate"><span class="pre">default_band()</span></code></a>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -409,7 +538,7 @@ sign, i.e. the answer turns by 180°.</p></li>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.orientation.orient_station">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.orientation.</span></span><span class="sig-name descname"><span class="pre">orient_station</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_rrz</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_snr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nboot</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">500</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">left_margin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.15</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.orientation.orient_station" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.orientation.</span></span><span class="sig-name descname"><span class="pre">orient_station</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_rrz</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_snr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nboot</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">500</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">left_margin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.15</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">block</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.orientation.orient_station" title="Link to this definition"></a></dt>
 <dd><p>Combine per-partner (and per-epoch) estimates for one station.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -421,6 +550,11 @@ reported only when its azimuths are clearly more consistent: mean
 resultant length larger by this margin.  With few partners in a
 narrow range of azimuths both hypotheses fit; right-handed (the SEED
 convention) is then kept.</p></li>
+<li><p><strong>block</strong> – with a <code class="docutils literal notranslate"><span class="pre">time</span></code> column, the bootstrap resamples blocks of
+<em>block</em> consecutive windows (all partners of those windows together):
+overlapping moving stacks (30D every 10D: <code class="docutils literal notranslate"><span class="pre">block=3</span></code>) and the
+partners of one window are not independent, so resampling rows would
+understate the interval.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -442,17 +576,49 @@ convention) is then kept.</p></li>
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.orientation.</span></span><span class="sig-name descname"><span class="pre">resolve_180</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta_precise</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theta_coarse</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.orientation.resolve_180" title="Link to this definition"></a></dt>
 <dd><p><em>theta_precise</em> or <em>theta_precise</em> + 180°, whichever is closer to <em>theta_coarse</em>.</p>
 <p>Use it to combine a precise azimuth from a band where the sense of the
-particle motion is unknown (microseisms over sediments) with a coarse one
+particle motion is uncertain (microseisms on the seafloor) with a coarse one
 from a band where it is retrograde (longer periods).</p>
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.orientation.default_band">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.orientation.</span></span><span class="sig-name descname"><span class="pre">default_band</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">depth_m</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">land</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(0.05,</span> <span class="pre">0.15)</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.orientation.default_band" title="Link to this definition"></a></dt>
+<dd><p>Orientation band <code class="docutils literal notranslate"><span class="pre">(fmin,</span> <span class="pre">fmax)</span></code> (Hz) where the fundamental mode is retrograde.</p>
+<p>On land: <em>land</em>.  On the seafloor, the fundamental Rayleigh mode is
+prograde below a period of about 2.3 s per km of water and retrograde
+above it (layered ocean models computed with disba; water 2.2–4.9 km over
+oceanic crust).  The band is kept at periods above 2.8 s per km (20 %
+margin): <code class="docutils literal notranslate"><span class="pre">fmax</span> <span class="pre">=</span> <span class="pre">min(0.15,</span> <span class="pre">1</span> <span class="pre">/</span> <span class="pre">(2.8</span> <span class="pre">H_km))</span></code>, <code class="docutils literal notranslate"><span class="pre">fmin</span> <span class="pre">=</span> <span class="pre">min(0.05,</span> <span class="pre">0.6</span> <span class="pre">fmax)</span></code>.
+On RHUM-RUM (4.3–4.9 km) this gives 0.05–0.08 Hz and a median 6.6° from
+the published orientations, against 12° in 0.05–0.15 Hz.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>depth_m</strong> – water depth (m, positive); <code class="docutils literal notranslate"><span class="pre">None</span></code> or &lt; 200 m: land.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<p>The default band follows the water depth
+(<a class="reference internal" href="#msnoise.core.orientation.default_band" title="msnoise.core.orientation.default_band"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.orientation.default_band()</span></code></a>): on the deep seafloor the
+fundamental mode is <strong>prograde</strong> below a period of about 2.3 s per km of
+water (water-coupled, group velocity 1.0–1.4 km/s) and retrograde above.
+Prograde motion in the microseism band is therefore the norm on the deep
+seafloor, not a sign of thick sediments; an orientation estimated there
+needs <code class="docutils literal notranslate"><span class="pre">prograde=True</span></code> or <a class="reference internal" href="#msnoise.core.orientation.resolve_180" title="msnoise.core.orientation.resolve_180"><code class="xref py py-func docutils literal notranslate"><span class="pre">resolve_180()</span></code></a>
+against the default band.</p>
 <p>Once the azimuth of channel 1 is known, write it (and 2 = 1 + 90°) into the
 StationXML and set <a class="reference internal" href="../config_reference.html#confval-preprocess.rotate_to_zne"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.rotate_to_zne</span></code></a> to get Z, N, E (and R,
 T with <a class="reference internal" href="../config_reference.html#confval-cc.rotation_components"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.rotation_components</span></code></a>).</p>
 </section>
-<section id="module-msnoise.core.obs_clean">
-<span id="tilt-and-compliance"></span><h2>Tilt and compliance<a class="headerlink" href="#module-msnoise.core.obs_clean" title="Link to this heading"></a></h2>
-<p>Tilt and compliance noise removal for ocean-bottom vertical channels.</p>
+<section id="tilt-and-compliance">
+<h2>Tilt and compliance<a class="headerlink" href="#tilt-and-compliance" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">clean_vertical(...,</span> <span class="pre">return_info=True)</span></code> reports the fitted constant tilt
+(<code class="docutils literal notranslate"><span class="pre">tilt_deg</span></code>, <code class="docutils literal notranslate"><span class="pre">tilt_azimuth</span></code>): a large, frequency-independent and real
+transfer function is a badly levelled sensor rather than current-driven
+tilt. Estimate the transfer functions on quiet days and apply them to days
+with earthquakes (<code class="docutils literal notranslate"><span class="pre">tf=info</span></code>): surface waves are coherent between Z and the
+horizontals and would otherwise be partly removed.</p>
+<p id="module-msnoise.core.obs_clean">Tilt and compliance noise removal for ocean-bottom vertical channels.</p>
 <p>Method (Crawford &amp; Webb 2000; Bell et al. 2015; Janiszewski et al. 2019,
 ATaCR; re-implemented here following the published equations, OBStools is
 MIT-licensed): the vertical channel is cleaned by removing, frequency by
@@ -490,7 +656,7 @@ optional, not vendored) on the same stream instead.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.obs_clean.clean_vertical">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.obs_clean.</span></span><span class="sig-name descname"><span class="pre">clean_vertical</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">z</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h1</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h2</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">7200.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmax_tilt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmax_compliance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">depth_m</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('1',</span> <span class="pre">'2',</span> <span class="pre">'P')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quiet</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_info</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'msnoise'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rotate_first</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.obs_clean.clean_vertical" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.obs_clean.</span></span><span class="sig-name descname"><span class="pre">clean_vertical</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">z</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h1</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h2</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">7200.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmax_tilt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmax_compliance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">depth_m</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('1',</span> <span class="pre">'2',</span> <span class="pre">'P')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quiet</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_info</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'msnoise'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rotate_first</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tf</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.obs_clean.clean_vertical" title="Link to this definition"></a></dt>
 <dd><p>Remove tilt and compliance noise from a vertical record.</p>
 <p>All inputs are 1-D arrays of the same length (one day, raw or corrected
 data, same sampling rate).  Missing channels are skipped.</p>
@@ -505,11 +671,19 @@ default: the infragravity cut-off for <em>depth_m</em> (×1.5), or 0.03 Hz.</p><
 (<a class="reference internal" href="#msnoise.core.obs_clean.clean_rotate" title="msnoise.core.obs_clean.clean_rotate"><code class="xref py py-func docutils literal notranslate"><span class="pre">clean_rotate()</span></code></a>), then the frequency-dependent residue with the
 transfer functions: the transfer functions then only fit what is left,
 with less estimation noise.</p></li>
+<li><p><strong>tf</strong> – the <em>info</em> of an earlier call (<code class="docutils literal notranslate"><span class="pre">return_info=True</span></code>, same
+sampling rate and window): its tilt leak and masked transfer
+functions are applied instead of being estimated on this record.
+Estimate them on quiet days and apply them to days with earthquakes,
+whose surface waves are coherent between Z and the horizontals.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>cleaned Z (same length); with <em>return_info</em>, also a dict of
-transfer functions, coherences and the frequency axis.</p>
+<dd class="field-even"><p>cleaned Z (same length); with <em>return_info</em>, also a dict with
+the frequency axis, transfer functions (<code class="docutils literal notranslate"><span class="pre">tf</span></code>, raw; <code class="docutils literal notranslate"><span class="pre">tf_used</span></code>,
+masked), coherences, the constant tilt leak <code class="docutils literal notranslate"><span class="pre">rotate</span> <span class="pre">=</span> <span class="pre">(a,</span> <span class="pre">b)</span></code> and
+the tilt it implies: <code class="docutils literal notranslate"><span class="pre">tilt_deg</span> <span class="pre">=</span> <span class="pre">asin(hypot(a,</span> <span class="pre">b))</span></code> towards
+<code class="docutils literal notranslate"><span class="pre">tilt_azimuth</span></code> (degrees from channel 1 towards channel 2).</p>
 </dd>
 </dl>
 </dd></dl>
@@ -527,6 +701,27 @@ day, so earthquakes and the signal above <em>band</em> do not bias them.</p>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(z_clean,</span> <span class="pre">a,</span> <span class="pre">b)</span></code>; the tilt is <code class="docutils literal notranslate"><span class="pre">asin(hypot(a,</span> <span class="pre">b))</span></code> towards
 <code class="docutils literal notranslate"><span class="pre">atan2(b,</span> <span class="pre">a)</span></code> in the sensor frame.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.obs_clean.pressure_coherence">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.obs_clean.</span></span><span class="sig-name descname"><span class="pre">pressure_coherence</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">z</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">band</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(0.1,</span> <span class="pre">0.25)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1024.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.obs_clean.pressure_coherence" title="Link to this definition"></a></dt>
+<dd><p>Health check of a pressure channel against the vertical.</p>
+<p>In the microseism band pressure and vertical ground motion are tied by
+the same waves (pressure ~ vertical acceleration, i.e. ±90° from
+velocity): a working hydrophone or DPG gives a high, stable coherence
+(RHUM-RUM: 0.84–0.93, phase −85 to −90°); a dead one ~0 (RR27, RR24:
+0.01).  Use it before giving pressure components to
+<a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult.get_clock" title="msnoise.results.MSNoiseResult.get_clock"><code class="xref py py-meth docutils literal notranslate"><span class="pre">msnoise.results.MSNoiseResult.get_clock()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>z</strong><strong>,</strong><strong>​p</strong> – one day of vertical and pressure (any units, same length).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(coh2,</span> <span class="pre">phase_deg)</span></code>: median squared coherence and phase of
+the cross-spectrum (Z → P) in <em>band</em>.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -603,7 +798,7 @@ ocean bottom seismometers using ambient noise correlation. GRL 40.</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-19 08:17.
+      <span class="lastupdated">Last updated on 2026-12-19 09:22.
       </span></p>
   </div>
 

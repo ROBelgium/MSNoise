@@ -14194,7 +14194,7 @@ Distance in kilometres.
 
 
 
-get_clock(components=None, mov_stack=('10D', '1D'), fmin=0.1, fmax=0.3, vmin=1.0, vmax=4.5, min_lag=10.0, mode='lapse', reference=None, stations=None, min_coh=0.0, jump_threshold=None, iterations=2)
+get_clock(components=None, mov_stack=('10D', '1D'), fmin=0.1, fmax=0.3, vmin=1.0, vmax=4.5, min_lag=10.0, mode='lapse', reference=None, stations=None, min_coh=0.0, jump_threshold=None, iterations=2, reference_qc=True, reference_max_drift=0.0001, jumps=None)
 
 Station clock errors from the moving stacks (OBS, free-running clocks).
 
@@ -14215,9 +14215,26 @@ even functions of the lag).
 reference – stations held at zero (GPS-timed land stations),
 "NET.STA.LOC" or "NET.STA"; none: mean-zero solution.
 
+components – component pairs to use.  Default: every computed
+pair except those involving pressure (H, G, F): hydrophones are
+often faulty and their phase near the low-frequency corner
+drifts (RHUM-RUM: dead hydrophones biased drifts by up to 1 s).
+Give them explicitly after checking them with
+msnoise.core.obs_clean.pressure_coherence().
+
 stations – restrict to pairs between these stations.
 
-jump_threshold – s, for jump detection in the per-station fit.
+reference_qc – free each reference in turn
+(msnoise.core.clock.check_references()) and drop those that
+drift more than reference_max_drift (s/day); the result lists
+the check under reference_qc.
+
+jump_threshold – s, for jump detection in the per-station fit
+(on the stacks; prefer get_clock_jumps() on daily
+correlations, then pass its jumps as jumps).
+
+jumps – {station: [times]} known jumps: the fit is split
+there and the epochs whose stack straddles a jump are dropped.
 
 iterations – "lapse" without refstack: the reference (mean
 stack) is rebuilt after aligning the stacks with the clock model
@@ -14228,13 +14245,36 @@ Returns
 
 dict obs (one row per pair, component and time),
 delta and sigma (clock error per epoch and station, s),
-fit (per station: drift s/day, offset s, jumps, residual std).
+fit (per station: drift s/day, offset s, jumps, residual std),
+reference (references used) and reference_qc.
 
 !! processed by numpydoc !!
 
 
 
-get_orientation(station, mov_stack=('30D', '1D'), fmin=0.05, fmax=0.15, vmin=2.0, vmax=5.0, h1='1', h2='2', min_rrz=0.5, min_snr=3.0, nboot=500, prograde=False)
+get_clock_jumps(station, components=('ZZ', '1Z', '2Z', 'Z1', 'Z2'), fmin=0.05, fmax=0.3, vmin=1.0, vmax=4.5, min_lag=10.0, threshold=0.3, max_lag=3.0, min_side=5, min_cc=0.2)
+
+Clock jumps of one station from the daily correlations.
+
+Each daily correlation of every pair with station is compared with
+the mean of all days by the lag of the time-domain cross-correlation
+maximum (msnoise.core.clock.lag_td(), robust to large shifts and
+to waveform changes); the daily median over pairs and components is
+searched for steps (msnoise.core.clock.detect_steps()).  On
+RHUM-RUM this located a 1.10 s jump of RR07 to the day, which 10-day
+stacks measured as 0.55 s a week late.
+
+Needs keep_days in the CC step.
+:returns: dict daily (DataFrame, one column per pair/component,
+
+s, sign: change of station’s clock), median (Series) and
+jumps (list of (day, size)).
+
+!! processed by numpydoc !!
+
+
+
+get_orientation(station, mov_stack=('30D', '1D'), fmin=None, fmax=None, vmin=2.0, vmax=5.0, h1='1', h2='2', min_rrz=0.5, min_snr=3.0, nboot=500, prograde=False)
 
 Azimuth of a station’s horizontal channel h1 from noise.
 
@@ -14247,10 +14287,14 @@ estimate; they are combined with a weighted circular mean.
 
 Parameters
 
-prograde – assume prograde particle motion in the band (OBS
-over thick sediments in the microseism band; check with
-msnoise.core.orientation.resolve_180() against a
-longer-period estimate).
+fmin,​fmax – band (Hz).  Default:
+msnoise.core.orientation.default_band() for the station’s
+depth (negative altitude), where the fundamental mode is
+retrograde: 0.05–0.15 Hz on land, 0.05–0.08 Hz at 4.5 km.
+
+prograde – assume prograde particle motion in the band (the
+deep-water microseism band; combine with a retrograde-band
+estimate through msnoise.core.orientation.resolve_180()).
 
 Returns
 
