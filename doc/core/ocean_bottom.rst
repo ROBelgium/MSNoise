@@ -13,7 +13,9 @@ Ocean-bottom stations
 Readers: :meth:`msnoise.results.MSNoiseResult.get_clock`,
 :meth:`msnoise.results.MSNoiseResult.get_clock_jumps` and
 :meth:`msnoise.results.MSNoiseResult.get_orientation`; preprocessing option
-:confval:`preprocess.obs_clean`.
+:confval:`preprocess.obs_clean`. Worked example: notebook
+:doc:`/notebooks/nb_case_obs_clock` (OBS drift, an OBS clock jump and a land
+station losing its GPS timing).
 
 Free-fall ocean-bottom seismometers (OBS), lake-bottom and other autonomous
 stations share three problems that land networks rarely have: a free-running
@@ -65,8 +67,12 @@ Recommended sequence (validated on RHUM-RUM against Hable et al. 2018):
    low-frequency corner. :meth:`~msnoise.results.MSNoiseResult.get_clock`
    leaves pressure components out unless they are given explicitly.
 2. Give several GPS-timed land stations as ``reference``; the reference QC
-   compares them pairwise and drops those that disagree with the majority
-   (a land station's GPS can fail too).
+   compares them pairwise and drops those that disagree with the majority.
+   A land station's timing fails more often than expected: GPS losses and
+   drifts were found by noise correlations at Merapi (Sens-Schönfelder
+   2008), in Southern California (Stehly et al. 2007), at La Réunion (Hable
+   et al. 2018), at Kirishima (Takano & Nishida 2024) and on temporary
+   arrays (Abbas et al. 2023).
 3. Locate jumps on the daily correlations with
    :meth:`~msnoise.results.MSNoiseResult.get_clock_jumps` (time-domain lag:
    exact for large steps), then pass them to ``get_clock(jumps=...)``.
@@ -78,6 +84,10 @@ Recommended sequence (validated on RHUM-RUM against Hable et al. 2018):
    seconds and drifts of tens of ms/day (water-coupled and solid modes,
    one-sided sources). Do not use it on OBS networks without a land
    reference; treat it as a consistency check on land.
+   The fit is linear between jumps. OBS drift is often non-linear (oscillator
+   ageing and temperature: deviations of 0.6–2 s in Cabieces et al. 2024 and
+   Schmidt-Aursch et al. 2026); check the per-epoch series ``clk["delta"]``
+   before applying a linear correction.
 5. Apply the result: corrections are not applied automatically yet. Write
    them into the data (miniSEED time stamps or a time-correction table) and
    rerun the cross-station jobs.

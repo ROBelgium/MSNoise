@@ -66,12 +66,19 @@ def _taper(n, frac=0.1):
     return w
 
 
-def phase_delay(cur, ref, fs, fmin, fmax, smooth=5):
+def phase_delay(cur, ref, fs, fmin, fmax, smooth=5, iterations=30):
     """Delay of *cur* with respect to *ref* (s, positive: *cur* is late).
 
     Cross-spectrum phase slope fitted through the origin over [fmin, fmax],
     weighted by coherence (MWCS formula, Clarke et al. 2011).
 
+    A single fit is biased towards zero: incoherent frequency bins have
+    random phases that add to the denominator of the slope but not to its
+    numerator (40 % low on 10-day stacks of a 0.7-coherence pair).  The
+    estimate is therefore iterated: *cur* is shifted back by the current
+    delay and the residual slope added, which converges geometrically.
+
+    :param iterations: number of demodulation steps (1: single fit).
     :returns: ``(delay, error, mean_coherence)``
     """
     cur = np.asarray(cur, float)
@@ -86,25 +93,32 @@ def phase_delay(cur, ref, fs, fmin, fmax, smooth=5):
     freq = np.fft.rfftfreq(nfft, 1.0 / fs)
     cross = fa * np.conj(fb)
     k = np.ones(smooth) / smooth if smooth > 1 else np.ones(1)
-    sxy = np.convolve(cross, k, mode="same")
     sxx = np.convolve(np.abs(fa) ** 2, k, mode="same")
     syy = np.convolve(np.abs(fb) ** 2, k, mode="same")
-    coh = np.abs(sxy) / np.sqrt(sxx * syy + 1e-300)
     sel = (freq >= fmin) & (freq <= fmax)
     if sel.sum() < 3:
         return np.nan, np.nan, np.nan
-    phi = np.angle(sxy[sel])
     f = freq[sel]
-    c = np.clip(coh[sel], 1e-6, 0.999999)
-    wgt = np.sqrt(c ** 2 / (1 - c ** 2))
-    wgt = wgt / wgt.mean()
     # cur late by d -> cross = A conj(B) = |.|e^{-i 2 pi f d}  -> phi = -2 pi f d
     x = -2 * np.pi * f
-    m = np.sum(wgt * x * phi) / np.sum(wgt * x * x)
-    resid = phi - m * x
+    d = 0.0
+    for _ in range(max(1, int(iterations))):
+        # remove the current delay before smoothing (Gauss-Newton on the
+        # wrapped residual, as in MWCS): the residual slope is small
+        sxy = np.convolve(cross * np.exp(2j * np.pi * freq * d), k, mode="same")
+        coh = np.abs(sxy) / np.sqrt(sxx * syy + 1e-300)
+        phi = np.angle(sxy[sel])
+        c = np.clip(coh[sel], 1e-6, 0.999999)
+        wgt = np.sqrt(c ** 2 / (1 - c ** 2))
+        wgt = wgt / wgt.mean()
+        dd = np.sum(wgt * x * phi) / np.sum(wgt * x * x)
+        d += dd
+        if abs(dd) < 1e-5 / fs:
+            break
+    resid = phi - dd * x
     dof = max(len(f) - 1, 1)
     e = np.sqrt(np.sum((wgt * resid) ** 2) / dof / np.sum(wgt * x * x))
-    return float(m), float(e), float(c.mean())
+    return float(d), float(e), float(c.mean())
 
 
 def _side_slices(taxis, tmin, tmax):
@@ -266,19 +280,36 @@ def detect_steps(series, threshold, min_side=5, max_steps=5, nmad=6.0):
         k0 = best[0]
         lo = max([0] + [c for c in cuts if c < k0])
         hi = min([len(y)] + [c for c in cuts if c > k0])
-        cand = [k for k in range(max(lo + 1, k0 - min_side), min(hi - 1, k0 + min_side) + 1)]
+        cand = [k for k in range(max(lo + min_side, k0 - min_side),
+                                 min(hi - min_side, k0 + min_side) + 1)] or [k0]
         kbest = max(cand, key=lambda k: abs(np.mean(y[k:min(hi, k + min_side)])
                                             - np.mean(y[max(lo, k - min_side):k])))
         cuts.append(kbest)
-    out = []
+    # re-measure each step between the medians of its whole segments and
+    # drop the weakest one below threshold until all remain (a transient
+    # excursion gives two opposite steps that vanish together)
     cuts = sorted(cuts)
-    for i_, k in enumerate(cuts):
-        lo = cuts[i_ - 1] if i_ > 0 else 0
-        hi = cuts[i_ + 1] if i_ + 1 < len(cuts) else len(y)
-        size = float(np.median(y[k:hi]) - np.median(y[lo:k]))
-        if abs(size) >= threshold:
-            out.append((s.index[k], size))
-    return out
+    while cuts:
+        sizes = []
+        for i_, k in enumerate(cuts):
+            lo = cuts[i_ - 1] if i_ > 0 else 0
+            hi = cuts[i_ + 1] if i_ + 1 < len(cuts) else len(y)
+            sizes.append(float(np.median(y[k:hi]) - np.median(y[lo:k])))
+        weak = int(np.argmin(np.abs(sizes)))
+        if abs(sizes[weak]) < thr:
+            cuts.pop(weak)
+            continue
+        # a short excursion (two opposite steps less than 2*min_side apart
+        # that cancel) is not a clock jump
+        pair = next((i_ for i_ in range(len(cuts) - 1)
+                     if cuts[i_ + 1] - cuts[i_] < 2 * min_side
+                     and sizes[i_] * sizes[i_ + 1] < 0
+                     and abs(sizes[i_] + sizes[i_ + 1])
+                     < 0.5 * max(abs(sizes[i_]), abs(sizes[i_ + 1]))), None)
+        if pair is None:
+            break
+        del cuts[pair:pair + 2]
+    return [(s.index[k], sz) for k, sz in zip(cuts, sizes)] if cuts else []
 
 
 def check_references(obs, references, stations=None, max_drift=1e-4, min_coh=0.0):
