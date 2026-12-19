@@ -27,7 +27,7 @@ optional, not vendored) on the same stream instead.
 import numpy as np
 
 __all__ = ["infragravity_cutoff", "transfer_function", "clean_vertical",
-           "clean_rotate", "tilt_direction", "compliance", "coherence_threshold"]
+           "clean_rotate", "pressure_coherence", "tilt_direction", "compliance", "coherence_threshold"]
 
 G = 9.81
 
@@ -100,7 +100,7 @@ def transfer_function(X, Y, smooth=5):
 def clean_vertical(z, h1=None, h2=None, p=None, fs=1.0, window_s=7200.0,
                    fmax_tilt=0.1, fmax_compliance=None, depth_m=None,
                    order=("1", "2", "P"), quiet=True, return_info=False,
-                   backend="msnoise", rotate_first=True):
+                   backend="msnoise", rotate_first=True, tf=None):
     """Remove tilt and compliance noise from a vertical record.
 
     All inputs are 1-D arrays of the same length (one day, raw or corrected
@@ -114,17 +114,29 @@ def clean_vertical(z, h1=None, h2=None, p=None, fs=1.0, window_s=7200.0,
         (:func:`clean_rotate`), then the frequency-dependent residue with the
         transfer functions: the transfer functions then only fit what is left,
         with less estimation noise.
-    :returns: cleaned Z (same length); with *return_info*, also a dict of
-        transfer functions, coherences and the frequency axis.
+    :param tf: the *info* of an earlier call (``return_info=True``, same
+        sampling rate and window): its tilt leak and masked transfer
+        functions are applied instead of being estimated on this record.
+        Estimate them on quiet days and apply them to days with earthquakes,
+        whose surface waves are coherent between Z and the horizontals.
+    :returns: cleaned Z (same length); with *return_info*, also a dict with
+        the frequency axis, transfer functions (``tf``, raw; ``tf_used``,
+        masked), coherences, the constant tilt leak ``rotate = (a, b)`` and
+        the tilt it implies: ``tilt_deg = asin(hypot(a, b))`` towards
+        ``tilt_azimuth`` (degrees from channel 1 towards channel 2).
     """
     if backend == "tiskitpy":
         return _clean_tiskitpy(z, h1, h2, p, fs, window_s, fmax_tilt)
     z = np.asarray(z, float)
     n = len(z)
     nper = int(window_s * fs)
-    if rotate_first and h1 is not None and h2 is not None:
+    a_ = b_ = None
+    if tf is not None and tf.get("rotate") is not None and h1 is not None and h2 is not None:
+        a_, b_ = tf["rotate"]
+    elif rotate_first and tf is None and h1 is not None and h2 is not None:
         _zr, a_, b_ = clean_rotate(z, h1, h2, fs=fs, band=(0.005, min(0.05, fmax_tilt)),
                                    window_s=window_s)
+    if a_ is not None:
         # applied below fmax_tilt only (cosine roll-off to 1.2 fmax_tilt), so
         # the band used for the correlations is never touched
         ff_ = np.fft.rfftfreq(n, 1.0 / fs)
@@ -148,24 +160,35 @@ def clean_vertical(z, h1=None, h2=None, p=None, fs=1.0, window_s=7200.0,
     nfft = int(2 ** np.ceil(np.log2(n)))
     F = {k: np.fft.rfft(v - v.mean(), nfft) for k, v in chans.items()}
     ff = np.fft.rfftfreq(nfft, 1.0 / fs)
-    info = {"f": f, "nwin": nwin, "coh_threshold": cth, "tf": {}, "coh": {}}
+    info = {"f": f, "nwin": nwin, "coh_threshold": cth, "tf": {}, "coh": {},
+            "tf_used": {}, "rotate": None if a_ is None else (a_, b_),
+            "tilt_deg": np.nan if a_ is None else float(np.degrees(np.arcsin(min(1.0, np.hypot(a_, b_))))),
+            "tilt_azimuth": np.nan if a_ is None else float(np.degrees(np.arctan2(b_, a_)) % 360)}
     done = []
     for src in order:
         fmax = fmax_compliance if src == "P" else fmax_tilt
         targets = [k for k in chans if k not in done and k != src]
         for tgt in targets:
-            H, c2 = transfer_function(S[src], S[tgt])
-            # significant where most of the 9 neighbouring bins are: an
-            # isolated dip below the threshold would leave a spike of noise
-            sig = np.convolve((c2 >= cth).astype(float), np.ones(9) / 9, "same") >= 0.5
-            use = sig & (f > 0) & (f <= fmax)
-            Hm = np.where(use, H, 0.0)
+            key = f"{src}->{tgt}"
+            if tf is not None:
+                Hm = np.asarray(tf["tf_used"].get(key, np.zeros_like(f)))
+                if len(Hm) != len(f):
+                    raise ValueError("tf from another window length or sampling rate")
+                H, c2 = Hm, np.full(len(f), np.nan)
+            else:
+                H, c2 = transfer_function(S[src], S[tgt])
+                # significant where most of the 9 neighbouring bins are: an
+                # isolated dip below the threshold would leave a spike of noise
+                sig = np.convolve((c2 >= cth).astype(float), np.ones(9) / 9, "same") >= 0.5
+                use = sig & (f > 0) & (f <= fmax)
+                Hm = np.where(use, H, 0.0)
             # interpolate the window-resolution TF to the full-length grid
             Hi = (np.interp(ff, f, Hm.real) + 1j * np.interp(ff, f, Hm.imag))
             S[tgt] = S[tgt] - Hm[None, :] * S[src]
             F[tgt] = F[tgt] - Hi * F[src]
-            info["tf"][f"{src}->{tgt}"] = H
-            info["coh"][f"{src}->{tgt}"] = c2
+            info["tf"][key] = H
+            info["tf_used"][key] = Hm
+            info["coh"][key] = c2
         done.append(src)
     out = np.fft.irfft(F["Z"], nfft)[:n] + z.mean()
     return (out, info) if return_info else out
@@ -272,3 +295,27 @@ def compliance(z_acc, p, fs=1.0, window_s=7200.0, depth_m=4000.0):
     with np.errstate(divide="ignore", invalid="ignore"):
         xi = k * np.abs(H) / w ** 2
     return f, xi, c2
+
+
+def pressure_coherence(z, p, fs=1.0, band=(0.1, 0.25), window_s=1024.0):
+    """Health check of a pressure channel against the vertical.
+
+    In the microseism band pressure and vertical ground motion are tied by
+    the same waves (pressure ~ vertical acceleration, i.e. ±90° from
+    velocity): a working hydrophone or DPG gives a high, stable coherence
+    (RHUM-RUM: 0.84–0.93, phase −85 to −90°); a dead one ~0 (RR27, RR24:
+    0.01).  Use it before giving pressure components to
+    :meth:`msnoise.results.MSNoiseResult.get_clock`.
+
+    :param z, p: one day of vertical and pressure (any units, same length).
+    :returns: ``(coh2, phase_deg)``: median squared coherence and phase of
+        the cross-spectrum (Z → P) in *band*.
+    """
+    from scipy.signal import csd, welch
+    n = int(window_s * fs)
+    f, pzp = csd(np.asarray(z, float), np.asarray(p, float), fs=fs, nperseg=n)
+    _, pzz = welch(np.asarray(z, float), fs=fs, nperseg=n)
+    _, ppp = welch(np.asarray(p, float), fs=fs, nperseg=n)
+    sel = (f >= band[0]) & (f <= band[1])
+    coh2 = np.abs(pzp[sel]) ** 2 / (pzz[sel] * ppp[sel] + 1e-300)
+    return float(np.median(coh2)), float(np.degrees(np.angle(np.mean(pzp[sel]))))

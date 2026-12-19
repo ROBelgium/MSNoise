@@ -49,6 +49,7 @@ import numpy as np
 import pandas as pd
 
 __all__ = ["phase_delay", "lapse_shift", "symmetry_shift", "invert_network",
+           "lag_td", "detect_steps", "check_references",
            "invert_epochs", "fit_drift", "pair_shifts"]
 
 
@@ -125,21 +126,170 @@ def lapse_shift(ccf, ref, taxis, fs, fmin, fmax, tmin, tmax):
             0.5 * (cp + cn))
 
 
-def symmetry_shift(ccf, taxis, fs, fmin, fmax, tmin, tmax):
+def _bandpass(x, fs, fmin, fmax):
+    X = np.fft.rfft(x)
+    f = np.fft.rfftfreq(len(x), 1.0 / fs)
+    X[(f < fmin) | (f > fmax)] = 0
+    return np.fft.irfft(X, len(x))
+
+
+def _peak_time(env, t):
+    """Time of the envelope maximum, refined by a parabola through 3 samples."""
+    k = int(np.argmax(env))
+    if 0 < k < len(env) - 1:
+        y0, y1, y2 = env[k - 1], env[k], env[k + 1]
+        den = y0 - 2 * y1 + y2
+        off = 0.5 * (y0 - y2) / den if den != 0 else 0.0
+        return t[k] + off * (t[1] - t[0])
+    return t[k]
+
+
+def _centroid(env, t, half):
+    """Energy centroid of *env* within *half* seconds of its maximum."""
+    tm = t[int(np.argmax(env))]
+    sel = np.abs(t - tm) <= half
+    return float(np.sum(env[sel] * t[sel]) / np.sum(env[sel]))
+
+
+def symmetry_shift(ccf, taxis, fs, fmin, fmax, tmin, tmax, method="envelope"):
     """Absolute clock shift :math:`\\Delta` from the causal/acausal symmetry.
 
-    The acausal window is time-reversed and its delay to the causal window
-    measured; :math:`\\Delta` is half that delay.
-    :returns: ``(delta, err, coh)``
+    The causal arrival sits at :math:`T + \\Delta`, the acausal one at
+    :math:`-T + \\Delta`, so :math:`\\Delta = (t^+ - |t^-|)/2`.
+
+    - ``method="envelope"`` (default; Naranjo et al. 2024): arrival times are
+      the energy centroids around the maxima of the smoothed band-passed
+      envelopes on each side.  It does not
+      compare waveforms, so it works when the two sides carry different
+      signals (one-sided sources, water-coupled modes on OBS pairs).
+    - ``method="phase"``: phase-slope delay between the causal window and the
+      time-reversed acausal window.  Only valid when the two sides have the
+      same waveform; on ocean-bottom pairs it is insensitive (it missed
+      drifts and a 1 s jump on RHUM-RUM).
+
+    :returns: ``(delta, err, snr)`` -- for ``"envelope"`` the third value is
+        the smaller side's envelope peak over its median (a quality measure).
     """
-    taxis = np.asarray(taxis)
-    ccf = np.asarray(ccf)
+    taxis = np.asarray(taxis, float)
+    ccf = np.asarray(ccf, float)
     pos, neg = _side_slices(taxis, tmin, tmax)
-    causal = ccf[pos]
-    acausal_rev = ccf[neg][::-1]
-    n = min(len(causal), len(acausal_rev))
-    d, e, c = phase_delay(causal[:n], acausal_rev[:n], fs, fmin, fmax)
-    return 0.5 * d, 0.5 * e, c
+    if method == "phase":
+        causal = ccf[pos]
+        acausal_rev = ccf[neg][::-1]
+        n = min(len(causal), len(acausal_rev))
+        d, e, c = phase_delay(causal[:n], acausal_rev[:n], fs, fmin, fmax)
+        return 0.5 * d, 0.5 * e, c
+    from scipy.signal import hilbert
+    x = _bandpass(ccf - ccf.mean(), fs, fmin, fmax)
+    env = np.abs(hilbert(x)) ** 2
+    # smooth the energy envelope over one period of fmin, then take the
+    # energy centroid within one period of fmin around its maximum
+    k = max(1, int(round(fs / fmin))) | 1          # odd: no half-sample shift
+    env = np.convolve(env, np.ones(k) / k, mode="same")
+    tp = _centroid(env[pos], taxis[pos], 1.0 / fmin)
+    tn = _centroid(env[neg], taxis[neg], 1.0 / fmin)
+    snr_p = env[pos].max() / (np.median(env[pos]) + 1e-300)
+    snr_n = env[neg].max() / (np.median(env[neg]) + 1e-300)
+    snr = min(snr_p, snr_n)
+    delta = 0.5 * (tp - abs(tn))
+    # timing error of an envelope peak ~ a quarter period / SNR
+    err = 0.25 / (0.5 * (fmin + fmax)) / max(snr, 1.0)
+    return float(delta), float(err), float(snr)
+
+
+def lag_td(cur, ref, fs, max_lag=3.0, up=10, window=None):
+    """Delay of *cur* against *ref* (s): maximum of the time-domain cross-correlation.
+
+    FFT resampling by *up*, no phase fitting.  Robust for large shifts and for waveform changes (use it for clock
+    jumps); *window* is an optional boolean mask applied to both traces.
+    :returns: ``(delay, peak_correlation)``
+    """
+    from scipy.signal import correlate, resample
+    a = np.asarray(ref, float)
+    b = np.asarray(cur, float)
+    if window is not None:
+        a = np.where(window, a, 0.0)
+        b = np.where(window, b, 0.0)
+    if not (np.any(a) and np.any(b)):
+        return np.nan, np.nan
+    a = resample(a, len(a) * up)
+    b = resample(b, len(b) * up)
+    cc = correlate(b, a, mode="full")
+    lags = np.arange(-len(a) + 1, len(a)) / (up * fs)
+    sel = np.abs(lags) <= max_lag
+    k = int(np.argmax(cc[sel]))
+    peak = cc[sel][k] / np.sqrt(np.sum(a * a) * np.sum(b * b))
+    return float(lags[sel][k]), float(peak)
+
+
+def detect_steps(series, threshold, min_side=3, max_steps=5):
+    """Steps in a (daily) clock series.
+
+    Median of *min_side* values after minus median of *min_side* before,
+    larger than *threshold* (s); the strongest first.
+
+    :returns: list of ``(time, size)``, time being the first sample after
+        the step.
+    """
+    s = series.dropna()
+    y = s.values.astype(float)
+    cuts = []
+    for _ in range(max_steps):
+        best = None
+        bounds = [0] + sorted(cuts) + [len(y)]
+        for k in range(min_side, len(y) - min_side + 1):
+            if k in cuts:
+                continue
+            lo = max(b for b in bounds if b < k) if any(b < k for b in bounds) else 0
+            hi = min(b for b in bounds if b > k)
+            if k - lo < min_side or hi - k < min_side:
+                continue
+            step = np.median(y[k:k + min_side]) - np.median(y[k - min_side:k])
+            if abs(step) > threshold and (best is None or abs(step) > abs(best[1])):
+                best = (k, step)
+        if best is None:
+            break
+        cuts.append(best[0])
+    out = []
+    for k in sorted(cuts):
+        lo = max([0] + [c for c in cuts if c < k])
+        hi = min([len(y)] + [c for c in cuts if c > k])
+        out.append((s.index[k], float(np.median(y[k:hi]) - np.median(y[lo:k]))))
+    return out
+
+
+def check_references(obs, references, stations=None, max_drift=1e-4, min_coh=0.0):
+    """Consistency of the reference stations, by majority.
+
+    Every pair of references is compared: one is held at zero, the other
+    freed, using all observations, and the freed one's clock series is
+    fitted.  A reference is accepted when it agrees (drift within
+    *max_drift*, s/day) with at least half of the other references.
+    (RHUM-RUM: MAID drifted 0.57 ms/day against ETAN, SGIL and STPI, which
+    agree within 0.02 ms/day.)
+
+    :returns: DataFrame (index station) with ``median_drift_s_per_day``,
+        ``n_agree``, ``n_other`` and ``ok``.
+    """
+    references = list(references)
+    stations = list(stations) if stations is not None else \
+        sorted(set(obs.sta1) | set(obs.sta2))
+    if len(references) < 2:
+        return pd.DataFrame(columns=["median_drift_s_per_day", "n_agree", "n_other", "ok"])
+    drift = {}
+    for a in references:
+        d, s = invert_epochs(obs, stations, reference=[a], min_coh=min_coh)
+        for b in references:
+            if b != a:
+                drift[(a, b)] = fit_drift(d[b], s[b])["drift_s_per_day"]
+    rows = {}
+    for r in references:
+        vals = [drift[(o, r)] for o in references if o != r]
+        agree = sum(np.isfinite(v) and abs(v) <= max_drift for v in vals)
+        rows[r] = {"median_drift_s_per_day": float(np.nanmedian(vals)),
+                   "n_agree": int(agree), "n_other": len(vals),
+                   "ok": bool(agree >= len(vals) / 2.0)}
+    return pd.DataFrame.from_dict(rows, orient="index")
 
 
 def pair_shifts(stacks, ref, taxis, fs, fmin, fmax, tmin, tmax, mode="lapse"):
@@ -308,7 +458,8 @@ def _huber_lstsq(G, y, w0, k=1.345, niter=20):
     return x, y - G @ x
 
 
-def fit_drift(series, sigma=None, jump_threshold=None, min_side=3, max_jumps=3):
+def fit_drift(series, sigma=None, jump_threshold=None, min_side=3, max_jumps=3,
+              jumps=None):
     """Robust linear fit of one station's clock series, with jump detection.
 
     Huber-reweighted least squares (single bad epochs do not tilt the
@@ -318,6 +469,10 @@ def fit_drift(series, sigma=None, jump_threshold=None, min_side=3, max_jumps=3):
     its own offset; the drift is shared.
 
     :param series: pandas Series (datetime index) of clock errors (s).
+    :param jumps: known jump times (e.g. from :func:`detect_steps` on daily
+        correlations, which locate them to the day); the series is split
+        there and no detection is run.  Epochs whose stack straddles a jump
+        should be removed by the caller.
     :returns: dict ``drift_s_per_day, offset_s, jumps`` (list of
         ``(time, size)``), ``residual_std`` (robust, s).
     """
@@ -331,7 +486,7 @@ def fit_drift(series, sigma=None, jump_threshold=None, min_side=3, max_jumps=3):
         1.0 / np.maximum(sigma.reindex(s.index).fillna(np.nanmedian(sigma)).values, 1e-6)
     w0 = w0 / np.mean(w0)
     seg = np.zeros(len(s), int)
-    jumps = []
+    found = []
 
     def design(seg):
         nseg = seg.max() + 1
@@ -339,6 +494,10 @@ def fit_drift(series, sigma=None, jump_threshold=None, min_side=3, max_jumps=3):
         G[:, 0] = td
         G[np.arange(len(s)), 1 + seg] = 1.0
         return G
+    if jumps:
+        for tj in sorted(pd.to_datetime(list(jumps))):
+            seg[s.index >= tj] += 1
+        jump_threshold = None
     x, res = _huber_lstsq(design(seg), y, w0)
     if jump_threshold is not None:
         for _ in range(max_jumps):
@@ -353,10 +512,11 @@ def fit_drift(series, sigma=None, jump_threshold=None, min_side=3, max_jumps=3):
                 break
             seg[best[0]:] += 1
             x, res = _huber_lstsq(design(seg), y, w0)
-        # sizes of the accepted jumps from the fitted segment offsets
+    if seg.max() > 0:
+        # sizes of the jumps from the fitted segment offsets
         for j in range(1, seg.max() + 1):
             k = int(np.flatnonzero(seg == j)[0])
-            jumps.append((s.index[k], float(x[1 + j] - x[j])))
+            found.append((s.index[k], float(x[1 + j] - x[j])))
     mad = 1.4826 * np.median(np.abs(res - np.median(res)))
     return {"drift_s_per_day": float(x[0]), "offset_s": float(x[1]),
-            "jumps": jumps, "residual_std": float(mad)}
+            "jumps": found, "residual_std": float(mad)}

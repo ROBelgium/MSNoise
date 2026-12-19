@@ -34,7 +34,8 @@ alone.
 import numpy as np
 from scipy.signal import hilbert
 
-__all__ = ["pair_orientation", "orient_station", "sign_target", "resolve_180"]
+__all__ = ["pair_orientation", "orient_station", "sign_target", "resolve_180",
+           "default_band"]
 
 
 def _band(x, fs, fmin, fmax):
@@ -59,9 +60,11 @@ def pair_orientation(c1z, c2z, czz, taxis, fs, fmin, fmax, dist_km,
     :param dist_km: A–B distance; the window keeps group velocities in
         [vmin, vmax] km/s on both sides.
     :param azimuth: azimuth from A to B (degrees, clockwise from North).
-    :param prograde: the particle motion is prograde in the band (thick soft
-        sediments, near and above the sediment resonance): the target changes
-        sign, i.e. the answer turns by 180°.
+    :param prograde: the particle motion is prograde in the band: the
+        target changes sign, i.e. the answer turns by 180°.  On the deep
+        seafloor the fundamental mode is prograde at periods below about
+        2.3 s per km of water (water-coupled mode, group velocity
+        1.0–1.4 km/s), even without sediments; see :func:`default_band`.
     :returns: dict ``theta`` (azimuth of channel 1, degrees in [0, 360)),
         ``rrz``, ``t_over_r``, ``snr``.
     """
@@ -98,7 +101,8 @@ def _circ_mean_deg(a, w=None):
     return np.degrees(np.arctan2(S, C)) % 360.0, R
 
 
-def orient_station(rows, min_rrz=0.5, min_snr=5.0, nboot=500, seed=0, left_margin=0.15):
+def orient_station(rows, min_rrz=0.5, min_snr=5.0, nboot=500, seed=0, left_margin=0.15,
+                   block=3):
     """Combine per-partner (and per-epoch) estimates for one station.
 
     :param rows: DataFrame with columns ``theta, rrz, snr`` and optionally
@@ -108,6 +112,11 @@ def orient_station(rows, min_rrz=0.5, min_snr=5.0, nboot=500, seed=0, left_margi
         resultant length larger by this margin.  With few partners in a
         narrow range of azimuths both hypotheses fit; right-handed (the SEED
         convention) is then kept.
+    :param block: with a ``time`` column, the bootstrap resamples blocks of
+        *block* consecutive windows (all partners of those windows together):
+        overlapping moving stacks (30D every 10D: ``block=3``) and the
+        partners of one window are not independent, so resampling rows would
+        understate the interval.
     :returns: dict ``theta``, ``ci95`` (half-width, bootstrap, degrees),
         ``R`` (mean resultant length), ``n``, ``handedness``
         (``"right"``/``"left"``) and ``R_left``.
@@ -130,11 +139,22 @@ def orient_station(rows, min_rrz=0.5, min_snr=5.0, nboot=500, seed=0, left_margi
     if "left" in out and "right" in out and out["left"][1] > out["right"][1] + left_margin:
         hand = "left"
     m, R, th, w = out[hand]
+    sel_rows = rows[good_snr & (rows["rrz" if hand == "right" else "rrz_left"] >= min_rrz)]
     rng = np.random.default_rng(seed)
     bs = []
-    for _ in range(nboot if len(th) > 1 else 0):
-        k = rng.integers(0, len(th), len(th))
-        bs.append(_circ_mean_deg(th[k], w[k])[0])
+    if "time" in sel_rows and sel_rows["time"].nunique() > 1:
+        times = np.sort(sel_rows["time"].unique())
+        bid = {t: k // max(1, block) for k, t in enumerate(times)}
+        groups = sel_rows.assign(_b=sel_rows["time"].map(bid)).groupby("_b").indices
+        keys = list(groups)
+        for _ in range(nboot):
+            pick = rng.choice(keys, len(keys))
+            idx = np.concatenate([groups[k] for k in pick])
+            bs.append(_circ_mean_deg(th[idx], w[idx])[0])
+    else:
+        for _ in range(nboot if len(th) > 1 else 0):
+            k = rng.integers(0, len(th), len(th))
+            bs.append(_circ_mean_deg(th[k], w[k])[0])
     ci = np.nan
     if bs:
         d = (np.asarray(bs) - m + 180) % 360 - 180
@@ -147,7 +167,7 @@ def resolve_180(theta_precise, theta_coarse):
     """*theta_precise* or *theta_precise* + 180°, whichever is closer to *theta_coarse*.
 
     Use it to combine a precise azimuth from a band where the sense of the
-    particle motion is unknown (microseisms over sediments) with a coarse one
+    particle motion is uncertain (microseisms on the seafloor) with a coarse one
     from a band where it is retrograde (longer periods).
     """
     a = theta_precise % 360.0
@@ -155,3 +175,22 @@ def resolve_180(theta_precise, theta_coarse):
     da = abs((a - theta_coarse + 180) % 360 - 180)
     db = abs((b - theta_coarse + 180) % 360 - 180)
     return a if da <= db else b
+
+
+def default_band(depth_m=None, land=(0.05, 0.15)):
+    """Orientation band ``(fmin, fmax)`` (Hz) where the fundamental mode is retrograde.
+
+    On land: *land*.  On the seafloor, the fundamental Rayleigh mode is
+    prograde below a period of about 2.3 s per km of water and retrograde
+    above it (layered ocean models computed with disba; water 2.2–4.9 km over
+    oceanic crust).  The band is kept at periods above 2.8 s per km (20 %
+    margin): ``fmax = min(0.15, 1 / (2.8 H_km))``, ``fmin = min(0.05, 0.6 fmax)``.
+    On RHUM-RUM (4.3–4.9 km) this gives 0.05–0.08 Hz and a median 6.6° from
+    the published orientations, against 12° in 0.05–0.15 Hz.
+
+    :param depth_m: water depth (m, positive); ``None`` or < 200 m: land.
+    """
+    if depth_m is None or depth_m < 200:
+        return land
+    fmax = min(land[1], 1.0 / (2.8 * depth_m / 1000.0))
+    return (min(land[0], 0.6 * fmax), fmax)
