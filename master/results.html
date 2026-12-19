@@ -551,7 +551,7 @@ of the previous iteration, so that a drift does not blur it
 
 <dl class="py method">
 <dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.get_clock_jumps">
-<span class="sig-name descname"><span class="pre">get_clock_jumps</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">station</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('ZZ',</span> <span class="pre">'1Z',</span> <span class="pre">'2Z',</span> <span class="pre">'Z1',</span> <span class="pre">'Z2')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vmin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_lag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_lag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_side</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_cc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.2</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.MSNoiseResult.get_clock_jumps" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">get_clock_jumps</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">station</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('ZZ',</span> <span class="pre">'1Z',</span> <span class="pre">'2Z',</span> <span class="pre">'Z1',</span> <span class="pre">'Z2')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vmin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_lag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_lag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_side</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_cc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'velocity'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_period</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.MSNoiseResult.get_clock_jumps" title="Link to this definition"></a></dt>
 <dd><p>Clock jumps of one station from the daily correlations.</p>
 <p>Each daily correlation of every pair with <em>station</em> is compared with
 the mean of all days by the lag of the time-domain cross-correlation
@@ -560,12 +560,25 @@ to waveform changes); the daily median over pairs and components is
 searched for steps (<a class="reference internal" href="core/ocean_bottom.html#msnoise.core.clock.detect_steps" title="msnoise.core.clock.detect_steps"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.clock.detect_steps()</span></code></a>).  On
 RHUM-RUM this located a 1.10 s jump of RR07 to the day, which 10-day
 stacks measured as 0.55 s a week late.</p>
-<p>Needs <code class="docutils literal notranslate"><span class="pre">keep_days</span></code> in the CC step.
-:returns: dict <code class="docutils literal notranslate"><span class="pre">daily</span></code> (DataFrame, one column per pair/component,</p>
-<blockquote>
-<div><p>s, sign: change of <em>station</em>’s clock), <code class="docutils literal notranslate"><span class="pre">median</span></code> (Series) and
+<p>Needs <code class="docutils literal notranslate"><span class="pre">keep_days</span></code> in the CC step.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>window</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;velocity&quot;</span></code>: the lags of group velocities
+[<em>vmin</em>, <em>vmax</em>] on both sides; <code class="docutils literal notranslate"><span class="pre">&quot;full&quot;</span></code>: the whole correlation.
+Jumps larger than the window (GPS failures of land stations reach
+minutes: +145 s on MAID, RHUM-RUM) are only found with <code class="docutils literal notranslate"><span class="pre">&quot;full&quot;</span></code>
+and <em>max_lag</em> of that size (smaller than <code class="docutils literal notranslate"><span class="pre">cc.maxlag</span></code>).</p></li>
+<li><p><strong>ref_period</strong> – <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end)</span></code> of the days averaged into the
+reference; default: all days (a large jump mixes two states).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict <code class="docutils literal notranslate"><span class="pre">daily</span></code> (DataFrame, one column per pair/component,
+s, sign: change of <em>station</em>’s clock), <code class="docutils literal notranslate"><span class="pre">median</span></code> (Series) and
 <code class="docutils literal notranslate"><span class="pre">jumps</span></code> (list of <code class="docutils literal notranslate"><span class="pre">(day,</span> <span class="pre">size)</span></code>).</p>
-</div></blockquote>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
@@ -1105,7 +1118,7 @@ or one <code class="docutils literal notranslate"><span class="pre">.nc</span></
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-19 11:30.
+      <span class="lastupdated">Last updated on 2026-12-19 13:19.
       </span></p>
   </div>
 

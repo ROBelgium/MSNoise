@@ -14252,7 +14252,7 @@ reference (references used) and reference_qc.
 
 
 
-get_clock_jumps(station, components=('ZZ', '1Z', '2Z', 'Z1', 'Z2'), fmin=0.05, fmax=0.3, vmin=1.0, vmax=4.5, min_lag=10.0, threshold=0.3, max_lag=3.0, min_side=5, min_cc=0.2)
+get_clock_jumps(station, components=('ZZ', '1Z', '2Z', 'Z1', 'Z2'), fmin=0.05, fmax=0.3, vmin=1.0, vmax=4.5, min_lag=10.0, threshold=0.3, max_lag=3.0, min_side=5, min_cc=0.2, window='velocity', ref_period=None)
 
 Clock jumps of one station from the daily correlations.
 
@@ -14265,8 +14265,21 @@ RHUM-RUM this located a 1.10 s jump of RR07 to the day, which 10-day
 stacks measured as 0.55 s a week late.
 
 Needs keep_days in the CC step.
-:returns: dict daily (DataFrame, one column per pair/component,
 
+Parameters
+
+window – "velocity": the lags of group velocities
+[vmin, vmax] on both sides; "full": the whole correlation.
+Jumps larger than the window (GPS failures of land stations reach
+minutes: +145 s on MAID, RHUM-RUM) are only found with "full"
+and max_lag of that size (smaller than cc.maxlag).
+
+ref_period – (start, end) of the days averaged into the
+reference; default: all days (a large jump mixes two states).
+
+Returns
+
+dict daily (DataFrame, one column per pair/component,
 s, sign: change of station’s clock), median (Series) and
 jumps (list of (day, size)).
 
