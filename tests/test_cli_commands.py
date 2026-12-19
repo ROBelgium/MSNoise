@@ -54,6 +54,31 @@ def test_db_init_from_yaml(tmp_path, monkeypatch):
 
 
 
+def test_db_init_from_yaml_keeps_set_numbers_out_of_order(tmp_path, monkeypatch):
+    """refstack_3 before refstack_2 in the file: each keeps the number of its key."""
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "p.yaml").write_text(
+        "msnoise_project_version: 1\n"
+        "global_1: {startdate: '2014-01-01', enddate: '2014-01-03'}\n"
+        "preprocess_1: {after: global_1}\n"
+        "cc_1: {after: preprocess_1}\n"
+        "filter_1: {after: cc_1}\n"
+        "stack_1: {after: filter_1}\n"
+        "refstack_1: {after: [filter_1, stack_1], ref_begin: '2014-01-01', ref_end: '2014-01-02'}\n"
+        "refstack_3: {after: [filter_1, stack_1], ref_begin: '2014-01-02', ref_end: '2014-01-03'}\n"
+        "refstack_2: {after: [filter_1, stack_1], ref_begin: '-5D', ref_end: '-2D'}\n")
+    run("db", "init", "--tech", "1", "-y", "--from-yaml", "p.yaml")
+    from msnoise.core.db import connect
+    from msnoise.msnoise_table_def import Config, WorkflowStep
+    s = connect()
+    names = sorted(x.step_name for x in s.query(WorkflowStep).filter(WorkflowStep.category == "refstack"))
+    assert names == ["refstack_1", "refstack_2", "refstack_3"]
+    val = {r.set_number: r.value for r in s.query(Config).filter(
+        Config.category == "refstack", Config.name == "ref_begin")}
+    assert val == {1: "2014-01-01", 2: "-5D", 3: "2014-01-02"}
+    s.close()
+
+
 def test_db_init_from_yaml_links_stack_to_refstack(tmp_path, monkeypatch):
     """refstack after its filter only: the stack → refstack link is added,
     so the lineage …/stack_1/refstack_1/mwcs_1 exists (and is checked)."""
