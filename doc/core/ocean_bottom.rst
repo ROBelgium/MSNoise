@@ -1,6 +1,15 @@
 Ocean-bottom stations
 =====================
 
+.. warning::
+
+   **Experimental.** These tools are new in MSNoise 2 and have been checked
+   on synthetics and on one experiment (RHUM-RUM, La Réunion, 2012–2013,
+   against Hable et al. 2018 and Scholz et al. 2017). Their defaults and
+   outputs may change. Cross-check results with the dedicated tools listed
+   below before publishing clock corrections or orientations, and please
+   report discrepancies.
+
 Readers: :meth:`msnoise.results.MSNoiseResult.get_clock`,
 :meth:`msnoise.results.MSNoiseResult.get_clock_jumps` and
 :meth:`msnoise.results.MSNoiseResult.get_orientation`; preprocessing option
@@ -12,6 +21,28 @@ clock, unknown horizontal orientation and long-period noise from currents
 (tilt) and infragravity waves (compliance). Most also record pressure
 (hydrophone ``BDH`` or differential pressure gauge), which MSNoise treats as a
 component (``H``, ``G`` or ``F``) like ``Z``, ``1`` or ``2``.
+
+Dedicated tools
+---------------
+
+MSNoise does not replace the specialised OBS software; it re-implements the
+published methods so that they can run directly on the correlations and
+preprocessed data MSNoise already produces. The reference implementations,
+maintained by their authors, are:
+
+- **OCloC** (Naranjo et al. 2024) — OBS clock corrections from noise
+  correlations, with the full network inversion and its diagnostics.
+- **ATaCR** (Janiszewski et al. 2019) and its Python port in **OBStools**
+  (Audet and co-authors), and **tiskitpy** (Crawford) — tilt and compliance
+  noise removal, transfer functions, data cleaning; tiskitpy can be used from
+  MSNoise directly (``clean_vertical(..., backend="tiskitpy")``).
+- **DLOPy** (Doran & Laske 2017) and **OrientPy** (Audet and co-authors) —
+  sensor orientation from teleseismic P and Rayleigh waves, independent of
+  noise and the natural cross-check of
+  :meth:`~msnoise.results.MSNoiseResult.get_orientation`.
+
+Where results differ, the dedicated tools, which have been used on many more
+deployments, should be considered the reference until the cause is understood.
 
 Components
 ----------
@@ -34,16 +65,22 @@ Recommended sequence (validated on RHUM-RUM against Hable et al. 2018):
    low-frequency corner. :meth:`~msnoise.results.MSNoiseResult.get_clock`
    leaves pressure components out unless they are given explicitly.
 2. Give several GPS-timed land stations as ``reference``; the reference QC
-   frees each in turn and drops those that disagree with the majority (a
-   land station's GPS can fail too).
+   compares them pairwise and drops those that disagree with the majority
+   (a land station's GPS can fail too).
 3. Locate jumps on the daily correlations with
    :meth:`~msnoise.results.MSNoiseResult.get_clock_jumps` (time-domain lag:
    exact for large steps), then pass them to ``get_clock(jumps=...)``.
    Stacks spanning a jump underestimate it and blur its date.
 4. Fit the drift in ``mode="lapse"`` (any non-pressure component, iterated
-   reference). ``mode="symmetry"`` (envelope arrival times) gives absolute
-   offsets only on average over many pairs: a single pair is uncertain by a
-   fraction of the dominant period.
+   reference). ``mode="symmetry"`` (envelope arrival times) assumes the
+   causal and acausal sides carry the same wave train. On RHUM-RUM this
+   fails: both the phase and the envelope variants gave offsets of several
+   seconds and drifts of tens of ms/day (water-coupled and solid modes,
+   one-sided sources). Do not use it on OBS networks without a land
+   reference; treat it as a consistency check on land.
+5. Apply the result: corrections are not applied automatically yet. Write
+   them into the data (miniSEED time stamps or a time-correction table) and
+   rerun the cross-station jobs.
 
 .. automodule:: msnoise.core.clock
    :members:

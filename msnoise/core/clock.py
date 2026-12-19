@@ -28,11 +28,15 @@ Gouédard et al. 2014; Hable et al. 2018; Naranjo et al. 2024):
 - **time-lapse** (:func:`lapse_shift`): :math:`s^\\pm` of each stack against
   a reference.  Gives :math:`\\Delta_{ij}(t) - \\Delta_{ij}^{ref}`; robust to
   asymmetric noise sources.
-- **symmetry** (:func:`symmetry_shift`): the acausal side, time-reversed,
-  against the causal side of the same function.  Causal arrival at
-  :math:`T + \\Delta`, reversed acausal at :math:`T - \\Delta`, so the lag
-  between them is :math:`2\\Delta`.  Absolute, but biased by asymmetric
-  illumination (only the average over many pairs is reliable).
+- **symmetry** (:func:`symmetry_shift`): arrival times on both sides of
+  the same function.  Causal arrival at :math:`T + \\Delta`, acausal at
+  :math:`-T + \\Delta`, so :math:`\\Delta = (t^+ - |t^-|)/2`.  Absolute, but
+  biased by asymmetric illumination and coarse for one pair (envelope
+  arrival times).  Assumes the same wave train on both sides: failed on
+  the RHUM-RUM OBS network (offsets of seconds), use only as a check.
+- **jumps** (:func:`lag_td`, :func:`detect_steps`): daily correlations
+  against a reference by time-domain lag, then step detection.  Stacks
+  spanning a jump underestimate it.
 
 The per-pair :math:`\\Delta_{ij}` are then inverted for station clock errors
 (:func:`invert_network`), with reference stations (GPS-timed land stations)
@@ -40,7 +44,7 @@ held at zero.
 
 Shifts are measured by the slope of the cross-spectrum phase over a band
 (as in MWCS, Clarke et al. 2011), which is accurate to a small fraction of a
-sample.  Methods ported (re-implemented) from OCloC (Naranjo et al. 2024,
+sample.  The network inversion follows OCloC (Naranjo et al. 2024,
 Apache-2.0) and the descriptions in Gouédard et al. (2014) and Hable et al.
 (2018).
 """
@@ -222,39 +226,58 @@ def lag_td(cur, ref, fs, max_lag=3.0, up=10, window=None):
     return float(lags[sel][k]), float(peak)
 
 
-def detect_steps(series, threshold, min_side=3, max_steps=5):
+def detect_steps(series, threshold, min_side=5, max_steps=5, nmad=6.0):
     """Steps in a (daily) clock series.
 
-    Median of *min_side* values after minus median of *min_side* before,
-    larger than *threshold* (s); the strongest first.
+    Candidate steps are the differences between the medians of *min_side*
+    values after and before each sample; the strongest is accepted if it
+    exceeds both *threshold* (s) and *nmad* times the robust day-to-day
+    scatter, then the search repeats within the segments.  Finally each
+    step's size is re-measured between the segment medians and steps below
+    *threshold* are dropped.
 
     :returns: list of ``(time, size)``, time being the first sample after
         the step.
     """
     s = series.dropna()
     y = s.values.astype(float)
+    if len(y) < 2 * min_side:
+        return []
+    d = np.diff(y)
+    noise = 1.4826 * np.median(np.abs(d - np.median(d))) / np.sqrt(2)
+    thr = max(threshold, nmad * noise / np.sqrt(min_side))
     cuts = []
     for _ in range(max_steps):
         best = None
-        bounds = [0] + sorted(cuts) + [len(y)]
         for k in range(min_side, len(y) - min_side + 1):
             if k in cuts:
                 continue
-            lo = max(b for b in bounds if b < k) if any(b < k for b in bounds) else 0
-            hi = min(b for b in bounds if b > k)
+            lo = max([0] + [c for c in cuts if c < k])
+            hi = min([len(y)] + [c for c in cuts if c > k])
             if k - lo < min_side or hi - k < min_side:
                 continue
             step = np.median(y[k:k + min_side]) - np.median(y[k - min_side:k])
-            if abs(step) > threshold and (best is None or abs(step) > abs(best[1])):
+            if abs(step) > thr and (best is None or abs(step) > abs(best[1])):
                 best = (k, step)
         if best is None:
             break
-        cuts.append(best[0])
+        # refine: medians tie when the window holds one sample of the other
+        # side; means do not
+        k0 = best[0]
+        lo = max([0] + [c for c in cuts if c < k0])
+        hi = min([len(y)] + [c for c in cuts if c > k0])
+        cand = [k for k in range(max(lo + 1, k0 - min_side), min(hi - 1, k0 + min_side) + 1)]
+        kbest = max(cand, key=lambda k: abs(np.mean(y[k:min(hi, k + min_side)])
+                                            - np.mean(y[max(lo, k - min_side):k])))
+        cuts.append(kbest)
     out = []
-    for k in sorted(cuts):
-        lo = max([0] + [c for c in cuts if c < k])
-        hi = min([len(y)] + [c for c in cuts if c > k])
-        out.append((s.index[k], float(np.median(y[k:hi]) - np.median(y[lo:k]))))
+    cuts = sorted(cuts)
+    for i_, k in enumerate(cuts):
+        lo = cuts[i_ - 1] if i_ > 0 else 0
+        hi = cuts[i_ + 1] if i_ + 1 < len(cuts) else len(y)
+        size = float(np.median(y[k:hi]) - np.median(y[lo:k]))
+        if abs(size) >= threshold:
+            out.append((s.index[k], size))
     return out
 
 
@@ -497,6 +520,8 @@ def fit_drift(series, sigma=None, jump_threshold=None, min_side=3, max_jumps=3,
     if jumps:
         for tj in sorted(pd.to_datetime(list(jumps))):
             seg[s.index >= tj] += 1
+        # drop empty segments (jumps outside the series or between epochs)
+        seg = np.unique(seg, return_inverse=True)[1]
         jump_threshold = None
     x, res = _huber_lstsq(design(seg), y, w0)
     if jump_threshold is not None:

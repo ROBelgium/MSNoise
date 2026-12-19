@@ -393,7 +393,7 @@ class MSNoiseResult:
     @_lineage_method("stack")
     def get_clock_jumps(self, station, components=("ZZ", "1Z", "2Z", "Z1", "Z2"),
                         fmin=0.05, fmax=0.3, vmin=1.0, vmax=4.5, min_lag=10.0,
-                        threshold=0.3, max_lag=3.0, min_side=3, min_cc=0.5):
+                        threshold=0.3, max_lag=3.0, min_side=5, min_cc=0.2):
         """Clock jumps of one station from the daily correlations.
 
         Each daily correlation of every pair with *station* is compared with
