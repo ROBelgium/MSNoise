@@ -280,19 +280,36 @@ def detect_steps(series, threshold, min_side=5, max_steps=5, nmad=6.0):
         k0 = best[0]
         lo = max([0] + [c for c in cuts if c < k0])
         hi = min([len(y)] + [c for c in cuts if c > k0])
-        cand = [k for k in range(max(lo + 1, k0 - min_side), min(hi - 1, k0 + min_side) + 1)]
+        cand = [k for k in range(max(lo + min_side, k0 - min_side),
+                                 min(hi - min_side, k0 + min_side) + 1)] or [k0]
         kbest = max(cand, key=lambda k: abs(np.mean(y[k:min(hi, k + min_side)])
                                             - np.mean(y[max(lo, k - min_side):k])))
         cuts.append(kbest)
-    out = []
+    # re-measure each step between the medians of its whole segments and
+    # drop the weakest one below threshold until all remain (a transient
+    # excursion gives two opposite steps that vanish together)
     cuts = sorted(cuts)
-    for i_, k in enumerate(cuts):
-        lo = cuts[i_ - 1] if i_ > 0 else 0
-        hi = cuts[i_ + 1] if i_ + 1 < len(cuts) else len(y)
-        size = float(np.median(y[k:hi]) - np.median(y[lo:k]))
-        if abs(size) >= threshold:
-            out.append((s.index[k], size))
-    return out
+    while cuts:
+        sizes = []
+        for i_, k in enumerate(cuts):
+            lo = cuts[i_ - 1] if i_ > 0 else 0
+            hi = cuts[i_ + 1] if i_ + 1 < len(cuts) else len(y)
+            sizes.append(float(np.median(y[k:hi]) - np.median(y[lo:k])))
+        weak = int(np.argmin(np.abs(sizes)))
+        if abs(sizes[weak]) < thr:
+            cuts.pop(weak)
+            continue
+        # a short excursion (two opposite steps less than 2*min_side apart
+        # that cancel) is not a clock jump
+        pair = next((i_ for i_ in range(len(cuts) - 1)
+                     if cuts[i_ + 1] - cuts[i_] < 2 * min_side
+                     and sizes[i_] * sizes[i_ + 1] < 0
+                     and abs(sizes[i_] + sizes[i_ + 1])
+                     < 0.5 * max(abs(sizes[i_]), abs(sizes[i_ + 1]))), None)
+        if pair is None:
+            break
+        del cuts[pair:pair + 2]
+    return [(s.index[k], sz) for k, sz in zip(cuts, sizes)] if cuts else []
 
 
 def check_references(obs, references, stations=None, max_drift=1e-4, min_coh=0.0):

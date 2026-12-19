@@ -365,3 +365,14 @@ def test_phase_delay_unbiased_on_noisy_stacks():
         outk.append(ck.phase_delay(cur, sig, fs, 0.05, 0.3)[0])
     assert np.mean(out1) < 0.45            # the bias exists
     assert np.mean(outk) == pytest.approx(0.5, abs=0.03)
+
+
+def test_detect_steps_ignores_short_excursion():
+    rng = np.random.default_rng(2)
+    t = pd.date_range("2013-01-01", periods=200, freq="D")
+    y = 0.05 * rng.standard_normal(200)
+    y[60:66] += 0.4                      # 6-day excursion, not a jump
+    y[120:] -= 1.0                       # real jump
+    st = ck.detect_steps(pd.Series(y, index=t), 0.3)
+    assert len(st) == 1
+    assert st[0][0] == t[120] and st[0][1] == pytest.approx(-1.0, abs=0.1)
