@@ -258,6 +258,9 @@ def create_config_set(session, set_name, set_number_hint=None):
         # one project, one global set: never create global_2
         return max_set_number
     next_set_number = (max_set_number + 1) if max_set_number is not None else 1
+    if set_number_hint is not None and set_name != "global":
+        # project YAML: refstack_3 may come before refstack_2; keep the number of its key
+        next_set_number = int(set_number_hint)
 
     for row in rows:
         session.add(config_row(set_name, next_set_number, row))
