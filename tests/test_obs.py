@@ -376,3 +376,24 @@ def test_detect_steps_ignores_short_excursion():
     st = ck.detect_steps(pd.Series(y, index=t), 0.3)
     assert len(st) == 1
     assert st[0][0] == t[120] and st[0][1] == pytest.approx(-1.0, abs=0.1)
+
+
+def test_get_clock_mwcs_from_intercepts():
+    import xarray as xr
+    from msnoise.results import MSNoiseResult
+    t = pd.date_range("2013-01-01", periods=60, freq="5D")
+    days = (t - t[0]).days.values
+    delta = {"N.A": 0 * days, "N.R": 0 * days, "N.B": 1e-3 * days, "N.C": -5e-4 * days}
+    data = {}
+    for s1, s2 in itertools.combinations(sorted(delta), 2):
+        a = delta[s2] - delta[s1]
+        arr = np.c_[0 * a, 0 * a + 1e-4, a, 0 * a + 0.01, 0 * a, 0 * a + 1e-4]
+        da = xr.DataArray(arr, dims=["times", "keys"],
+                          coords={"times": t, "keys": ["m", "em", "a", "ea", "m0", "em0"]})
+        data[(f"{s1}:{s2}", "ZZ", ("10D", "5D"))] = xr.Dataset({"DTT": da})
+    r = object.__new__(MSNoiseResult)
+    r._present_categories = frozenset({"mwcs_dtt"})
+    r.get_mwcs_dtt = lambda mov_stack=None: data
+    c = r.get_clock_mwcs(reference=["N.A", "N.R"])
+    assert float(c["fit"].loc["N.B", "drift_s_per_day"]) == pytest.approx(1e-3, rel=1e-3)
+    assert float(c["fit"].loc["N.C", "drift_s_per_day"]) == pytest.approx(-5e-4, rel=1e-3)

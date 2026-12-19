@@ -456,6 +456,76 @@ class MSNoiseResult:
         return {"daily": daily, "median": med,
                 "jumps": ck.detect_steps(med, threshold, min_side=min_side)}
 
+    @_lineage_method("mwcs_dtt")
+    def get_clock_mwcs(self, components=None, mov_stack=None, reference=None,
+                       stations=None, max_err=None, reference_qc=True,
+                       reference_max_drift=1e-4, jump_threshold=None, jumps=None):
+        """Station clock errors from the intercept of the MWCS dt/t fit.
+
+        :mod:`msnoise.s06_compute_mwcs_dtt` fits :math:`\\delta t = a + m\\,t`
+        over the lags of both sides. A clock error moves the whole
+        correlation, so it is the same delay at every lag: the intercept
+        :math:`a` of pair *ij* is :math:`\\Delta_{ij} = \\delta_j - \\delta_i`
+        minus its value in the reference stack; a velocity change goes into
+        the slope. The intercepts of all pairs and components are inverted
+        per epoch for station clock errors (:func:`msnoise.core.clock.invert_epochs`)
+        with the reference check of :meth:`get_clock`. Clock errors thus come
+        with any dv/v run, at no extra cost.
+
+        The intercept is relative to the reference stack, and source changes
+        that shift the coda also enter it: check the result against
+        :meth:`get_clock` (time-lapse on the direct waves) when it matters.
+
+        :param components: component pairs (default: all but pressure).
+        :param mov_stack: ``(window, step)``; default: the first one found.
+        :param reference: stations held at zero (GPS-timed land stations).
+        :param max_err: drop intercepts with an error ``ea`` above this (s).
+        :returns: as :meth:`get_clock`.
+        """
+        import pandas as pd
+        from .core import clock as ck
+        data = self.get_mwcs_dtt(mov_stack=mov_stack)
+        if mov_stack is None and data:
+            ms0 = sorted({k[2] for k in data})[0]
+            data = {k: v for k, v in data.items() if k[2] == ms0}
+            mov_stack = ms0
+        rows = []
+        comps = [components] if isinstance(components, str) else components
+        for (pair, comp, ms), ds in data.items():
+            if comps is not None and comp not in comps:
+                continue
+            if comps is None and any(ch in "HGF" for ch in comp):
+                continue
+            s1, s2 = pair.split(":")
+            if s1 == s2 or (stations is not None and not (_in(s1, stations) and _in(s2, stations))):
+                continue
+            da = ds["DTT"] if hasattr(ds, "data_vars") else ds
+            df = da.to_pandas()
+            sh = pd.DataFrame({"time": df.index, "shift": df["a"].values,
+                               "err": df["ea"].values})
+            if max_err is not None:
+                sh = sh[sh["err"] <= max_err]
+            sh["sta1"], sh["sta2"], sh["comp"] = s1, s2, comp
+            rows.append(sh)
+        if not rows:
+            raise ValueError("no MWCS dt/t result found for get_clock_mwcs")
+        obs = pd.concat(rows, ignore_index=True).dropna(subset=["shift", "err"])
+        allsta = sorted(set(obs.sta1) | set(obs.sta2))
+        ref_ids = [s for s in allsta if reference and _in(s, reference)]
+        ref_qc = None
+        if reference_qc and len(ref_ids) >= 2:
+            ref_qc = ck.check_references(obs, ref_ids, allsta, max_drift=reference_max_drift)
+            bad = [r_ for r_ in ref_ids if not ref_qc.loc[r_, "ok"]]
+            if bad and len(bad) < len(ref_ids):
+                logger.warning(f"get_clock_mwcs: reference(s) {bad} drift against the "
+                               f"others; treated as unknowns")
+                ref_ids = [r_ for r_ in ref_ids if r_ not in bad]
+        delta, sigma = ck.invert_epochs(obs, allsta, reference=ref_ids)
+        fits = {s_: _fit_clock_series(delta[s_], sigma[s_], mov_stack, jump_threshold, jumps)
+                for s_ in allsta if s_ not in ref_ids}
+        return {"obs": obs, "delta": delta, "sigma": sigma, "fit": pd.DataFrame(fits).T,
+                "reference": ref_ids, "reference_qc": ref_qc}
+
     @_lineage_method("stack")
     def get_orientation(self, station, mov_stack=("30D", "1D"), fmin=None, fmax=None,
                         vmin=2.0, vmax=5.0, h1="1", h2="2", min_rrz=0.5, min_snr=3.0,

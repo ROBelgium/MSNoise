@@ -211,6 +211,7 @@ divided by their smoothed amplitude spectra (:ref:`whitening_dvv`).
 
 from .core import log as _log
 
+import os
 import warnings
 
 import numpy as np
@@ -220,7 +221,7 @@ from .core.db import connect, get_logger
 from .core.workflow import (resilient_worker, read_fixed_ref, read_batch_stacks, MissingReference, get_t_axis, massive_update_job, refstack_is_rolling, claimed_batches, finish_batch)
 from .core.signal import whiten_ccf
 from .core.compute import mwcs_effective_lags, mwcs_windows
-from .core.io import xr_save_mwcs, mwcs_phase_vars
+from .core.io import xr_save_mwcs, mwcs_phase_vars, _pair_output_path
 from .core.rotation import pair_components
 
 @resilient_worker
@@ -287,7 +288,12 @@ def main(loglevel="INFO"):
                                          lineage_names_ref, station1, station2,
                                          components, taxis, params, "MWCS", logger)
                 except MissingReference:
-                    missing_ref = True
+                    # no stack for this component either (e.g. 1Z with a land
+                    # station that has no channel 1): nothing to do, not a failure
+                    if any(os.path.isfile(_pair_output_path(
+                            params.global_.output_folder, lineage_names_mov, None,
+                            ms, components, station1, station2)) for ms in mov_stacks):
+                        missing_ref = True
                     continue
                 if ref is None or not len(ref):
                     continue
