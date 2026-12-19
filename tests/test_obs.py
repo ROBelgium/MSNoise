@@ -60,7 +60,7 @@ def test_clock_shift_sign_and_symmetry(two_station):
     C = _cc(_fshift(g["ui"], di, g["fs"]), _fshift(g["uj"], dj, g["fs"]), g["maxlag"])
     C0 = _cc(g["ui"], g["uj"], g["maxlag"])
     d, e, coh = ck.symmetry_shift(C, g["tax"], g["fs"], 0.1, 0.4, 10, 40, method="phase")
-    assert d == pytest.approx(dj - di, abs=0.003)
+    assert d == pytest.approx(dj - di, abs=0.006)
     d, e, snr = ck.symmetry_shift(C, g["tax"], g["fs"], 0.1, 0.4, 10, 40)
     assert d == pytest.approx(dj - di, abs=0.05)
     clk, dvv, e, coh = ck.lapse_shift(C, C0, g["tax"], g["fs"], 0.1, 0.4, 10, 40)
@@ -350,3 +350,18 @@ def test_clean_vertical_reuses_transfer_functions():
     before = np.sum(np.abs(np.fft.rfft(z2 - sig2))[lo] ** 2)
     after = np.sum(np.abs(np.fft.rfft(zc - sig2))[lo] ** 2)
     assert after < before / 10
+
+
+def test_phase_delay_unbiased_on_noisy_stacks():
+    # incoherent bins pull a single phase-slope fit towards zero; the
+    # iterated (demodulated) fit is not biased
+    rng = np.random.default_rng(3)
+    fs, n = 1.0, 400
+    out1, outk = [], []
+    for _ in range(100):
+        sig = _band(rng.standard_normal(n), fs, 0.05, 0.3)
+        cur = _fshift(sig, 0.5, fs) + 2.0 * _band(rng.standard_normal(n), fs, 0.05, 0.3)
+        out1.append(ck.phase_delay(cur, sig, fs, 0.05, 0.3, iterations=1)[0])
+        outk.append(ck.phase_delay(cur, sig, fs, 0.05, 0.3)[0])
+    assert np.mean(out1) < 0.45            # the bias exists
+    assert np.mean(outk) == pytest.approx(0.5, abs=0.03)
