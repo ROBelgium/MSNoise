@@ -29,6 +29,8 @@
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="_static/copybutton.js?v=0b7bc765"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
       <script src="_static/theme-auto.js?v=1296d7e7"></script>
       <script src="_static/versions.js?v=4dba8bf9"></script>
       <script src="_static/a11y.js?v=39f38ce3"></script>
@@ -567,6 +569,37 @@ stacks measured as 0.55 s a week late.</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.get_clock_mwcs">
+<span class="sig-name descname"><span class="pre">get_clock_mwcs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">components</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reference</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_err</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reference_qc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reference_max_drift</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0001</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">jump_threshold</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">jumps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.MSNoiseResult.get_clock_mwcs" title="Link to this definition"></a></dt>
+<dd><p>Station clock errors from the intercept of the MWCS dt/t fit.</p>
+<p><a class="reference internal" href="workflow_dvv/008_compute_dtt.html#module-msnoise.s06_compute_mwcs_dtt" title="msnoise.s06_compute_mwcs_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s06_compute_mwcs_dtt</span></code></a> fits <span class="math notranslate nohighlight">\(\delta t = a + m\,t\)</span>
+over the lags of both sides. A clock error moves the whole
+correlation, so it is the same delay at every lag: the intercept
+<span class="math notranslate nohighlight">\(a\)</span> of pair <em>ij</em> is <span class="math notranslate nohighlight">\(\Delta_{ij} = \delta_j - \delta_i\)</span>
+minus its value in the reference stack; a velocity change goes into
+the slope. The intercepts of all pairs and components are inverted
+per epoch for station clock errors (<a class="reference internal" href="core/ocean_bottom.html#msnoise.core.clock.invert_epochs" title="msnoise.core.clock.invert_epochs"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.clock.invert_epochs()</span></code></a>)
+with the reference check of <a class="reference internal" href="#msnoise.results.MSNoiseResult.get_clock" title="msnoise.results.MSNoiseResult.get_clock"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_clock()</span></code></a>. Clock errors thus come
+with any dv/v run, at no extra cost.</p>
+<p>The intercept is relative to the reference stack, and source changes
+that shift the coda also enter it: check the result against
+<a class="reference internal" href="#msnoise.results.MSNoiseResult.get_clock" title="msnoise.results.MSNoiseResult.get_clock"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_clock()</span></code></a> (time-lapse on the direct waves) when it matters.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>components</strong> – component pairs (default: all but pressure).</p></li>
+<li><p><strong>mov_stack</strong> – <code class="docutils literal notranslate"><span class="pre">(window,</span> <span class="pre">step)</span></code>; default: the first one found.</p></li>
+<li><p><strong>reference</strong> – stations held at zero (GPS-timed land stations).</p></li>
+<li><p><strong>max_err</strong> – drop intercepts with an error <code class="docutils literal notranslate"><span class="pre">ea</span></code> above this (s).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>as <a class="reference internal" href="#msnoise.results.MSNoiseResult.get_clock" title="msnoise.results.MSNoiseResult.get_clock"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_clock()</span></code></a>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.get_orientation">
 <span class="sig-name descname"><span class="pre">get_orientation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">station</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('30D',</span> <span class="pre">'1D')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vmin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h1</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'1'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h2</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'2'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_rrz</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_snr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nboot</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">500</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prograde</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.MSNoiseResult.get_orientation" title="Link to this definition"></a></dt>
 <dd><p>Azimuth of a station’s horizontal channel <em>h1</em> from noise.</p>
@@ -1072,7 +1105,7 @@ or one <code class="docutils literal notranslate"><span class="pre">.nc</span></
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-19 10:43.
+      <span class="lastupdated">Last updated on 2026-12-19 11:30.
       </span></p>
   </div>
 

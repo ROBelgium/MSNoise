@@ -191,7 +191,8 @@ below before publishing clock corrections or orientations, and please
 report discrepancies.</p>
 </div>
 <p>Readers: <a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult.get_clock" title="msnoise.results.MSNoiseResult.get_clock"><code class="xref py py-meth docutils literal notranslate"><span class="pre">msnoise.results.MSNoiseResult.get_clock()</span></code></a>,
-<a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult.get_clock_jumps" title="msnoise.results.MSNoiseResult.get_clock_jumps"><code class="xref py py-meth docutils literal notranslate"><span class="pre">msnoise.results.MSNoiseResult.get_clock_jumps()</span></code></a> and
+<a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult.get_clock_jumps" title="msnoise.results.MSNoiseResult.get_clock_jumps"><code class="xref py py-meth docutils literal notranslate"><span class="pre">msnoise.results.MSNoiseResult.get_clock_jumps()</span></code></a>,
+<a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult.get_clock_mwcs" title="msnoise.results.MSNoiseResult.get_clock_mwcs"><code class="xref py py-meth docutils literal notranslate"><span class="pre">msnoise.results.MSNoiseResult.get_clock_mwcs()</span></code></a> and
 <a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult.get_orientation" title="msnoise.results.MSNoiseResult.get_orientation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">msnoise.results.MSNoiseResult.get_orientation()</span></code></a>; preprocessing option
 <a class="reference internal" href="../config_reference.html#confval-preprocess.obs_clean"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.obs_clean</span></code></a>. Worked example: notebook
 <a class="reference internal" href="../notebooks/nb_case_obs_clock.html"><span class="doc">Clock errors from noise: ocean-bottom and land stations (RHUM-RUM)</span></a> (OBS drift, an OBS clock jump and a land
@@ -262,7 +263,12 @@ reference; treat it as a consistency check on land.
 The fit is linear between jumps. OBS drift is often non-linear (oscillator
 ageing and temperature: deviations of 0.6–2 s in Cabieces et al. 2024 and
 Schmidt-Aursch et al. 2026); check the per-epoch series <code class="docutils literal notranslate"><span class="pre">clk[&quot;delta&quot;]</span></code>
-before applying a linear correction.</p></li>
+before applying a linear correction.
+With a dv/v run, <a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult.get_clock_mwcs" title="msnoise.results.MSNoiseResult.get_clock_mwcs"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_clock_mwcs()</span></code></a>
+gives the same from the intercept of the MWCS dt/t fit (a clock error is
+the same delay at every lag); on RHUM-RUM it gives RR06 1.11 ms/day, as
+the time-lapse mode, and flags MAID, but it underestimates second-long
+jumps (MWCS windows): locate those with <code class="docutils literal notranslate"><span class="pre">get_clock_jumps</span></code>.</p></li>
 <li><p>Apply the result: corrections are not applied automatically yet. Write
 them into the data (miniSEED time stamps or a time-correction table) and
 rerun the cross-station jobs.</p></li>
@@ -816,7 +822,7 @@ ocean bottom seismometers using ambient noise correlation. GRL 40.</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-19 10:43.
+      <span class="lastupdated">Last updated on 2026-12-19 11:30.
       </span></p>
   </div>
 

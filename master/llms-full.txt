@@ -14274,6 +14274,42 @@ jumps (list of (day, size)).
 
 
 
+get_clock_mwcs(components=None, mov_stack=None, reference=None, stations=None, max_err=None, reference_qc=True, reference_max_drift=0.0001, jump_threshold=None, jumps=None)
+
+Station clock errors from the intercept of the MWCS dt/t fit.
+
+msnoise.s06_compute_mwcs_dtt fits \delta t = a + m\,t
+over the lags of both sides. A clock error moves the whole
+correlation, so it is the same delay at every lag: the intercept
+a of pair ij is \Delta_{ij} = \delta_j - \delta_i
+minus its value in the reference stack; a velocity change goes into
+the slope. The intercepts of all pairs and components are inverted
+per epoch for station clock errors (msnoise.core.clock.invert_epochs())
+with the reference check of get_clock(). Clock errors thus come
+with any dv/v run, at no extra cost.
+
+The intercept is relative to the reference stack, and source changes
+that shift the coda also enter it: check the result against
+get_clock() (time-lapse on the direct waves) when it matters.
+
+Parameters
+
+components – component pairs (default: all but pressure).
+
+mov_stack – (window, step); default: the first one found.
+
+reference – stations held at zero (GPS-timed land stations).
+
+max_err – drop intercepts with an error ea above this (s).
+
+Returns
+
+as get_clock().
+
+!! processed by numpydoc !!
+
+
+
 get_orientation(station, mov_stack=('30D', '1D'), fmin=None, fmax=None, vmin=2.0, vmax=5.0, h1='1', h2='2', min_rrz=0.5, min_snr=3.0, nboot=500, prograde=False)
 
 Azimuth of a station’s horizontal channel h1 from noise.

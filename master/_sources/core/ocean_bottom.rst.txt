@@ -11,7 +11,8 @@ Ocean-bottom stations
    report discrepancies.
 
 Readers: :meth:`msnoise.results.MSNoiseResult.get_clock`,
-:meth:`msnoise.results.MSNoiseResult.get_clock_jumps` and
+:meth:`msnoise.results.MSNoiseResult.get_clock_jumps`,
+:meth:`msnoise.results.MSNoiseResult.get_clock_mwcs` and
 :meth:`msnoise.results.MSNoiseResult.get_orientation`; preprocessing option
 :confval:`preprocess.obs_clean`. Worked example: notebook
 :doc:`/notebooks/nb_case_obs_clock` (OBS drift, an OBS clock jump and a land
@@ -88,6 +89,11 @@ Recommended sequence (validated on RHUM-RUM against Hable et al. 2018):
    ageing and temperature: deviations of 0.6–2 s in Cabieces et al. 2024 and
    Schmidt-Aursch et al. 2026); check the per-epoch series ``clk["delta"]``
    before applying a linear correction.
+   With a dv/v run, :meth:`~msnoise.results.MSNoiseResult.get_clock_mwcs`
+   gives the same from the intercept of the MWCS dt/t fit (a clock error is
+   the same delay at every lag); on RHUM-RUM it gives RR06 1.11 ms/day, as
+   the time-lapse mode, and flags MAID, but it underestimates second-long
+   jumps (MWCS windows): locate those with ``get_clock_jumps``.
 5. Apply the result: corrections are not applied automatically yet. Write
    them into the data (miniSEED time stamps or a time-correction table) and
    rerun the cross-station jobs.
