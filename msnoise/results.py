@@ -256,10 +256,22 @@ class MSNoiseResult:
                 get_azimuth(st1, st2, coordinates=coords) % 360.0,
                 get_azimuth(st2, st1, coordinates=coords) % 360.0)
 
+    def _station_altitude(self, station):
+        """Altitude (m) of *station* (``NET.STA[.LOC]``) from the DB, or None."""
+        n, st = station.split(".")[:2]
+        try:
+            if self._db is not None:
+                from msnoise.api import get_station
+                return float(get_station(self._db, n, st).altitude)
+            return float(self._station_map()[f"{n}.{st}"].altitude)
+        except Exception:  # noqa: BLE001
+            return None
+
     @_lineage_method("stack")
     def get_clock(self, components=None, mov_stack=("10D", "1D"), fmin=0.1, fmax=0.3,
                   vmin=1.0, vmax=4.5, min_lag=10.0, mode="lapse", reference=None,
-                  stations=None, min_coh=0.0, jump_threshold=None, iterations=2):
+                  stations=None, min_coh=0.0, jump_threshold=None, iterations=2,
+                  reference_qc=True, reference_max_drift=1e-4, jumps=None):
         """Station clock errors from the moving stacks (OBS, free-running clocks).
 
         Per pair and component, measures the shift common to the causal and
@@ -275,15 +287,30 @@ class MSNoiseResult:
             even functions of the lag).
         :param reference: stations held at zero (GPS-timed land stations),
             ``"NET.STA.LOC"`` or ``"NET.STA"``; none: mean-zero solution.
+        :param components: component pairs to use.  Default: every computed
+            pair except those involving pressure (H, G, F): hydrophones are
+            often faulty and their phase near the low-frequency corner
+            drifts (RHUM-RUM: dead hydrophones biased drifts by up to 1 s).
+            Give them explicitly after checking them with
+            :func:`msnoise.core.obs_clean.pressure_coherence`.
         :param stations: restrict to pairs between these stations.
-        :param jump_threshold: s, for jump detection in the per-station fit.
+        :param reference_qc: free each reference in turn
+            (:func:`msnoise.core.clock.check_references`) and drop those that
+            drift more than *reference_max_drift* (s/day); the result lists
+            the check under ``reference_qc``.
+        :param jump_threshold: s, for jump detection in the per-station fit
+            (on the stacks; prefer :meth:`get_clock_jumps` on daily
+            correlations, then pass its jumps as *jumps*).
+        :param jumps: ``{station: [times]}`` known jumps: the fit is split
+            there and the epochs whose stack straddles a jump are dropped.
         :param iterations: ``"lapse"`` without refstack: the reference (mean
             stack) is rebuilt after aligning the stacks with the clock model
             of the previous iteration, so that a drift does not blur it
             (Hable et al. 2018 iterate the same way).
         :returns: dict ``obs`` (one row per pair, component and time),
             ``delta`` and ``sigma`` (clock error per epoch and station, s),
-            ``fit`` (per station: drift s/day, offset s, jumps, residual std).
+            ``fit`` (per station: drift s/day, offset s, jumps, residual std),
+            ``reference`` (references used) and ``reference_qc``.
         """
         import pandas as pd
         from .core import clock as ck
@@ -302,6 +329,8 @@ class MSNoiseResult:
         items = []
         for (pair, comp, ms), da in data.items():
             if comps is not None and comp not in comps:
+                continue
+            if comps is None and any(ch in "HGF" for ch in comp):
                 continue
             s1, s2 = pair.split(":")
             if s1 == s2 or (stations is not None and not (_in(s1, stations) and _in(s2, stations))):
@@ -345,13 +374,90 @@ class MSNoiseResult:
                 sh["sta1"], sh["sta2"], sh["comp"], sh["dist"] = s1, s2, comp, dist
                 rows.append(sh)
             obs = pd.concat(rows, ignore_index=True)
+            if it_ == 0 and reference_qc and len(ref_ids) >= 2:
+                ref_qc = ck.check_references(obs, ref_ids, allsta,
+                                             max_drift=reference_max_drift, min_coh=min_coh)
+                bad = [r_ for r_ in ref_ids if not ref_qc.loc[r_, "ok"]]
+                if bad and len(bad) < len(ref_ids):
+                    logger.warning(f"get_clock: reference(s) {bad} drift against the "
+                                   f"others; treated as unknowns")
+                    ref_ids = [r_ for r_ in ref_ids if r_ not in bad]
             delta, sigma = ck.invert_epochs(obs, allsta, reference=ref_ids, min_coh=min_coh)
-        fit = pd.DataFrame({s: ck.fit_drift(delta[s], sigma[s], jump_threshold)
-                            for s in allsta if s not in ref_ids}).T
-        return {"obs": obs, "delta": delta, "sigma": sigma, "fit": fit}
+        fits = {s_: _fit_clock_series(delta[s_], sigma[s_], mov_stack, jump_threshold, jumps)
+                for s_ in allsta if s_ not in ref_ids}
+        fit = pd.DataFrame(fits).T
+        return {"obs": obs, "delta": delta, "sigma": sigma, "fit": fit,
+                "reference": ref_ids,
+                "reference_qc": locals().get("ref_qc")}
 
     @_lineage_method("stack")
-    def get_orientation(self, station, mov_stack=("30D", "1D"), fmin=0.05, fmax=0.15,
+    def get_clock_jumps(self, station, components=("ZZ", "1Z", "2Z", "Z1", "Z2"),
+                        fmin=0.05, fmax=0.3, vmin=1.0, vmax=4.5, min_lag=10.0,
+                        threshold=0.3, max_lag=3.0, min_side=5, min_cc=0.2):
+        """Clock jumps of one station from the daily correlations.
+
+        Each daily correlation of every pair with *station* is compared with
+        the mean of all days by the lag of the time-domain cross-correlation
+        maximum (:func:`msnoise.core.clock.lag_td`, robust to large shifts and
+        to waveform changes); the daily median over pairs and components is
+        searched for steps (:func:`msnoise.core.clock.detect_steps`).  On
+        RHUM-RUM this located a 1.10 s jump of RR07 to the day, which 10-day
+        stacks measured as 0.55 s a week late.
+
+        Needs ``keep_days`` in the CC step.
+        :returns: dict ``daily`` (DataFrame, one column per pair/component,
+            s, sign: change of *station*'s clock), ``median`` (Series) and
+            ``jumps`` (list of ``(day, size)``).
+        """
+        import glob as _glob
+        import os
+        import pandas as pd
+        from .core import clock as ck
+        from .core.workflow import get_t_axis
+
+        taxis = np.asarray(get_t_axis(self.params))
+        fs = float(self.params.cc.cc_sampling_rate)
+        cc_idx = next(i for i, n in enumerate(self.lineage_names) if n.startswith("cc_"))
+        base = os.path.join(self.output_folder, *self.lineage_names[:cc_idx + 2],
+                            "_output", "daily")
+        cols = {}
+        for comp in components:
+            for pdir in sorted(_glob.glob(os.path.join(base, comp, "*"))):
+                s1, s2 = os.path.basename(pdir).split("_", 1)
+                if not (_in(s1, [station]) or _in(s2, [station])) or s1 == s2:
+                    continue
+                pair = f"{s1}:{s2}"
+                days = self.get_ccf_raw(pair=pair, components=comp, kind="daily")
+                if not days:
+                    continue
+                df = pd.DataFrame({pd.Timestamp(k): np.asarray(v).ravel()
+                                   for k, v in days.items()}).T.sort_index()
+                df = df.dropna()
+                if len(df) < 2 * min_side:
+                    continue
+                dist = self.get_distance(pair)
+                tmin = max(min_lag, dist / vmax)
+                tmax = min(taxis.max() * 0.95, max(dist / vmin, tmin + 4.0 / fmin))
+                w = (np.abs(taxis) >= tmin) & (np.abs(taxis) <= tmax)
+                band = lambda x: ck._bandpass(x, fs, fmin, fmax)  # noqa: E731
+                ref = band(df.values.mean(axis=0))
+                sign = 1.0 if _in(s2, [station]) else -1.0
+                lags = {}
+                for t, line in df.iterrows():
+                    lag, cc = ck.lag_td(band(line.values), ref, fs, max_lag=max_lag, window=w)
+                    if np.isfinite(lag) and cc >= min_cc:
+                        lags[t] = sign * lag
+                if lags:
+                    cols[f"{pair}/{comp}"] = pd.Series(lags)
+        if not cols:
+            raise ValueError(f"no daily correlations found for {station} (keep_days?)")
+        daily = pd.DataFrame(cols).sort_index()
+        med = daily.median(axis=1)
+        return {"daily": daily, "median": med,
+                "jumps": ck.detect_steps(med, threshold, min_side=min_side)}
+
+    @_lineage_method("stack")
+    def get_orientation(self, station, mov_stack=("30D", "1D"), fmin=None, fmax=None,
                         vmin=2.0, vmax=5.0, h1="1", h2="2", min_rrz=0.5, min_snr=3.0,
                         nboot=500, prograde=False):
         """Azimuth of a station's horizontal channel *h1* from noise.
@@ -363,10 +469,13 @@ class MSNoiseResult:
         it is second).  Every pair and moving-stack window gives one
         estimate; they are combined with a weighted circular mean.
 
-        :param prograde: assume prograde particle motion in the band (OBS
-            over thick sediments in the microseism band; check with
-            :func:`msnoise.core.orientation.resolve_180` against a
-            longer-period estimate).
+        :param fmin, fmax: band (Hz).  Default:
+            :func:`msnoise.core.orientation.default_band` for the station's
+            depth (negative altitude), where the fundamental mode is
+            retrograde: 0.05–0.15 Hz on land, 0.05–0.08 Hz at 4.5 km.
+        :param prograde: assume prograde particle motion in the band (the
+            deep-water microseism band; combine with a retrograde-band
+            estimate through :func:`msnoise.core.orientation.resolve_180`).
         :returns: dict ``theta`` (azimuth of *h1*, degrees from North),
             ``ci95``, ``R``, ``n``, ``handedness`` and ``estimates`` (one row
             per partner and window).
@@ -377,6 +486,12 @@ class MSNoiseResult:
 
         taxis = np.asarray(get_t_axis(self.params))
         fs = float(self.params.cc.cc_sampling_rate)
+        if fmin is None or fmax is None:
+            from .core.orientation import default_band
+            alt = self._station_altitude(station)
+            dfmin, dfmax = default_band(-alt if alt is not None and alt < 0 else None)
+            fmin = dfmin if fmin is None else fmin
+            fmax = dfmax if fmax is None else fmax
         data = self.get_ccf(mov_stack=mov_stack)
         pairs = {k[0] for k in data if _in(k[0].split(":")[0], [station])
                  or _in(k[0].split(":")[1], [station])}
@@ -417,6 +532,7 @@ class MSNoiseResult:
             raise ValueError(f"no {h1}Z/{h2}Z/ZZ stacks found for {station}")
         res = orient_station(est, min_rrz=min_rrz, min_snr=min_snr, nboot=nboot)
         res["estimates"] = est
+        res["band"] = (fmin, fmax)
         return res
 
     def branches(self, include_empty: bool = False) -> list:
@@ -1942,6 +2058,27 @@ def select_pairs(ds, pairs=None, stations=None):
         keep = [k and any(_station_matches(st, s1) or _station_matches(st, s2) for st in sts)
                 for k, (s1, s2) in zip(keep, ids)]
     return ds.isel(pair=[i for i, k in enumerate(keep) if k])
+
+
+def _fit_clock_series(series, sig, mov_stack, jump_threshold, jumps):
+    """Fit one station's clock series, splitting at known *jumps*.
+
+    Epochs whose stack window (labelled by its end) straddles a jump are
+    dropped before the fit.
+    """
+    import pandas as pd
+    from .core import clock as ck
+    jl = None
+    if jumps:
+        jl = next((v for k, v in jumps.items() if _in(series.name, [k])), None)
+    if jl:
+        win = pd.Timedelta(mov_stack[0]) if isinstance(mov_stack, (tuple, list)) else None
+        keep = np.ones(len(series), bool)
+        for tj in pd.to_datetime(list(jl)):
+            if win is not None:
+                keep &= ~((series.index - win < tj) & (series.index >= tj))
+        series, sig = series[keep], sig[keep]
+    return ck.fit_drift(series, sig, jump_threshold, jumps=jl)
 
 
 def _shift_line(x, d, fs):

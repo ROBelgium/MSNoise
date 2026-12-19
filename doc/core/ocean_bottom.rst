@@ -1,7 +1,17 @@
 Ocean-bottom stations
 =====================
 
-Readers: :meth:`msnoise.results.MSNoiseResult.get_clock` and
+.. warning::
+
+   **Experimental.** These tools are new in MSNoise 2 and have been checked
+   on synthetics and on one experiment (RHUM-RUM, La Réunion, 2012–2013,
+   against Hable et al. 2018 and Scholz et al. 2017). Their defaults and
+   outputs may change. Cross-check results with the dedicated tools listed
+   below before publishing clock corrections or orientations, and please
+   report discrepancies.
+
+Readers: :meth:`msnoise.results.MSNoiseResult.get_clock`,
+:meth:`msnoise.results.MSNoiseResult.get_clock_jumps` and
 :meth:`msnoise.results.MSNoiseResult.get_orientation`; preprocessing option
 :confval:`preprocess.obs_clean`.
 
@@ -11,6 +21,28 @@ clock, unknown horizontal orientation and long-period noise from currents
 (tilt) and infragravity waves (compliance). Most also record pressure
 (hydrophone ``BDH`` or differential pressure gauge), which MSNoise treats as a
 component (``H``, ``G`` or ``F``) like ``Z``, ``1`` or ``2``.
+
+Dedicated tools
+---------------
+
+MSNoise does not replace the specialised OBS software; it re-implements the
+published methods so that they can run directly on the correlations and
+preprocessed data MSNoise already produces. The reference implementations,
+maintained by their authors, are:
+
+- **OCloC** (Naranjo et al. 2024) — OBS clock corrections from noise
+  correlations, with the full network inversion and its diagnostics.
+- **ATaCR** (Janiszewski et al. 2019) and its Python port in **OBStools**
+  (Audet and co-authors), and **tiskitpy** (Crawford) — tilt and compliance
+  noise removal, transfer functions, data cleaning; tiskitpy can be used from
+  MSNoise directly (``clean_vertical(..., backend="tiskitpy")``).
+- **DLOPy** (Doran & Laske 2017) and **OrientPy** (Audet and co-authors) —
+  sensor orientation from teleseismic P and Rayleigh waves, independent of
+  noise and the natural cross-check of
+  :meth:`~msnoise.results.MSNoiseResult.get_orientation`.
+
+Where results differ, the dedicated tools, which have been used on many more
+deployments, should be considered the reference until the cause is understood.
 
 Components
 ----------
@@ -25,6 +57,31 @@ are kept; pressure is never shared (other units).
 Clock errors
 ------------
 
+Recommended sequence (validated on RHUM-RUM against Hable et al. 2018):
+
+1. Check every pressure channel with
+   :func:`msnoise.core.obs_clean.pressure_coherence` before using it: dead
+   hydrophones are common, and even working ones change phase near their
+   low-frequency corner. :meth:`~msnoise.results.MSNoiseResult.get_clock`
+   leaves pressure components out unless they are given explicitly.
+2. Give several GPS-timed land stations as ``reference``; the reference QC
+   compares them pairwise and drops those that disagree with the majority
+   (a land station's GPS can fail too).
+3. Locate jumps on the daily correlations with
+   :meth:`~msnoise.results.MSNoiseResult.get_clock_jumps` (time-domain lag:
+   exact for large steps), then pass them to ``get_clock(jumps=...)``.
+   Stacks spanning a jump underestimate it and blur its date.
+4. Fit the drift in ``mode="lapse"`` (any non-pressure component, iterated
+   reference). ``mode="symmetry"`` (envelope arrival times) assumes the
+   causal and acausal sides carry the same wave train. On RHUM-RUM this
+   fails: both the phase and the envelope variants gave offsets of several
+   seconds and drifts of tens of ms/day (water-coupled and solid modes,
+   one-sided sources). Do not use it on OBS networks without a land
+   reference; treat it as a consistency check on land.
+5. Apply the result: corrections are not applied automatically yet. Write
+   them into the data (miniSEED time stamps or a time-correction table) and
+   rerun the cross-station jobs.
+
 .. automodule:: msnoise.core.clock
    :members:
 
@@ -34,12 +91,28 @@ Orientation
 .. automodule:: msnoise.core.orientation
    :members:
 
+The default band follows the water depth
+(:func:`msnoise.core.orientation.default_band`): on the deep seafloor the
+fundamental mode is **prograde** below a period of about 2.3 s per km of
+water (water-coupled, group velocity 1.0–1.4 km/s) and retrograde above.
+Prograde motion in the microseism band is therefore the norm on the deep
+seafloor, not a sign of thick sediments; an orientation estimated there
+needs ``prograde=True`` or :func:`~msnoise.core.orientation.resolve_180`
+against the default band.
+
 Once the azimuth of channel 1 is known, write it (and 2 = 1 + 90°) into the
 StationXML and set :confval:`preprocess.rotate_to_zne` to get Z, N, E (and R,
 T with :confval:`cc.rotation_components`).
 
 Tilt and compliance
 -------------------
+
+``clean_vertical(..., return_info=True)`` reports the fitted constant tilt
+(``tilt_deg``, ``tilt_azimuth``): a large, frequency-independent and real
+transfer function is a badly levelled sensor rather than current-driven
+tilt. Estimate the transfer functions on quiet days and apply them to days
+with earthquakes (``tf=info``): surface waves are coherent between Z and the
+horizontals and would otherwise be partly removed.
 
 .. automodule:: msnoise.core.obs_clean
    :members:

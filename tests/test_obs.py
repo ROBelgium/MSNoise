@@ -59,8 +59,10 @@ def test_clock_shift_sign_and_symmetry(two_station):
     di, dj = 0.137, -0.211
     C = _cc(_fshift(g["ui"], di, g["fs"]), _fshift(g["uj"], dj, g["fs"]), g["maxlag"])
     C0 = _cc(g["ui"], g["uj"], g["maxlag"])
-    d, e, coh = ck.symmetry_shift(C, g["tax"], g["fs"], 0.1, 0.4, 10, 40)
+    d, e, coh = ck.symmetry_shift(C, g["tax"], g["fs"], 0.1, 0.4, 10, 40, method="phase")
     assert d == pytest.approx(dj - di, abs=0.003)
+    d, e, snr = ck.symmetry_shift(C, g["tax"], g["fs"], 0.1, 0.4, 10, 40)
+    assert d == pytest.approx(dj - di, abs=0.05)
     clk, dvv, e, coh = ck.lapse_shift(C, C0, g["tax"], g["fs"], 0.1, 0.4, 10, 40)
     assert clk == pytest.approx(dj - di, abs=0.002)
     assert abs(dvv) < 0.002
@@ -235,3 +237,116 @@ def test_orientation_prograde_and_resolve_180():
         assert abs((b - 200.0 + 180) % 360 - 180) < 12
     assert resolve_180(20.0, 190.0) == pytest.approx(200.0)
     assert resolve_180(20.0, 350.0) == pytest.approx(20.0)
+
+
+# ---------------------------------------------------------------- audit fixes
+def test_symmetry_envelope_with_different_sides():
+    """Causal and acausal sides carry different waveforms (dispersed wave
+    trains of different shape and phase): the envelope method recovers the
+    clock offset where the phase method fails."""
+    fs, maxlag = 1.0, 300
+    tax = np.arange(-maxlag, maxlag + 1) / fs
+
+    def train(t0, f0, phase, width):
+        tt = tax - t0
+        return np.exp(-0.5 * (tt / width) ** 2) * np.cos(2 * np.pi * f0 * tt + phase)
+    for delta in (0.0, 0.4, -1.0):
+        c = train(100.0 + delta, 0.12, 0.3, 10.0) + 0.6 * train(-100.0 + delta, 0.16, 2.1, 14.0)
+        d, e, snr = ck.symmetry_shift(c, tax, fs, 0.05, 0.25, 40, 200)
+        assert d == pytest.approx(delta, abs=0.1)
+        dp = ck.symmetry_shift(c, tax, fs, 0.05, 0.25, 40, 200, method="phase")[0]
+        if delta != 0.0:
+            assert abs(dp - delta) > 0.2        # phase-slope symmetry is fooled
+
+
+def test_lag_td_large_shift(two_station):
+    g = two_station
+    C0 = _cc(g["ui"], g["uj"], g["maxlag"])
+    C1 = _fshift(C0, 1.05, g["fs"])
+    lag, cc = ck.lag_td(C1, C0, g["fs"], max_lag=3.0)
+    assert lag == pytest.approx(1.05, abs=0.05)
+    assert cc > 0.95
+
+
+def test_detect_steps_and_fit_with_known_jumps():
+    rng = np.random.default_rng(1)
+    t = pd.date_range("2013-01-01", periods=120, freq="1D")
+    y = 0.001 * np.arange(120) + rng.normal(0, 0.02, 120)
+    y[60:] -= 1.1
+    s = pd.Series(y, index=t)
+    steps = ck.detect_steps(s, 0.3)
+    assert len(steps) == 1
+    assert steps[0][0] == t[60]
+    assert steps[0][1] == pytest.approx(-1.1 + 0.001 * 0, abs=0.1)
+    f = ck.fit_drift(s, jumps=[t[60]])
+    assert f["drift_s_per_day"] == pytest.approx(0.001, abs=2e-4)
+    assert f["jumps"][0][1] == pytest.approx(-1.1, abs=0.05)
+
+
+def test_check_references_flags_drifting_reference():
+    sta, drift, off, obs = _network_obs(np.random.default_rng(3), jump=False)
+    # make L2 drift: a "GPS" reference that is not
+    tday = (pd.to_datetime(obs.time) - pd.to_datetime(obs.time).min()).dt.days.values
+    obs = obs.copy()
+    obs.loc[obs.sta2 == "L2", "shift"] += 0.0006 * tday[obs.sta2 == "L2"]
+    obs.loc[obs.sta1 == "L2", "shift"] -= 0.0006 * tday[obs.sta1 == "L2"]
+    # a third, good reference: treat O3 (drift 0.0002) as not good either; add L3 = O4 (flat)
+    q = ck.check_references(obs, ["L1", "L2", "O4"], sta, max_drift=1e-4)
+    assert not q.loc["L2", "ok"]
+    assert q.loc["L1", "ok"] and q.loc["O4", "ok"]
+
+
+def test_default_band_from_depth():
+    from msnoise.core.orientation import default_band
+    assert default_band(None) == (0.05, 0.15)
+    lo, hi = default_band(4500)
+    assert hi == pytest.approx(1 / (2.8 * 4.5))
+    assert lo <= 0.05 and lo < hi
+    assert default_band(1000)[1] == 0.15
+
+
+def test_orient_station_block_bootstrap_wider():
+    rng = np.random.default_rng(0)
+    times = pd.date_range("2013-01-01", periods=12, freq="10D")
+    rows = []
+    for t in times:
+        th = 40 + rng.normal(0, 15)          # one value per window, shared by partners
+        for _ in range(8):
+            rows.append(dict(theta=th + rng.normal(0, 2), rrz=0.8, snr=10.0, time=t))
+    df = pd.DataFrame(rows)
+    ci_block = orient_station(df, min_snr=0, block=1)["ci95"]
+    ci_rows = orient_station(df.drop(columns="time"), min_snr=0)["ci95"]
+    assert ci_block > 1.5 * ci_rows
+
+
+def test_pressure_coherence_healthy_and_dead():
+    from msnoise.core.obs_clean import pressure_coherence
+    rng = np.random.default_rng(2)
+    fs, n = 1.0, 86400
+    v = _band(rng.standard_normal(n), fs, 0.08, 0.3)
+    p_good = np.gradient(v) + 0.05 * rng.standard_normal(n) * np.std(np.gradient(v))
+    c_good, ph = pressure_coherence(v, p_good, fs)
+    c_dead, _ = pressure_coherence(v, rng.standard_normal(n), fs)
+    assert c_good > 0.8 and abs(abs(ph) - 90) < 15
+    assert c_dead < 0.1
+
+
+def test_clean_vertical_reuses_transfer_functions():
+    rng = np.random.default_rng(5)
+    fs, n = 1.0, 86400
+    f = np.fft.rfftfreq(n, 1 / fs)
+
+    def day():
+        cur = np.fft.irfft(np.fft.rfft(rng.standard_normal(n)) / (1 + (f / 0.05) ** 4), n)
+        h1, h2 = 3 * cur, 0.5 * cur + rng.standard_normal(n) * 0.1
+        sig = 0.05 * np.fft.irfft(np.fft.rfft(rng.standard_normal(n)) / (1 + (f / 0.4) ** 8), n)
+        return sig + 0.08 * h1 - 0.05 * h2, h1, h2, sig
+    z, h1, h2, sig = day()
+    _, info = clean_vertical(z, h1, h2, fs=fs, return_info=True)
+    assert info["tilt_deg"] > 0
+    z2, h12, h22, sig2 = day()
+    zc = clean_vertical(z2, h12, h22, fs=fs, tf=info)
+    lo = (f > 0.005) & (f < 0.05)
+    before = np.sum(np.abs(np.fft.rfft(z2 - sig2))[lo] ** 2)
+    after = np.sum(np.abs(np.fft.rfft(zc - sig2))[lo] ** 2)
+    assert after < before / 10
