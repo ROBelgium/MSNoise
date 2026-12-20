@@ -156,7 +156,8 @@ def _step(times, mov_stack):
 
 
 def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
-                anchor=None, mov_stack=None, deconvolve=False):
+                anchor=None, mov_stack=None, deconvolve=False, robust=True,
+                huber_k=3.0):
     """dv/v series from measurements against a rolling reference.
 
     :param times: Row labels of the measured series (moving-stack rows in
@@ -171,6 +172,12 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
         or ``(start, end)``: mean over that period = 0.
     :param mov_stack: ``(window, step)``; needed for *deconvolve*.
     :param deconvolve: Also remove the moving stack.
+    :param robust: Down-weight measurements that disagree with the others
+        (Huber weights, iteratively reweighted least squares). A cycle skip
+        or a bad window then no longer shifts every later value, as it does
+        in a plain least-squares (or cumulative) solution.
+    :param huber_k: Huber threshold, in robust standard deviations of the
+        normalised residuals ``(m - H x) / err``.
     :returns: ``(x, x_err)`` at *times*; NaN where *m* is NaN.
     """
     if not (np.isfinite(smooth) and smooth > 0):
@@ -187,6 +194,7 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
         return nan, nan.copy()
 
     step = _step(times, mov_stack)
+    links = []
     if str(ref_begin).strip().lstrip("-").isdigit():
         # windows: rows of the stack; the leading rows without a reference
         # are not in the files
@@ -194,6 +202,18 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
         row_times = np.concatenate([times[0] - step * np.arange(lead, 0, -1), times])
         Hr, has_ref = rolling_ref_operator(lead + n, ref_begin, ref_end, dense=False)
         meas_rows = lead + np.arange(n)
+        # a run of missing rows longer than the reference window leaves the
+        # levels on either side unlinked (only the smoothing joins them)
+        span = -int(ref_begin) if int(ref_begin) < 0 else 1
+        okr = np.flatnonzero(ok)
+        jumps = np.flatnonzero(np.diff(okr) > span)
+        # (row after the gap, last row before it), in stack rows
+        links = [(meas_rows[okr[k + 1]], meas_rows[okr[k]]) for k in jumps]
+        n_cut = len(links)
+        if n_cut:
+            logger.warning("dv/v reconstruction: %d gap(s) of %d or more missing rows "
+                           "(the rolling reference): the dv/v levels on either side "
+                           "are not measured against each other." % (n_cut, span))
     else:
         # time spans: a regular grid of steps; the reference of a row is the
         # mean of the earlier rows present in its time window, as in
@@ -214,6 +234,12 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
         # set by the smoothing only
         cut = present & ~has_ref
         cut[:lead + 1] = False
+        pres = np.flatnonzero(present)
+        links = []
+        for i in np.flatnonzero(cut):
+            k = np.searchsorted(pres, i) - 1
+            if k >= 0:
+                links.append((i, pres[k]))
         if cut.any():
             logger.warning("dv/v reconstruction: %d gap(s) longer than the rolling "
                            "reference (%s): the dv/v levels on either side are not "
@@ -256,9 +282,54 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
     nu = A.shape[1]
     A = sp.csr_matrix(A)
     D = sp.diags([1.0, -2.0, 1.0], [0, 1, 2], shape=(max(nu - 2, 0), nu))
-    M = (A.T @ sp.diags(w) @ A).tocsr()          # A^T W A
-    N = M + smooth * wbar * (D.T @ D)
-    rhs = A.T @ (w * d)
+    DtD = smooth * wbar * (D.T @ D)
+    if links and not deconvolve:
+        # across a gap that breaks the chain of references, assume no change
+        # since the last row before it, with the median measurement error:
+        # without it the levels are set by the curvature penalty alone, which
+        # extrapolates slopes across the gap
+        li = np.array(links)
+        L = sp.csr_matrix((np.r_[np.ones(len(li)), -np.ones(len(li))],
+                           (np.r_[np.arange(len(li)), np.arange(len(li))],
+                            np.r_[li[:, 0], li[:, 1]])), shape=(len(li), nu))
+        DtD = DtD + wbar * (L.T @ L)
+
+    def _normal(wt):
+        M_ = (A.T @ sp.diags(wt) @ A).tocsr()   # A^T W A
+        return M_, M_ + DtD, A.T @ (wt * d)
+
+    M, N, rhs = _normal(w)
+    if robust and len(d) > 5:
+        # IRLS with Huber weights on (d - A x)/e. A x does not depend on the
+        # constant (rows of A sum to zero), so x0 with x0[0] = 0 is enough.
+        w0, hub = w.copy(), np.ones(len(d))
+        for _ in range(20):
+            try:
+                x_it = np.r_[0.0, spla.spsolve(N[1:, 1:].tocsc(), np.asarray(rhs)[1:])]
+            except Exception:
+                break
+            z = (d - A @ x_it) * np.sqrt(w0)
+            # robust scale, never below the stated errors (noise-free data
+            # would otherwise flag everything)
+            scale = max(1.0, 1.4826 * np.median(np.abs(z - np.median(z))))
+            if not np.isfinite(scale):
+                break
+            u = np.abs(z) / scale
+            new = np.where(u <= huber_k, 1.0, huber_k / np.maximum(u, 1e-12))
+            # gross outliers (cycle skips, > 3 k robust sigma) get no weight:
+            # a Huber weight k/u still lets a 100-sigma step pull the series
+            new[u > 3 * huber_k] = 0.0
+            done = np.max(np.abs(new - hub)) < 1e-3
+            hub = new
+            M, N, rhs = _normal(w0 * hub)
+            if done:
+                break
+        n_down = int(np.sum(hub < 0.5))
+        if n_down:
+            logger.info("dv/v reconstruction: %d of %d measurements down-weighted "
+                        "(more than %.0f robust sigma from the others)."
+                        % (n_down, len(d), 2 * huber_k))
+        w = w0 * hub
 
     # anchor: mean over the anchor period (or the measured rows) = 0
     if anchor is not None:
