@@ -180,10 +180,15 @@ in the window, i.e. the high ones. At BW.ZUGS (single-station
 cross-components, 2–8 Hz, 1–10 s) the seasonal dv/v is 1.8 % peak-to-peak at
 2–3 Hz, 0.26 % at 3–5 Hz and 0.19 % at 5–8 Hz, in phase; over 2–8 Hz the
 median gives 0.30 % (stretching: 0.34 %) and the weighted median 0.18 %.
-Look at the per-frequency DTT (:meth:`~msnoise.results.MSNoiseResult.get_wct_dtt`)
-and split the band with several ``wavelet_dtt_dvv`` sets
+The aggregate step writes the dv/v of each octave of the band
+(``dvv_oct`` in the per-pair file) and the gain of each octave on the
+others (``oct_gain``; 1 = no frequency dependence; a warning beyond 3σ).
+``dvv_freq_agg = octave`` gives each octave the same weight (1/ERR² within
+the octave): at ZUGS 2–8 Hz, 0.43–0.78 % against 0.20–0.26 % with the
+weighted mean, at about 2.5 times the noise. Several ``wavelet_dtt_dvv`` sets
 (:confval:`wavelet_dtt_dvv.dvv_freqmin`, :confval:`wavelet_dtt_dvv.dvv_freqmax`)
-from one WCT run. Single-station pairs start their lag window at
+read other bands from one WCT run; the per-frequency DTT is
+:meth:`~msnoise.results.MSNoiseResult.get_wct_dtt`. Single-station pairs start their lag window at
 :confval:`wavelet_dtt.wct_ac_minlag` (5 s by default), not at ``wct_minlag``.
 
 **Phase wrap.** The delay is unambiguous while :math:`|\delta t| =
