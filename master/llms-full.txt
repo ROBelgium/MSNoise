@@ -12466,6 +12466,45 @@ msnoise config add-band FMIN FMAX.
 
 Then test the processing on an interactive node.
 
+Generate the job files (PBS Pro / OpenPBS)
+
+msnoise utils hpc script turns the workflow (the steps of
+msnoise utils run-workflow) into PBS job files: per step, an array of
+single-core workers, then a short job that puts back to To do the jobs of
+tasks killed at the walltime (msnoise reset <step> --in-progress),
+finishes them and creates the next step’s jobs. submit.sh submits the
+whole chain from the login node, each job waiting for the previous one
+(depend=afterany), so the compute nodes never need qsub:
+
+# PostgreSQL project without questions (password not written to db.ini)
+export MSNOISE_DB_PASSWORD=...
+msnoise db init --tech 3 --host loginnode:5099 -y --from-yaml project.yaml
+msnoise utils hpc script --max-tasks 500 --tasks preprocess=50 \
+    --mem cc=3gb --walltime 02:00:00 --setup ~/.profile -q myqueue
+bash hpc/submit.sh          # on the login node
+msnoise utils hpc status    # jobs per step, PBS state
+bash hpc/cancel.sh          # delete the whole chain
+
+Each task holds a database connection: set max_connections above the
+largest array (600 for 500 tasks). SQLite is refused for arrays.
+
+Data from FDSN: fewer preprocess tasks (--tasks preprocess=50) keep
+the data centre from refusing hundreds of downloads at once.
+
+Logs: hpc/logs/NN_<step>_<task>.log and NN_<step>_next.log.
+
+Before writing, the command prints the estimated jobs per step against the
+array sizes and warns about the disk, max_connections and FDSN
+downloads. After a run, msnoise utils hpc report gives per step the
+time per job, the peak memory (each worker logs it) and the tasks that
+did not finish, and suggests --mem / --walltime for the next run:
+start with a small test run.
+
+--from/--until run part of the workflow, as with
+run-workflow.
+
+By hand
+
 The jobs of one step are independent: for example, each CC job is one day.
 You can therefore request an array of single cores. Such arrays are usually
 easy to get on a cluster: most users request many connected cores, while

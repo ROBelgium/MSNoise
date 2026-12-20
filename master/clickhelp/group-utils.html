@@ -181,10 +181,13 @@
 <li><p><a class="reference internal" href="#msnoise-utils-download" id="id3">msnoise utils download</a></p></li>
 <li><p><a class="reference internal" href="#msnoise-utils-export-dvv" id="id4">msnoise utils export-dvv</a></p></li>
 <li><p><a class="reference internal" href="#msnoise-utils-export-params" id="id5">msnoise utils export-params</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-utils-import-stationxml" id="id6">msnoise utils import-stationxml</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-utils-run-workflow" id="id7">msnoise utils run-workflow</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-utils-test" id="id8">msnoise utils test</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-utils-watch" id="id9">msnoise utils watch</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-utils-hpc-report" id="id6">msnoise utils hpc report</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-utils-hpc-script" id="id7">msnoise utils hpc script</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-utils-hpc-status" id="id8">msnoise utils hpc status</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-utils-import-stationxml" id="id9">msnoise utils import-stationxml</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-utils-run-workflow" id="id10">msnoise utils run-workflow</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-utils-test" id="id11">msnoise utils test</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-utils-watch" id="id12">msnoise utils watch</a></p></li>
 </ul>
 </nav>
 <section id="msnoise-utils-bugreport">
@@ -329,8 +332,94 @@ Options:
 </pre></div>
 </div>
 </section>
+<section id="msnoise-utils-hpc-report">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">msnoise utils hpc report</a><a class="headerlink" href="#msnoise-utils-hpc-report" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise utils hpc report --help
+
+Usage: msnoise utils hpc report [OPTIONS]
+
+  Per step: tasks, jobs, time per job, peak memory, killed tasks; next
+  --mem/--walltime.
+
+  Reads hpc/logs (each worker logs its jobs, time and peak memory at the end).
+  A task without that line was killed (walltime, memory) or crashed.
+
+Options:
+  -o, --output-dir TEXT  [default: hpc]
+  --help                 Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="msnoise-utils-hpc-script">
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">msnoise utils hpc script</a><a class="headerlink" href="#msnoise-utils-hpc-script" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise utils hpc script --help
+
+Usage: msnoise utils hpc script [OPTIONS]
+
+  Write the PBS job files of the workflow: one array per step.
+
+    msnoise utils hpc script --max-tasks 500 --tasks preprocess=50 \
+        --mem cc=3gb --walltime 02:00:00 --setup ~/.profile
+    bash hpc/submit.sh          # on the login node
+    msnoise utils hpc status    # progress
+    bash hpc/cancel.sh          # delete the whole chain
+    msnoise utils hpc report    # peak memory, time per job → next --mem/--walltime
+
+  The steps of 'msnoise utils run-workflow' become PBS jobs submitted at once,
+  each waiting for the previous one: per step an array of single-core workers,
+  then one job that finishes the jobs of killed tasks (walltime) and creates
+  the next step's jobs. Logs: hpc/logs/.
+
+Options:
+  -o, --output-dir TEXT           Folder for the job files, submit.sh,
+                                  cancel.sh and logs.  [default: hpc]
+  --max-tasks INTEGER             Array size of each step (single-core tasks).
+                                  [default: 100]
+  --tasks CATEGORY=N              Array size of one step, e.g. --tasks
+                                  preprocess=50 (fewer FDSN downloads at
+                                  once). Repeatable.
+  --mem [CATEGORY=]MEM            Memory per task, default 2gb; CATEGORY=MEM
+                                  for one step.
+  --walltime [CATEGORY=]HH:MM:SS  Walltime per task, default 04:00:00;
+                                  CATEGORY=… for one step.
+  -q, --queue TEXT                PBS queue (#PBS -q).
+  -A, --account TEXT              PBS account (#PBS -A).
+  --directive LINE                Extra '#PBS LINE' in every job file.
+                                  Repeatable.
+  --setup PATH                    File sourced by every job (conda, modules,
+                                  .profile).
+  --next-ncpus INTEGER            Cores of the job that ends each step
+                                  (finishes the jobs of killed tasks, creates
+                                  the next jobs).  [default: 1]
+  --from CATEGORY                 Start at this step (as run-workflow --from).
+  --until CATEGORY                Stop after this step (as run-workflow
+                                  --until).
+  --chunk-size INTEGER            As run-workflow --chunk-size.  [default: 0]
+  --no-new-jobs                   submit.sh does not run 'msnoise new-jobs'
+                                  first.
+  --force                         Write arrays even on SQLite (unsafe with
+                                  many workers).
+  --help                          Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="msnoise-utils-hpc-status">
+<h2><a class="toc-backref" href="#id8" role="doc-backlink">msnoise utils hpc status</a><a class="headerlink" href="#msnoise-utils-hpc-status" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise utils hpc status --help
+
+Usage: msnoise utils hpc status [OPTIONS]
+
+  Jobs per step (To do / In progress / Done / Failed) and PBS state of the
+  chain.
+
+Options:
+  -o, --output-dir TEXT  [default: hpc]
+  --help                 Show this message and exit.
+</pre></div>
+</div>
+</section>
 <section id="msnoise-utils-import-stationxml">
-<h2><a class="toc-backref" href="#id6" role="doc-backlink">msnoise utils import-stationxml</a><a class="headerlink" href="#msnoise-utils-import-stationxml" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id9" role="doc-backlink">msnoise utils import-stationxml</a><a class="headerlink" href="#msnoise-utils-import-stationxml" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise utils import-stationxml --help
 
 Usage: msnoise utils import-stationxml [OPTIONS] SOURCES...
@@ -371,7 +460,7 @@ Options:
 </div>
 </section>
 <section id="msnoise-utils-run-workflow">
-<h2><a class="toc-backref" href="#id7" role="doc-backlink">msnoise utils run-workflow</a><a class="headerlink" href="#msnoise-utils-run-workflow" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id10" role="doc-backlink">msnoise utils run-workflow</a><a class="headerlink" href="#msnoise-utils-run-workflow" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise utils run-workflow --help
 
 Usage: msnoise utils run-workflow [OPTIONS]
@@ -420,7 +509,7 @@ Options:
 </div>
 </section>
 <section id="msnoise-utils-test">
-<h2><a class="toc-backref" href="#id8" role="doc-backlink">msnoise utils test</a><a class="headerlink" href="#msnoise-utils-test" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id11" role="doc-backlink">msnoise utils test</a><a class="headerlink" href="#msnoise-utils-test" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise utils test --help
 
 Usage: msnoise utils test [OPTIONS]
@@ -438,7 +527,7 @@ Options:
 </div>
 </section>
 <section id="msnoise-utils-watch">
-<h2><a class="toc-backref" href="#id9" role="doc-backlink">msnoise utils watch</a><a class="headerlink" href="#msnoise-utils-watch" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id12" role="doc-backlink">msnoise utils watch</a><a class="headerlink" href="#msnoise-utils-watch" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise utils watch --help
 
 Usage: msnoise utils watch [OPTIONS]
@@ -471,7 +560,7 @@ Options:
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-20 10:54.
+      <span class="lastupdated">Last updated on 2026-12-20 11:42.
       </span></p>
   </div>
 

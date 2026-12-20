@@ -156,6 +156,95 @@ msnoise utils export-params
       --help              Show this message and exit.
 
 
+msnoise utils hpc report
+------------------------
+.. code-block:: text
+
+    msnoise utils hpc report --help
+
+    Usage: msnoise utils hpc report [OPTIONS]
+    
+      Per step: tasks, jobs, time per job, peak memory, killed tasks; next
+      --mem/--walltime.
+    
+      Reads hpc/logs (each worker logs its jobs, time and peak memory at the end).
+      A task without that line was killed (walltime, memory) or crashed.
+    
+    Options:
+      -o, --output-dir TEXT  [default: hpc]
+      --help                 Show this message and exit.
+
+
+msnoise utils hpc script
+------------------------
+.. code-block:: text
+
+    msnoise utils hpc script --help
+
+    Usage: msnoise utils hpc script [OPTIONS]
+    
+      Write the PBS job files of the workflow: one array per step.
+    
+        msnoise utils hpc script --max-tasks 500 --tasks preprocess=50 \
+            --mem cc=3gb --walltime 02:00:00 --setup ~/.profile
+        bash hpc/submit.sh          # on the login node
+        msnoise utils hpc status    # progress
+        bash hpc/cancel.sh          # delete the whole chain
+        msnoise utils hpc report    # peak memory, time per job → next --mem/--walltime
+    
+      The steps of 'msnoise utils run-workflow' become PBS jobs submitted at once,
+      each waiting for the previous one: per step an array of single-core workers,
+      then one job that finishes the jobs of killed tasks (walltime) and creates
+      the next step's jobs. Logs: hpc/logs/.
+    
+    Options:
+      -o, --output-dir TEXT           Folder for the job files, submit.sh,
+                                      cancel.sh and logs.  [default: hpc]
+      --max-tasks INTEGER             Array size of each step (single-core tasks).
+                                      [default: 100]
+      --tasks CATEGORY=N              Array size of one step, e.g. --tasks
+                                      preprocess=50 (fewer FDSN downloads at
+                                      once). Repeatable.
+      --mem [CATEGORY=]MEM            Memory per task, default 2gb; CATEGORY=MEM
+                                      for one step.
+      --walltime [CATEGORY=]HH:MM:SS  Walltime per task, default 04:00:00;
+                                      CATEGORY=… for one step.
+      -q, --queue TEXT                PBS queue (#PBS -q).
+      -A, --account TEXT              PBS account (#PBS -A).
+      --directive LINE                Extra '#PBS LINE' in every job file.
+                                      Repeatable.
+      --setup PATH                    File sourced by every job (conda, modules,
+                                      .profile).
+      --next-ncpus INTEGER            Cores of the job that ends each step
+                                      (finishes the jobs of killed tasks, creates
+                                      the next jobs).  [default: 1]
+      --from CATEGORY                 Start at this step (as run-workflow --from).
+      --until CATEGORY                Stop after this step (as run-workflow
+                                      --until).
+      --chunk-size INTEGER            As run-workflow --chunk-size.  [default: 0]
+      --no-new-jobs                   submit.sh does not run 'msnoise new-jobs'
+                                      first.
+      --force                         Write arrays even on SQLite (unsafe with
+                                      many workers).
+      --help                          Show this message and exit.
+
+
+msnoise utils hpc status
+------------------------
+.. code-block:: text
+
+    msnoise utils hpc status --help
+
+    Usage: msnoise utils hpc status [OPTIONS]
+    
+      Jobs per step (To do / In progress / Done / Failed) and PBS state of the
+      chain.
+    
+    Options:
+      -o, --output-dir TEXT  [default: hpc]
+      --help                 Show this message and exit.
+
+
 msnoise utils import-stationxml
 -------------------------------
 .. code-block:: text

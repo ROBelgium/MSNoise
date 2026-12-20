@@ -121,6 +121,7 @@ msnoise reset
         msnoise reset cc_1 -a -d    # reset cc_1 and everything downstream
         msnoise reset cc -a -d      # reset all cc_N and everything downstream
         msnoise reset refstack_1 -a -d --clear   # also delete their results
+        msnoise reset cc --in-progress   # after an HPC array: killed workers only
     
       Results are merged into the existing files: a change that writes fewer times
       (another reference, moving stack or period) leaves the old values of the
@@ -134,6 +135,9 @@ msnoise reset
       --clear           Also delete the results of the reset steps (needs -a, not
                         with --rule), so nothing of the previous run remains.
       -y, --yes         With --clear: do not ask.
+      --in-progress     Only the In progress jobs (not the Failed ones): workers
+                        killed (e.g. at the walltime of an HPC array). Run it once
+                        no worker of the step is running.
       --help            Show this message and exit.
 
 
