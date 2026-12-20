@@ -1222,7 +1222,10 @@ class MSNoiseResult:
 
         Dataset ``(pair, times)`` with ``dvv`` and ``err``: per-pair checks and
         selection. Same arguments as :meth:`get_dvv`; ``None`` where the pairs
-        file does not exist.
+        file does not exist. Wavelet bands of two octaves or more also hold
+        per-octave variables with a ``fband`` dimension (``dvv_oct``,
+        ``oct_gain`` …, see :mod:`~msnoise.s07_compute_dvv`): select
+        ``ds[["dvv", "err"]]`` before :meth:`to_dataframe`.
 
         :param pairs: keep these pairs only: ``"JRC2:TOW2"``,
             ``"CI.JRC2.--:CI.TOW2.--"``, ``("JRC2", "TOW2")`` or a list of
