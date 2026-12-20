@@ -44,7 +44,8 @@ documentation, "Migrating from 1.x", for the command map and pitfalls).
   array per step plus a job that finishes the jobs of killed tasks and
   creates the next ones; submit.sh / cancel.sh / utils hpc status. msnoise
   reset --in-progress; db init --tech 2|3 --host/--database/--user without
-  questions.
+  questions. The script warns when the estimated memory of a CC job
+  exceeds --mem.
 * Projects as files: msnoise db init --from-yaml / db export-yaml (project
   YAML), project export/import archives, reproducible-paper bundles.
 * Every parameter is documented in one place (msnoise/config/*.csv):
@@ -250,6 +251,11 @@ Parameter documentation, one source (2026-12-05):
   wct_ns and wct_vpo are integers (the code truncated 5.5 to 5); the PSD
   smoothing/step descriptions quoted ObsPy's coarser defaults (MSNoise's
   are finer on purpose); stretching resolution is 2*max/(nsteps-1).
+* config check: stretching_max wider than 20 half widths of the
+  correlation peak is reported (info). Where the coherence is low the
+  maximum lands on a noise peak: simulated at coherence 0.3, 4-9 % of the
+  measurements at 5-10 half widths, 17-20 % at 30 (James et al. 2019
+  set-up: ±30 %, 33 half widths).
 * Removed parameters that no code read: filter.used,
   wavelet_dtt.wct_width. msnoise db upgrade removes parameters that no
   longer exist from a project (and prints their values).

@@ -271,6 +271,13 @@ def test_stretching_resolution(project):
     assert "stretching.resolution" in _codes(project, "warning")
 
 
+def test_stretching_range(project):
+    assert "stretching.range" not in _codes(project)
+    _set(project, "stretching.stretching_max", "0.5")
+    assert "stretching.range" in _codes(project, "info")
+    assert "stretching.resolution" not in _codes(project)
+
+
 def test_mwcs_bandwidth(project):
     assert "mwcs.bandwidth" not in _codes(project)       # 0.9 Hz × 12 s
     _set(project, "mwcs.mwcs_wlen", "12")                 # fixed: empty has the floor

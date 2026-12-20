@@ -104,7 +104,9 @@ def estimate(session, overrides=None, n_stations=None, days=None):
     :returns: dict ``days``, ``stations``, ``pairs``, ``steps`` (list of
         ``{"step", "category", "bytes", "rows", "files"}``), ``bytes``,
         ``rows``, ``db_bytes``, ``files`` (CC files: the bulk of the count),
-        ``memory`` (peak memory of the dv/v aggregation, bytes).
+        ``memory`` (peak memory of the dv/v aggregation, bytes). Each step
+        also has ``memory``: peak memory of one job (CC and dv/v steps
+        only, 0 otherwise; :func:`_cc_memory`, :func:`_dvv_memory`).
     """
     from .config import get_params, get_merged_params_for_lineage, cast_config_value
     from .workflow import get_lineages_to_step_id
@@ -118,6 +120,7 @@ def estimate(session, overrides=None, n_stations=None, days=None):
     stas = ([(f"XX.S{i:05d}.--", None, None) for i in range(int(n_stations))]
             if n_stations is not None else _stations(session))
     N = len(stas)
+    fs_raw = None if n_stations is not None else _raw_rate(session)
     steps = []
     pairs_seen = 0
     for st in (session.query(WorkflowStep).filter(WorkflowStep.is_active == True)  # noqa: E712
@@ -126,6 +129,7 @@ def estimate(session, overrides=None, n_stations=None, days=None):
             continue
         total_b = total_r = total_f = 0.0
         mem = 0.0
+        bands = _filter_bands(session, gp_all, st, overrides) if st.category == "cc" else []
         paths = get_lineages_to_step_id(session, st.step_id, include_self=True, max_paths=200) or []
         # a path contained in a longer one is the same jobs (stack -> mwcs and
         # stack -> refstack -> mwcs: the jobs carry the longer lineage)
@@ -146,6 +150,8 @@ def estimate(session, overrides=None, n_stations=None, days=None):
                 total_f += _cc_files(p, D, stas, N)
             if st.category.endswith("_dvv"):
                 mem = max(mem, _dvv_memory(p, D, stas))
+            elif st.category == "cc":
+                mem = max(mem, _cc_memory(p, stas, N, bands, fs_raw))
         if st.category == "cc":
             # one set of CCFs per filter after this CC step (the lineages
             # end at cc: no filter in them)
@@ -159,7 +165,8 @@ def estimate(session, overrides=None, n_stations=None, days=None):
                       "files": int(total_f), "memory": int(mem)})
     rows = sum(s["rows"] for s in steps)
     return {"days": D, "stations": N, "pairs": pairs_seen, "steps": steps,
-            "memory": max((s["memory"] for s in steps), default=0),
+            "memory": max((s["memory"] for s in steps if s["category"].endswith("_dvv")),
+                          default=0),
             "bytes": sum(s["bytes"] for s in steps), "rows": rows,
             "db_bytes": int(rows * _ROW),
             "files": sum(s["files"] for s in steps)}
@@ -184,6 +191,87 @@ def _cc_files(p, D, stas, N):
     kinds = sum(str(getattr(cc, k, "N")).upper() in ("Y", "TRUE", "1")
                 for k in ("keep_days", "keep_all"))
     return per_day * D * kinds
+
+
+_BASE_MEM = 250e6     # Python + NumPy/SciPy/ObsPy/xarray of a worker (measured 145-280 MB)
+
+
+def _raw_rate(session):
+    """Highest sampling rate in the data availability (Hz), ``None`` if empty."""
+    from sqlalchemy import func
+    from ..msnoise_table_def import DataAvailability
+    with contextlib.suppress(Exception):
+        r = session.query(func.max(DataAvailability.samplerate)).scalar()
+        return float(r) if r else None
+    return None
+
+
+def _filter_bands(session, gp_all, step, overrides=None):
+    """``[(freqmin, freqmax)]`` of the filters after a CC step."""
+    from .config import get_merged_params_for_lineage
+    from .workflow import get_lineages_to_step_id, get_step_successors
+    out = []
+    for f in get_step_successors(session, step.step_id):
+        if f.category != "filter":
+            continue
+        with contextlib.suppress(Exception):
+            path = (get_lineages_to_step_id(session, f.step_id, include_self=True,
+                                            max_paths=1) or [None])[0]
+            _, _, p = get_merged_params_for_lineage(session, gp_all, None, path,
+                                                    overrides=overrides)
+            out.append((float(p.filter.freqmin), float(p.filter.freqmax)))
+    return out
+
+
+def _cc_memory(p, stas, N, bands, fs_raw=None):
+    """Peak memory of one CC job (one day, all pairs), bytes.
+
+    Worker base + the day of every station (float64; raw read one channel
+    at a time at *fs_raw*) + the window copies and FFTs + what the day accumulates per
+    pair: the cross-spectra of each band (linear stack, no ``keep_all``) or
+    every window's CCF (``keep_all``, pws), and the daily CCFs.
+
+    Checked on synthetic days (20 Hz, ZZ, 2 filters): 40 stations 982 MB
+    for 892 measured, 80 stations 1.95 GB for 1.49 GB, 40 stations with
+    ``keep_all`` 5.1 GB for 5.0 GB. ``msnoise cc compute-cc --chunk-size``
+    divides the per-pair terms.
+    """
+    from scipy.fft import next_fast_len
+    cc = getattr(p, "cc", None)
+    if cc is None:
+        return 0.0
+    pre = getattr(p, "preprocess", None)
+    nc = len(_comps(getattr(pre, "preprocess_components", "Z"))) or 1
+    fs = float(cc.cc_sampling_rate)
+    cd = float(cc.corr_duration)
+    L = int(2 * float(cc.maxlag) * fs) + 1
+    nfft = next_fast_len(int(cd * fs))
+    nb = nfft // 2 + 1
+    comps = _comps(getattr(cc, "components_to_compute", "ZZ"))
+    single = _comps(getattr(cc, "components_to_compute_single_station", ""))
+    nser = _n_pairs(stas, cc) * len(comps) + N * len(single)
+    bands = bands or [(0.0, fs / 2)]
+    nflt = len(bands)
+    day = N * nc * 86400 * fs
+    stored = str(getattr(pre, "preprocess_store", "N")).upper() in ("Y", "TRUE", "1")
+    # raw read one channel at a time (int32 + float32) when not stored
+    read = 0 if stored else 86400 * (fs_raw or fs) * 12
+    win = N * nc * nfft * 8 * (1 + nflt)          # band-passed window copies
+    b = _BASE_MEM + read + day * 8 + win + N * nc * nb * 16 * (2 + nflt)
+    keep_all = str(getattr(cc, "keep_all", "N")).upper() in ("Y", "TRUE", "1")
+    linear = str(getattr(cc, "stack_method", "linear")).lower() == "linear"
+    if linear and not keep_all:
+        white = str(getattr(cc, "whitening", "A")).upper() != "N"
+        bins = [min(nb, int((hi - lo) / fs * nfft) + 2) if white else nb
+                for lo, hi in bands]
+        b += nser * (sum(bins) + max(bins)) * 16
+    else:
+        ov = float(getattr(cc, "overlap", 0) or 0)
+        W = 86400.0 / (cd * (1 - ov))
+        # x 1.5: one array per window and pair (Python objects, allocator):
+        # measured 4.99 GB for 3.7 GB without it (40 stations, 2 filters)
+        b += nser * (1.5 * nflt * W + 1) * L * 8
+    return b + nser * nflt * L * 8
 
 
 def _dvv_memory(p, D, stas):

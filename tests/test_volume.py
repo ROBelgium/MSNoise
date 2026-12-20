@@ -84,3 +84,29 @@ def test_n_pairs_matches_select_pairs_deg(project):
     stas = vol._stations(project)
     pairs = [f"{stas[0][0]}:{stas[1][0]}"]
     assert vol._n_pairs(stas, cc) == len(select_pairs(project, pairs, cc))
+
+
+def test_cc_memory_per_job(project):
+    def cc_mem(**kw):
+        e = vol.estimate(project, **kw)
+        return next(s for s in e["steps"] if s["category"] == "cc")["memory"]
+    _set(project, "cc.keep_all", "N")
+    small, big = cc_mem(n_stations=5), cc_mem(n_stations=200)
+    assert vol._BASE_MEM < small < big
+    # data ~ N, per-pair accumulators ~ N^2
+    assert (big - vol._BASE_MEM) > 40 * (small - vol._BASE_MEM)
+    _set(project, "cc.keep_all", "Y")
+    assert cc_mem(n_stations=200) > big
+    # top-level memory stays the dv/v aggregation (config check global.memory)
+    e = vol.estimate(project, n_stations=200)
+    assert e["memory"] == max(s["memory"] for s in e["steps"] if s["category"].endswith("_dvv"))
+
+
+def test_preflight_memory_warning(project):
+    from msnoise.core.hpc import _mem_bytes, preflight
+    assert _mem_bytes("2gb") == 2 * 2 ** 30 and _mem_bytes("500MB") == 500 * 2 ** 20
+    assert _mem_bytes("lots") is None
+    w, _ = preflight(project, [], {"cc": 1}, 1, mem="1mb")
+    assert any(s.startswith("cc: about") for s in w)
+    w, _ = preflight(project, [], {"cc": 1}, 1, mem="1mb", mem_per={"cc": "500gb"})
+    assert not any(s.startswith("cc: about") for s in w)

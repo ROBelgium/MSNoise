@@ -3333,7 +3333,7 @@ def utils_hpc_script(output_dir, max_tasks, tasks, mem, walltime, queue,
     wt_d, wt_p = parse_per_step(walltime, "04:00:00")
     task_n = {k: int(v) for k, v in parse_per_step(tasks, 0)[1].items()}
     sizes = array_sizes(plan, max_tasks, task_n)
-    warns, est = preflight(session, plan, sizes, tech)
+    warns, est = preflight(session, plan, sizes, tech, mem=mem_d, mem_per=mem_p)
     click.echo(f"{'step':<20}{'est. jobs':>10}{'tasks':>7}{'mem':>8}{'walltime':>10}")
     for st in plan:
         c = st.category

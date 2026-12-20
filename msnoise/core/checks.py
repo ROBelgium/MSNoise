@@ -676,6 +676,22 @@ def _rule_stretching(p, names, ctx):
                                  (_step_of(names, "stretching"),),
                                  ("stretching.stretching_max", "stretching.stretching_minlag",
                                   "stretching.stretching_width")))
+            elif mx > 20 * hw:
+                # simulated (band-passed noise, one window): at coherence
+                # 0.3 the maximum lands off the true peak in 4-9 % of the
+                # measurements at 5-10 half widths, 17-20 % at 30; none
+                # at coherence >= 0.5
+                out.append(Issue("info", "stretching.range",
+                                 f"stretching_max ±{100 * mx:.2g} % spans {mx / hw:.0f} "
+                                 f"half widths of the correlation peak (±{100 * hw:.2g} %; "
+                                 f"band {fmin:g}–{fmax:g} Hz, lags {t1:g}–{t2:g} s): "
+                                 f"where the coherence is low (≲ 0.3) the maximum "
+                                 f"often lands on a noise peak (outliers of up to "
+                                 f"±{100 * mx:.2g} %).",
+                                 f"Use stretching_max ≈ {10 * hw:.2g} (10 half widths) "
+                                 f"unless dv/v is expected beyond ±{100 * 10 * hw:.2g} %.",
+                                 (_step_of(names, "stretching"),),
+                                 ("stretching.stretching_max",)))
             if nst and nst > 1 and 2 * mx / (nst - 1) > hw / 10:
                 out.append(Issue("info", "stretching.nsteps",
                                  f"Stretching step {100 * 2 * mx / (nst - 1):.2g} % is "
