@@ -226,6 +226,36 @@ def _rule_single_station(p, names, ctx):
     return out
 
 
+def _rule_ac_minlag(p, names, ctx):
+    """Single-station pairs use *_ac_minlag, not *_minlag.
+
+    A lag window set with ``*_minlag`` only does not apply to autocorrelations
+    and cross-components of one station: they start at ``*_ac_minlag`` (5 s by
+    default for stretching and WCT), a different part of the coda.
+    """
+    flt = _layer(p, "filter")
+    if flt is None or not (_yes(_s(flt, "SC", "N")) or _yes(_s(flt, "AC", "N"))):
+        return []
+    out = []
+    for cat, ml, aml, default in (("stretching", "stretching_minlag", "stretching_ac_minlag", 5.0),
+                                  ("wavelet_dtt", "wct_minlag", "wct_ac_minlag", 5.0),
+                                  ("mwcs_dtt", "dtt_minlag", "dtt_ac_minlag", None)):
+        lay = _layer(p, cat)
+        if lay is None:
+            continue
+        m, a = _f(lay, ml), _f(lay, aml)
+        if not m or (a is not None and a != default):
+            continue
+        start = f"{default:g} s" if default is not None else "5 s × 0.1 Hz / mwcs.freqmin"
+        out.append(Issue("warning", f"{cat}.ac_minlag",
+                         f"{ml} = {m:g} s is set, but single-station pairs (filter "
+                         f"SC/AC = Y) start their lag window at {aml} ({start}), "
+                         f"not at {ml}.",
+                         f"Set {cat}.{aml} as well (e.g. {m:g}) if the same window is meant.",
+                         (_step_of(names, cat),), (f"{cat}.{ml}", f"{cat}.{aml}")))
+    return out
+
+
 def _rule_hvsr_amplitudes(p, names, ctx):
     """Z, E, N autocorrelations computed with settings that H/V cannot use.
 
@@ -1358,6 +1388,7 @@ LINEAGE_RULES = [
     ("mwcs", _rule_band_follows), ("wavelet", _rule_band_follows),
     ("mwcs_dtt", _rule_mwcs_dtt),
     ("stretching", _rule_stretching),
+    ("stretching", _rule_ac_minlag), ("wavelet_dtt", _rule_ac_minlag), ("mwcs_dtt", _rule_ac_minlag),
     ("spectro", _rule_spectro),
     ("wavelet_dtt_dvv", _rule_wavelet),
     ("wavelet_dtt", _rule_wavelet),

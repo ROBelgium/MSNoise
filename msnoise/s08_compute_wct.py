@@ -174,6 +174,18 @@ cycles and the errors are large. Unweighted, those frequencies dominate
 the weighted median). The medians resist heavy tails (a few
 frequencies far off).
 
+**dv/v that depends on frequency.** One number per band hides it, and the
+weights move it: the 1/ERR² weights favour the frequencies with many cycles
+in the window, i.e. the high ones. At BW.ZUGS (single-station
+cross-components, 2–8 Hz, 1–10 s) the seasonal dv/v is 1.8 % peak-to-peak at
+2–3 Hz, 0.26 % at 3–5 Hz and 0.19 % at 5–8 Hz, in phase; over 2–8 Hz the
+median gives 0.30 % (stretching: 0.34 %) and the weighted median 0.18 %.
+Look at the per-frequency DTT (:meth:`~msnoise.results.MSNoiseResult.get_wct_dtt`)
+and split the band with several ``wavelet_dtt_dvv`` sets
+(:confval:`wavelet_dtt_dvv.dvv_freqmin`, :confval:`wavelet_dtt_dvv.dvv_freqmax`)
+from one WCT run. Single-station pairs start their lag window at
+:confval:`wavelet_dtt.wct_ac_minlag` (5 s by default), not at ``wct_minlag``.
+
 **Phase wrap.** The delay is unambiguous while :math:`|\delta t| =
 |dv/v|\, t < 1/(2f)`: at high frequency and late lag a moderate dv/v wraps
 and is measured wrong (0.5 % at 15 s is already too much at 8 Hz). ``msnoise
