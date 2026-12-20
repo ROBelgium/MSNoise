@@ -11541,6 +11541,10 @@ stretching.periods
 
 info — stretching_width … s holds … periods of the filter freqmin … Hz: few cycles, a large dv/v error. Fix: Use stretching_width ≥ … s if the coda is above the noise there.
 
+stretching.range
+
+info — stretching_max ±… % spans … half widths of the correlation peak (±… %; band …–… Hz, lags …–… s): where the coherence is low (≲ 0.3) the maximum often lands on a noise peak (outliers of up to ±… %). Fix: Use stretching_max ≈ … (10 half widths) unless dv/v is expected beyond ±… %.
+
 stretching.resolution
 
 warning — The correlation peak is about ±… % wide (half width; band …–… Hz, lags …–… s), wider than the search range ±… %: the maximum often lands on the edges (NaN) and dv/v is poorly resolved. Fix: Raise stretching_max to ≥ …, or use later / longer lag windows or a higher band.
@@ -12494,8 +12498,10 @@ the data centre from refusing hundreds of downloads at once.
 Logs: hpc/logs/NN_<step>_<task>.log and NN_<step>_next.log.
 
 Before writing, the command prints the estimated jobs per step against the
-array sizes and warns about the disk, max_connections and FDSN
-downloads. After a run, msnoise utils hpc report gives per step the
+array sizes and warns about the disk, max_connections, FDSN
+downloads and CC jobs that need more than --mem (one CC job holds a
+whole day of every station, plus per-pair sums; keep_all holds every
+window: 40 stations at 20 Hz, 2 filters, ~5 GB). After a run, msnoise utils hpc report gives per step the
 time per job, the peak memory (each worker logs it) and the tasks that
 did not finish, and suggests --mem / --walltime for the next run:
 start with a small test run.
