@@ -181,8 +181,9 @@ cross-components, 2–8 Hz, 1–10 s) the seasonal dv/v is 1.8 % peak-to-peak at
 2–3 Hz, 0.26 % at 3–5 Hz and 0.19 % at 5–8 Hz, in phase; over 2–8 Hz the
 median gives 0.30 % (stretching: 0.34 %) and the weighted median 0.18 %.
 The aggregate step writes the dv/v of each octave of the band
-(``dvv_oct`` in the per-pair file) and the gain of each octave on the
-others (``oct_gain``; 1 = no frequency dependence; a warning beyond 3σ).
+(``dvv_oct`` in the per-pair file) and the amplitude of each octave's
+variation over the others (``oct_gain``; 1 = no frequency dependence, NaN =
+no common signal; a warning beyond 3σ and a factor 1.25).
 ``dvv_freq_agg = octave`` gives each octave the same weight (1/ERR² within
 the octave): at ZUGS 2–8 Hz, 0.43–0.78 % against 0.20–0.26 % with the
 weighted mean, at about 2.5 times the noise. Several ``wavelet_dtt_dvv`` sets

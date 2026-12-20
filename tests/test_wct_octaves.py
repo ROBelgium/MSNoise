@@ -72,6 +72,8 @@ def test_frequency_dependence_flagged(monkeypatch, caplog):
     g = dp["oct_gain"].values[0]
     assert g[0] == pytest.approx(3, rel=0.05)
     assert g[1] == pytest.approx(1 / 3, rel=0.05)
+    assert g[0] * g[1] == pytest.approx(1.0, rel=1e-12)   # symmetric
+    assert (dp["oct_common_signal"].values == 1).all()
     assert out.attrs["oct_frequency_dependent"] == 1
     assert "depends on frequency" in caplog.text
     # octave series in percent, like dvv
@@ -107,9 +109,89 @@ def test_one_band_no_octave_output(monkeypatch):
     assert "dvv_oct" not in dp and "oct_gain" not in out.attrs
 
 
-def test_mov_stack_dof():
-    assert io._mov_stack_dof(("30D", "2D"), 150) == pytest.approx(10)
-    assert io._mov_stack_dof(("1D", "1D"), 150) == 150
+def test_mov_stack_rows():
+    assert io._mov_stack_rows(("30D", "2D")) == pytest.approx(15)
+    assert io._mov_stack_rows(("1D", "1D")) == 1
+
+
+def _noise(nt, err, r=0.0, seed=0):
+    """Two-octave noise, correlation *r* between octaves."""
+    rng = np.random.default_rng(seed)
+    a, b = rng.standard_normal((2, nt))
+    return err * np.column_stack([a, r * a + np.sqrt(1 - r * r) * b])
+
+
+def _days(n):
+    return np.arange(n).astype("timedelta64[D]") + np.datetime64("2020-01-01", "ns")
+
+
+def test_gain_symmetric_with_correlated_noise():
+    # true gain 1, SNR 1, noise correlated r = 0.2 between bins
+    # (the old ERR-corrected OLS gave g_lo·g_hi ≈ 3.8 here)
+    nt = 1100
+    s = 1e-3 * np.sin(2 * np.pi * np.arange(nt) / 180.0)
+    dv = s[:, None] + _noise(nt, 1e-3 / np.sqrt(2), r=0.2, seed=3)
+    g, lge, coh, com = io.octave_gain(dv, _days(nt), ("1D", "1D"))
+    assert com.all()
+    assert g[0] * g[1] == pytest.approx(1.0, rel=1e-12)
+    assert abs(np.log(g[0])) < 0.25
+
+
+def test_gain_noise_only_no_common_signal():
+    dv = _noise(NT, 1e-3, seed=1)
+    g, lge, coh, com = io.octave_gain(dv, T, ("1D", "1D"))
+    assert not com.any() and np.isnan(g).all()
+
+
+def test_gain_moving_stack_noise_ignored():
+    # 30-day moving average every 2 days: noise correlated over 15 rows,
+    # gone at a lag of one window; signal amplitude 2:1
+    rng = np.random.default_rng(0)  # 40-seed MC: median g 1.99, ln scatter 0.10 vs SE 0.09
+    daily = rng.standard_normal((2000, 2)) * 3e-3
+    sm = np.array([daily[i:i + 30].mean(0) for i in range(0, 1970, 2)])
+    nt = len(sm)
+    s = 1e-3 * np.sin(2 * np.pi * np.arange(nt) * 2 / 365.0)
+    dv = np.column_stack([2 * s, s]) + sm
+    t = np.arange(nt).astype("timedelta64[D]") * 2 + np.datetime64("2020-01-01", "ns")
+    g, lge, coh, com = io.octave_gain(dv, t, ("30D", "2D"))
+    assert com.all()
+    assert abs(np.log(g[0] / 2)) < 3 * lge[0]
+    assert coh[0] == pytest.approx(1, abs=0.2)
+    g0, _, _, com0 = io.octave_gain(sm, t, ("30D", "2D"))
+    assert not com0.any()
+
+
+def test_noise_only_reconstructed_no_warning(monkeypatch, caplog):
+    # red noise after reconstruction used to be flagged (g ≈ 0 ± 0.08)
+    nz = _noise(NT, 1e-3, seed=2)
+    ds = _ds(nz[:, 0], nz[:, 1], err_lo=1e-3, err_hi=1e-3)
+    p = _params(agg="wmean")
+    p.refstack = NS(ref_begin="-10", ref_end="-6")
+    p.category_layer.dvv_reconstruct = "Y"
+    p.category_layer.dvv_reconstruct_smooth = 0.01
+    p.category_layer.dvv_reconstruct_anchor = ""
+    monkeypatch.setattr(io, "xr_get_wct_dtt", lambda *a, **k: ds)
+    with caplog.at_level(logging.WARNING, logger="msnoise"):
+        out, dp = io.aggregate_dvv_pairs(
+            "/x", ["a"], "a", "wavelet_dtt", ("1D", "1D"), "ZZ", "CC",
+            [("A.B.00", "C.D.00")], p)
+    assert out.attrs["oct_frequency_dependent"] == 0
+    assert (out.attrs["oct_common_signal"] == 0).all()
+    assert "depends on frequency" not in caplog.text
+
+
+def test_octave_combine_needs_all_bins():
+    dv = np.array([[1.0, 3.0], [np.nan, 3.0]])
+    err = np.ones_like(dv)
+    m, e = io._octave_combine(dv, err)
+    assert m[0] == 2.0 and np.isnan(m[1]) and np.isnan(e[1])
+
+
+def test_edges_clipped_to_grid():
+    # band wider than the grid: no empty bin
+    ds = _ds(np.full(NT, 0.01), np.full(NT, 0.01))
+    bands, dv, err = io._wct_octave_series(ds, 0.5, 8.0, 0.0)
+    assert bands[0, 0] == pytest.approx(2.0) and np.isfinite(dv).all()
 
 
 def test_octaves_reconstructed_with_rolling_reference(monkeypatch):

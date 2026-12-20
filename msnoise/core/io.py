@@ -1367,7 +1367,8 @@ def octave_edges(freqmin: float, freqmax: float):
     """Edges of the frequency bins of the per-octave WCT dv/v.
 
     ``max(1, round(log2(fmax/fmin)))`` bins of equal width in log frequency
-    over ``[freqmin, freqmax]``: 2–8 Hz gives 2–4, 4–8 Hz.
+    over ``[freqmin, freqmax]``: 2–8 Hz gives 2–4, 4–8 Hz. Bins are 0.75 to
+    1.25 octaves wide for bands that are not a whole number of octaves.
     """
     n = max(1, int(round(np.log2(float(freqmax) / float(freqmin)))))
     return float(freqmin) * (float(freqmax) / float(freqmin)) ** (
@@ -1377,18 +1378,26 @@ def octave_edges(freqmin: float, freqmax: float):
 def _wct_octave_series(ds, freqmin, freqmax, quality_min, ns=0.0):
     """dv/v of each octave bin of ``[freqmin, freqmax]`` (1/ERR² mean).
 
+    The band is first clipped to the frequencies of *ds*, so no bin is empty
+    because the requested band is wider than the grid.
+
     :returns: ``(bands, dv, err)``: *bands* ``(n, 2)`` edges, *dv* and *err*
         ``(times, n)``; NaN for a bin without frequency.
     """
-    edges = octave_edges(freqmin, freqmax)
     fr = ds.coords["frequency"].values
+    in_band = (fr >= freqmin) & (fr <= freqmax)
+    if not in_band.any():
+        raise ValueError(
+            f"No frequencies in [{freqmin}, {freqmax}] Hz in WCT-DTT output.")
+    lo_, hi_ = fr[in_band].min(), fr[in_band].max()
+    edges = octave_edges(lo_, hi_) if hi_ > lo_ else np.array([lo_, hi_])
     nt = ds.sizes["times"]
     nb = len(edges) - 1
     dv = np.full((nt, nb), np.nan)
     err = np.full((nt, nb), np.nan)
     for k in range(nb):
         lo, hi = edges[k], edges[k + 1]
-        # half-open bins; the last one keeps freqmax
+        # half-open bins; the last one keeps the top frequency
         m = (fr >= lo) & ((fr < hi) if k < nb - 1 else (fr <= hi))
         if not m.any():
             continue
@@ -1401,92 +1410,153 @@ def _wct_octave_series(ds, freqmin, freqmax, quality_min, ns=0.0):
 
 
 def _octave_combine(dv_b, err_b):
-    """Equal weight per octave: mean of the bins measured at each time.
+    """Equal weight per octave: mean of the bins, NaN unless all measured.
 
-    The bins are about one independent frequency apart (Morlet ω0 = 6), so
-    the errors add as independent: ``sqrt(sum err²) / n``.
+    A time with one octave missing would otherwise jump between the mean of
+    the bins and one bin alone (a false step when dv/v depends on
+    frequency). Errors add as independent, ``sqrt(sum err²) / n``. Adjacent
+    bins are correlated (r ≈ 0.2, Morlet ω0 = 6) but each bin error is
+    about 15 % too large (a bin holds about one independent frequency): the
+    two cancel, scatter/error 0.91–1.04 on synthetics.
     """
-    ok = np.isfinite(dv_b) & np.isfinite(err_b)
-    n = ok.sum(axis=1)
-    dv = np.divide(np.where(ok, dv_b, 0.0).sum(axis=1), n,
-                   out=np.full(n.shape, np.nan), where=n > 0)
-    err = np.divide(np.sqrt((np.where(ok, err_b, 0.0) ** 2).sum(axis=1)),
-                    n, out=np.full(n.shape, np.nan), where=n > 0)
+    ok = (np.isfinite(dv_b) & np.isfinite(err_b)).all(axis=1)
+    n = dv_b.shape[1]
+    dv = np.where(ok, np.where(np.isfinite(dv_b), dv_b, 0).sum(axis=1) / n,
+                  np.nan)
+    err = np.where(ok, np.sqrt((np.where(np.isfinite(err_b), err_b, 0) ** 2)
+                               .sum(axis=1)) / n, np.nan)
     return dv, err
 
 
-def _mov_stack_dof(mov_stack, n):
-    """Independent values in *n* consecutive values of a moving stack.
+#: smallest gain (or 1/gain) reported as frequency dependence
+OCT_GAIN_MIN = 1.25
 
-    ``n * step / window`` (at most *n*, at least 1): a 30-day window every
-    2 days repeats each day in 15 values.
-    """
+
+def _mov_stack_rows(mov_stack):
+    """Rows of a moving stack per window (``window / step``, at least 1)."""
     try:
-        w = pd.to_timedelta(mov_stack[0]) / pd.to_timedelta(mov_stack[1])
-        r = 1.0 / w if w > 1 else 1.0
+        return max(1.0, pd.to_timedelta(mov_stack[0]) / pd.to_timedelta(mov_stack[1]))
     except Exception:
-        r = 1.0
-    return max(1.0, n * r)
+        return 1.0
 
 
-def octave_gain(dv_b, err_b, mov_stack):
-    """Frequency dependence of one pair: gain of each octave on the others.
+def _lag_pairs(times, ok, mov_stack):
+    """Index pairs ``(i, j)``, ``t_j = t_i + window``, both rows usable.
 
-    Slope of octave *k* (demeaned) against the mean of the other octaves,
-    over the whole series; the denominator is corrected for the noise of
-    that mean (its errors). Gain 1: same dv/v at all frequencies. Standard
-    error from the residuals with :func:`_mov_stack_dof` independent values.
+    At a lag of one moving-stack window the stacks share no day: their
+    noise is independent, a common signal is not.
+    """
+    t = np.asarray(times, dtype="datetime64[ns]")
+    try:
+        lag = np.timedelta64(pd.to_timedelta(mov_stack[0]).value, "ns")
+    except Exception:
+        lag = None
+    if lag is None or lag <= np.timedelta64(0, "ns"):
+        i = np.arange(len(t) - 1)
+        j = i + 1
+    else:
+        j = np.searchsorted(t, t + lag)
+        i = np.arange(len(t))
+        keep = j < len(t)
+        i, j = i[keep], j[keep]
+        exact = t[j] == t[i] + lag
+        i, j = i[exact], j[exact]
+    keep = ok[i] & ok[j]
+    return i[keep], j[keep]
 
-    :returns: ``(gain, gain_err)``, length = number of bins (NaN if < 2 bins
-        or too few values).
+
+def _lag_stats(y, x, i, j):
+    """Lagged (co)variances ``(S_yy, S_xx, S_xy)``, symmetrised in time."""
+    return ((y[i] * y[j]).sum(), (x[i] * x[j]).sum(),
+            0.5 * ((y[i] * x[j]).sum() + (x[i] * y[j]).sum()))
+
+
+def octave_gain(dv_b, times, mov_stack, n_boot=200, seed=0):
+    """Frequency dependence of one pair: amplitude of each octave on the others.
+
+    Use the series as measured (before any reconstruction: a reconstructed
+    series is red). For octave *k* and the mean *o* of the other octaves
+    (demeaned, times where all are measured), (co)variances at a lag of one
+    moving-stack window, where the stacks share no data: the measurement
+    noise drops out without using the errors, and a common signal
+    ``a_k s(t)`` gives ``S_kk / S_oo = a_k² / a_o²`` whatever *s*.
+
+    - gain ``g = sqrt(S_kk / S_oo)``: ratio of the amplitudes of the time
+      variation (2 octaves: ``g_lo = 1/g_hi`` exactly). 1: same dv/v
+      variation at all frequencies.
+    - coherence ``c = S_ko / sqrt(S_kk S_oo)``: 1 for a scaled copy.
+    - common signal: ``S_ko`` more than 3σ above 0 and both variances > 0;
+      otherwise the gain is NaN (no common signal, not frequency
+      dependence).
+
+    Errors from a moving-block bootstrap (blocks of 2 windows).
+
+    :returns: ``(gain, ln_gain_err, coherence, common)``, one value per bin
+        (NaN / False with fewer than 2 bins).
     """
     nt, nb = dv_b.shape
     g = np.full(nb, np.nan)
-    ge = np.full(nb, np.nan)
+    lge = np.full(nb, np.nan)
+    coh = np.full(nb, np.nan)
+    common = np.zeros(nb, dtype=bool)
     if nb < 2:
-        return g, ge
+        return g, lge, coh, common
+    o = np.argsort(times)
+    dv_b, times = dv_b[o], np.asarray(times)[o]
+    ok = np.isfinite(dv_b).all(axis=1)
+    i, j = _lag_pairs(times, ok, mov_stack)
+    n = len(i)
+    blk = int(np.ceil(2 * _mov_stack_rows(mov_stack)))
+    if n < max(10, 3 * blk):
+        return g, lge, coh, common
+    d = np.where(ok[:, None], dv_b - np.nanmean(dv_b[ok], axis=0), 0.0)
+    rng = np.random.default_rng(seed)
+    nblk = int(np.ceil(n / blk))
+    starts = rng.integers(0, n, size=(n_boot, nblk))
+    idx = ((starts[:, :, None] + np.arange(blk)) % n).reshape(n_boot, -1)[:, :n]
     for k in range(nb):
-        others = [j for j in range(nb) if j != k]
-        ok = np.isfinite(dv_b[:, k]) & np.isfinite(dv_b[:, others]).all(axis=1) \
-            & np.isfinite(err_b[:, others]).all(axis=1)
-        if ok.sum() < 5:
+        others = [m for m in range(nb) if m != k]
+        y = d[:, k]
+        x = d[:, others].mean(axis=1)
+        skk, soo, sko = _lag_stats(y, x, i, j)
+        bs = np.array([_lag_stats(y, x, i[b], j[b]) for b in idx])
+        z = sko / max(bs[:, 2].std(), 1e-300)
+        if not (skk > 0 and soo > 0 and z > 3):
             continue
-        y = dv_b[ok, k] - dv_b[ok, k].mean()
-        xo = dv_b[ok][:, others].mean(axis=1)
-        x = xo - xo.mean()
-        noise = (err_b[ok][:, others] ** 2).sum(axis=1) / len(others) ** 2
-        sxx = (x ** 2).sum() - noise.sum()
-        if sxx <= 0.1 * (x ** 2).sum():
-            # the others are mostly noise: no gain measurable
-            continue
-        g[k] = (x * y).sum() / sxx
-        res = y - g[k] * x
-        dof = _mov_stack_dof(mov_stack, ok.sum())
-        s2 = (res ** 2).sum() / max(ok.sum() - 2, 1)
-        ge[k] = np.sqrt(s2 / sxx * ok.sum() / dof)
-    return g, ge
+        common[k] = True
+        g[k] = np.sqrt(skk / soo)
+        coh[k] = sko / np.sqrt(skk * soo)
+        good = (bs[:, 0] > 0) & (bs[:, 1] > 0)
+        if good.mean() > 0.5:
+            lge[k] = np.std(0.5 * np.log(bs[good, 0] / bs[good, 1]))
+    return g, lge, coh, common
 
 
-
-def _add_octaves(ds_pairs, ds_out, pair_dvv, pair_oct, bands, times_all,
-                 mov_stack, labels):
+def _add_octaves(ds_pairs, ds_out, pair_dvv, pair_oct, pair_oct_meas, bands,
+                 times_all, mov_stack, labels):
     """Write the per-octave dv/v and the frequency-dependence diagnostic.
 
-    ``ds_pairs``: ``dvv_oct``, ``err_oct`` (pair, fband, times),
-    ``oct_gain``, ``oct_gain_err`` (pair, fband). ``ds_out`` attrs: the
-    network gains (1/σ² mean over pairs). Warns when an octave's network
-    gain is more than 3σ from 1.
+    ``ds_pairs``: ``dvv_oct``, ``err_oct`` (pair, fband, times; reconstructed
+    like ``dvv``), ``oct_gain``, ``oct_gain_lnerr``, ``oct_coherence``,
+    ``oct_common_signal`` (pair, fband; from the measured series,
+    :func:`octave_gain`). ``ds_out`` attrs: network gains (1/σ² mean of
+    ln g over the pairs with a common signal, σ inflated by the Birge ratio).
+    Warns when a network gain is beyond 3σ and beyond :data:`OCT_GAIN_MIN`,
+    or when no pair has a common signal between the octaves.
     """
     n_p, n_b, n_t = len(pair_oct), len(bands), len(times_all)
     dm = np.full((n_p, n_b, n_t), np.nan)
     em = np.full((n_p, n_b, n_t), np.nan)
     gain = np.full((n_p, n_b), np.nan)
-    gain_e = np.full((n_p, n_b), np.nan)
-    for p, ((times, _, _), (ob, oe)) in enumerate(zip(pair_dvv, pair_oct)):
+    lge = np.full((n_p, n_b), np.nan)
+    coh = np.full((n_p, n_b), np.nan)
+    com = np.zeros((n_p, n_b), dtype=bool)
+    for p, ((times, _, _), (ob, oe), (mt, mb)) in enumerate(
+            zip(pair_dvv, pair_oct, pair_oct_meas)):
         j = np.searchsorted(times_all, np.asarray(times, dtype="datetime64[ns]"))
         dm[p][:, j] = ob.T
         em[p][:, j] = oe.T
-        gain[p], gain_e[p] = octave_gain(ob, oe, mov_stack)
+        gain[p], lge[p], coh[p], com[p] = octave_gain(mb, mt, mov_stack)
     fc = np.sqrt(bands[:, 0] * bands[:, 1])
     co = {"pair": np.array(labels, dtype=str), "fband": fc,
           "times": times_all}
@@ -1501,37 +1571,57 @@ def _add_octaves(ds_pairs, ds_out, pair_dvv, pair_oct, bands, times_all,
     co2 = {"pair": co["pair"], "fband": fc}
     ds_pairs["oct_gain"] = xr.DataArray(
         gain, dims=["pair", "fband"], coords=co2,
-        attrs={"long_name": "slope of the octave's dv/v on the mean of the "
-                            "other octaves (1: no frequency dependence)"})
-    ds_pairs["oct_gain_err"] = xr.DataArray(
-        gain_e, dims=["pair", "fband"], coords=co2)
+        attrs={"long_name": "amplitude of the octave's dv/v variation over "
+                            "that of the other octaves (1: same at all "
+                            "frequencies; NaN: no common signal)"})
+    ds_pairs["oct_gain_lnerr"] = xr.DataArray(
+        lge, dims=["pair", "fband"], coords=co2,
+        attrs={"long_name": "standard error of ln(oct_gain), block bootstrap"})
+    ds_pairs["oct_coherence"] = xr.DataArray(
+        coh, dims=["pair", "fband"], coords=co2,
+        attrs={"long_name": "correlation of the octave's dv/v with the other "
+                            "octaves, noise corrected (1: scaled copy)"})
+    ds_pairs["oct_common_signal"] = xr.DataArray(
+        com.astype("int8"), dims=["pair", "fband"], coords=co2)
     ds_pairs["fband_min"] = xr.DataArray(bands[:, 0], dims=["fband"])
     ds_pairs["fband_max"] = xr.DataArray(bands[:, 1], dims=["fband"])
 
-    ok = np.isfinite(gain) & np.isfinite(gain_e) & (gain_e > 0)
-    w = np.where(ok, 1.0 / np.where(ok, gain_e, 1.0) ** 2, 0.0)
+    lg = np.log(gain)
+    ok = com & np.isfinite(lg) & np.isfinite(lge) & (lge > 0)
+    w = np.where(ok, 1.0 / np.where(ok, lge, 1.0) ** 2, 0.0)
     sw = w.sum(axis=0)
-    g_net = np.divide((np.where(ok, gain, 0.0) * w).sum(axis=0), sw,
-                      out=np.full(n_b, np.nan), where=sw > 0)
-    ge_net = np.divide(1.0, np.sqrt(sw), out=np.full(n_b, np.nan),
-                       where=sw > 0)
+    lg_net = np.divide((np.where(ok, lg, 0.0) * w).sum(axis=0), sw,
+                       out=np.full(n_b, np.nan), where=sw > 0)
+    se = np.divide(1.0, np.sqrt(sw), out=np.full(n_b, np.nan), where=sw > 0)
+    nok = ok.sum(axis=0)
+    chi2 = (w * (np.where(ok, lg, 0.0) - lg_net[None, :]) ** 2).sum(axis=0)
+    birge = np.sqrt(np.divide(chi2, nok - 1, out=np.ones(n_b),
+                              where=nok > 1))
+    se = se * np.maximum(birge, 1.0)
     ds_out.attrs["oct_fband_min"] = bands[:, 0]
     ds_out.attrs["oct_fband_max"] = bands[:, 1]
-    ds_out.attrs["oct_gain"] = g_net
-    ds_out.attrs["oct_gain_err"] = ge_net
-    z = np.abs(g_net - 1.0) / ge_net
-    bad = np.isfinite(z) & (z > 3)
+    ds_out.attrs["oct_gain"] = np.exp(lg_net)
+    ds_out.attrs["oct_gain_lnerr"] = se
+    ds_out.attrs["oct_common_signal"] = com.sum(axis=0).astype(int)
+    bad = (np.isfinite(lg_net) & (np.abs(lg_net) > 3 * se)
+           & (np.abs(lg_net) > np.log(OCT_GAIN_MIN)))
     ds_out.attrs["oct_frequency_dependent"] = int(bad.any())
-    if bad.any():
-        txt = ", ".join("%.3g-%.3g Hz: %.2f ± %.2f" % (bands[k, 0], bands[k, 1],
-                                                       g_net[k], ge_net[k])
-                        for k in range(n_b) if np.isfinite(g_net[k]))
+    tag = "dv/v %s %s" % (ds_out.attrs.get("parent_step", ""),
+                          ds_out.attrs.get("mov_stack", ""))
+    if not com.any():
+        logger.info("%s: no common dv/v signal between the octaves of the "
+                    "band (noise dominated); no gain computed." % tag)
+    elif bad.any():
+        txt = ", ".join("%.3g-%.3g Hz: %.2f (×/÷ %.2f)"
+                        % (bands[k, 0], bands[k, 1], np.exp(lg_net[k]),
+                           np.exp(se[k]))
+                        for k in range(n_b) if np.isfinite(lg_net[k]))
         logger.warning(
-            "dv/v %s %s: dv/v depends on frequency (gain of each octave on "
+            "%s: dv/v depends on frequency (amplitude of each octave over "
             "the others, 1 = none: %s). The band value mixes them; see "
             "dvv_oct in the per-pair file, or dvv_freq_agg=octave."
-            % (ds_out.attrs.get("parent_step", ""),
-               ds_out.attrs.get("mov_stack", ""), txt))
+            % (tag, txt))
+
 
 
 def xr_save_dvv_agg(root, lineage, step_name, mov_stack,
@@ -1800,6 +1890,8 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
     # 1b. Rolling reference: relative measurements → dv/v series
     recon_mode, recon_desc = _reconstruct_mode(params)
     pair_rel = None
+    # octave gains use the series as measured (a reconstructed series is red)
+    pair_oct_meas = [(t_, ob[0]) for (t_, _, _), ob in zip(pair_dvv, pair_oct)]
     # flow: ? rolling reference and dvv_reconstruct?
     if recon_mode:
         # flow: Reconstruct each pair's dv/v series (anchor: dvv_reconstruct_anchor)
@@ -2018,8 +2110,8 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
         },
     )
     if pair_oct and oct_bands is not None and len(oct_bands) > 1:
-        _add_octaves(ds_pairs, ds_out, pair_dvv, pair_oct, oct_bands,
-                     all_times_sorted, mov_stack, pair_labels)
+        _add_octaves(ds_pairs, ds_out, pair_dvv, pair_oct, pair_oct_meas,
+                     oct_bands, all_times_sorted, mov_stack, pair_labels)
     if pair_rel is not None:
         rel_mat, rel_err = _to_mat(pair_rel)
         ds_pairs["dvv_relative"] = xr.DataArray(
