@@ -11,6 +11,7 @@ largest array, not SQLite. CLI: ``msnoise utils hpc``.
 """
 import contextlib
 import os
+import math
 import re
 import shlex
 
@@ -226,19 +227,43 @@ def suggest(d):
     return mem, wt
 
 
-def preflight(session, plan, sizes, tech):
+def _mem_bytes(v):
+    """``"2gb"``, ``"500mb"``, ``"1.5GB"`` → bytes (``None`` if not understood)."""
+    m = re.fullmatch(r"\s*([\d.]+)\s*([kmgt]?)b?\s*", str(v or ""), re.I)
+    if not m:
+        return None
+    return float(m.group(1)) * 1024 ** "bkmgt".index(m.group(2).lower() or "b")
+
+
+def preflight(session, plan, sizes, tech, mem=None, mem_per=None):
     """Warnings before writing the job files, and the estimated jobs per step.
 
     :param sizes: ``{category: array size}``.
+    :param mem, mem_per: memory per task (default and ``{category: value}``):
+        a warning when a step's estimated peak per job
+        (:func:`~msnoise.core.volume.estimate`) exceeds it.
     :returns: ``(warnings, est_jobs)``: list of strings, ``{category: n}``
         (job rows estimated by :func:`~msnoise.core.volume.estimate`).
     """
     warns, est = [], {}
     n_max = max(sizes.values(), default=1)
+    peak = {}
     with contextlib.suppress(Exception):   # estimates never block the files
         from .volume import estimate
         for s in estimate(session)["steps"]:
             est[s["category"]] = est.get(s["category"], 0) + s["rows"]
+            peak[s["category"]] = max(peak.get(s["category"], 0), s.get("memory", 0))
+    mem_per = mem_per or {}
+    for cat in sizes:
+        lim = _mem_bytes(mem_per.get(cat, mem)) if (mem or cat in mem_per) else None
+        if lim and peak.get(cat, 0) > lim:
+            gb = math.ceil(1.3 * peak[cat] / 2 ** 29) / 2
+            warns.append(f"{cat}: about {peak[cat] / 2 ** 30:.1f} GB per job (estimate), "
+                         f"above the {mem_per.get(cat, mem)} per task: the tasks "
+                         f"risk being killed (--mem {cat}={gb:g}gb"
+                         + (", or fewer pairs per job: msnoise cc compute-cc --chunk-size"
+                            if cat == "cc" else "")
+                         + ").")
     for cat, n in sizes.items():
         if est.get(cat) and n > 2 * est[cat]:
             warns.append(f"{cat}: {n} tasks for about {est[cat]} jobs: most "
