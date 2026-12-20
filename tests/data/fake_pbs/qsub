@@ -1,0 +1,29 @@
+#!/usr/bin/env python3
+"""Fake PBS qsub for tests: runs the job now (array tasks in parallel), then
+prints its id. Submission is therefore in dependency order. Calls are logged
+to $FAKE_PBS_DIR/calls.txt."""
+import os
+import re
+import subprocess
+import sys
+
+d = os.environ.get("FAKE_PBS_DIR", ".")
+args = sys.argv[1:]
+script = args[-1]
+with open(os.path.join(d, "calls.txt"), "a") as fh:
+    fh.write(" ".join(args) + "\n")
+cnt = os.path.join(d, "counter")
+n = int(open(cnt).read()) + 1 if os.path.exists(cnt) else 1
+open(cnt, "w").write(str(n))
+m = re.search(r"^#PBS -J 1-(\d+)", open(script).read(), re.M)
+tasks = int(m.group(1)) if m else 0
+jid = f"{n}[].fake" if tasks else f"{n}.fake"
+procs = []
+for i in range(1, tasks + 1) if tasks else [None]:
+    env = dict(os.environ, PBS_JOBID=jid)
+    if i is not None:
+        env["PBS_ARRAY_INDEX"] = str(i)
+    procs.append(subprocess.Popen(["bash", script], env=env))
+for p in procs:
+    p.wait()
+print(jid)

@@ -178,6 +178,17 @@ def main(tech=None, hostname=None, username=None, password=None,
         prefix = prefix or ""
         if not password and env_pw:
             password = env_pw
+        if tech in (2, 3):
+            # non-interactive server init (scripts, HPC): defaults as asked
+            if hostname is None:
+                hostname = DEFAULT_INPUTS['mysql_host' if tech == 2 else 'pg_host']
+            database = database or DEFAULT_INPUTS['mysql_db']
+            username = username or DEFAULT_INPUTS['mysql_user']
+            if not password:
+                logging.error("No database password: set MSNOISE_DB_PASSWORD "
+                              "(not written to db.ini) or run 'msnoise db "
+                              "init' without --tech to be asked.")
+                return 1
 
     if tech == 1:
         if not filename:

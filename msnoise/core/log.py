@@ -107,4 +107,21 @@ def end(logger, step, detail=""):
            else f"end {step} in {dt:.1f} s")
     if _state["failed"]:
         msg += f", {_state['failed']} failed"
+    peak = peak_memory_mb()
+    if peak:
+        # read by 'msnoise utils hpc report' to size HPC jobs
+        msg += f", peak {peak:.0f} MB"
     logger.info(msg + (f", {detail}" if detail else ""))
+
+
+def peak_memory_mb():
+    """Peak resident memory of this process and its finished children (MB), 0 if unknown."""
+    try:
+        import resource
+        import sys
+        unit = 1 if sys.platform == "darwin" else 1024   # bytes on macOS, KB else
+        r = max(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+                resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss)
+        return r * unit / 1e6
+    except (ImportError, OSError, ValueError, AttributeError):
+        return 0.0

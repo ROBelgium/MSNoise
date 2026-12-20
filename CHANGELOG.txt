@@ -40,6 +40,11 @@ documentation, "Migrating from 1.x", for the command map and pitfalls).
   PostgreSQL) for parallel processing.
 * One command runs the whole workflow in order: msnoise utils run_workflow
   (--dry-run, --from/--until, HPC mode, export as a shell script).
+* HPC clusters (PBS Pro / OpenPBS): msnoise utils hpc script writes one job
+  array per step plus a job that finishes the jobs of killed tasks and
+  creates the next ones; submit.sh / cancel.sh / utils hpc status. msnoise
+  reset --in-progress; db init --tech 2|3 --host/--database/--user without
+  questions.
 * Projects as files: msnoise db init --from-yaml / db export-yaml (project
   YAML), project export/import archives, reproducible-paper bundles.
 * Every parameter is documented in one place (msnoise/config/*.csv):
