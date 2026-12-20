@@ -708,6 +708,18 @@ def propagate_mwcs_jobs_from_refstack_done(session, pairs=None):
         if not ref_rows:
             continue
 
+        # The moving stacks this reference is used with: those linked to it
+        # (refstack_2: after [filter_1, stack_2] → stack_2 only). Without any
+        # stack link (old workflows), every stack of the filter.
+        linked_stacks = {
+            fid for (fid,) in session.query(WFLink.from_step_id)
+            .join(WorkflowStep, WFLink.from_step_id == WorkflowStep.step_id)
+            .filter(WFLink.to_step_id == ref_step.step_id)
+            .filter(WFLink.is_active.is_(True))
+            .filter(WorkflowStep.category == "stack")}
+        ref_stack_steps = ([s for s in stack_steps if s.step_id in linked_stacks]
+                           if linked_stacks else stack_steps)
+
         for ref_row in ref_rows:
             pair = ref_row.pair
             refstack_lineage = ref_lid_to_str.get(ref_row.lineage_id, "")
@@ -717,7 +729,7 @@ def propagate_mwcs_jobs_from_refstack_done(session, pairs=None):
             refstack_names = [n for n in refstack_lineage.split("/") if n and "global" not in n]
             cc_filter_prefix = refstack_names[:-1]
 
-            for stack_step in stack_steps:
+            for stack_step in ref_stack_steps:
                 by_pair = stack_days_by_step_pair.get(stack_step.step_id, {})
                 pair_lids = by_pair.get(pair, {})
                 if not pair_lids:
