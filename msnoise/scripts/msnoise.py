@@ -708,7 +708,12 @@ def db():
 @click.option('--prefix', default=None,
               help='Table prefix, to share one database between projects '
                    '(asked interactively when --tech is not given).')
-def db_init(tech, auto_workflow, from_yaml, yes, prefix):
+@click.option("--host", default=None,
+              help="PostgreSQL/MySQL server, host or host:port (with --tech "
+                   "2/3: no questions; password from MSNOISE_DB_PASSWORD).")
+@click.option("--database", default=None, help="Database name (default msnoise).")
+@click.option("--user", "db_user", default=None, help="Database user (default msnoise).")
+def db_init(tech, auto_workflow, from_yaml, yes, prefix, host, database, db_user):
     """Create an MSNoise project in the current folder (database + db.ini).
 
     Refuses to run in a folder that is already a project."""
@@ -737,7 +742,11 @@ def db_init(tech, auto_workflow, from_yaml, yes, prefix):
         tech = 1  # non-interactive: SQLite with default file name
     click.echo('Launching the init')
     from ..s00_installer import main
-    result = main(int(tech) if tech is not None else None, prefix=prefix)
+    if (host or database or db_user) and str(tech) not in ("2", "3"):
+        raise click.UsageError("--host/--database/--user need --tech 2 or 3.")
+    result = main(int(tech) if tech is not None else None, prefix=prefix,
+                  hostname=host, username=db_user,
+                  database=database or "msnoise")
     if result != 0:
         raise click.ClickException("Database initialisation failed.")
 
@@ -1902,7 +1911,11 @@ def show_workflow_graph(ctx):
               help='Also delete the results of the reset steps (needs -a, '
                    'not with --rule), so nothing of the previous run remains.')
 @click.option('-y', '--yes', is_flag=True, help='With --clear: do not ask.')
-def reset(jobtype, alljobs, downstream, rule, clear, yes):
+@click.option('--in-progress', 'in_progress', is_flag=True,
+              help='Only the In progress jobs (not the Failed ones): workers '
+                   'killed (e.g. at the walltime of an HPC array). Run it '
+                   'once no worker of the step is running.')
+def reset(jobtype, alljobs, downstream, rule, clear, yes, in_progress):
     """Reset jobs to "T"odo.
 
     JOBTYPE can be a step name (e.g. cc_1) or a category (e.g. cc, stack).
@@ -1919,6 +1932,7 @@ def reset(jobtype, alljobs, downstream, rule, clear, yes):
       msnoise reset cc_1 -a -d    # reset cc_1 and everything downstream
       msnoise reset cc -a -d      # reset all cc_N and everything downstream
       msnoise reset refstack_1 -a -d --clear   # also delete their results
+      msnoise reset cc --in-progress   # after an HPC array: killed workers only
 
     Results are merged into the existing files: a change that writes fewer
     times (another reference, moving stack or period) leaves the old values
@@ -1937,12 +1951,16 @@ def reset(jobtype, alljobs, downstream, rule, clear, yes):
         click.echo(f"{n} data availability row(s) marked Modified: "
                    f"'msnoise new-jobs' re-queues their days.")
         return
+    if in_progress and (alljobs or clear):
+        raise click.UsageError("--in-progress resets In progress jobs only: "
+                               "not with -a or --clear.")
     if clear and (not alljobs or rule):
         raise click.UsageError("--clear needs -a and no --rule: it deletes all "
                                "the results of the steps.")
     counts = {}
     try:
         reset_steps = reset_jobs(session, jobtype, alljobs=alljobs,
+                                 reset_e=not in_progress,
                                  downstream=downstream, rule=rule, counts=counts)
     except ValueError as e:
         raise click.BadParameter(str(e), param_hint="JOBTYPE")
@@ -3230,6 +3248,124 @@ def utils_import_stationxml(ctx, sources, data_source_id, no_save, stations,
 
 
 
+
+
+@utils.group(name="hpc", cls=OrderedGroup)
+def utils_hpc():
+    """Run the workflow on an HPC cluster (PBS Pro / OpenPBS job arrays)."""
+
+
+@utils_hpc.command(name="script")
+@click.option("-o", "--output-dir", default="hpc", show_default=True,
+              help="Folder for the job files, submit.sh, cancel.sh and logs.")
+@click.option("--max-tasks", default=100, show_default=True,
+              help="Array size of each step (single-core tasks).")
+@click.option("--tasks", multiple=True, metavar="CATEGORY=N",
+              help="Array size of one step, e.g. --tasks preprocess=50 "
+                   "(fewer FDSN downloads at once). Repeatable.")
+@click.option("--mem", multiple=True, metavar="[CATEGORY=]MEM",
+              help="Memory per task, default 2gb; CATEGORY=MEM for one step.")
+@click.option("--walltime", multiple=True, metavar="[CATEGORY=]HH:MM:SS",
+              help="Walltime per task, default 04:00:00; CATEGORY=… for one step.")
+@click.option("-q", "--queue", default=None, help="PBS queue (#PBS -q).")
+@click.option("-A", "--account", default=None, help="PBS account (#PBS -A).")
+@click.option("--directive", multiple=True, metavar="LINE",
+              help="Extra '#PBS LINE' in every job file. Repeatable.")
+@click.option("--setup", default=None, type=click.Path(exists=True),
+              help="File sourced by every job (conda, modules, .profile).")
+@click.option("--next-ncpus", default=1, show_default=True,
+              help="Cores of the job that ends each step (finishes the jobs "
+                   "of killed tasks, creates the next jobs).")
+@click.option("--from", "from_category", default=None, metavar="CATEGORY",
+              help="Start at this step (as run-workflow --from).")
+@click.option("--until", "until_category", default=None, metavar="CATEGORY",
+              help="Stop after this step (as run-workflow --until).")
+@click.option("--chunk-size", default=0, show_default=True,
+              help="As run-workflow --chunk-size.")
+@click.option("--no-new-jobs", is_flag=True,
+              help="submit.sh does not run 'msnoise new-jobs' first.")
+@click.option("--force", is_flag=True,
+              help="Write arrays even on SQLite (unsafe with many workers).")
+def utils_hpc_script(output_dir, max_tasks, tasks, mem, walltime, queue,
+                     account, directive, setup, next_ncpus, from_category,
+                     until_category, chunk_size, no_new_jobs, force):
+    """Write the PBS job files of the workflow: one array per step.
+
+    \b
+      msnoise utils hpc script --max-tasks 500 --tasks preprocess=50 \\
+          --mem cc=3gb --walltime 02:00:00 --setup ~/.profile
+      bash hpc/submit.sh          # on the login node
+      msnoise utils hpc status    # progress
+      bash hpc/cancel.sh          # delete the whole chain
+
+    The steps of 'msnoise utils run-workflow' become PBS jobs submitted at
+    once, each waiting for the previous one: per step an array of
+    single-core workers, then one job that finishes the jobs of killed
+    tasks (walltime) and creates the next step's jobs. Logs: hpc/logs/.
+    """
+    import shutil
+    from ..core.db import read_db_inifile
+    from ..core.hpc import parse_per_step, write_pbs_chain
+    from ..core.workflow import run_workflow_plan
+    tech = int(read_db_inifile().tech)
+    n_max = max([max_tasks] + [int(v) for v in parse_per_step(tasks, 0)[1].values()])
+    if tech == 1 and n_max > 1 and not force:
+        raise click.ClickException(
+            "SQLite: hundreds of workers on one database file (on a shared "
+            "file system) corrupt it or lock up. Use PostgreSQL (MSNoiseDB) "
+            "or MySQL, or --max-tasks 1 (one job per step, 'msnoise -t N' "
+            "inside), or --force.")
+    session = project_db()
+    try:
+        plan = run_workflow_plan(session, threads=1, hpc=True,
+                                 from_category=from_category,
+                                 until_category=until_category,
+                                 chunk_size=chunk_size)
+    except ValueError as e:
+        raise click.BadParameter(str(e))
+    if not plan:
+        raise click.ClickException("No runnable steps in the workflow.")
+    exe = shutil.which("msnoise") or str(
+        __import__("pathlib").Path(sys.executable).parent / "msnoise")
+    mem_d, mem_p = parse_per_step(mem, "2gb")
+    wt_d, wt_p = parse_per_step(walltime, "04:00:00")
+    files = write_pbs_chain(
+        plan, output_dir, os.getcwd(), [exe], max_tasks=max_tasks,
+        tasks={k: int(v) for k, v in parse_per_step(tasks, 0)[1].items()},
+        mem=mem_d, mem_per=mem_p, walltime=wt_d, walltime_per=wt_p,
+        queue=queue, account=account, extra=directive, setup=setup,
+        next_ncpus=next_ncpus, new_jobs_first=not no_new_jobs)
+    click.echo(f"✓ {len(plan)} steps → {len(files)} files in {output_dir}/:")
+    for f in files:
+        click.echo(f"  {f}")
+    if tech != 1:
+        click.echo(f"Database: allow at least {n_max + 20} connections "
+                   f"(max_connections).")
+    click.echo(f"Submit on the login node: bash {output_dir}/submit.sh")
+
+
+@utils_hpc.command(name="status")
+@click.option("-o", "--output-dir", default="hpc", show_default=True)
+def utils_hpc_status(output_dir):
+    """Jobs per step (To do / In progress / Done / Failed) and PBS state of the chain."""
+    import subprocess
+    from ..core.workflow import get_workflow_job_counts
+    counts = get_workflow_job_counts(project_db(), by_step=True)
+    click.echo(f"{'step':<24}{'Todo':>8}{'InProg':>8}{'Done':>8}{'Failed':>8}")
+    for name, c in counts.items():
+        click.echo(f"{name:<24}{c.get('T', 0):>8}{c.get('I', 0):>8}"
+                   f"{c.get('D', 0):>8}{c.get('F', 0):>8}")
+    jf = os.path.join(output_dir, "jobs.txt")
+    if not os.path.isfile(jf):
+        click.echo(f"(no {jf}: chain not submitted from here)")
+        return
+    ids = [ln.split()[0] for ln in open(jf) if ln.strip()]
+    try:
+        out = subprocess.run(["qstat", "-x", "-t"] + ids, capture_output=True,
+                             text=True, timeout=60)
+        click.echo(out.stdout or out.stderr)
+    except (OSError, subprocess.SubprocessError) as e:
+        click.echo(f"qstat not available here ({e}); job ids in {jf}.")
 
 
 @utils.command(name="run-workflow")

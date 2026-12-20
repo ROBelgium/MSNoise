@@ -628,3 +628,35 @@ def test_stale_stack_times_is_a_sliding_max():
         day_by_day(a, desired, span)
         _stale_stack_times(b, desired, span)
         assert a == b
+
+
+def test_reset_in_progress_only(proj):
+    """--in-progress: jobs of killed workers back to To do, Failed kept."""
+    import datetime
+    now = datetime.datetime(2020, 1, 1)
+    _add_job("cc", "2020-01-01", "I", now)
+    _add_job("cc", "2020-01-02", "F", now)
+    res = run("reset", "cc", "--in-progress")
+    assert "Reset 1 job(s)" in res.output
+    res = run("reset", "cc")
+    assert "Reset 1 job(s)" in res.output       # the Failed one
+    run("reset", "cc", "--in-progress", "-a", ok=False)
+
+
+def test_db_init_server_non_interactive(tmp_path, monkeypatch):
+    """--tech 3 --host: no questions; no password: clean error."""
+    import msnoise.s00_installer as inst
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("MSNOISE_DB_PASSWORD", raising=False)
+    assert inst.main(3, hostname="h:5433") == 1
+    run("db", "init", "--tech", "1", "--host", "h", ok=False)
+    seen = {}
+
+    def fake_engine(tech, hostname, database, username, password, **kw):
+        seen.update(tech=tech, host=hostname, db=database, user=username)
+        raise RuntimeError("stop here")
+    monkeypatch.setattr(inst, "engine_from", fake_engine)
+    monkeypatch.setenv("MSNOISE_DB_PASSWORD", "x")
+    with pytest.raises(RuntimeError):
+        inst.main(3, hostname="h:5433", database="d")
+    assert seen == {"tech": 3, "host": "h:5433", "db": "d", "user": "msnoise"}
