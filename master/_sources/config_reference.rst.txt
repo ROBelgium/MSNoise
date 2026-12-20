@@ -1117,6 +1117,16 @@ Configuration set category: ``mwcs_dtt_dvv``
 
    *Used when dvv_reconstruct = Y or deconvolve.*
 
+.. _param-mwcs_dtt_dvv-dvv_reconstruct_robust:
+
+.. confval:: mwcs_dtt_dvv.dvv_reconstruct_robust
+
+   str · default ``Y`` · one of ``Y/N``
+
+   Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares.
+
+   *Used when dvv_reconstruct = Y or deconvolve.*
+
 
 .. _stretching_params:
 
@@ -1311,6 +1321,16 @@ Configuration set category: ``stretching_dvv``
 
    *Used when dvv_reconstruct = Y or deconvolve.*
 
+.. _param-stretching_dvv-dvv_reconstruct_robust:
+
+.. confval:: stretching_dvv.dvv_reconstruct_robust
+
+   str · default ``Y`` · one of ``Y/N``
+
+   Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares.
+
+   *Used when dvv_reconstruct = Y or deconvolve.*
+
 
 .. _spectro_params:
 
@@ -1474,6 +1494,16 @@ Configuration set category: ``spectro_dvv``
    str
 
    Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+   *Used when dvv_reconstruct = Y or deconvolve.*
+
+.. _param-spectro_dvv-dvv_reconstruct_robust:
+
+.. confval:: spectro_dvv.dvv_reconstruct_robust
+
+   str · default ``Y`` · one of ``Y/N``
+
+   Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares.
 
    *Used when dvv_reconstruct = Y or deconvolve.*
 
@@ -1812,6 +1842,16 @@ Configuration set category: ``wavelet_dtt_dvv``
    str
 
    Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+   *Used when dvv_reconstruct = Y or deconvolve.*
+
+.. _param-wavelet_dtt_dvv-dvv_reconstruct_robust:
+
+.. confval:: wavelet_dtt_dvv.dvv_reconstruct_robust
+
+   str · default ``Y`` · one of ``Y/N``
+
+   Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares.
 
    *Used when dvv_reconstruct = Y or deconvolve.*
 

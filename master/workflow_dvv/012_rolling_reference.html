@@ -288,6 +288,35 @@ like a random walk: the slow part of the series is only constrained through
 differences. A reference further back (<code class="docutils literal notranslate"><span class="pre">-10</span></code>/<code class="docutils literal notranslate"><span class="pre">-6</span></code> rather than
 <code class="docutils literal notranslate"><span class="pre">-5</span></code>/<code class="docutils literal notranslate"><span class="pre">-1</span></code>) compares stacks further apart and drifts less; the previous
 window (<code class="docutils literal notranslate"><span class="pre">-1</span></code>/<code class="docutils literal notranslate"><span class="pre">-1</span></code>) drifts most.</p>
+</section>
+<section id="bad-measurements">
+<h2>Bad measurements<a class="headerlink" href="#bad-measurements" title="Link to this heading"></a></h2>
+<p>A cycle skip, a glitch or a window with a wrong peak gives one relative
+measurement far from the others. In a plain least-squares solution (and in a
+cumulative sum) it shifts every later value. With
+<code class="docutils literal notranslate"><span class="pre">dvv_reconstruct_robust=Y</span></code> (default) the fit is iteratively reweighted:
+normalised residuals <span class="math notranslate nohighlight">\((m_i - (\mathbf H\mathbf x)_i)/\sigma_i\)</span> beyond
+3 robust standard deviations get a Huber weight, beyond 9 no weight. The
+robust scale is never smaller than the stated errors, so clean data are
+unchanged. It works best when each row is compared with several earlier
+rows (<code class="docutils literal notranslate"><span class="pre">-10</span></code>/<code class="docutils literal notranslate"><span class="pre">-6</span></code>, <code class="docutils literal notranslate"><span class="pre">-20D</span></code>/<code class="docutils literal notranslate"><span class="pre">-10D</span></code>): the redundant measurements expose
+the bad one. With the previous window (<code class="docutils literal notranslate"><span class="pre">-1</span></code>/<code class="docutils literal notranslate"><span class="pre">-1</span></code>) only the smoothness
+prior tells a bad step from a real one. A real sharp change (an
+earthquake) is kept, because every later measurement agrees with it. The
+log reports how many measurements were down-weighted.</p>
+</section>
+<section id="gaps-and-long-series">
+<h2>Gaps and long series<a class="headerlink" href="#gaps-and-long-series" title="Link to this heading"></a></h2>
+<p>A gap longer than the reference leaves the dv/v levels on either side
+unlinked, and the reconstruction warns. They are then joined by “no change
+since the last row before the gap”, with the median measurement error (the
+curvature penalty alone would extrapolate the slope before the gap). With a
+reference of one window only (<code class="docutils literal notranslate"><span class="pre">-10D</span></code>/<code class="docutils literal notranslate"><span class="pre">-10D</span></code>, as James et al. 2017), every
+missing row breaks the chain of the row 10 days later. Over
+years the reconstruction also drifts like a random walk (the errors grow
+away from the anchor). For seasonal or multi-year changes, use a fixed
+reference per instrument epoch, and the rolling reference for short-term
+changes or to bridge a period where the waveform changes.</p>
 <figure class="align-default" id="id3">
 <a class="reference internal image-reference" href="../_images/unit_09_reconstruction.png"><img alt="Measurements against a rolling reference with noise and a gap, and their reconstructions for three values of lambda, against the fixed-reference curve, with an error band." src="../_images/unit_09_reconstruction.png" style="width: 100%;" />
 </a>
@@ -346,7 +375,8 @@ pair series. The per-pair file keeps the measurements as well
 <code class="docutils literal notranslate"><span class="pre">dvv_reference</span></code> (<code class="docutils literal notranslate"><span class="pre">fixed</span> <span class="pre">(…)</span></code>, <code class="docutils literal notranslate"><span class="pre">rolling</span> <span class="pre">(…),</span> <span class="pre">reconstructed</span></code>, …). With
 <code class="docutils literal notranslate"><span class="pre">dvv_reconstruct=N</span></code> the files hold the relative measurements.</p>
 <p>Parameters: <a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_reconstruct"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_reconstruct</span></code></a>, <a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_reconstruct_smooth"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_reconstruct_smooth</span></code></a>,
-<a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_reconstruct_anchor"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_reconstruct_anchor</span></code></a> (same in <code class="docutils literal notranslate"><span class="pre">stretching_dvv</span></code> and
+<a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_reconstruct_anchor"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_reconstruct_anchor</span></code></a>,
+<a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_reconstruct_robust"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_reconstruct_robust</span></code></a> (same in <code class="docutils literal notranslate"><span class="pre">stretching_dvv</span></code> and
 <code class="docutils literal notranslate"><span class="pre">wavelet_dtt_dvv</span></code>).</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
@@ -414,7 +444,7 @@ windows, also end-labelled) with <code class="docutils literal notranslate"><spa
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.dvv_reconstruct.reconstruct">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.dvv_reconstruct.</span></span><span class="sig-name descname"><span class="pre">reconstruct</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">m</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">err</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_begin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_end</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smooth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.01</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">anchor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deconvolve</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.dvv_reconstruct.reconstruct" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.dvv_reconstruct.</span></span><span class="sig-name descname"><span class="pre">reconstruct</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">m</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">err</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_begin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_end</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smooth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.01</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">anchor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deconvolve</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">robust</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">huber_k</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.dvv_reconstruct.reconstruct" title="Link to this definition"></a></dt>
 <dd><p>dv/v series from measurements against a rolling reference.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -431,6 +461,12 @@ or time spans (<code class="docutils literal notranslate"><span class="pre">&quo
 or <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end)</span></code>: mean over that period = 0.</p></li>
 <li><p><strong>mov_stack</strong> – <code class="docutils literal notranslate"><span class="pre">(window,</span> <span class="pre">step)</span></code>; needed for <em>deconvolve</em>.</p></li>
 <li><p><strong>deconvolve</strong> – Also remove the moving stack.</p></li>
+<li><p><strong>robust</strong> – Down-weight measurements that disagree with the others
+(Huber weights, iteratively reweighted least squares). A cycle skip
+or a bad window then no longer shifts every later value, as it does
+in a plain least-squares (or cumulative) solution.</p></li>
+<li><p><strong>huber_k</strong> – Huber threshold, in robust standard deviations of the
+normalised residuals <code class="docutils literal notranslate"><span class="pre">(m</span> <span class="pre">-</span> <span class="pre">H</span> <span class="pre">x)</span> <span class="pre">/</span> <span class="pre">err</span></code>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -490,7 +526,7 @@ day included in full.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-20 08:32.
+      <span class="lastupdated">Last updated on 2026-12-20 08:40.
       </span></p>
   </div>
 

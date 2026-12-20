@@ -1420,6 +1420,8 @@ mwcs_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: we
 
 mwcs_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+mwcs_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 preprocess.cc_sampling_rate — Sampling rate the data are brought to (Hz), the rate of the cross-correlation. (Hz, default=20.0)
 
 preprocess.resampling_method — How the data are brought to cc_sampling_rate: Decimate (integer factor, after the anti-alias low-pass) or Lanczos (any ratio). (default=Decimate)
@@ -1528,6 +1530,8 @@ spectro_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: wei
 
 spectro_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+spectro_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 stack.stack_method — Stack Method: Linear Mean or Phase Weighted Stack (default=linear)
 
 stack.mov_min_coverage — Fraction (0–1) of the CC windows (keep_all) or days that a moving stack must contain to be kept; 0 keeps a stack made of a single window. E.g. 0.5: a 30D stack needs 15 days. (default=0.0)
@@ -1591,6 +1595,8 @@ stretching_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin 
 stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+stretching_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -1667,6 +1673,8 @@ wavelet_dtt_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin
 wavelet_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 wavelet_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+wavelet_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 
 
@@ -1985,6 +1993,8 @@ mwcs_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: we
 
 mwcs_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+mwcs_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 preprocess.cc_sampling_rate — Sampling rate the data are brought to (Hz), the rate of the cross-correlation. (Hz, default=20.0)
 
 preprocess.resampling_method — How the data are brought to cc_sampling_rate: Decimate (integer factor, after the anti-alias low-pass) or Lanczos (any ratio). (default=Decimate)
@@ -2093,6 +2103,8 @@ spectro_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: wei
 
 spectro_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+spectro_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 stack.stack_method — Stack Method: Linear Mean or Phase Weighted Stack (default=linear)
 
 stack.mov_min_coverage — Fraction (0–1) of the CC windows (keep_all) or days that a moving stack must contain to be kept; 0 keeps a stack made of a single window. E.g. 0.5: a 30D stack needs 15 days. (default=0.0)
@@ -2156,6 +2168,8 @@ stretching_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin 
 stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+stretching_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -2232,6 +2246,8 @@ wavelet_dtt_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin
 wavelet_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 wavelet_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+wavelet_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 
 
@@ -2510,6 +2526,8 @@ mwcs_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: we
 
 mwcs_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+mwcs_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 preprocess.cc_sampling_rate — Sampling rate the data are brought to (Hz), the rate of the cross-correlation. (Hz, default=20.0)
 
 preprocess.resampling_method — How the data are brought to cc_sampling_rate: Decimate (integer factor, after the anti-alias low-pass) or Lanczos (any ratio). (default=Decimate)
@@ -2618,6 +2636,8 @@ spectro_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: wei
 
 spectro_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+spectro_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 stack.stack_method — Stack Method: Linear Mean or Phase Weighted Stack (default=linear)
 
 stack.mov_min_coverage — Fraction (0–1) of the CC windows (keep_all) or days that a moving stack must contain to be kept; 0 keeps a stack made of a single window. E.g. 0.5: a 30D stack needs 15 days. (default=0.0)
@@ -2681,6 +2701,8 @@ stretching_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin 
 stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+stretching_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -2757,6 +2779,8 @@ wavelet_dtt_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin
 wavelet_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 wavelet_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+wavelet_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 
 
@@ -3267,6 +3291,8 @@ mwcs_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: we
 
 mwcs_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+mwcs_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 preprocess.cc_sampling_rate — Sampling rate the data are brought to (Hz), the rate of the cross-correlation. (Hz, default=20.0)
 
 preprocess.resampling_method — How the data are brought to cc_sampling_rate: Decimate (integer factor, after the anti-alias low-pass) or Lanczos (any ratio). (default=Decimate)
@@ -3375,6 +3401,8 @@ spectro_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: wei
 
 spectro_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+spectro_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 stack.stack_method — Stack Method: Linear Mean or Phase Weighted Stack (default=linear)
 
 stack.mov_min_coverage — Fraction (0–1) of the CC windows (keep_all) or days that a moving stack must contain to be kept; 0 keeps a stack made of a single window. E.g. 0.5: a 30D stack needs 15 days. (default=0.0)
@@ -3438,6 +3466,8 @@ stretching_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin 
 stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+stretching_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -3514,6 +3544,8 @@ wavelet_dtt_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin
 wavelet_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 wavelet_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+wavelet_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 
 
@@ -3834,6 +3866,8 @@ mwcs_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: we
 
 mwcs_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+mwcs_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 preprocess.cc_sampling_rate — Sampling rate the data are brought to (Hz), the rate of the cross-correlation. (Hz, default=20.0)
 
 preprocess.resampling_method — How the data are brought to cc_sampling_rate: Decimate (integer factor, after the anti-alias low-pass) or Lanczos (any ratio). (default=Decimate)
@@ -3942,6 +3976,8 @@ spectro_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: wei
 
 spectro_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+spectro_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 stack.stack_method — Stack Method: Linear Mean or Phase Weighted Stack (default=linear)
 
 stack.mov_min_coverage — Fraction (0–1) of the CC windows (keep_all) or days that a moving stack must contain to be kept; 0 keeps a stack made of a single window. E.g. 0.5: a 30D stack needs 15 days. (default=0.0)
@@ -4005,6 +4041,8 @@ stretching_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin 
 stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+stretching_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -4081,6 +4119,8 @@ wavelet_dtt_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin
 wavelet_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 wavelet_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+wavelet_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 
 
@@ -8661,6 +8701,12 @@ dvv_reconstruct_anchor
 
 Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair’s whole series = 0. Use the same period for all pairs to compare them.
 
+dvv_reconstruct_robust
+
+Y
+
+Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares.
+
 Wavelet only:
 
 
@@ -9085,6 +9131,35 @@ differences. A reference further back (-10/-6 rather than
 -5/-1) compares stacks further apart and drifts less; the previous
 window (-1/-1) drifts most.
 
+Bad measurements
+
+A cycle skip, a glitch or a window with a wrong peak gives one relative
+measurement far from the others. In a plain least-squares solution (and in a
+cumulative sum) it shifts every later value. With
+dvv_reconstruct_robust=Y (default) the fit is iteratively reweighted:
+normalised residuals (m_i - (\mathbf H\mathbf x)_i)/\sigma_i beyond
+3 robust standard deviations get a Huber weight, beyond 9 no weight. The
+robust scale is never smaller than the stated errors, so clean data are
+unchanged. It works best when each row is compared with several earlier
+rows (-10/-6, -20D/-10D): the redundant measurements expose
+the bad one. With the previous window (-1/-1) only the smoothness
+prior tells a bad step from a real one. A real sharp change (an
+earthquake) is kept, because every later measurement agrees with it. The
+log reports how many measurements were down-weighted.
+
+Gaps and long series
+
+A gap longer than the reference leaves the dv/v levels on either side
+unlinked, and the reconstruction warns. They are then joined by “no change
+since the last row before the gap”, with the median measurement error (the
+curvature penalty alone would extrapolate the slope before the gap). With a
+reference of one window only (-10D/-10D, as James et al. 2017), every
+missing row breaks the chain of the row 10 days later. Over
+years the reconstruction also drifts like a random walk (the errors grow
+away from the anchor). For seasonal or multi-year changes, use a fixed
+reference per instrument epoch, and the rolling reference for short-term
+changes or to bridge a period where the waveform changes.
+
 Measurements against a rolling reference with noise and a gap, and
 their reconstructions for three values of lambda, against the
 fixed-reference curve, with an error band.
@@ -9145,7 +9220,8 @@ dvv_reference (fixed (…), rolling (…), reconstructed, …). With
 dvv_reconstruct=N the files hold the relative measurements.
 
 Parameters: mwcs_dtt_dvv.dvv_reconstruct, mwcs_dtt_dvv.dvv_reconstruct_smooth,
-mwcs_dtt_dvv.dvv_reconstruct_anchor (same in stretching_dvv and
+mwcs_dtt_dvv.dvv_reconstruct_anchor,
+mwcs_dtt_dvv.dvv_reconstruct_robust (same in stretching_dvv and
 wavelet_dtt_dvv).
 
 The notebook Rolling references (Example Notebooks): the three scenarios,
@@ -9229,7 +9305,7 @@ windows, also end-labelled) with label - window < t <= label.
 
 
 
-msnoise.core.dvv_reconstruct.reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01, anchor=None, mov_stack=None, deconvolve=False)
+msnoise.core.dvv_reconstruct.reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01, anchor=None, mov_stack=None, deconvolve=False, robust=True, huber_k=3.0)
 
 dv/v series from measurements against a rolling reference.
 
@@ -9254,6 +9330,14 @@ or (start, end): mean over that period = 0.
 mov_stack – (window, step); needed for deconvolve.
 
 deconvolve – Also remove the moving stack.
+
+robust – Down-weight measurements that disagree with the others
+(Huber weights, iteratively reweighted least squares). A cycle skip
+or a bad window then no longer shifts every later value, as it does
+in a plain least-squares (or cumulative) solution.
+
+huber_k – Huber threshold, in robust standard deviations of the
+normalised residuals (m - H x) / err.
 
 Returns
 
@@ -9504,6 +9588,8 @@ mwcs_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: we
 
 mwcs_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+mwcs_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 preprocess.cc_sampling_rate — Sampling rate the data are brought to (Hz), the rate of the cross-correlation. (Hz, default=20.0)
 
 preprocess.resampling_method — How the data are brought to cc_sampling_rate: Decimate (integer factor, after the anti-alias low-pass) or Lanczos (any ratio). (default=Decimate)
@@ -9612,6 +9698,8 @@ spectro_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: wei
 
 spectro_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+spectro_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 stack.stack_method — Stack Method: Linear Mean or Phase Weighted Stack (default=linear)
 
 stack.mov_min_coverage — Fraction (0–1) of the CC windows (keep_all) or days that a moving stack must contain to be kept; 0 keeps a stack made of a single window. E.g. 0.5: a 30D stack needs 15 days. (default=0.0)
@@ -9675,6 +9763,8 @@ stretching_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin 
 stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+stretching_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -9751,6 +9841,8 @@ wavelet_dtt_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin
 wavelet_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 wavelet_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+wavelet_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 
 
@@ -11769,6 +11861,8 @@ mwcs_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: we
 
 mwcs_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+mwcs_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 preprocess.cc_sampling_rate — Sampling rate the data are brought to (Hz), the rate of the cross-correlation. (Hz, default=20.0)
 
 preprocess.resampling_method — How the data are brought to cc_sampling_rate: Decimate (integer factor, after the anti-alias low-pass) or Lanczos (any ratio). (default=Decimate)
@@ -11877,6 +11971,8 @@ spectro_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: wei
 
 spectro_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+spectro_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 stack.stack_method — Stack Method: Linear Mean or Phase Weighted Stack (default=linear)
 
 stack.mov_min_coverage — Fraction (0–1) of the CC windows (keep_all) or days that a moving stack must contain to be kept; 0 keeps a stack made of a single window. E.g. 0.5: a 30D stack needs 15 days. (default=0.0)
@@ -11940,6 +12036,8 @@ stretching_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin 
 stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+stretching_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -12016,6 +12114,8 @@ wavelet_dtt_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin
 wavelet_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 wavelet_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+wavelet_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 
 
@@ -12779,6 +12879,8 @@ mwcs_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: we
 
 mwcs_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+mwcs_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 preprocess.cc_sampling_rate — Sampling rate the data are brought to (Hz), the rate of the cross-correlation. (Hz, default=20.0)
 
 preprocess.resampling_method — How the data are brought to cc_sampling_rate: Decimate (integer factor, after the anti-alias low-pass) or Lanczos (any ratio). (default=Decimate)
@@ -12887,6 +12989,8 @@ spectro_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: wei
 
 spectro_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+spectro_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 stack.stack_method — Stack Method: Linear Mean or Phase Weighted Stack (default=linear)
 
 stack.mov_min_coverage — Fraction (0–1) of the CC windows (keep_all) or days that a moving stack must contain to be kept; 0 keeps a stack made of a single window. E.g. 0.5: a 30D stack needs 15 days. (default=0.0)
@@ -12950,6 +13054,8 @@ stretching_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin 
 stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+stretching_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -13026,6 +13132,8 @@ wavelet_dtt_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin
 wavelet_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 wavelet_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+wavelet_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 
 
@@ -16831,6 +16939,8 @@ mwcs_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: we
 
 mwcs_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+mwcs_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 preprocess.cc_sampling_rate — Sampling rate the data are brought to (Hz), the rate of the cross-correlation. (Hz, default=20.0)
 
 preprocess.resampling_method — How the data are brought to cc_sampling_rate: Decimate (integer factor, after the anti-alias low-pass) or Lanczos (any ratio). (default=Decimate)
@@ -16939,6 +17049,8 @@ spectro_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: wei
 
 spectro_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+spectro_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 stack.stack_method — Stack Method: Linear Mean or Phase Weighted Stack (default=linear)
 
 stack.mov_min_coverage — Fraction (0–1) of the CC windows (keep_all) or days that a moving stack must contain to be kept; 0 keeps a stack made of a single window. E.g. 0.5: a 30D stack needs 15 days. (default=0.0)
@@ -17002,6 +17114,8 @@ stretching_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin 
 stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+stretching_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -17078,6 +17192,8 @@ wavelet_dtt_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin
 wavelet_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 wavelet_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+wavelet_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 
 
@@ -17682,6 +17798,8 @@ mwcs_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: we
 
 mwcs_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+mwcs_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 preprocess.cc_sampling_rate — Sampling rate the data are brought to (Hz), the rate of the cross-correlation. (Hz, default=20.0)
 
 preprocess.resampling_method — How the data are brought to cc_sampling_rate: Decimate (integer factor, after the anti-alias low-pass) or Lanczos (any ratio). (default=Decimate)
@@ -17790,6 +17908,8 @@ spectro_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: wei
 
 spectro_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+spectro_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 stack.stack_method — Stack Method: Linear Mean or Phase Weighted Stack (default=linear)
 
 stack.mov_min_coverage — Fraction (0–1) of the CC windows (keep_all) or days that a moving stack must contain to be kept; 0 keeps a stack made of a single window. E.g. 0.5: a 30D stack needs 15 days. (default=0.0)
@@ -17853,6 +17973,8 @@ stretching_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin 
 stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+stretching_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -17929,6 +18051,8 @@ wavelet_dtt_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin
 wavelet_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 wavelet_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+wavelet_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 
 
@@ -19481,6 +19605,8 @@ mwcs_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: we
 
 mwcs_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+mwcs_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 preprocess.cc_sampling_rate — Sampling rate the data are brought to (Hz), the rate of the cross-correlation. (Hz, default=20.0)
 
 preprocess.resampling_method — How the data are brought to cc_sampling_rate: Decimate (integer factor, after the anti-alias low-pass) or Lanczos (any ratio). (default=Decimate)
@@ -19589,6 +19715,8 @@ spectro_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: wei
 
 spectro_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+spectro_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 stack.stack_method — Stack Method: Linear Mean or Phase Weighted Stack (default=linear)
 
 stack.mov_min_coverage — Fraction (0–1) of the CC windows (keep_all) or days that a moving stack must contain to be kept; 0 keeps a stack made of a single window. E.g. 0.5: a 30D stack needs 15 days. (default=0.0)
@@ -19652,6 +19780,8 @@ stretching_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin 
 stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+stretching_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -19728,6 +19858,8 @@ wavelet_dtt_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin
 wavelet_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 wavelet_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+wavelet_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 
 
@@ -19988,6 +20120,8 @@ mwcs_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: we
 
 mwcs_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+mwcs_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 preprocess.cc_sampling_rate — Sampling rate the data are brought to (Hz), the rate of the cross-correlation. (Hz, default=20.0)
 
 preprocess.resampling_method — How the data are brought to cc_sampling_rate: Decimate (integer factor, after the anti-alias low-pass) or Lanczos (any ratio). (default=Decimate)
@@ -20096,6 +20230,8 @@ spectro_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: wei
 
 spectro_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+spectro_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 stack.stack_method — Stack Method: Linear Mean or Phase Weighted Stack (default=linear)
 
 stack.mov_min_coverage — Fraction (0–1) of the CC windows (keep_all) or days that a moving stack must contain to be kept; 0 keeps a stack made of a single window. E.g. 0.5: a 30D stack needs 15 days. (default=0.0)
@@ -20159,6 +20295,8 @@ stretching_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin 
 stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+stretching_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -20235,6 +20373,8 @@ wavelet_dtt_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin
 wavelet_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 wavelet_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+wavelet_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 
 
@@ -22565,6 +22705,18 @@ Used when dvv_reconstruct = Y or deconvolve.
 
 
 
+
+
+mwcs_dtt_dvv.dvv_reconstruct_robust
+
+str · default Y · one of Y/N
+
+Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares.
+
+Used when dvv_reconstruct = Y or deconvolve.
+
+
+
 Stretching
 
 Configuration set category: stretching
@@ -22797,6 +22949,18 @@ Used when dvv_reconstruct = Y or deconvolve.
 
 
 
+
+
+stretching_dvv.dvv_reconstruct_robust
+
+str · default Y · one of Y/N
+
+Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares.
+
+Used when dvv_reconstruct = Y or deconvolve.
+
+
+
 Spectroscopy (df/f)
 
 Configuration set category: spectro
@@ -22990,6 +23154,18 @@ spectro_dvv.dvv_reconstruct_anchor
 str
 
 Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair’s whole series = 0. Use the same period for all pairs to compare them.
+
+Used when dvv_reconstruct = Y or deconvolve.
+
+
+
+
+
+spectro_dvv.dvv_reconstruct_robust
+
+str · default Y · one of Y/N
+
+Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares.
 
 Used when dvv_reconstruct = Y or deconvolve.
 
@@ -23398,6 +23574,18 @@ wavelet_dtt_dvv.dvv_reconstruct_anchor
 str
 
 Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair’s whole series = 0. Use the same period for all pairs to compare them.
+
+Used when dvv_reconstruct = Y or deconvolve.
+
+
+
+
+
+wavelet_dtt_dvv.dvv_reconstruct_robust
+
+str · default Y · one of Y/N
+
+Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares.
 
 Used when dvv_reconstruct = Y or deconvolve.
 
@@ -24026,6 +24214,8 @@ mwcs_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: we
 
 mwcs_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+mwcs_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 preprocess.cc_sampling_rate — Sampling rate the data are brought to (Hz), the rate of the cross-correlation. (Hz, default=20.0)
 
 preprocess.resampling_method — How the data are brought to cc_sampling_rate: Decimate (integer factor, after the anti-alias low-pass) or Lanczos (any ratio). (default=Decimate)
@@ -24134,6 +24324,8 @@ spectro_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: wei
 
 spectro_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+spectro_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 stack.stack_method — Stack Method: Linear Mean or Phase Weighted Stack (default=linear)
 
 stack.mov_min_coverage — Fraction (0–1) of the CC windows (keep_all) or days that a moving stack must contain to be kept; 0 keeps a stack made of a single window. E.g. 0.5: a 30D stack needs 15 days. (default=0.0)
@@ -24197,6 +24389,8 @@ stretching_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin 
 stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+stretching_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -24273,6 +24467,8 @@ wavelet_dtt_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin
 wavelet_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 wavelet_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+wavelet_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 
 
@@ -24546,6 +24742,8 @@ mwcs_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: we
 
 mwcs_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+mwcs_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 preprocess.cc_sampling_rate — Sampling rate the data are brought to (Hz), the rate of the cross-correlation. (Hz, default=20.0)
 
 preprocess.resampling_method — How the data are brought to cc_sampling_rate: Decimate (integer factor, after the anti-alias low-pass) or Lanczos (any ratio). (default=Decimate)
@@ -24654,6 +24852,8 @@ spectro_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: wei
 
 spectro_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+spectro_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 stack.stack_method — Stack Method: Linear Mean or Phase Weighted Stack (default=linear)
 
 stack.mov_min_coverage — Fraction (0–1) of the CC windows (keep_all) or days that a moving stack must contain to be kept; 0 keeps a stack made of a single window. E.g. 0.5: a 30D stack needs 15 days. (default=0.0)
@@ -24717,6 +24917,8 @@ stretching_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin 
 stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+stretching_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -24793,6 +24995,8 @@ wavelet_dtt_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin
 wavelet_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 wavelet_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+wavelet_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 
 
@@ -25413,6 +25617,8 @@ mwcs_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: we
 
 mwcs_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+mwcs_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 preprocess.cc_sampling_rate — Sampling rate the data are brought to (Hz), the rate of the cross-correlation. (Hz, default=20.0)
 
 preprocess.resampling_method — How the data are brought to cc_sampling_rate: Decimate (integer factor, after the anti-alias low-pass) or Lanczos (any ratio). (default=Decimate)
@@ -25521,6 +25727,8 @@ spectro_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: wei
 
 spectro_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+spectro_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 stack.stack_method — Stack Method: Linear Mean or Phase Weighted Stack (default=linear)
 
 stack.mov_min_coverage — Fraction (0–1) of the CC windows (keep_all) or days that a moving stack must contain to be kept; 0 keeps a stack made of a single window. E.g. 0.5: a 30D stack needs 15 days. (default=0.0)
@@ -25584,6 +25792,8 @@ stretching_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin 
 stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+stretching_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -25660,6 +25870,8 @@ wavelet_dtt_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin
 wavelet_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 wavelet_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+wavelet_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 MSNoise 2.0
 
@@ -26252,6 +26464,8 @@ mwcs_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: we
 
 mwcs_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+mwcs_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 preprocess.cc_sampling_rate — Sampling rate the data are brought to (Hz), the rate of the cross-correlation. (Hz, default=20.0)
 
 preprocess.resampling_method — How the data are brought to cc_sampling_rate: Decimate (integer factor, after the anti-alias low-pass) or Lanczos (any ratio). (default=Decimate)
@@ -26360,6 +26574,8 @@ spectro_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: wei
 
 spectro_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+spectro_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 stack.stack_method — Stack Method: Linear Mean or Phase Weighted Stack (default=linear)
 
 stack.mov_min_coverage — Fraction (0–1) of the CC windows (keep_all) or days that a moving stack must contain to be kept; 0 keeps a stack made of a single window. E.g. 0.5: a 30D stack needs 15 days. (default=0.0)
@@ -26423,6 +26639,8 @@ stretching_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin 
 stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+stretching_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -26499,6 +26717,8 @@ wavelet_dtt_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin
 wavelet_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 wavelet_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+wavelet_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 MSNoise 1.6
 
@@ -27276,6 +27496,8 @@ mwcs_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: we
 
 mwcs_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+mwcs_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 preprocess.cc_sampling_rate — Sampling rate the data are brought to (Hz), the rate of the cross-correlation. (Hz, default=20.0)
 
 preprocess.resampling_method — How the data are brought to cc_sampling_rate: Decimate (integer factor, after the anti-alias low-pass) or Lanczos (any ratio). (default=Decimate)
@@ -27384,6 +27606,8 @@ spectro_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: wei
 
 spectro_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+spectro_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 stack.stack_method — Stack Method: Linear Mean or Phase Weighted Stack (default=linear)
 
 stack.mov_min_coverage — Fraction (0–1) of the CC windows (keep_all) or days that a moving stack must contain to be kept; 0 keeps a stack made of a single window. E.g. 0.5: a 30D stack needs 15 days. (default=0.0)
@@ -27447,6 +27671,8 @@ stretching_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin 
 stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+stretching_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -27523,6 +27749,8 @@ wavelet_dtt_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin
 wavelet_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 wavelet_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+wavelet_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 MSNoise 1.5
 
@@ -29083,6 +29311,8 @@ mwcs_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: we
 
 mwcs_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+mwcs_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 preprocess.cc_sampling_rate — Sampling rate the data are brought to (Hz), the rate of the cross-correlation. (Hz, default=20.0)
 
 preprocess.resampling_method — How the data are brought to cc_sampling_rate: Decimate (integer factor, after the anti-alias low-pass) or Lanczos (any ratio). (default=Decimate)
@@ -29191,6 +29421,8 @@ spectro_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: wei
 
 spectro_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
 
+spectro_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
+
 stack.stack_method — Stack Method: Linear Mean or Phase Weighted Stack (default=linear)
 
 stack.mov_min_coverage — Fraction (0–1) of the CC windows (keep_all) or days that a moving stack must contain to be kept; 0 keeps a stack made of a single window. E.g. 0.5: a 30D stack needs 15 days. (default=0.0)
@@ -29254,6 +29486,8 @@ stretching_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin 
 stretching_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 stretching_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+stretching_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 wavelet.wct_freqmin — Low end of the wavelet band (Hz). Empty (default): the filter's freqmin. Inside the filter band. (Hz)
 
@@ -29330,6 +29564,8 @@ wavelet_dtt_dvv.dvv_reconstruct — With a rolling reference (refstack.ref_begin
 wavelet_dtt_dvv.dvv_reconstruct_smooth — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default=0.01)
 
 wavelet_dtt_dvv.dvv_reconstruct_anchor — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+wavelet_dtt_dvv.dvv_reconstruct_robust — Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares. (default=Y)
 
 
 

@@ -233,7 +233,7 @@
 <!-- n10 -->
 <g id="node14" class="node">
 <title>n10</title>
-<g id="a_node14"><a xlink:title="(&#39;aggregate_dvv_pairs&#39;, &#39;io.py:1700&#39;)">
+<g id="a_node14"><a xlink:title="(&#39;aggregate_dvv_pairs&#39;, &#39;io.py:1703&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M400.03,-432.27C400.03,-432.27 308.5,-432.27 308.5,-432.27 302.5,-432.27 296.5,-426.27 296.5,-420.27 296.5,-420.27 296.5,-400.26 296.5,-400.26 296.5,-394.26 302.5,-388.26 308.5,-388.26 308.5,-388.26 400.03,-388.26 400.03,-388.26 406.03,-388.26 412.03,-394.26 412.03,-400.26 412.03,-400.26 412.03,-420.27 412.03,-420.27 412.03,-426.27 406.03,-432.27 400.03,-432.27"/>
 <text xml:space="preserve" text-anchor="middle" x="354.26" y="-419.89" font-family="Helvetica,sans-Serif" font-size="10.00">Across pairs at each</text>
 <text xml:space="preserve" text-anchor="middle" x="354.26" y="-407.14" font-family="Helvetica,sans-Serif" font-size="10.00">time: mean, std,</text>
@@ -257,7 +257,7 @@
 <!-- n11 -->
 <g id="node15" class="node">
 <title>n11</title>
-<g id="a_node15"><a xlink:title="(&#39;aggregate_dvv_pairs&#39;, &#39;io.py:1707&#39;)">
+<g id="a_node15"><a xlink:title="(&#39;aggregate_dvv_pairs&#39;, &#39;io.py:1710&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="354.26,-365.26 252.22,-347.26 354.26,-329.26 456.31,-347.26 354.26,-365.26"/>
 <text xml:space="preserve" text-anchor="middle" x="354.26" y="-344.13" font-family="Helvetica,sans-Serif" font-size="10.00">dvv_weighted_mean?</text>
 </a>
@@ -272,7 +272,7 @@
 <!-- n12 -->
 <g id="node16" class="node">
 <title>n12</title>
-<g id="a_node16"><a xlink:title="(&#39;aggregate_dvv_pairs&#39;, &#39;io.py:1715&#39;)">
+<g id="a_node16"><a xlink:title="(&#39;aggregate_dvv_pairs&#39;, &#39;io.py:1718&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M306.65,-296.01C306.65,-296.01 197.88,-296.01 197.88,-296.01 191.88,-296.01 185.88,-290.01 185.88,-284.01 185.88,-284.01 185.88,-272.01 185.88,-272.01 185.88,-266.01 191.88,-260.01 197.88,-260.01 197.88,-260.01 306.65,-260.01 306.65,-260.01 312.65,-260.01 318.65,-266.01 318.65,-272.01 318.65,-272.01 318.65,-284.01 318.65,-284.01 318.65,-290.01 312.65,-296.01 306.65,-296.01"/>
 <text xml:space="preserve" text-anchor="middle" x="252.26" y="-281.26" font-family="Helvetica,sans-Serif" font-size="10.00">Weighted mean and std</text>
 <text xml:space="preserve" text-anchor="middle" x="252.26" y="-268.51" font-family="Helvetica,sans-Serif" font-size="10.00">(weights 1/err²)</text>
@@ -289,7 +289,7 @@
 <!-- n13 -->
 <g id="node17" class="node">
 <title>n13</title>
-<g id="a_node17"><a xlink:title="(&#39;aggregate_dvv_pairs&#39;, &#39;io.py:1736&#39;)">
+<g id="a_node17"><a xlink:title="(&#39;aggregate_dvv_pairs&#39;, &#39;io.py:1739&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="333.26,-237.01 233.69,-219.01 333.26,-201.01 432.84,-219.01 333.26,-237.01"/>
 <text xml:space="preserve" text-anchor="middle" x="333.26" y="-215.88" font-family="Helvetica,sans-Serif" font-size="10.00">dvv_trimmed_mean?</text>
 </a>
@@ -318,7 +318,7 @@
 <!-- n14 -->
 <g id="node18" class="node">
 <title>n14</title>
-<g id="a_node18"><a xlink:title="(&#39;aggregate_dvv_pairs&#39;, &#39;io.py:1742&#39;)">
+<g id="a_node18"><a xlink:title="(&#39;aggregate_dvv_pairs&#39;, &#39;io.py:1745&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M311.53,-167.76C311.53,-167.76 211,-167.76 211,-167.76 205,-167.76 199,-161.76 199,-155.76 199,-155.76 199,-123 199,-123 199,-117 205,-111 211,-111 211,-111 311.53,-111 311.53,-111 317.53,-111 323.53,-117 323.53,-123 323.53,-123 323.53,-155.76 323.53,-155.76 323.53,-161.76 317.53,-167.76 311.53,-167.76"/>
 <text xml:space="preserve" text-anchor="middle" x="261.26" y="-155.38" font-family="Helvetica,sans-Serif" font-size="10.00">Trimmed mean: reject</text>
 <text xml:space="preserve" text-anchor="middle" x="261.26" y="-142.63" font-family="Helvetica,sans-Serif" font-size="10.00">pairs beyond</text>
