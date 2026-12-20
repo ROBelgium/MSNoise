@@ -71,3 +71,29 @@ def test_scan_archive_single_process_bar(monkeypatch, tmp_path):
     monkeypatch.setattr(s01, "_bar_log", str(tmp_path / "scan.log"))
     s01.scan_archive([str(tmp_path / "*")], 1, None, None, None, 0.0, "")
     assert seen == [("total", 3), "+", "+", "+", "closed"]
+
+
+def test_availability_batched_per_folder(tmp_path, monkeypatch):
+    """existing + commit=False: one query and one commit per folder, same flags."""
+    import datetime
+    from click.testing import CliRunner
+    from msnoise.scripts.msnoise import cli
+    from msnoise.core.db import connect
+    from msnoise.core.stations import folder_availability, update_data_availability
+    monkeypatch.chdir(tmp_path)
+    assert CliRunner().invoke(cli, ["db", "init", "--tech", "1", "-y"], obj={}).exit_code == 0
+    db = connect()
+    t0, t1 = datetime.datetime(2020, 1, 1), datetime.datetime(2020, 1, 2)
+    ex = folder_availability(db, "2020/XX/A/HHZ.D")
+    args = ("XX", "A", "--", "HHZ", "2020/XX/A/HHZ.D", "f1", t0, t1, 86400, 0, 100.0)
+    assert update_data_availability(db, *args, existing=ex, commit=False) == 1
+    assert update_data_availability(db, *args, existing=ex, commit=False) == 0
+    db.commit()
+    ex = folder_availability(db, "2020/XX/A/HHZ.D")
+    assert len(ex) == 1 and next(iter(ex.values())).flag == "N"
+    mod = list(args)
+    mod[8] = 43200                       # data_duration changed
+    assert update_data_availability(db, *mod, existing=ex, commit=False) == -1
+    db.commit()
+    assert next(iter(folder_availability(db, "2020/XX/A/HHZ.D").values())).flag == "M"
+    db.close()

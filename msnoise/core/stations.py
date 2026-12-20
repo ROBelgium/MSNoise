@@ -29,6 +29,7 @@ __all__ = [
     "resolve_data_source",
     "to_sds",
     "update_data_availability",
+    "folder_availability",
     "update_data_source",
     "update_station",
     "populate_stations",
@@ -288,7 +289,8 @@ def pair_distance(session, pair):
 
 def update_data_availability(session, net, sta, loc, chan, path, file, starttime,
                              endtime, data_duration, gaps_duration,
-                             samplerate, data_source_id=None):
+                             samplerate, data_source_id=None, existing=None,
+                             commit=True):
     """Updates a DataAvailability object in the database.
 
     :param net: The network code of the Station
@@ -303,21 +305,30 @@ def update_data_availability(session, net, sta, loc, chan, path, file, starttime
     :param gaps_duration: Cumulative duration of gaps in the file
     :param samplerate: Sample rate of the data in the file (in Hz)
     :param data_source_id: FK to DataSource. ``None`` → project default.
+    :param existing: rows of the folder, ``{(file, net, sta, loc, chan): row}``
+        (:func:`folder_availability`): no query per file; new rows are added.
+    :param commit: ``False``: the caller commits (once per folder: on a
+        database server each commit is a round trip, and a new connection).
     """
-
-    data = session.query(DataAvailability).\
-        filter(DataAvailability.path == path). \
-        filter(DataAvailability.file == file).\
-        filter(DataAvailability.net == net).\
-        filter(DataAvailability.sta == sta). \
-        filter(DataAvailability.loc == loc). \
-        filter(DataAvailability.chan == chan).first()
+    key = (file, net, sta, loc, chan)
+    if existing is not None:
+        data = existing.get(key)
+    else:
+        data = session.query(DataAvailability).\
+            filter(DataAvailability.path == path). \
+            filter(DataAvailability.file == file).\
+            filter(DataAvailability.net == net).\
+            filter(DataAvailability.sta == sta). \
+            filter(DataAvailability.loc == loc). \
+            filter(DataAvailability.chan == chan).first()
     if data is None:
         flag = "N"
         data = DataAvailability(net, sta, loc, chan, path, file, starttime, endtime,
                                 data_duration, gaps_duration, samplerate, flag,
                                 data_source_id=data_source_id)
         session.add(data)
+        if existing is not None:
+            existing[key] = data
         toreturn = 1
     else:
         modified = False
@@ -348,8 +359,19 @@ def update_data_availability(session, net, sta, loc, chan, path, file, starttime
             toreturn = -1
         else:
             toreturn = 0
-    session.commit()
+    if commit:
+        session.commit()
     return toreturn
+
+
+def folder_availability(session, path):
+    """Data availability rows of one folder: ``{(file, net, sta, loc, chan): row}``.
+
+    One query per folder for :func:`update_data_availability` (*existing*).
+    """
+    return {(d.file, d.net, d.sta, d.loc, d.chan): d
+            for d in session.query(DataAvailability)
+            .filter(DataAvailability.path == path)}
 
 
 

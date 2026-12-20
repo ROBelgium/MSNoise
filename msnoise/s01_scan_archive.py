@@ -110,7 +110,15 @@ _warned_locs = set()     # (net, sta, loc) not used: warned once per process
 _bar_log = None          # log file while a progress bar is drawn (main(progress=True))
 
 
-def update_availability(db, folder, basename, data):
+def _rel_path(folder):
+    """Folder path as stored: relative to ``DataSource.uri`` when inside it."""
+    abs_path = folder.replace('\\', '/')
+    if _data_source_root and abs_path.startswith(_data_source_root):
+        return abs_path[len(_data_source_root):].lstrip('/')
+    return abs_path  # fallback: store as-is (forced_path or unmapped root)
+
+
+def update_availability(db, folder, basename, data, existing=None):
     """
     Updates the availability of data in the database from a miniseed data
     stream. Returns the return code for the update.
@@ -143,12 +151,8 @@ def update_availability(db, folder, basename, data):
         loc = "--"
     sta = trace.stats.station.upper()
     chan = trace.stats.channel.upper()
-    abs_path = folder.replace('\\', '/')
     # Store path relative to DataSource.uri so archives are portable
-    if _data_source_root and abs_path.startswith(_data_source_root):
-        path = abs_path[len(_data_source_root):].lstrip('/')
-    else:
-        path = abs_path  # fallback: store as-is (forced_path or unmapped root)
+    path = _rel_path(folder)
     starttime = starttime.datetime.replace(microsecond=0)
     endtime = endtime.datetime.replace(microsecond=0)
 
@@ -156,11 +160,13 @@ def update_availability(db, folder, basename, data):
                                         starttime, endtime, data_duration,
                                         gaps_duration,
                                         data[0].stats.sampling_rate,
-                                        data_source_id=_data_source_id)
+                                        data_source_id=_data_source_id,
+                                        existing=existing,
+                                        commit=existing is None)
 
 
 def process_stream(db, folder, basename, stream, id_, startdate, enddate,
-                   goal_sampling_rate):
+                   goal_sampling_rate, existing=None):
     """
     Reads a data stream from an archive file and update the availability in the
     database. Returns the return code of the update_availability function.
@@ -185,7 +191,7 @@ def process_stream(db, folder, basename, stream, id_, startdate, enddate,
         logger.debug('ignoring %s: sampling rate smaller than '
                      'CC sampling rate' % id_)
         return 0
-    return update_availability(db, folder, basename, data)
+    return update_availability(db, folder, basename, data, existing)
 
 
 def scan_data_files(db, folder, files, startdate, enddate, goal_sampling_rate,
@@ -205,6 +211,9 @@ def scan_data_files(db, folder, files, startdate, enddate, goal_sampling_rate,
         stations = api.get_stations(db)
     if station_map is None:
         station_map = {(s.net.upper(), s.sta.upper()): s for s in stations}
+    # the folder's rows in one query, one commit at the end: per-file queries
+    # and commits cost a round trip (and a new connection) on a server
+    existing = api.folder_availability(db, _rel_path(folder))
     # flow: ? each file (in parallel processes with -t)
     for basename in files:
         pathname = os.path.join(folder, basename)
@@ -245,7 +254,7 @@ def scan_data_files(db, folder, files, startdate, enddate, goal_sampling_rate,
                 # flow: Insert or update its data availability row; flag N(ew) or M(odified)
                 update_rv = process_stream(db, folder, basename, stream, id,
                                            startdate, enddate,
-                                           goal_sampling_rate)
+                                           goal_sampling_rate, existing)
                 if update_rv == 1:
                     added += 1
                 elif update_rv == -1:
@@ -264,6 +273,9 @@ def scan_data_files(db, folder, files, startdate, enddate, goal_sampling_rate,
             traceback.print_exc()
             logger.error("Error while processing file '%s': %s" %
                          (pathname, str(e)))
+        if (added + modified) and (added + modified) % 500 == 0:
+            db.commit()
+    db.commit()
     logger.info('%s: Added %i | Modified %i | Unchanged %i' %
                 (folder, added, modified, unchanged))
 
