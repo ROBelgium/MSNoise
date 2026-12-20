@@ -1388,7 +1388,8 @@ def _wct_octave_series(ds, freqmin, freqmax, quality_min, ns=0.0):
     in_band = (fr >= freqmin) & (fr <= freqmax)
     if not in_band.any():
         raise ValueError(
-            f"No frequencies in [{freqmin}, {freqmax}] Hz in WCT-DTT output.")
+            f"No frequencies in [{freqmin}, {freqmax}] Hz in WCT-DTT output. "
+            f"Available: {fr.min():.3f}–{fr.max():.3f} Hz")
     lo_, hi_ = fr[in_band].min(), fr[in_band].max()
     edges = octave_edges(lo_, hi_) if hi_ > lo_ else np.array([lo_, hi_])
     nt = ds.sizes["times"]
@@ -1804,6 +1805,8 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
     pair_labels = []   # list of "sta1:sta2" strings
     pair_oct    = []   # wavelet: per-octave (dv, err), (times, n_bands)
     oct_bands   = None
+    oct_ref     = None   # octave bins of the first pair
+    oct_mismatch = False  # pairs on different WCT grids: no octave output
 
     _missing = []   # (pair/comp) without a dt/t file: reported once below
     _seen_sc = set()  # single-station ZE and EZ are one measurement
@@ -1860,6 +1863,11 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
                     da_dv, da_err = da_dv.load(), da_err.load()
                     if out_percent:
                         ob_dv, ob_err = ob_dv * 100.0, ob_err * 100.0
+                    if oct_ref is None:
+                        oct_ref = oct_bands
+                    if (oct_ref.shape != oct_bands.shape
+                            or not np.allclose(oct_ref, oct_bands)):
+                        oct_mismatch = True
                     pair_oct.append((ob_dv, ob_err))
         except FileNotFoundError as e:
             logging.getLogger("msnoise").debug(f"DTT file not found: {e}")
@@ -1895,6 +1903,13 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
     # 1b. Rolling reference: relative measurements → dv/v series
     recon_mode, recon_desc = _reconstruct_mode(params)
     pair_rel = None
+    if oct_mismatch:
+        logging.getLogger("msnoise").warning(
+            "dv/v %s %s: the pairs have different WCT frequency grids (files "
+            "from another run?); no per-octave output." % (parent_step_name,
+                                                         mov_stack))
+    if oct_mismatch or oct_ref is None or len(oct_ref) < 2:
+        pair_oct = []   # nothing to write: skip the per-octave work
     # octave gains use the series as measured (a reconstructed series is red)
     pair_oct_meas = [(t_, ob[0]) for (t_, _, _), ob in zip(pair_dvv, pair_oct)]
     # flow: ? rolling reference and dvv_reconstruct?
@@ -2114,9 +2129,9 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
             "created":         str(np.datetime64("now")),
         },
     )
-    if pair_oct and oct_bands is not None and len(oct_bands) > 1:
+    if pair_oct:
         _add_octaves(ds_pairs, ds_out, pair_dvv, pair_oct, pair_oct_meas,
-                     oct_bands, all_times_sorted, mov_stack, pair_labels)
+                     oct_ref, all_times_sorted, mov_stack, pair_labels)
     if pair_rel is not None:
         rel_mat, rel_err = _to_mat(pair_rel)
         ds_pairs["dvv_relative"] = xr.DataArray(

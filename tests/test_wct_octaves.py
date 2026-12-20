@@ -212,3 +212,24 @@ def test_octaves_reconstructed_with_rolling_reference(monkeypatch):
     # same input in both octaves: same reconstruction as the band
     np.testing.assert_allclose(rec[0], dp["dvv"].values[0], atol=1e-6)
     np.testing.assert_allclose(rec[1], dp["dvv"].values[0], atol=1e-6)
+
+
+def test_pairs_on_different_grids_no_crash(monkeypatch, caplog):
+    # stale files from another run: different WCT grids per pair
+    ds_a = _ds(np.full(NT, 0.01), np.full(NT, 0.01))
+    f2 = np.geomspace(0.5, 8.0, 40)
+    ds_b = ds_a.assign_coords(frequency=f2)
+    monkeypatch.setattr(io, "xr_get_wct_dtt",
+                        lambda r, l, s1, *a, **k: ds_a if s1 == "A.B.00" else ds_b)
+    with caplog.at_level(logging.WARNING, logger="msnoise"):
+        out, dp = io.aggregate_dvv_pairs(
+            "/x", ["a"], "a", "wavelet_dtt", ("1D", "1D"), "ZZ", "CC",
+            [("A.B.00", "C.D.00"), ("E.F.00", "G.H.00")], _params())
+    assert "dvv_oct" not in dp and dp.sizes["pair"] == 2
+    assert "different WCT frequency grids" in caplog.text
+
+
+def test_no_frequency_message_lists_grid():
+    ds = _ds(np.full(NT, 0.01), np.full(NT, 0.01))
+    with pytest.raises(ValueError, match="Available: 2.000"):
+        io._wct_octave_series(ds, 10.0, 20.0, 0.0)
