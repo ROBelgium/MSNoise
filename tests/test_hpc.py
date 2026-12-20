@@ -68,6 +68,7 @@ def test_one_task_is_plain_job(proj):
             assert "#PBS -J" not in (proj / "hpc" / f).read_text()
 
 
+@pytest.mark.skipif(os.name == "nt", reason="PBS and the fake qsub need bash")
 def test_chain_with_fake_qsub(proj, monkeypatch):
     """submit.sh with a fake qsub: every job in order, killed-worker jobs reset."""
     from msnoise.core.db import connect
