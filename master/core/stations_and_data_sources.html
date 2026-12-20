@@ -627,7 +627,7 @@ Otherwise the project default (<code class="docutils literal notranslate"><span 
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.stations.update_data_availability">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.stations.</span></span><span class="sig-name descname"><span class="pre">update_data_availability</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">net</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">loc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chan</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">file</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">starttime</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">endtime</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_duration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gaps_duration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">samplerate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_source_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.stations.update_data_availability" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.stations.</span></span><span class="sig-name descname"><span class="pre">update_data_availability</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">net</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">loc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chan</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">file</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">starttime</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">endtime</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_duration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gaps_duration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">samplerate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_source_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">existing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">commit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.stations.update_data_availability" title="Link to this definition"></a></dt>
 <dd><p>Updates a DataAvailability object in the database.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -644,9 +644,20 @@ Otherwise the project default (<code class="docutils literal notranslate"><span 
 <li><p><strong>gaps_duration</strong> – Cumulative duration of gaps in the file</p></li>
 <li><p><strong>samplerate</strong> – Sample rate of the data in the file (in Hz)</p></li>
 <li><p><strong>data_source_id</strong> – FK to DataSource. <code class="docutils literal notranslate"><span class="pre">None</span></code> → project default.</p></li>
+<li><p><strong>existing</strong> – rows of the folder, <code class="docutils literal notranslate"><span class="pre">{(file,</span> <span class="pre">net,</span> <span class="pre">sta,</span> <span class="pre">loc,</span> <span class="pre">chan):</span> <span class="pre">row}</span></code>
+(<a class="reference internal" href="#msnoise.core.stations.folder_availability" title="msnoise.core.stations.folder_availability"><code class="xref py py-func docutils literal notranslate"><span class="pre">folder_availability()</span></code></a>): no query per file; new rows are added.</p></li>
+<li><p><strong>commit</strong> – <code class="docutils literal notranslate"><span class="pre">False</span></code>: the caller commits (once per folder: on a
+database server each commit is a round trip, and a new connection).</p></li>
 </ul>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.stations.folder_availability">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.stations.</span></span><span class="sig-name descname"><span class="pre">folder_availability</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.stations.folder_availability" title="Link to this definition"></a></dt>
+<dd><p>Data availability rows of one folder: <code class="docutils literal notranslate"><span class="pre">{(file,</span> <span class="pre">net,</span> <span class="pre">sta,</span> <span class="pre">loc,</span> <span class="pre">chan):</span> <span class="pre">row}</span></code>.</p>
+<p>One query per folder for <a class="reference internal" href="#msnoise.core.stations.update_data_availability" title="msnoise.core.stations.update_data_availability"><code class="xref py py-func docutils literal notranslate"><span class="pre">update_data_availability()</span></code></a> (<em>existing</em>).</p>
 </dd></dl>
 
 <dl class="py function">
@@ -736,7 +747,7 @@ directory must export a <code class="docutils literal notranslate"><span class="
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-20 11:42.
+      <span class="lastupdated">Last updated on 2026-12-20 12:14.
       </span></p>
   </div>
 
