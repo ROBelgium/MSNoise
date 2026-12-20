@@ -336,3 +336,78 @@ def test_smooth_must_be_positive():
     x, _ = reconstruct(t, mm, np.full(len(mm), 0.01), -5, -1, smooth=1e-8)
     ok = np.isfinite(mm)
     assert rms(x[ok], scenario("drop")[-len(mm):][ok]) < 1e-3
+
+
+@pytest.mark.parametrize("b,e", [(-5, -1), (-10, -6), (-20, -10)])
+def test_robust_ignores_outlier_steps(b, e):
+    """A few wild measurements (cycle skips) shift every later value of the
+    least-squares solution; the Huber reweighting removes them when each row
+    is compared with several earlier rows (redundant measurements)."""
+    rng = np.random.default_rng(5)
+    eps_s = stack(scenario("recovery"), 5)
+    t, m, lead = measure(eps_s, b, e)
+    m = m + rng.normal(0, 0.005, len(m))
+    bad = rng.choice(np.arange(10, len(m) - 10), 6, replace=False)
+    m[bad] += rng.choice([-1, 1], 6) * 2.0
+    err = np.full(len(m), 0.005)
+    truth = eps_s[lead:] - eps_s[lead:].mean()
+    plain, _ = reconstruct(t, m, err, b, e, robust=False)
+    rob, _ = reconstruct(t, m, err, b, e)
+    assert rms(rob - rob.mean(), truth) < 0.1
+    assert rms(plain - plain.mean(), truth) > 3 * rms(rob - rob.mean(), truth)
+
+
+def test_robust_previous_window_not_worse():
+    """Reference = the previous window: one measurement per link, an outlier
+    looks like a step; only the smoothness prior tells them apart."""
+    rng = np.random.default_rng(5)
+    eps_s = stack(scenario("recovery"), 5)
+    t, m, lead = measure(eps_s, -1, -1)
+    m = m + rng.normal(0, 0.005, len(m))
+    m[[20, 60]] += 2.0
+    err = np.full(len(m), 0.005)
+    truth = eps_s[lead:] - eps_s[lead:].mean()
+    plain, _ = reconstruct(t, m, err, -1, -1, robust=False)
+    rob, _ = reconstruct(t, m, err, -1, -1)
+    assert rms(rob - rob.mean(), truth) <= rms(plain - plain.mean(), truth) + 1e-9
+
+
+def test_robust_is_neutral_on_clean_data():
+    eps_s = stack(scenario("trend"), 5)
+    t, m, lead = measure(eps_s, -5, -1)
+    err = np.full(len(m), 1e-3)
+    a, _ = reconstruct(t, m, err, -5, -1, robust=False)
+    r, _ = reconstruct(t, m, err, -5, -1)
+    np.testing.assert_allclose(a, r, atol=1e-4)
+
+
+def test_row_window_gap_warns(caplog):
+    eps_s = stack(scenario("trend"), 5)
+    t, m, lead = measure(eps_s, -3, -1)
+    m = m.copy()
+    m[40:50] = np.nan
+    with caplog.at_level("WARNING", logger="msnoise.dvv_reconstruct"):
+        reconstruct(t, m, np.full(len(m), 1e-3), -3, -1)
+    assert "not measured against each other" in caplog.text
+
+
+def test_long_gap_not_extrapolated():
+    """A gap longer than the rolling reference breaks the chain. The levels
+    across it were set by the curvature penalty alone, which extrapolates the
+    slope before the gap (here 3x the true change); they are now linked by
+    'no change since the last row', with the median error."""
+    days = pd.date_range("2020-01-01", periods=200, freq="D")
+    i = np.arange(200)
+    truth = np.where(i < 100, 0.0005 * i, 0.05)
+    keep = (i < 100) | (i >= 140)
+    t, x = days[keep], truth[keep]
+    ref = compute_rolling_ref(x[:, None], "-10D", "-1D", times=t.values)[:, 0]
+    m = x - ref
+    ok = np.isfinite(m)
+    tt = t[ok]
+    xr, _ = reconstruct(tt.values, m[ok], np.full(ok.sum(), 1e-3), "-10D", "-1D",
+                        mov_stack=("1D", "1D"))
+    step = (np.nanmean(xr[tt >= days[150]])
+            - np.nanmean(xr[(tt >= days[80]) & (tt < days[100])]))
+    true_step = 0.05 - np.mean(0.0005 * np.arange(80, 100))
+    assert step == pytest.approx(true_step, abs=0.002)

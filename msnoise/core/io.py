@@ -1616,6 +1616,8 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
                                "dvv_reconstruct_smooth", 0.01))
         anchor = parse_anchor(getattr(params.category_layer,
                                       "dvv_reconstruct_anchor", ""))
+        robust = str(getattr(params.category_layer, "dvv_reconstruct_robust",
+                             "Y")).strip().upper() not in ("N", "NO", "FALSE", "0")
         if anchor is None and len(pair_dvv) > 1:
             # one datum for all pairs: the period they all measured. Each
             # pair anchored on its own coverage adds its own constant to the
@@ -1643,7 +1645,8 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
             pair_rel.append((times, dv, err))
             x, xe = reconstruct(times, dv, err, b, e, smooth=smooth,
                                 anchor=anchor, mov_stack=mov_stack,
-                                deconvolve=recon_mode == "deconvolve")
+                                deconvolve=recon_mode == "deconvolve",
+                                robust=robust)
             rec.append((times, x, xe))
         pair_dvv = rec
 

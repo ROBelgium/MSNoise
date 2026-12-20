@@ -132,6 +132,37 @@ differences. A reference further back (``-10``/``-6`` rather than
 ``-5``/``-1``) compares stacks further apart and drifts less; the previous
 window (``-1``/``-1``) drifts most.
 
+Bad measurements
+~~~~~~~~~~~~~~~~
+
+A cycle skip, a glitch or a window with a wrong peak gives one relative
+measurement far from the others. In a plain least-squares solution (and in a
+cumulative sum) it shifts every later value. With
+``dvv_reconstruct_robust=Y`` (default) the fit is iteratively reweighted:
+normalised residuals :math:`(m_i - (\mathbf H\mathbf x)_i)/\sigma_i` beyond
+3 robust standard deviations get a Huber weight, beyond 9 no weight. The
+robust scale is never smaller than the stated errors, so clean data are
+unchanged. It works best when each row is compared with several earlier
+rows (``-10``/``-6``, ``-20D``/``-10D``): the redundant measurements expose
+the bad one. With the previous window (``-1``/``-1``) only the smoothness
+prior tells a bad step from a real one. A real sharp change (an
+earthquake) is kept, because every later measurement agrees with it. The
+log reports how many measurements were down-weighted.
+
+Gaps and long series
+~~~~~~~~~~~~~~~~~~~~
+
+A gap longer than the reference leaves the dv/v levels on either side
+unlinked, and the reconstruction warns. They are then joined by "no change
+since the last row before the gap", with the median measurement error (the
+curvature penalty alone would extrapolate the slope before the gap). With a
+reference of one window only (``-10D``/``-10D``, as James et al. 2017), every
+missing row breaks the chain of the row 10 days later. Over
+years the reconstruction also drifts like a random walk (the errors grow
+away from the anchor). For seasonal or multi-year changes, use a fixed
+reference per instrument epoch, and the rolling reference for short-term
+changes or to bridge a period where the waveform changes.
+
 .. figure:: /.static/benchmarks/unit_09_reconstruction.png
    :width: 100%
    :alt: Measurements against a rolling reference with noise and a gap, and
@@ -192,7 +223,8 @@ pair series. The per-pair file keeps the measurements as well
 ``dvv_reconstruct=N`` the files hold the relative measurements.
 
 Parameters: :confval:`mwcs_dtt_dvv.dvv_reconstruct`, :confval:`mwcs_dtt_dvv.dvv_reconstruct_smooth`,
-:confval:`mwcs_dtt_dvv.dvv_reconstruct_anchor` (same in ``stretching_dvv`` and
+:confval:`mwcs_dtt_dvv.dvv_reconstruct_anchor`,
+:confval:`mwcs_dtt_dvv.dvv_reconstruct_robust` (same in ``stretching_dvv`` and
 ``wavelet_dtt_dvv``).
 
 .. seealso::
