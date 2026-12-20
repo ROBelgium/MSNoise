@@ -1489,7 +1489,8 @@ def octave_gain(dv_b, times, mov_stack, n_boot=200, seed=0):
       otherwise the gain is NaN (no common signal, not frequency
       dependence).
 
-    Errors from a moving-block bootstrap (blocks of 2 windows).
+    Values beyond 5 MAD of each octave are clipped first (spikes). Errors
+    from a moving-block bootstrap (blocks of 2 windows).
 
     :returns: ``(gain, ln_gain_err, coherence, common)``, one value per bin
         (NaN / False with fewer than 2 bins).
@@ -1509,7 +1510,11 @@ def octave_gain(dv_b, times, mov_stack, n_boot=200, seed=0):
     blk = int(np.ceil(2 * _mov_stack_rows(mov_stack)))
     if n < max(10, 3 * blk):
         return g, lge, coh, common
-    d = np.where(ok[:, None], dv_b - np.nanmean(dv_b[ok], axis=0), 0.0)
+    # clip spikes at 5 MAD (a few bad stacks dominate lagged products)
+    med = np.median(dv_b[ok], axis=0)
+    mad = 1.4826 * np.median(np.abs(dv_b[ok] - med), axis=0)
+    dc = np.clip(dv_b, med - 5 * mad, med + 5 * mad)
+    d = np.where(ok[:, None], dc - dc[ok].mean(axis=0), 0.0)
     rng = np.random.default_rng(seed)
     nblk = int(np.ceil(n / blk))
     starts = rng.integers(0, n, size=(n_boot, nblk))
