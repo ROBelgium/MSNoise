@@ -14654,7 +14654,10 @@ dv/v of every pair in the aggregate.
 
 Dataset (pair, times) with dvv and err: per-pair checks and
 selection. Same arguments as get_dvv(); None where the pairs
-file does not exist.
+file does not exist. Wavelet bands of two octaves or more also hold
+per-octave variables with a fband dimension (dvv_oct,
+oct_gain …, see s07_compute_dvv): select
+ds[["dvv", "err"]] before to_dataframe().
 
 Parameters
 

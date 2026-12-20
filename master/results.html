@@ -774,7 +774,10 @@ pair type present.</p>
 <dd><p>dv/v of every pair in the aggregate.</p>
 <p>Dataset <code class="docutils literal notranslate"><span class="pre">(pair,</span> <span class="pre">times)</span></code> with <code class="docutils literal notranslate"><span class="pre">dvv</span></code> and <code class="docutils literal notranslate"><span class="pre">err</span></code>: per-pair checks and
 selection. Same arguments as <a class="reference internal" href="#msnoise.results.MSNoiseResult.get_dvv" title="msnoise.results.MSNoiseResult.get_dvv"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_dvv()</span></code></a>; <code class="docutils literal notranslate"><span class="pre">None</span></code> where the pairs
-file does not exist.</p>
+file does not exist. Wavelet bands of two octaves or more also hold
+per-octave variables with a <code class="docutils literal notranslate"><span class="pre">fband</span></code> dimension (<code class="docutils literal notranslate"><span class="pre">dvv_oct</span></code>,
+<code class="docutils literal notranslate"><span class="pre">oct_gain</span></code> …, see <a class="reference internal" href="workflow_dvv/009_compute_dvv.html#module-msnoise.s07_compute_dvv" title="msnoise.s07_compute_dvv"><code class="xref py py-mod docutils literal notranslate"><span class="pre">s07_compute_dvv</span></code></a>): select
+<code class="docutils literal notranslate"><span class="pre">ds[[&quot;dvv&quot;,</span> <span class="pre">&quot;err&quot;]]</span></code> before <a class="reference internal" href="#msnoise.results.MSNoiseResult.to_dataframe" title="msnoise.results.MSNoiseResult.to_dataframe"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_dataframe()</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1118,7 +1121,7 @@ or one <code class="docutils literal notranslate"><span class="pre">.nc</span></
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-20 10:06.
+      <span class="lastupdated">Last updated on 2026-12-20 10:54.
       </span></p>
   </div>
 
