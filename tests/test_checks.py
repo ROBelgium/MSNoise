@@ -42,6 +42,17 @@ def test_single_station_lag_window_cut(project):
     assert "stretching.lag" in _codes(project, "warning")
 
 
+def test_single_station_minlag_not_ac_minlag(project):
+    """minlag set, single-station pairs on, ac_minlag left at default: the
+    single-station window starts elsewhere (BW.ZUGS: 5-14 s instead of 1-10 s)."""
+    _set(project, "filter.SC", "Y")
+    _set(project, "cc.components_to_compute_single_station", "EN")
+    _set(project, "stretching.stretching_minlag", "1.0")
+    assert "stretching.ac_minlag" in _codes(project, "warning")
+    _set(project, "stretching.stretching_ac_minlag", "1.0")
+    assert "stretching.ac_minlag" not in _codes(project, "warning")
+
+
 def test_dynamic_lag_far_pairs(project):
     _set(project, "cc.maxlag", "20")
     _set(project, "mwcs_dtt.dtt_lag", "dynamic")
