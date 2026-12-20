@@ -1650,7 +1650,7 @@ wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction f
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
-wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. (default=wmedian)
+wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean, or octave. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. 1/ERR² weights favour the high frequencies (more cycles in the window): octave gives each octave of the band the same weight (1/ERR² mean within each octave), so a dv/v larger at low frequency is not swamped by the high frequencies (it is still averaged with them). Needs every octave measured at that time. (default=wmedian)
 
 wavelet_dtt_dvv.dvv_quality_min — Minimum wavelet coherence (coh = squared coherence R²) to include a time-frequency cell before frequency averaging. Cells below this threshold are masked. 0 (default): no mask. At low SNR a mask keeps the frequencies with high coherence by chance and adds scatter. (0–1, default=0.0)
 
@@ -2223,7 +2223,7 @@ wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction f
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
-wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. (default=wmedian)
+wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean, or octave. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. 1/ERR² weights favour the high frequencies (more cycles in the window): octave gives each octave of the band the same weight (1/ERR² mean within each octave), so a dv/v larger at low frequency is not swamped by the high frequencies (it is still averaged with them). Needs every octave measured at that time. (default=wmedian)
 
 wavelet_dtt_dvv.dvv_quality_min — Minimum wavelet coherence (coh = squared coherence R²) to include a time-frequency cell before frequency averaging. Cells below this threshold are masked. 0 (default): no mask. At low SNR a mask keeps the frequencies with high coherence by chance and adds scatter. (0–1, default=0.0)
 
@@ -2756,7 +2756,7 @@ wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction f
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
-wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. (default=wmedian)
+wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean, or octave. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. 1/ERR² weights favour the high frequencies (more cycles in the window): octave gives each octave of the band the same weight (1/ERR² mean within each octave), so a dv/v larger at low frequency is not swamped by the high frequencies (it is still averaged with them). Needs every octave measured at that time. (default=wmedian)
 
 wavelet_dtt_dvv.dvv_quality_min — Minimum wavelet coherence (coh = squared coherence R²) to include a time-frequency cell before frequency averaging. Cells below this threshold are masked. 0 (default): no mask. At low SNR a mask keeps the frequencies with high coherence by chance and adds scatter. (0–1, default=0.0)
 
@@ -3521,7 +3521,7 @@ wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction f
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
-wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. (default=wmedian)
+wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean, or octave. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. 1/ERR² weights favour the high frequencies (more cycles in the window): octave gives each octave of the band the same weight (1/ERR² mean within each octave), so a dv/v larger at low frequency is not swamped by the high frequencies (it is still averaged with them). Needs every octave measured at that time. (default=wmedian)
 
 wavelet_dtt_dvv.dvv_quality_min — Minimum wavelet coherence (coh = squared coherence R²) to include a time-frequency cell before frequency averaging. Cells below this threshold are masked. 0 (default): no mask. At low SNR a mask keeps the frequencies with high coherence by chance and adds scatter. (0–1, default=0.0)
 
@@ -4096,7 +4096,7 @@ wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction f
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
-wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. (default=wmedian)
+wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean, or octave. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. 1/ERR² weights favour the high frequencies (more cycles in the window): octave gives each octave of the band the same weight (1/ERR² mean within each octave), so a dv/v larger at low frequency is not swamped by the high frequencies (it is still averaged with them). Needs every octave measured at that time. (default=wmedian)
 
 wavelet_dtt_dvv.dvv_quality_min — Minimum wavelet coherence (coh = squared coherence R²) to include a time-frequency cell before frequency averaging. Cells below this threshold are masked. 0 (default): no mask. At low SNR a mask keeps the frequencies with high coherence by chance and adds scatter. (0–1, default=0.0)
 
@@ -7686,10 +7686,16 @@ in the window, i.e. the high ones. At BW.ZUGS (single-station
 cross-components, 2–8 Hz, 1–10 s) the seasonal dv/v is 1.8 % peak-to-peak at
 2–3 Hz, 0.26 % at 3–5 Hz and 0.19 % at 5–8 Hz, in phase; over 2–8 Hz the
 median gives 0.30 % (stretching: 0.34 %) and the weighted median 0.18 %.
-Look at the per-frequency DTT (get_wct_dtt())
-and split the band with several wavelet_dtt_dvv sets
+The aggregate step writes the dv/v of each octave of the band
+(dvv_oct in the per-pair file) and the amplitude of each octave’s
+variation over the others (oct_gain; 1 = no frequency dependence, NaN =
+no common signal; a warning beyond 3σ and a factor 1.25).
+dvv_freq_agg = octave gives each octave the same weight (1/ERR² within
+the octave): at ZUGS 2–8 Hz, 0.43–0.78 % against 0.20–0.26 % with the
+weighted mean, at about 2.5 times the noise. Several wavelet_dtt_dvv sets
 (wavelet_dtt_dvv.dvv_freqmin, wavelet_dtt_dvv.dvv_freqmax)
-from one WCT run. Single-station pairs start their lag window at
+read other bands from one WCT run; the per-frequency DTT is
+get_wct_dtt(). Single-station pairs start their lag window at
 wavelet_dtt.wct_ac_minlag (5 s by default), not at wct_minlag.
 
 Phase wrap. The delay is unambiguous while |\delta t| =
@@ -8749,7 +8755,7 @@ dvv_freq_agg
 
 wmedian
 
-How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians.
+How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean, or octave. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. 1/ERR² weights favour the high frequencies (more cycles in the window): octave gives each octave of the band the same weight (1/ERR² mean within each octave), so a dv/v larger at low frequency is not swamped by the high frequencies (it is still averaged with them). Needs every octave measured at that time.
 
 Rerun after a change of these parameters: msnoise reset mwcs_dtt_dvv -a -d (stretching_dvv, wavelet_dtt_dvv, spectro_dvv for the other methods), then msnoise utils run-workflow (reprocess_data).
 
@@ -8770,10 +8776,28 @@ dvv_reference says how the reference was handled (fixed, rolling
 reconstructed or not). The per-pair series that entered the aggregate are kept
 next to it (get_dvv_pairs()).
 
+Wavelet, band of two octaves or more: the per-pair file also holds the dv/v of
+each octave of the band (dvv_oct, err_oct, dim fband = centre
+frequency, edges fband_min/fband_max; 1/ERR² mean within the
+octave, reconstructed like dvv), and per octave, from the series as
+measured (before reconstruction): oct_gain, the amplitude of its dv/v
+variation over that of the other octaves (1: the same at all frequencies;
+2 octaves: g_lo = 1/g_hi), oct_gain_lnerr (error of ln g, block
+bootstrap), oct_coherence (1: a scaled copy) and oct_common_signal.
+The (co)variances are taken at a lag of one moving-stack window, where the
+stacks share no day: the noise drops out without using the errors.
+Without a common signal (covariance with the other octaves below 3σ,
+e.g. late coda, noise only) the gain is NaN: no common signal, not
+frequency dependence. The network gains (1/σ² mean of ln g over the
+pairs) are attributes of the aggregate (oct_gain,
+oct_frequency_dependent); a gain beyond 3σ and beyond 1.25 (or below
+1/1.25) is logged as a warning.
+
 In Python, with r an MSNoiseResult:
 
 ds = r.get_dvv(pair_type="CC", components="ZZ", mov_stack=("1D", "1D"))
 dp = r.get_dvv_pairs("CC", "ZZ", ("1D", "1D"))   # per pair: dvv, err
+dp["dvv_oct"].mean("pair").plot.line(x="times")   # wavelet: per octave
 
 Check
 
@@ -8804,7 +8828,7 @@ The worker, drawn from the # flow: comments in the code
 
 Per-pair values. MWCS: -m or -m0 per pair type
 (mwcs_dtt_dvv.dvv_cc_value …); stretching: Delta − 1; wavelet:
-weighted median (default), weighted mean, median or mean
+weighted median (default), weighted mean, median, mean or octave mean
 (wavelet_dtt_dvv.dvv_freq_agg) of the dv/v between
 wavelet_dtt_dvv.dvv_freqmin and
 wavelet_dtt_dvv.dvv_freqmax (empty by default: the band of the
@@ -9830,7 +9854,7 @@ wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction f
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
-wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. (default=wmedian)
+wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean, or octave. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. 1/ERR² weights favour the high frequencies (more cycles in the window): octave gives each octave of the band the same weight (1/ERR² mean within each octave), so a dv/v larger at low frequency is not swamped by the high frequencies (it is still averaged with them). Needs every octave measured at that time. (default=wmedian)
 
 wavelet_dtt_dvv.dvv_quality_min — Minimum wavelet coherence (coh = squared coherence R²) to include a time-frequency cell before frequency averaging. Cells below this threshold are masked. 0 (default): no mask. At low SNR a mask keeps the frequencies with high coherence by chance and adds scatter. (0–1, default=0.0)
 
@@ -12107,7 +12131,7 @@ wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction f
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
-wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. (default=wmedian)
+wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean, or octave. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. 1/ERR² weights favour the high frequencies (more cycles in the window): octave gives each octave of the band the same weight (1/ERR² mean within each octave), so a dv/v larger at low frequency is not swamped by the high frequencies (it is still averaged with them). Needs every octave measured at that time. (default=wmedian)
 
 wavelet_dtt_dvv.dvv_quality_min — Minimum wavelet coherence (coh = squared coherence R²) to include a time-frequency cell before frequency averaging. Cells below this threshold are masked. 0 (default): no mask. At low SNR a mask keeps the frequencies with high coherence by chance and adds scatter. (0–1, default=0.0)
 
@@ -13125,7 +13149,7 @@ wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction f
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
-wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. (default=wmedian)
+wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean, or octave. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. 1/ERR² weights favour the high frequencies (more cycles in the window): octave gives each octave of the band the same weight (1/ERR² mean within each octave), so a dv/v larger at low frequency is not swamped by the high frequencies (it is still averaged with them). Needs every octave measured at that time. (default=wmedian)
 
 wavelet_dtt_dvv.dvv_quality_min — Minimum wavelet coherence (coh = squared coherence R²) to include a time-frequency cell before frequency averaging. Cells below this threshold are masked. 0 (default): no mask. At low SNR a mask keeps the frequencies with high coherence by chance and adds scatter. (0–1, default=0.0)
 
@@ -17185,7 +17209,7 @@ wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction f
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
-wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. (default=wmedian)
+wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean, or octave. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. 1/ERR² weights favour the high frequencies (more cycles in the window): octave gives each octave of the band the same weight (1/ERR² mean within each octave), so a dv/v larger at low frequency is not swamped by the high frequencies (it is still averaged with them). Needs every octave measured at that time. (default=wmedian)
 
 wavelet_dtt_dvv.dvv_quality_min — Minimum wavelet coherence (coh = squared coherence R²) to include a time-frequency cell before frequency averaging. Cells below this threshold are masked. 0 (default): no mask. At low SNR a mask keeps the frequencies with high coherence by chance and adds scatter. (0–1, default=0.0)
 
@@ -18044,7 +18068,7 @@ wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction f
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
-wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. (default=wmedian)
+wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean, or octave. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. 1/ERR² weights favour the high frequencies (more cycles in the window): octave gives each octave of the band the same weight (1/ERR² mean within each octave), so a dv/v larger at low frequency is not swamped by the high frequencies (it is still averaged with them). Needs every octave measured at that time. (default=wmedian)
 
 wavelet_dtt_dvv.dvv_quality_min — Minimum wavelet coherence (coh = squared coherence R²) to include a time-frequency cell before frequency averaging. Cells below this threshold are masked. 0 (default): no mask. At low SNR a mask keeps the frequencies with high coherence by chance and adds scatter. (0–1, default=0.0)
 
@@ -19851,7 +19875,7 @@ wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction f
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
-wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. (default=wmedian)
+wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean, or octave. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. 1/ERR² weights favour the high frequencies (more cycles in the window): octave gives each octave of the band the same weight (1/ERR² mean within each octave), so a dv/v larger at low frequency is not swamped by the high frequencies (it is still averaged with them). Needs every octave measured at that time. (default=wmedian)
 
 wavelet_dtt_dvv.dvv_quality_min — Minimum wavelet coherence (coh = squared coherence R²) to include a time-frequency cell before frequency averaging. Cells below this threshold are masked. 0 (default): no mask. At low SNR a mask keeps the frequencies with high coherence by chance and adds scatter. (0–1, default=0.0)
 
@@ -20366,7 +20390,7 @@ wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction f
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
-wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. (default=wmedian)
+wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean, or octave. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. 1/ERR² weights favour the high frequencies (more cycles in the window): octave gives each octave of the band the same weight (1/ERR² mean within each octave), so a dv/v larger at low frequency is not swamped by the high frequencies (it is still averaged with them). Needs every octave measured at that time. (default=wmedian)
 
 wavelet_dtt_dvv.dvv_quality_min — Minimum wavelet coherence (coh = squared coherence R²) to include a time-frequency cell before frequency averaging. Cells below this threshold are masked. 0 (default): no mask. At low SNR a mask keeps the frequencies with high coherence by chance and adds scatter. (0–1, default=0.0)
 
@@ -23473,9 +23497,9 @@ Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax
 
 wavelet_dtt_dvv.dvv_freq_agg
 
-str · default wmedian · one of wmedian/wmean/median/mean · essential
+str · default wmedian · one of wmedian/wmean/median/mean/octave · essential
 
-How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians.
+How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean, or octave. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. 1/ERR² weights favour the high frequencies (more cycles in the window): octave gives each octave of the band the same weight (1/ERR² mean within each octave), so a dv/v larger at low frequency is not swamped by the high frequencies (it is still averaged with them). Needs every octave measured at that time.
 
 
 
@@ -24460,7 +24484,7 @@ wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction f
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
-wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. (default=wmedian)
+wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean, or octave. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. 1/ERR² weights favour the high frequencies (more cycles in the window): octave gives each octave of the band the same weight (1/ERR² mean within each octave), so a dv/v larger at low frequency is not swamped by the high frequencies (it is still averaged with them). Needs every octave measured at that time. (default=wmedian)
 
 wavelet_dtt_dvv.dvv_quality_min — Minimum wavelet coherence (coh = squared coherence R²) to include a time-frequency cell before frequency averaging. Cells below this threshold are masked. 0 (default): no mask. At low SNR a mask keeps the frequencies with high coherence by chance and adds scatter. (0–1, default=0.0)
 
@@ -24988,7 +25012,7 @@ wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction f
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
-wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. (default=wmedian)
+wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean, or octave. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. 1/ERR² weights favour the high frequencies (more cycles in the window): octave gives each octave of the band the same weight (1/ERR² mean within each octave), so a dv/v larger at low frequency is not swamped by the high frequencies (it is still averaged with them). Needs every octave measured at that time. (default=wmedian)
 
 wavelet_dtt_dvv.dvv_quality_min — Minimum wavelet coherence (coh = squared coherence R²) to include a time-frequency cell before frequency averaging. Cells below this threshold are masked. 0 (default): no mask. At low SNR a mask keeps the frequencies with high coherence by chance and adds scatter. (0–1, default=0.0)
 
@@ -25863,7 +25887,7 @@ wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction f
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
-wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. (default=wmedian)
+wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean, or octave. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. 1/ERR² weights favour the high frequencies (more cycles in the window): octave gives each octave of the band the same weight (1/ERR² mean within each octave), so a dv/v larger at low frequency is not swamped by the high frequencies (it is still averaged with them). Needs every octave measured at that time. (default=wmedian)
 
 wavelet_dtt_dvv.dvv_quality_min — Minimum wavelet coherence (coh = squared coherence R²) to include a time-frequency cell before frequency averaging. Cells below this threshold are masked. 0 (default): no mask. At low SNR a mask keeps the frequencies with high coherence by chance and adds scatter. (0–1, default=0.0)
 
@@ -26710,7 +26734,7 @@ wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction f
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
-wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. (default=wmedian)
+wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean, or octave. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. 1/ERR² weights favour the high frequencies (more cycles in the window): octave gives each octave of the band the same weight (1/ERR² mean within each octave), so a dv/v larger at low frequency is not swamped by the high frequencies (it is still averaged with them). Needs every octave measured at that time. (default=wmedian)
 
 wavelet_dtt_dvv.dvv_quality_min — Minimum wavelet coherence (coh = squared coherence R²) to include a time-frequency cell before frequency averaging. Cells below this threshold are masked. 0 (default): no mask. At low SNR a mask keeps the frequencies with high coherence by chance and adds scatter. (0–1, default=0.0)
 
@@ -27742,7 +27766,7 @@ wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction f
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
-wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. (default=wmedian)
+wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean, or octave. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. 1/ERR² weights favour the high frequencies (more cycles in the window): octave gives each octave of the band the same weight (1/ERR² mean within each octave), so a dv/v larger at low frequency is not swamped by the high frequencies (it is still averaged with them). Needs every octave measured at that time. (default=wmedian)
 
 wavelet_dtt_dvv.dvv_quality_min — Minimum wavelet coherence (coh = squared coherence R²) to include a time-frequency cell before frequency averaging. Cells below this threshold are masked. 0 (default): no mask. At low SNR a mask keeps the frequencies with high coherence by chance and adds scatter. (0–1, default=0.0)
 
@@ -29557,7 +29581,7 @@ wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction f
 
 wavelet_dtt_dvv.dvv_freqmax — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)
 
-wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. (default=wmedian)
+wavelet_dtt_dvv.dvv_freq_agg — How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean, or octave. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. 1/ERR² weights favour the high frequencies (more cycles in the window): octave gives each octave of the band the same weight (1/ERR² mean within each octave), so a dv/v larger at low frequency is not swamped by the high frequencies (it is still averaged with them). Needs every octave measured at that time. (default=wmedian)
 
 wavelet_dtt_dvv.dvv_quality_min — Minimum wavelet coherence (coh = squared coherence R²) to include a time-frequency cell before frequency averaging. Cells below this threshold are masked. 0 (default): no mask. At low SNR a mask keeps the frequencies with high coherence by chance and adds scatter. (0–1, default=0.0)
 

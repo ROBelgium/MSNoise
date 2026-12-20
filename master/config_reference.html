@@ -1636,8 +1636,8 @@ Grouped by workflow category in pipeline order.</p>
 <dl class="std confval" id="param-wavelet-dtt-dvv-dvv-freq-agg">
 <dt class="sig sig-object std" id="confval-wavelet_dtt_dvv.dvv_freq_agg">
 <span class="sig-name descname"><span class="pre">wavelet_dtt_dvv.dvv_freq_agg</span></span><a class="headerlink" href="#confval-wavelet_dtt_dvv.dvv_freq_agg" title="Link to this definition"></a></dt>
-<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">wmedian</span></code> · one of <code class="docutils literal notranslate"><span class="pre">wmedian/wmean/median/mean</span></code> · essential</p>
-<p>How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians.</p>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">wmedian</span></code> · one of <code class="docutils literal notranslate"><span class="pre">wmedian/wmean/median/mean/octave</span></code> · essential</p>
+<p>How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean, or octave. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians. 1/ERR² weights favour the high frequencies (more cycles in the window): octave gives each octave of the band the same weight (1/ERR² mean within each octave), so a dv/v larger at low frequency is not swamped by the high frequencies (it is still averaged with them). Needs every octave measured at that time.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-wavelet-dtt-dvv-dvv-quality-min">
@@ -1924,7 +1924,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-20 09:25.
+      <span class="lastupdated">Last updated on 2026-12-20 10:06.
       </span></p>
   </div>
 
