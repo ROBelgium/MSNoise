@@ -3297,6 +3297,7 @@ def utils_hpc_script(output_dir, max_tasks, tasks, mem, walltime, queue,
       bash hpc/submit.sh          # on the login node
       msnoise utils hpc status    # progress
       bash hpc/cancel.sh          # delete the whole chain
+      msnoise utils hpc report    # peak memory, time per job → next --mem/--walltime
 
     The steps of 'msnoise utils run-workflow' become PBS jobs submitted at
     once, each waiting for the previous one: per step an array of
@@ -3305,7 +3306,8 @@ def utils_hpc_script(output_dir, max_tasks, tasks, mem, walltime, queue,
     """
     import shutil
     from ..core.db import read_db_inifile
-    from ..core.hpc import parse_per_step, write_pbs_chain
+    from ..core.hpc import (array_sizes, parse_per_step, preflight,
+                            write_pbs_chain)
     from ..core.workflow import run_workflow_plan
     tech = int(read_db_inifile().tech)
     n_max = max([max_tasks] + [int(v) for v in parse_per_step(tasks, 0)[1].values()])
@@ -3329,10 +3331,19 @@ def utils_hpc_script(output_dir, max_tasks, tasks, mem, walltime, queue,
         __import__("pathlib").Path(sys.executable).parent / "msnoise")
     mem_d, mem_p = parse_per_step(mem, "2gb")
     wt_d, wt_p = parse_per_step(walltime, "04:00:00")
+    task_n = {k: int(v) for k, v in parse_per_step(tasks, 0)[1].items()}
+    sizes = array_sizes(plan, max_tasks, task_n)
+    warns, est = preflight(session, plan, sizes, tech)
+    click.echo(f"{'step':<20}{'est. jobs':>10}{'tasks':>7}{'mem':>8}{'walltime':>10}")
+    for st in plan:
+        c = st.category
+        click.echo(f"{c:<20}{est.get(c, '?'):>10}{sizes[c]:>7}"
+                   f"{mem_p.get(c, mem_d):>8}{wt_p.get(c, wt_d):>10}")
+    for w in warns:
+        click.echo(f"⚠ {w}", err=True)
     files = write_pbs_chain(
         plan, output_dir, os.getcwd(), [exe], max_tasks=max_tasks,
-        tasks={k: int(v) for k, v in parse_per_step(tasks, 0)[1].items()},
-        mem=mem_d, mem_per=mem_p, walltime=wt_d, walltime_per=wt_p,
+        tasks=task_n, mem=mem_d, mem_per=mem_p, walltime=wt_d, walltime_per=wt_p,
         queue=queue, account=account, extra=directive, setup=setup,
         next_ncpus=next_ncpus, new_jobs_first=not no_new_jobs)
     click.echo(f"✓ {len(plan)} steps → {len(files)} files in {output_dir}/:")
@@ -3366,6 +3377,47 @@ def utils_hpc_status(output_dir):
         click.echo(out.stdout or out.stderr)
     except (OSError, subprocess.SubprocessError) as e:
         click.echo(f"qstat not available here ({e}); job ids in {jf}.")
+
+
+@utils_hpc.command(name="report")
+@click.option("-o", "--output-dir", default="hpc", show_default=True)
+def utils_hpc_report(output_dir):
+    """Per step: tasks, jobs, time per job, peak memory, killed tasks; next --mem/--walltime.
+
+    Reads hpc/logs (each worker logs its jobs, time and peak memory at the
+    end). A task without that line was killed (walltime, memory) or crashed.
+    """
+    import statistics
+    from ..core.hpc import parse_logs, suggest
+    logdir = os.path.join(output_dir, "logs")
+    if not os.path.isdir(logdir):
+        raise click.ClickException(f"No {logdir}: run the chain first.")
+    rep = parse_logs(logdir)
+    click.echo(f"{'step':<20}{'tasks':>6}{'ended':>6}{'jobs':>7}{'failed':>7}"
+               f"{'s/job med':>10}{'s/job max':>10}{'task max s':>11}{'peak MB':>8}")
+    hints = []
+    for (nn, cat), d in sorted(rep.items()):
+        pj = d["per_job"]
+        med = f"{statistics.median(pj):.1f}" if pj else "-"
+        mx = f"{max(pj):.1f}" if pj else "-"
+        tmax = f"{max(d['seconds']):.0f}" if d["seconds"] else "-"
+        pk = f"{max(d['peak_mb'])}" if d["peak_mb"] else "-"
+        click.echo(f"{cat:<20}{d['tasks']:>6}{d['ended']:>6}{d['jobs']:>7}"
+                   f"{d['failed']:>7}{med:>10}{mx:>10}{tmax:>11}{pk:>8}")
+        m, w = suggest(d)
+        if m:
+            hints.append(f"--mem {cat}={m}")
+        if w:
+            hints.append(f"--walltime {cat}={w}")
+        if d["ended"] < d["tasks"]:
+            click.echo(f"  ⚠ {d['tasks'] - d['ended']} task(s) of {cat} did not "
+                       f"finish (killed or crashed): see {logdir}/{nn}_{cat}_*.log")
+    limits = next((d["limits"] for d in rep.values() if d["limits"]), [])
+    for ln in limits[:10]:
+        click.echo(f"  ⚠ PBS: {ln}")
+    if hints:
+        click.echo("\nNext run (1.5 × the largest peak / longest task):\n  "
+                   + " ".join(hints))
 
 
 @utils.command(name="run-workflow")

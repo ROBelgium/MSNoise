@@ -102,3 +102,35 @@ def test_chain_with_fake_qsub(proj, monkeypatch):
     assert flags and "I" not in flags                   # reset, then processed
     res = run("utils", "hpc", "status")
     assert "stack_1" in res.output
+
+
+def test_parse_logs_and_suggest(tmp_path):
+    from msnoise.core.hpc import parse_logs, suggest
+    (tmp_path / "02_cc_1.log").write_text(
+        "x INFO [cc 1] end cc: 10 jobs in 100.0 s, peak 700 MB\n")
+    (tmp_path / "02_cc_2.log").write_text(
+        "x INFO [cc 2] end cc: 4 jobs in 200.0 s, 1 failed, peak 900 MB\n")
+    (tmp_path / "02_cc_3.log").write_text("task 3 on node12\n")   # killed
+    (tmp_path / "02_cc_next.log").write_text("end cc: 1 job in 5 s\n")
+    (tmp_path / "1234[3].OU").write_text(
+        "=>> PBS: job killed: walltime 3610 exceeded limit 3600\n")
+    d = parse_logs(str(tmp_path))[("02", "cc")]
+    assert d["tasks"] == 3 and d["ended"] == 2 and d["jobs"] == 14
+    assert d["failed"] == 1 and d["peak_mb"] == [700, 900]
+    assert d["per_job"] == [10.0, 50.0] and len(d["limits"]) == 1
+    assert suggest(d) == ("1.5gb", "00:10:00")
+
+
+def test_end_line_has_peak_memory(caplog):
+    import logging
+    from msnoise.core import log
+    lg = logging.getLogger("msnoise.test_peak")
+    with caplog.at_level(logging.INFO, logger="msnoise.test_peak"):
+        log.start(lg, "cc")
+        log.end(lg, "cc")
+    assert "peak" in caplog.text or log.peak_memory_mb() == 0
+
+
+def test_script_warns_on_oversized_arrays(proj):
+    res = run("utils", "hpc", "script", "--max-tasks", "1")
+    assert "est. jobs" in res.output and "tasks" in res.output

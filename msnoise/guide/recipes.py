@@ -306,6 +306,12 @@ whole chain from the login node, each job waiting for the previous one
 * Data from FDSN: fewer preprocess tasks (``--tasks preprocess=50``) keep
   the data centre from refusing hundreds of downloads at once.
 * Logs: ``hpc/logs/NN_<step>_<task>.log`` and ``NN_<step>_next.log``.
+* Before writing, the command prints the estimated jobs per step against the
+  array sizes and warns about the disk, ``max_connections`` and FDSN
+  downloads. After a run, ``msnoise utils hpc report`` gives per step the
+  time per job, the peak memory (each worker logs it) and the tasks that
+  did not finish, and suggests ``--mem`` / ``--walltime`` for the next run:
+  start with a small test run.
 * ``--from``/``--until`` run part of the workflow, as with
   ``run-workflow``.
 

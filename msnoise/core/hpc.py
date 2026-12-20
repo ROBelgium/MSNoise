@@ -9,10 +9,13 @@ node (compute nodes need not run ``qsub``), ``cancel.sh`` deletes it.
 Use PostgreSQL (MSNoiseDB) or MySQL with ``max_connections`` above the
 largest array, not SQLite. CLI: ``msnoise utils hpc``.
 """
+import contextlib
 import os
+import re
 import shlex
 
-__all__ = ["parse_per_step", "write_pbs_chain"]
+__all__ = ["parse_per_step", "array_sizes", "write_pbs_chain", "preflight",
+           "parse_logs", "suggest"]
 
 
 def parse_per_step(values, default):
@@ -42,6 +45,18 @@ def _directives(name, *, ncpus, mem, walltime, queue, account, extra,
         lines.append(f"#PBS -A {account}")
     lines += [f"#PBS {d}" for d in extra or ()]
     return lines
+
+
+def array_sizes(plan, max_tasks, tasks=None):
+    """``{category: n}``: *tasks* or *max_tasks*; the first step at most its jobs To do."""
+    tasks = tasks or {}
+    out = {}
+    for i, step in enumerate(plan, 1):
+        n = int(tasks.get(step.category, max_tasks))
+        if i == 1 and step.job_count and step.category not in tasks:
+            n = min(n, int(step.job_count))
+        out[step.category] = max(1, n)
+    return out
 
 
 def write_pbs_chain(plan, out_dir, project_dir, msnoise_exe, *,
@@ -75,14 +90,12 @@ def write_pbs_chain(plan, out_dir, project_dir, msnoise_exe, *,
             "export MPLBACKEND=Agg       # compute nodes have no display"]
     _write(out_dir, "env.sh", env)
 
+    sizes = array_sizes(plan, max_tasks, tasks)
     chain = []   # (file, kind)
     for i, step in enumerate(plan, 1):
         cat = step.category
         nn = f"{i:02d}_{cat}"
-        n = int(tasks.get(cat, max_tasks))
-        if i == 1 and step.job_count and cat not in tasks:
-            n = min(n, int(step.job_count))
-        n = max(1, n)
+        n = sizes[cat]
         m = mem_per.get(cat, mem)
         w = walltime_per.get(cat, walltime)
         worker = f"{exe} {shlex.join(step.cmd_tokens)}"
@@ -144,3 +157,116 @@ def _write(d, name, lines, exe=False):
         fh.write("\n".join(lines) + "\n")
     if exe or name.endswith(".pbs"):
         os.chmod(p, 0o755)
+
+
+_LOG_RE = re.compile(r"^(\d\d)_(.+)_(\d+|next)\.log$")
+_END_RE = re.compile(r"end \S+: (\d+) jobs? in ([\d.]+) s(?:, (\d+) failed)?"
+                     r"(?:, peak (\d+) MB)?")
+_LIMIT_RE = re.compile(r"(walltime|mem|vmem)\S*\s.*exceeded limit", re.I)
+
+
+def parse_logs(logdir):
+    """Per step, what the array tasks did (from ``hpc/logs``).
+
+    :returns: ``{(nn, category): dict}`` with ``tasks`` (log files), ``ended``
+        (tasks that logged their end), ``jobs``, ``failed``, ``seconds``
+        (per task), ``per_job`` (seconds per job, per task), ``peak_mb``
+        (per task) and ``limits`` (PBS 'exceeded limit' lines, any job).
+    """
+    out = {}
+    limits = []
+    for f in sorted(os.listdir(logdir)):
+        p = os.path.join(logdir, f)
+        m = _LOG_RE.match(f)
+        if not m:
+            # PBS's own output files (job killed: walltime/mem exceeded)
+            with contextlib.suppress(OSError):
+                limits += [ln.strip() for ln in open(p, errors="replace")
+                           if _LIMIT_RE.search(ln)]
+            continue
+        if m.group(3) == "next":
+            continue
+        d = out.setdefault((m.group(1), m.group(2)), dict(
+            tasks=0, ended=0, jobs=0, failed=0, seconds=[], per_job=[],
+            peak_mb=[]))
+        d["tasks"] += 1
+        ends = [e for e in (_END_RE.search(ln) for ln in open(p, errors="replace"))
+                if e]
+        if not ends:
+            continue
+        d["ended"] += 1
+        for e in ends:
+            n, s = int(e.group(1)), float(e.group(2))
+            d["jobs"] += n
+            d["failed"] += int(e.group(3) or 0)
+            d["seconds"].append(s)
+            if n:
+                d["per_job"].append(s / n)
+            if e.group(4):
+                d["peak_mb"].append(int(e.group(4)))
+    for d in out.values():
+        d["limits"] = limits
+    return out
+
+
+def suggest(d):
+    """``(mem, walltime)`` for the next run from :func:`parse_logs` (``None`` if unknown).
+
+    Memory: 1.5 × the largest peak, rounded up to 0.5 GB (at least 1 GB).
+    Walltime: 1.5 × the longest task, at least 10 min.
+    """
+    import math
+    mem = wt = None
+    if d["peak_mb"]:
+        gb = max(1.0, math.ceil(1.5 * max(d["peak_mb"]) / 512) / 2)
+        mem = f"{gb:g}gb"
+    if d["seconds"]:
+        s = max(600, int(1.5 * max(d["seconds"])))
+        wt = f"{s // 3600:02d}:{s % 3600 // 60:02d}:00"
+    return mem, wt
+
+
+def preflight(session, plan, sizes, tech):
+    """Warnings before writing the job files, and the estimated jobs per step.
+
+    :param sizes: ``{category: array size}``.
+    :returns: ``(warnings, est_jobs)``: list of strings, ``{category: n}``
+        (job rows estimated by :func:`~msnoise.core.volume.estimate`).
+    """
+    warns, est = [], {}
+    n_max = max(sizes.values(), default=1)
+    with contextlib.suppress(Exception):   # estimates never block the files
+        from .volume import estimate
+        for s in estimate(session)["steps"]:
+            est[s["category"]] = est.get(s["category"], 0) + s["rows"]
+    for cat, n in sizes.items():
+        if est.get(cat) and n > 2 * est[cat]:
+            warns.append(f"{cat}: {n} tasks for about {est[cat]} jobs: most "
+                         f"tasks will find nothing (--tasks {cat}={est[cat]}).")
+    with contextlib.suppress(Exception):
+        from .checks import check_project
+        for i in check_project(session, disk=True):
+            if i.code in ("global.disk", "global.files", "global.memory",
+                          "global.db_network"):
+                warns.append(f"{i.message} {i.fix}".strip())
+    if tech in (2, 3):
+        with contextlib.suppress(Exception):
+            from sqlalchemy import text
+            q = ("SHOW max_connections" if tech == 3
+                 else "SELECT @@max_connections")
+            mc = int(session.execute(text(q)).scalar())
+            if mc < n_max + 20:
+                warns.append(f"Database max_connections = {mc}: below the "
+                             f"largest array ({n_max}) + 20. Raise it on the "
+                             f"server, or use smaller arrays.")
+    with contextlib.suppress(Exception):
+        from .fdsn import is_remote_source
+        from ..msnoise_table_def import DataSource
+        remote = any(is_remote_source(d.uri or "")
+                     for d in session.query(DataSource))
+        n_pre = sizes.get("preprocess", 0)
+        if remote and n_pre > 50:
+            warns.append(f"preprocess downloads from FDSN with {n_pre} tasks "
+                         f"at once: data centres throttle or refuse that "
+                         f"(--tasks preprocess=50).")
+    return warns, est
