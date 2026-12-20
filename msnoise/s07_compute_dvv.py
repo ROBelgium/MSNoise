@@ -50,12 +50,30 @@ components), ``AC`` (autocorrelation) or ``ALL``; ``comp`` is e.g. ``ZZ`` or
 reconstructed or not). The per-pair series that entered the aggregate are kept
 next to it (:meth:`~msnoise.results.MSNoiseResult.get_dvv_pairs`).
 
+Wavelet, band of two octaves or more: the per-pair file also holds the dv/v of
+each octave of the band (``dvv_oct``, ``err_oct``, dim ``fband`` = centre
+frequency, edges ``fband_min``/``fband_max``; 1/ERR² mean within the
+octave, reconstructed like ``dvv``), and per octave, from the series as
+measured (before reconstruction): ``oct_gain``, the amplitude of its dv/v
+variation over that of the other octaves (1: the same at all frequencies;
+2 octaves: ``g_lo = 1/g_hi``), ``oct_gain_lnerr`` (error of ln g, block
+bootstrap), ``oct_coherence`` (1: a scaled copy) and ``oct_common_signal``.
+The (co)variances are taken at a lag of one moving-stack window, where the
+stacks share no day: the noise drops out without using the errors.
+Without a common signal (covariance with the other octaves below 3σ,
+e.g. late coda, noise only) the gain is NaN: no common signal, not
+frequency dependence. The network gains (1/σ² mean of ln g over the
+pairs) are attributes of the aggregate (``oct_gain``,
+``oct_frequency_dependent``); a gain beyond 3σ and beyond 1.25 (or below
+1/1.25) is logged as a warning.
+
 In Python, with ``r`` an :ref:`MSNoiseResult <msnoise_result>`:
 
 .. code-block:: python
 
     ds = r.get_dvv(pair_type="CC", components="ZZ", mov_stack=("1D", "1D"))
     dp = r.get_dvv_pairs("CC", "ZZ", ("1D", "1D"))   # per pair: dvv, err
+    dp["dvv_oct"].mean("pair").plot.line(x="times")   # wavelet: per octave
 
 Check
 -----
@@ -88,7 +106,7 @@ How it works
 
 **Per-pair values.** MWCS: ``-m`` or ``-m0`` per pair type
 (:confval:`mwcs_dtt_dvv.dvv_cc_value` …); stretching: ``Delta − 1``; wavelet:
-weighted median (default), weighted mean, median or mean
+weighted median (default), weighted mean, median, mean or octave mean
 (:confval:`wavelet_dtt_dvv.dvv_freq_agg`) of the dv/v between
 :confval:`wavelet_dtt_dvv.dvv_freqmin` and
 :confval:`wavelet_dtt_dvv.dvv_freqmax` (empty by default: the band of the
