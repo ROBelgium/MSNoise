@@ -203,6 +203,10 @@ weaker harmonics.</p>
 <p>Generated from the code of <a class="reference internal" href="#module-msnoise.core.checks" title="msnoise.core.checks"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.checks</span></code></a>; <code class="docutils literal notranslate"><span class="pre">…</span></code> stands for values filled in
 at run time.</p>
 <dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;category&gt;.ac_minlag</span></code></dt><dd><ul class="simple">
+<li><p><strong>warning</strong> — … = … s is set, but single-station pairs (filter SC/AC = Y) start their lag window at … (…), not at …. <em>Fix:</em> Set ….… as well (e.g. …) if the same window is meant.</p></li>
+</ul>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">&lt;category&gt;.band_fixed</span></code></dt><dd><ul class="simple">
 <li><p><strong>info</strong> — … uses its own band …–… Hz, not the band of … (…–… Hz). <em>Fix:</em> Leave … and … empty to follow the filter band (button on the step page of the web interface).</p></li>
 </ul>
@@ -725,7 +729,7 @@ disk space (counts the jobs: not for live checks); a dict from
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-20 08:40.
+      <span class="lastupdated">Last updated on 2026-12-20 09:25.
       </span></p>
   </div>
 

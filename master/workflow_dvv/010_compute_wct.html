@@ -317,7 +317,7 @@ frequency.</span><a class="headerlink" href="#id11" title="Link to this image">�
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id12">
-<div class="graphviz"><object data="../_images/graphviz-493b6bf2412b258fdcd99ad8771bf0fdf9da6aaf.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-330c9b2ff4b531cdad0d3a7b1f7a94889a609147.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s08_compute_wct.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; Fused mode (wct_compute_dtt): find the downstream wavelet_dtt config sets; each component; fixed reference?; Read the REF (whitened if wct_whiten), precompute its wavelet transform; each moving stack; Read the batch's stacks; rolling ref: mean of earlier stacks; each stack; Wavelet coherence with the reference: amplitude, coherence, delay (apply_wct); fused mode?; dt/t per frequency for each wavelet_dtt set (compute_wct_dtt); Keep the WCT arrays; fused mode?; Write DTT, ERR, COH of each wavelet_dtt set; Write WXamp, Wcoh, WXdt; Mark Done, create the next jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -400,6 +400,17 @@ cycles and the errors are large. Unweighted, those frequencies dominate
 (on 1-day stacks, 0.1–1 Hz: scatter 0.163 % with the median, 0.126 % with
 the weighted median). The medians resist heavy tails (a few
 frequencies far off).</p>
+<p><strong>dv/v that depends on frequency.</strong> One number per band hides it, and the
+weights move it: the 1/ERR² weights favour the frequencies with many cycles
+in the window, i.e. the high ones. At BW.ZUGS (single-station
+cross-components, 2–8 Hz, 1–10 s) the seasonal dv/v is 1.8 % peak-to-peak at
+2–3 Hz, 0.26 % at 3–5 Hz and 0.19 % at 5–8 Hz, in phase; over 2–8 Hz the
+median gives 0.30 % (stretching: 0.34 %) and the weighted median 0.18 %.
+Look at the per-frequency DTT (<a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult.get_wct_dtt" title="msnoise.results.MSNoiseResult.get_wct_dtt"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_wct_dtt()</span></code></a>)
+and split the band with several <code class="docutils literal notranslate"><span class="pre">wavelet_dtt_dvv</span></code> sets
+(<a class="reference internal" href="../config_reference.html#confval-wavelet_dtt_dvv.dvv_freqmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.dvv_freqmin</span></code></a>, <a class="reference internal" href="../config_reference.html#confval-wavelet_dtt_dvv.dvv_freqmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.dvv_freqmax</span></code></a>)
+from one WCT run. Single-station pairs start their lag window at
+<a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_ac_minlag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_ac_minlag</span></code></a> (5 s by default), not at <code class="docutils literal notranslate"><span class="pre">wct_minlag</span></code>.</p>
 <p><strong>Phase wrap.</strong> The delay is unambiguous while <span class="math notranslate nohighlight">\(|\delta t| =
 |dv/v|\, t &lt; 1/(2f)\)</span>: at high frequency and late lag a moderate dv/v wraps
 and is measured wrong (0.5 % at 15 s is already too much at 8 Hz). <code class="docutils literal notranslate"><span class="pre">msnoise</span>
@@ -454,7 +465,7 @@ by their smoothed amplitude spectra (<a class="reference internal" href="../meth
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-20 08:40.
+      <span class="lastupdated">Last updated on 2026-12-20 09:25.
       </span></p>
   </div>
 
