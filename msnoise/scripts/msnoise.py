@@ -1976,7 +1976,10 @@ def reset(jobtype, alljobs, downstream, rule, clear, yes, in_progress):
         from ..core.actions import step_output_dirs
         from ..core.config import get_config
         root = get_config(session, "output_folder")
-        dirs = step_output_dirs(root, reset_steps)
+        seeds = ([jobtype] if jobtype in reset_steps and "_" in jobtype
+                 and jobtype.rsplit("_", 1)[1].isdigit()
+                 else [s for s in reset_steps if s.rsplit("_", 1)[0] == jobtype])
+        dirs = step_output_dirs(root, reset_steps, through=seeds if downstream else None)
         if dirs:
             click.echo(f"Results to delete ({len(dirs)} folder(s)):")
             for d in dirs[:20]:

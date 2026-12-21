@@ -251,6 +251,12 @@ Parameter documentation, one source (2026-12-05):
   wct_ns and wct_vpo are integers (the code truncated 5.5 to 5); the PSD
   smoothing/step descriptions quoted ObsPy's coarser defaults (MSNoise's
   are finer on purpose); stretching resolution is 2*max/(nsteps-1).
+* reset -d, reset -d --clear and the "Done jobs computed with the old
+  value" note of config set: on a downstream step shared by several
+  branches (e.g. mwcs_1 after refstack_2 and refstack_3, from config
+  copy-set), only the jobs and results whose lineage passes through the
+  reset step. Before, the other branches were reset (and deleted with
+  --clear) too and recomputed for nothing.
 * tsa.robust_trend: the seasonal amplitude interval (harmonics amp_lo /
   amp_hi) inverted a noncentral chi2 with det(S)^1/4, valid only when the
   cos and sin terms have equal variance and no correlation; for a record
