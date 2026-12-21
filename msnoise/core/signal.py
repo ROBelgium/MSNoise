@@ -16,6 +16,7 @@ __all__ = [
     "preload_instrument_responses",
     "prepare_abs_positive_fft",
     "psd_df_rms",
+    "psd_top_frequency",
     "psd_rms",
     "save_preprocessed_streams",
     "smoothCFS",
@@ -1671,15 +1672,29 @@ def _band_label(v):
     return one_dp if float(one_dp) == float(v) else f"{v:g}"
 
 
+#: Highest usable frequency of a PSD, as a share of the Nyquist frequency.
+#: Above, the anti-alias filter of the digitizer has removed the signal, and
+#: dividing by its response turns the rounding noise into ground motion
+#: (hundreds of times the true RMS at quiet 20 Hz stations).
+PSD_NYQUIST_SHARE = 0.8
+
+
+def psd_top_frequency(d):
+    """Highest frequency (Hz) of the PSD Dataset *d* to integrate."""
+    top = 1.0 / float(d.periods.min())
+    fs = d.attrs.get("sampling_rate")
+    return min(top, PSD_NYQUIST_SHARE * float(fs) / 2) if fs else top
+
+
 def psd_df_rms(d, freqs, output="VEL"):
     """Compute per-frequency-band RMS from PSD data.
 
     :param d: :class:`xarray.Dataset` with a ``PSD`` variable and dims
         ``(times, periods)``, as returned by :func:`~msnoise.core.io.xr_load_psd`.
     :param freqs: List of ``(fmin, fmax)`` tuples defining frequency bands.
-        The PSD stops at the Nyquist frequency of the raw data: a band reaching
-        above it is integrated up to Nyquist (its label is kept), a band
-        entirely above it is left out.
+        A band is integrated up to :data:`PSD_NYQUIST_SHARE` of the Nyquist
+        frequency of the raw data (its label is kept), a band entirely above
+        it is left out.
     :param output: Physical unit - ``"VEL"`` (default), ``"ACC"``, or ``"DISP"``.
     :returns: :class:`xarray.Dataset` with one ``RMS`` variable and dims
         ``(times, bands)``, ready for :func:`~msnoise.core.io.xr_save_rms`.
@@ -1694,12 +1709,14 @@ def psd_df_rms(d, freqs, output="VEL"):
     periods = da.coords["periods"].values.astype(float)
     times   = da.coords["times"].values
 
+    f_top = psd_top_frequency(d)
+    order = np.argsort(1.0 / periods)              # ascending frequencies
+    f_all = 1.0 / periods[order]
+    p_all = 10.0 ** (da.values[:, order] / 10.0)   # (times, n_freq)
     rms_bands = {}
     for fmin, fmax in freqs:
-        pmin = 1.0 / fmax
-        pmax = 1.0 / fmin
-        ix = np.where((periods >= pmin) & (periods <= pmax))[0]
-        if ix.size == 0:
+        f1, f2 = max(fmin, f_all[0]), min(fmax, f_top)
+        if f1 >= f2:
             continue
         # ObsPy's PPSD reports an acceleration PSD **per unit frequency**
         # against a PERIOD axis.  Both the omega factor and the integration
@@ -1707,11 +1724,12 @@ def psd_df_rms(d, freqs, output="VEL"):
         #     rms^2 = int S(f) df,   S_vel = S_acc / (2*pi*f)^2
         # The previous code passed ``periods`` in as ``f``, so it used
         # omega = 2*pi*T instead of 2*pi/T and integrated dT instead of df.
-        fq    = 1.0 / periods[ix]                  # Hz
-        order = np.argsort(fq)                     # trapezoid needs ascending x
-        fq    = fq[order]
-        w2f   = 2.0 * np.pi * fq
-        amp   = 10.0 ** (da.values[:, ix][:, order] / 10.0)   # (times, n_freq)
+        # the band edges are interpolated between two bins
+        fq = np.r_[f1, f_all[(f_all > f1) & (f_all < f2)], f2]
+        w2f = 2.0 * np.pi * fq
+        i = np.clip(np.searchsorted(f_all, fq, side="right") - 1, 0, len(f_all) - 2)
+        t = (fq - f_all[i]) / (f_all[i + 1] - f_all[i])
+        amp = np.where(t == 0, p_all[:, i], (1 - t) * p_all[:, i] + t * p_all[:, i + 1])
         if output in ("ACC", "COUNTS"):
             vals = np.sqrt(np.trapezoid(amp, fq, axis=1))
         elif output == "VEL":

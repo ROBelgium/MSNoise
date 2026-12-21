@@ -210,11 +210,13 @@ def test_psd_rms_bands_above_nyquist():
     from msnoise.core.checks import _rule_psd
     p = _p(psd_rms={"psd_rms_frequency_ranges":
                     "[(1.0, 20.0), (4.0, 14.0), (2.0, 4.0), (12.0, 40.0)]"})
-    iss = {i.level: i.message for i in _rule_psd(p, ["psd_1", "psd_rms_1"], {"raw_sr": 20.0})
-           if i.code == "psd_rms.band"}
-    assert "1–20, 4–14 Hz are integrated up to the Nyquist" in iss["info"]
-    assert "12–40 Hz is above the Nyquist" in iss["warning"]
-    assert " 2–4" not in iss["info"] + iss["warning"]
+    iss = [i for i in _rule_psd(p, ["psd_1", "psd_rms_1"], {"raw_sr": 20.0})
+           if i.code == "psd_rms.band"]
+    assert {i.level for i in iss} == {"warning"}
+    text = " | ".join(i.message for i in iss)
+    assert "1–20, 4–14 Hz are integrated up to 8 Hz only" in text
+    assert "12–40 Hz is above 8 Hz" in text
+    assert " 2–4" not in text
 
 
 def test_band_scale_checks(project):

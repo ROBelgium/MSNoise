@@ -1276,6 +1276,8 @@ def _rule_psd(p, names, ctx):
             rngs = ast.literal_eval(str(_s(lay, "psd_rms_frequency_ranges", "[]")))
         except (ValueError, SyntaxError):
             rngs = []
+        from .signal import PSD_NYQUIST_SHARE
+        top = PSD_NYQUIST_SHARE * sr / 2 if sr else None
         above, empty = [], []
         for r in rngs:
             try:
@@ -1286,28 +1288,28 @@ def _rule_psd(p, names, ctx):
                 out.append(Issue("error", "psd_rms.band", f"RMS band ({a:g}, {b:g}) Hz is inverted.",
                                  "Use (fmin, fmax).", (_step_of(names, "psd_rms"),),
                                  ("psd_rms.psd_rms_frequency_ranges",)))
-            elif sr and a >= sr / 2:
+            elif top and a >= top:
                 empty.append(f"{a:g}–{b:g}")
-            elif sr and b > sr / 2:
+            elif top and b > top:
                 above.append(f"{a:g}–{b:g}")
         # one issue per kind: the defaults (up to 40 Hz) are made for 100 Hz
-        # data. The PSD stops at Nyquist, so a band reaching above it is
-        # integrated up to Nyquist (label unchanged); a band above it is empty.
+        # data. psd_df_rms integrates up to PSD_NYQUIST_SHARE of Nyquist.
         if empty:
             out.append(Issue("warning", "psd_rms.band",
                              f"RMS band{'s' if len(empty) > 1 else ''} {', '.join(empty)} Hz "
-                             f"{'are' if len(empty) > 1 else 'is'} above the Nyquist "
-                             f"frequency of the raw data ({sr / 2:g} Hz): no RMS.",
+                             f"{'are' if len(empty) > 1 else 'is'} above {top:g} Hz "
+                             f"(0.8 × Nyquist of the {sr:g} Hz raw data): no RMS.",
                              f"Remove {'them' if len(empty) > 1 else 'it'} or use bands "
-                             f"below {sr / 2:g} Hz.", (_step_of(names, "psd_rms"),),
+                             f"below {top:g} Hz.", (_step_of(names, "psd_rms"),),
                              ("psd_rms.psd_rms_frequency_ranges",)))
         if above:
-            out.append(Issue("info", "psd_rms.band",
+            out.append(Issue("warning", "psd_rms.band",
                              f"RMS band{'s' if len(above) > 1 else ''} {', '.join(above)} Hz "
-                             f"{'are' if len(above) > 1 else 'is'} integrated up to the "
-                             f"Nyquist frequency of the raw data ({sr / 2:g} Hz) only; "
-                             f"the band labels are kept.",
-                             f"For exact bands, keep fmax ≤ {sr / 2:g} Hz.",
+                             f"{'are' if len(above) > 1 else 'is'} integrated up to {top:g} Hz "
+                             f"only (0.8 × Nyquist of the {sr:g} Hz raw data: above, the "
+                             f"anti-alias filter leaves digitizer noise); the band labels "
+                             f"are kept.",
+                             f"For exact bands, keep fmax ≤ {top:g} Hz.",
                              (_step_of(names, "psd_rms"),),
                              ("psd_rms.psd_rms_frequency_ranges",)))
     return out

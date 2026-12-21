@@ -1501,7 +1501,10 @@ class MSNoiseResult:
 
     @_lineage_method("amplitude")
     def get_rsam(self, seed_id, band, start=None, end=None, window="10min", agg="mean"):
-        """RSAM: envelope of one band averaged in windows (Endo & Murray 1991).
+        """RSAM: envelope of one band averaged in windows (after Endo & Murray 1991).
+
+        The mean envelope is π/2 (1.57) times the mean absolute amplitude of
+        observatory RSAM, for a sine as for Gaussian noise.
 
         :param band: label (``"1-5"``) or ``(fmin, fmax)`` of ``amp_envelope_bands``.
         :param window: pandas offset (``"1min"``, ``"10min"``, ``"1h"``); None:
@@ -1699,8 +1702,15 @@ class MSNoiseResult:
         if method is None:
             method = "psd" if "psd" in self._present_categories else "ac"
         if method == "ac":
+            from .core.hvsr import ac_amplitude_issues
+            bad = [m for lvl, _c, m in ac_amplitude_issues(self.params) if lvl == "error"]
+            if bad:
+                raise ValueError("The power of the windows is not in these "
+                                 "autocorrelations: " + "; ".join(bad)
+                                 + ". Use method='psd'.")
             cc_lineage, filter_step, comps, days = self._ac_window_source(station)
-            jobs = [(self.output_folder, cc_lineage, filter_step, station, comps, d)
+            win = float(self.params.cc.corr_duration)
+            jobs = [(self.output_folder, cc_lineage, filter_step, station, comps, d, win)
                     for d in days]
             worker = qc.ac_power_day
         elif method == "psd":

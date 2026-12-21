@@ -71,9 +71,9 @@ How it works
 
 **PSD of one window** (Welch's method, as ObsPy's PPSD,
 :footcite:t:`McNamara2004`). Each :confval:`psd.psd_ppsd_length` window
-(overlap :confval:`psd.psd_ppsd_overlap`) is cut into 13 segments of
-:math:`n` = ``prev_pow_2(length·fs/4)`` samples (75 % overlap,
-:math:`T_{seg} = n/f_s`), each detrended and tapered; their periodograms are
+(overlap :confval:`psd.psd_ppsd_overlap`; a window with a gap is skipped) is
+cut into segments of :math:`n` = ``prev_pow_2(length·fs/4)`` samples (75 %
+overlap, :math:`T_{seg} = n/f_s`; 14 segments at 20 Hz, 18 at 100 Hz), each detrended and tapered; their periodograms are
 averaged. The instrument response :math:`I(f)` is divided out and the result
 converted to acceleration:
 
@@ -229,6 +229,28 @@ def make_ppsd(stats, mode, responses, **kw):
                 **kw), "counts"
 
 
+def whole_windows(stream, day, length, overlap):
+    """The PSD windows that start on *day*, without the ones that touch a gap.
+
+    On a fixed grid from 00:00, the same for every channel (H/V compares
+    windows). ObsPy's PPSD fills gaps with zeros, or restarts its grid after
+    each gap.
+
+    :param stream: traces of one channel, split at the gaps.
+    :returns: list of :class:`~obspy.core.trace.Trace` views.
+    """
+    step = length * (1 - overlap)
+    out = []
+    for k in range(int(np.ceil(86400 / step - 1e-9))):
+        t = day + k * step
+        for tr in stream:
+            win = tr.slice(t, t + length)
+            if win.stats.npts >= int(length * win.stats.sampling_rate):
+                out.append(win)
+                break
+    return out
+
+
 @resilient_worker
 def main(loglevel="INFO", chunk_size=0):
     """Worker of ``msnoise stats compute-psd``: probabilistic PSDs (ObsPy PPSD) per station, channel and day, written as NetCDF.
@@ -290,14 +312,15 @@ def main(loglevel="INFO", chunk_size=0):
             net, sta, loc = job.pair.split(".")
             logger.debug(f"Processing {job.pair} {job.day}")
 
-            t_start = UTCDateTime(job.day) - 1.5 * ppsd_length
-            t_end   = UTCDateTime(job.day) + 86400
-            gd      = UTCDateTime(job.day).datetime
+            # the windows that start this day, on a grid from 00:00; with an
+            # overlap the last ones end the next day
+            t_start = UTCDateTime(job.day)
+            t_end   = t_start + 86400 + ppsd_overlap * ppsd_length
 
             # Acquire raw waveforms
             # flow: ? remote source (FDSN / EIDA)?
             if remote:
-                # flow: Fetch the day (plus margins)
+                # flow: Fetch the day (and the end of its last window)
                 st = fetch_raw_waveforms(
                     db, [job], job.day, params,
                     t_start=t_start, t_end=t_end,
@@ -312,12 +335,12 @@ def main(loglevel="INFO", chunk_size=0):
                 # empty location kept as "" (SEED id NET.STA..CHA), as for
                 # local archives: psd_rms reads the files with that id
             else:
-                # flow: Read the day (plus margins) from the archive
+                # flow: Read the day (and the end of its last window) from the archive
                 da_records = get_data_availability(
                     db,
                     net=net, sta=sta, loc=loc,
                     starttime=t_start.datetime,
-                    endtime=gd,
+                    endtime=(t_end - 1).datetime,
                 )
                 if not da_records:
                     logger.warning(
@@ -354,13 +377,13 @@ def main(loglevel="INFO", chunk_size=0):
 
             # Per-component PPSD
             job_failed = False
-            # flow: ? each component in psd_components
+            # every channel of the component: HHZ and HNZ are two PSDs
+            firsts = {}
             for comp in psd_components:
-                sel = st.select(component=comp)
-                if not sel:
-                    continue
-                tr = sel[0]
-
+                for tr in st.select(component=comp):
+                    firsts.setdefault(tr.id, tr)
+            # flow: ? each channel of psd_components
+            for tr in firsts.values():
                 # periods beyond what the segment length resolves at this
                 # smoothing width would be NaN: clip the upper limit
                 # flow: Clip psd_ppsd_period_limits to the longest usable period
@@ -375,7 +398,7 @@ def main(loglevel="INFO", chunk_size=0):
                         f"{period_smooth:g}-octave smoothing; using {pmax:.1f} s.")
                     limits = (limits[0], pmax)
 
-                # flow: PPSD per window (ObsPy): response removed or counts (psd_response)
+                # flow: PPSD of windows without gaps (ObsPy), by psd_response
                 ppsd, unit = make_ppsd(
                     tr.stats, psd_mode, responses, cache=_resp_ok,
                     ppsd_length=ppsd_length,
@@ -397,19 +420,22 @@ def main(loglevel="INFO", chunk_size=0):
                     if ppsd is None:
                         continue
                 try:
-                    ppsd.add(st)
+                    for win in whole_windows(st.select(id=tr.id), t_start,
+                                             ppsd_length, ppsd_overlap):
+                        ppsd.add(win)
                 except Exception:  # noqa: BLE001 (logged)
-                    logger.warning(f"PPSD.add failed for {job.pair} {comp}")
+                    logger.warning(f"PPSD.add failed for {tr.id}")
                     traceback.print_exc()
                     continue
 
                 if not ppsd.times_processed:
-                    logger.debug(f"No PPSD windows for {job.pair} {comp} {job.day}")
+                    logger.debug(f"No PPSD windows for {tr.id} {job.day}")
                     del ppsd
                     continue
 
                 ds_nc = psd_ppsd_to_dataset(ppsd)
                 ds_nc.attrs["psd_unit"] = unit
+                ds_nc.attrs["sampling_rate"] = float(tr.stats.sampling_rate)
                 ds_nc["PSD"].attrs["units"] = UNITS[unit]
                 seed_id = (f"{tr.stats.network}.{tr.stats.station}"
                            f".{tr.stats.location}.{tr.stats.channel}")

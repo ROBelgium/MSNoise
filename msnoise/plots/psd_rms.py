@@ -43,7 +43,8 @@ Arguments shared by the plot functions:
 
 - *data*: ``{seed_id: DataFrame}`` from :func:`load_rms`;
 - *band*: band column, e.g. ``"1.0-10.0"`` (default: the first);
-- *scale*, *unit*: amplitude factor and label (``1e9``, ``"nm"``);
+- *scale*, *unit*: amplitude factor and label (default: from the unit of the
+  files: nm, nm/s, nm/s² or counts);
 - *time_zone*: local time for the hours (default ``"UTC"``);
 - *resample_freq*, *agg_func*: binning (``"30min"`` or ``"auto"``: the
   data spacing) and aggregation (``"mean"``, ``"median"``… or a callable);
@@ -205,11 +206,27 @@ def _rms_ds_to_df(ds):
         return None
     da = ds.RMS.load()
     import pandas as _pd
-    return _pd.DataFrame(
+    df = _pd.DataFrame(
         da.values,
         index=_pd.DatetimeIndex(da.coords["times"].values),
         columns=list(da.coords["bands"].values),
     )
+    df.attrs["rms_unit"] = ds.attrs.get("rms_unit", "m")
+    return df
+
+
+def display_unit(data, scale=None, unit=None):
+    """Factor and label of the amplitudes of *data*, from the unit of the files
+    (``rms_unit``) unless given."""
+    if not data:
+        raise ValueError("data dict is empty")
+    units = {df.attrs.get("rms_unit", "m") for df in data.values()}
+    if len(units) > 1 and unit is None:
+        raise ValueError(f"stations in different units ({', '.join(sorted(units))}): "
+                         "plot them apart, or give scale and unit")
+    f, label = {"m": (1e9, "nm"), "m/s": (1e9, "nm/s"), "m/s^2": (1e9, "nm/s²"),
+                "counts": (1.0, "counts")}[units.pop()]
+    return (f if scale is None else scale), (label if unit is None else unit)
 
 def load_rms(
     result,
@@ -253,8 +270,8 @@ def _series(data, band, first_only=True):
 def plot_timeseries(
     data: dict[str, pd.DataFrame],
     band: Optional[str] = None,
-    scale: float = 1e9,
-    unit: str = "nm",
+    scale: Optional[float] = None,
+    unit: Optional[str] = None,
     annotations: Optional[dict] = None,
     time_zone: str = "UTC",
     resample_freq: str = "auto",
@@ -268,8 +285,7 @@ def plot_timeseries(
     night shading (:func:`msnoise.plots.tsa.timeseries`; shared arguments:
     module doc)."""
     from . import tsa as tp
-    if not data:
-        raise ValueError("data dict is empty")
+    scale, unit = display_unit(data, scale, unit)
     fig, ax = plt.subplots(figsize=(12, 5))
     if logo is not None:
         with contextlib.suppress(Exception):   # best effort
@@ -291,8 +307,8 @@ def plot_timeseries(
 def plot_clockplot(
     data: dict[str, pd.DataFrame],
     band: Optional[str] = None,
-    scale: float = 1e9,
-    unit: str = "nm",
+    scale: Optional[float] = None,
+    unit: Optional[str] = None,
     split_date: Optional[str] = None,
     time_zone: str = "UTC",
     resample_freq: str = "auto",
@@ -305,6 +321,7 @@ def plot_clockplot(
     station); two panels with *split_date* (:func:`msnoise.plots.tsa.clockplot`).
     """
     from . import tsa as tp
+    scale, unit = display_unit(data, scale, unit)
     sid, b, s = _series(data, band)
     return tp.clockplot(s, time_zone=time_zone, freq=resample_freq, agg=agg_func, scale=scale,
                         unit=unit, split=split_date, day_night=day_night, show=show,
@@ -315,8 +332,8 @@ def plot_clockplot(
 def plot_hourmap(
     data: dict[str, pd.DataFrame],
     band: Optional[str] = None,
-    scale: float = 1e9,
-    unit: str = "nm",
+    scale: Optional[float] = None,
+    unit: Optional[str] = None,
     annotations: Optional[dict] = None,
     time_zone: str = "UTC",
     resample_freq: str = "auto",
@@ -328,6 +345,7 @@ def plot_hourmap(
     """Polar map: radius = days, angle = hour of day (first station; up to
     1–2 years, else :func:`plot_gridmap`; :func:`msnoise.plots.tsa.hourmap`)."""
     from . import tsa as tp
+    scale, unit = display_unit(data, scale, unit)
     sid, b, s = _series(data, band)
     return tp.hourmap(s, time_zone=time_zone, freq=resample_freq, agg=agg_func, scale=scale,
                       unit=unit, annotations=annotations, day_night=day_night, show=show,
@@ -337,8 +355,8 @@ def plot_hourmap(
 def plot_gridmap(
     data: dict[str, pd.DataFrame],
     band: Optional[str] = None,
-    scale: float = 1e9,
-    unit: str = "nm",
+    scale: Optional[float] = None,
+    unit: Optional[str] = None,
     annotations: Optional[dict] = None,
     time_zone: str = "UTC",
     resample_freq: str = "auto",
@@ -350,6 +368,7 @@ def plot_gridmap(
     """Grid map: x = date, y = hour of day (first station; long series;
     :func:`msnoise.plots.tsa.gridmap`)."""
     from . import tsa as tp
+    scale, unit = display_unit(data, scale, unit)
     sid, b, s = _series(data, band)
     return tp.gridmap(s, time_zone=time_zone, freq=resample_freq, agg=agg_func, scale=scale,
                       unit=unit, annotations=annotations, day_night=day_night, show=show,
@@ -359,8 +378,8 @@ def plot_gridmap(
 def plot_dailyplot(
     data: dict[str, pd.DataFrame],
     band: Optional[str] = None,
-    scale: float = 1e9,
-    unit: str = "nm",
+    scale: Optional[float] = None,
+    unit: Optional[str] = None,
     split_date: Optional[str] = None,
     time_zone: str = "UTC",
     resample_freq: str = "auto",
@@ -372,17 +391,19 @@ def plot_dailyplot(
     """RMS against hour of day, one curve per weekday; dashed after *split_date*
     (first station; :func:`msnoise.plots.tsa.dailyplot`)."""
     from . import tsa as tp
+    scale, unit = display_unit(data, scale, unit)
     sid, b, s = _series(data, band)
     return tp.dailyplot(s, time_zone=time_zone, freq=resample_freq, agg=agg_func, scale=scale,
                         unit=unit, split=split_date, day_night=day_night, show=show,
                         outfile=outfile, title=f"Daily noise levels — {sid} [{b}] Hz")
 
 
-def _plot_generic(kind, data, band=None, scale=1e9, unit="nm", split_date=None,
+def _plot_generic(kind, data, band=None, scale=None, unit=None, split_date=None,
                   time_zone="UTC", resample_freq="auto", agg_func="mean", show=True,
                   outfile=None, **_):
     """The other plots of :mod:`msnoise.plots.tsa` on the first station."""
     from . import tsa as tp
+    scale, unit = display_unit(data, scale, unit)
     sid, b, s = _series(data, band)
     title = f"{sid} [{b}] Hz"
     if kind == "seasonal":
@@ -416,8 +437,8 @@ def main(
     psd_rms_id: int = 1,
     plot_type: str = "timeseries",
     band: Optional[str] = None,
-    scale: float = 1e9,
-    unit: str = "nm",
+    scale: Optional[float] = None,
+    unit: Optional[str] = None,
     time_zone: str = "UTC",
     day_start: float = 7.0,
     day_end: float = 19.0,

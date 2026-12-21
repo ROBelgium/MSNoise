@@ -71,15 +71,23 @@ units and to the requested quantity, then integrated over frequency
     \mathrm{RMS} = \sqrt{\int_{f_1}^{f_2} P(f)\, df}
 
 in m/s² (``ACC``), m/s (``VEL``) or m (``DISP``), one value per PSD window
-(Parseval: the RMS of the ground motion filtered in the band). This is the
+(Parseval: the RMS of the ground motion filtered in the band, for a smooth
+spectrum). This is the
 method used to follow the seismic noise of human activity
 (:footcite:t:`Lecocq2020`).
 
-The PSD stops at the Nyquist frequency of the raw data. A band reaching above
-it is integrated up to Nyquist and keeps its label (the default bands are made
-for 100 Hz data: with 20 Hz data, 4–14 and 4–40 Hz give the same RMS); a
-band entirely above it gives no RMS. ``msnoise config check`` and the worker
-log say so.
+A band is integrated up to 0.8 × the Nyquist frequency of the raw data and
+keeps its label (the default bands are made for 100 Hz data: with 20 Hz data,
+4–14 and 4–40 Hz both stop at 8 Hz); a band entirely above it gives no RMS.
+Closer to Nyquist the anti-alias filter of the digitizer has removed the
+ground motion: dividing by its response turns the rounding noise of the
+counts into motion, hundreds of times the true RMS at a quiet station.
+``msnoise config check`` and the worker log name the bands.
+
+The PSD is an average of dB over :confval:`psd.psd_ppsd_period_smoothing_width_octaves`:
+the RMS of noise comes out about 4 % low, that of a spectral peak narrower
+than the smoothing much lower (-12 % for a resonance of Q = 20, more for a
+pure sine). For tremor or machine lines use :ref:`step_amplitude`.
 
 .. footbibliography::
 """
@@ -92,7 +100,7 @@ import xarray as xr
 from .core.db import connect, get_logger
 from .core.stations import get_station
 from .core.workflow import (resilient_worker, massive_update_job, claimed_batches)
-from .core.signal import psd_df_rms, psd_unit
+from .core.signal import psd_df_rms, psd_top_frequency, psd_unit
 from .core.io import xr_load_psd, xr_save_rms
 
 CATEGORY = "psd_rms"
@@ -188,16 +196,18 @@ def main(loglevel="INFO"):
                                f"days): RMS of the acceleration days only")
                 daily_datasets = [ds for ds in daily_datasets
                                   if psd_unit(ds) == "acceleration"]
-            data = xr.concat(daily_datasets, dim="times")
+            rates = [ds.attrs["sampling_rate"] for ds in daily_datasets
+                     if "sampling_rate" in ds.attrs]
+            data = xr.concat(daily_datasets, dim="times", combine_attrs="override")
+            if rates:
+                data.attrs["sampling_rate"] = min(rates)
             del daily_datasets  # release N lazy PSD file handles after concat
-            # consecutive daily files overlap around midnight (each day starts
-            # 1.5 PSD windows early): keep each window once, in time order
+            # each window once, in time order
             data = data.sortby("times")
             data = data.isel(times=~data.get_index("times").duplicated())
 
-            # the PSD stops at the Nyquist frequency of the raw data: say once
-            # which bands are cut there or empty
-            f_top = 1.0 / float(data.periods.min())
+            # say once which bands are cut below Nyquist, or empty
+            f_top = psd_top_frequency(data)
             # flow: Note the bands cut at the Nyquist frequency
             for fmin, fmax in rms_freq_ranges:
                 key = (fmin, fmax, round(f_top, 3))
@@ -208,9 +218,8 @@ def main(loglevel="INFO"):
                     logger.warning(f"RMS band {fmin:g}-{fmax:g} Hz is above the PSD "
                                    f"(up to {f_top:.3g} Hz): no RMS for it")
                 else:
-                    logger.info(f"RMS band {fmin:g}-{fmax:g} Hz integrated up to "
-                                f"the top of the PSD, {f_top:.3g} Hz (about the "
-                                f"Nyquist frequency of the raw data)")
+                    logger.warning(f"RMS band {fmin:g}-{fmax:g} Hz integrated up to "
+                                   f"{f_top:.3g} Hz only (0.8 x Nyquist of the raw data)")
 
             try:
                 # flow: RMS in each band of psd_rms_frequency_ranges (psd_rms_type)

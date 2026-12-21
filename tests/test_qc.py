@@ -59,12 +59,13 @@ def project(tmp_path_factory):
     taxis = np.arange(-m, m + 1) / FS
     for day in DAYS:
         times = pd.date_range(day, periods=24, freq="1h")
+        ends = times + pd.Timedelta("1h")          # CCF files: window ends
         for comp in ("ZZ", "EE", "NN"):
             acs = np.array([_ac(rng.standard_normal(600), m) for _ in times])
             if comp == "NN" and day == DAYS[1]:
                 acs[5] *= 1e3                            # a burst on N
             xr_save_ccf_all(root, ["preprocess_1", "cc_1"], "filter_1", STA, STA, comp,
-                            day, times, taxis, acs)
+                            day, ends, taxis, acs)
         periods = 1 / np.geomspace(0.2, 9, 40)
         for c in "ZEN":
             db = np.full((len(times), periods.size), -100.0)
@@ -77,7 +78,10 @@ def project(tmp_path_factory):
 
 
 def _res(root, names):
-    params = SimpleNamespace(cc=SimpleNamespace(cc_sampling_rate=FS, maxlag=MAXLAG))
+    params = SimpleNamespace(cc=SimpleNamespace(
+        cc_sampling_rate=FS, maxlag=MAXLAG, corr_duration=3600.0,
+        cc_type_single_station_AC="CC", time_norm_before_whiten=0.0,
+        time_norm_after_whiten=0.0, cc_normalisation="NO"))
     return MSNoiseResult._from_folder(names, root, lambda n: params)
 
 
@@ -118,3 +122,20 @@ def test_flag_windows_daily_cycle_is_not_transient():
     f = flag_windows(p)
     tr = f[f.reason == "transient"]
     assert t[100] in set(tr.time) and len(tr) <= 0.05 * len(t)
+
+
+def test_window_power_ac_refuses_normalised_autocorrelations(project):
+    """PCC (the default) gives every window the power 1: nothing to flag."""
+    r = _res(project, ["preprocess_1", "cc_1", "filter_1"])
+    r.params.cc.cc_type_single_station_AC = "PCC"
+    with pytest.raises(ValueError, match="method='psd'"):
+        r.get_window_power(STA, method="ac")
+
+
+def test_rms_plot_unit_follows_the_files():
+    from msnoise.plots.psd_rms import display_unit
+    df = pd.DataFrame({"1.0-5.0": [1.0]})
+    for unit, expected in (("m", (1e9, "nm")), ("m/s", (1e9, "nm/s")), ("counts", (1.0, "counts"))):
+        df.attrs["rms_unit"] = unit
+        assert display_unit({"a": df}) == expected
+    assert display_unit({"a": df}, 2.0, "x") == (2.0, "x")
