@@ -354,9 +354,9 @@ def compliance_fit(f, xi, coh2, deg=2, coh_min=0.7, fmin=None, fmax=None,
                    extrapolate=0.5, on_fail="raise"):
     """Smooth compliance curve: polynomial in log f fitted to log xi.
 
-    Weights :math:`\gamma^2/(1-\gamma^2)` (inverse variance of
-    :math:`\log|H|`, Bendat & Piersol), only where the coherence
-    :math:`\gamma^2 \ge` *coh_min*.  Where the coherence is low because of
+    Weights :math:`\\gamma^2/(1-\\gamma^2)` (inverse variance of
+    :math:`\\log|H|`, Bendat & Piersol), only where the coherence
+    :math:`\\gamma^2 \\ge` *coh_min*.  Where the coherence is low because of
     noise on pressure (e.g. above the infragravity cut-off), the raw
     estimate of :func:`compliance` is biased low (:math:`H = G_{pa}/G_{pp}`);
     noise on the vertical does not bias it but makes it scatter.  A smooth
