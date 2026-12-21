@@ -453,9 +453,9 @@ def decomposition(s, trend="7D", seasonal="hour_of_week", log=False, method="med
 
 
 def breaks(s, segments=None, freq="1D", log=False, scale=1.0, unit="", ax=None, title=None,
-           show=False, outfile=None, **kw):
-    """Daily medians with the segments of :func:`msnoise.core.tsa.change_points`."""
-    v = T.as_series(s) * scale
+           show=False, outfile=None, time_zone="UTC", **kw):
+    """Daily medians (days of *time_zone*) with the segments of :func:`msnoise.core.tsa.change_points`."""
+    v = _prep(s, time_zone, "auto", "mean", scale)
     seg = segments if segments is not None else T.change_points(v, freq=freq, log=log, **kw)
     d = v.resample(freq).median()
     fig, ax = _new(ax, figsize=(12, 3.8))
@@ -483,16 +483,17 @@ def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, scal
     r = result or T.robust_trend(s, freq, harmonics, steps, log=log, **kw)
     f = r["fit"]
     fac = 1.0 if r["log"] else scale
+    off = np.log10(scale) if r["log"] else 0.0       # log10 of the scaled values
     fig, (ax, ax2) = plt.subplots(2, 1, figsize=(11, 5.5), sharex=True, layout="constrained",
                                   height_ratios=[3, 1])
     down = f["weight"] < 0.5
-    ax.plot(f.index, f["observed"] * fac, ".", ms=3, color=tok("muted"), label="values")
-    ax.plot(f.index[down], f["observed"][down] * fac, ".", ms=4, color=tok("alert"),
+    ax.plot(f.index, f["observed"] * fac + off, ".", ms=3, color=tok("muted"), label="values")
+    ax.plot(f.index[down], f["observed"][down] * fac + off, ".", ms=4, color=tok("alert"),
             label="weight < 0.5")
-    ax.plot(f.index, f["fitted"] * fac, color="C0", lw=0.8, label="fit")
+    ax.plot(f.index, f["fitted"] * fac + off, color="C0", lw=0.8, label="fit")
     base = f["trend"] + f["steps"] + f.get("recoveries", 0.0)
     lab_b = "trend + steps" + (" + recoveries" if len(r.get("recoveries", ())) else "")
-    ax.plot(f.index, base * fac, color=ink(), lw=2, label=lab_b)
+    ax.plot(f.index, base * fac + off, color=ink(), lw=2, label=lab_b)
     lab = getattr(s, "name", None) or "value"
     ax.set_ylabel(("log10 " if r["log"] else "") + (f"{lab} [{unit}]" if unit else str(lab)))
     ax.legend(ncol=4, loc="upper left")
@@ -568,7 +569,8 @@ def hysteresis(x, y, by="month", freq="auto", xlabel="x", ylabel="y", title=None
     fig.colorbar(sc, ax=ax, label="days")
     ax.set(xlabel=xlabel, ylabel=ylabel)
     ax.legend()
-    return _finish(fig, title or f"loop area {area:.3g}, y lags x by {lag} {by} step(s)",
+    return _finish(fig, title or f"loop area {area:.3g}, y lags x by {lag} {by} step(s) "
+                   f"(r = {cyc.attrs['r']:.2f})",
                    show, outfile)
 
 

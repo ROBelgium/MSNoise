@@ -399,7 +399,8 @@ def _plot_generic(kind, data, band=None, scale=1e9, unit="nm", split_date=None,
                                 agg=agg_func, scale=scale, unit=unit, title=title, show=show,
                                 outfile=outfile)
     if kind == "breaks":
-        return tp.breaks(s, log=True, scale=scale, unit=unit, show=show, outfile=outfile)
+        return tp.breaks(s, log=True, scale=scale, unit=unit, time_zone=time_zone, show=show,
+                         outfile=outfile)
     if kind == "periodogram":
         return tp.periodogram(s, title=title, show=show, outfile=outfile)
     if kind == "overview":

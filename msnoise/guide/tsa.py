@@ -32,8 +32,10 @@ lockdown from 16 March 2020 that lowers the daytime noise, a Monday holiday on
    :meth:`~msnoise.results.MSNoiseResult.get_dvv` as a pandas Series), :func:`~msnoise.core.tsa.compare_periods` gives the change of the
    median between two periods with a 95 % interval that accounts for the
    day-to-day persistence, and :func:`~msnoise.core.tsa.robust_trend` fits a
-   step or a recovery (:ref:`tsa_significance`, :ref:`tsa_trends`). Check the
-   curve first: :doc:`/result_quality`.
+   step or a recovery (:ref:`tsa_significance`, :ref:`tsa_trends`). If dv/v has
+   a season, two periods at different times of the year differ without any
+   event: compare the same months, or fit the season with ``robust_trend``.
+   Check the curve first: :doc:`/result_quality`.
 
 .. contents::
    :local:
@@ -73,6 +75,13 @@ plot functions take ``time_zone="Europe/Brussels"`` (an IANA name); for the
 computations, convert first: ``s = tsa.to_local(s, "Europe/Brussels")``.
 On daylight-saving days the repeated autumn hour is averaged into the same
 bins and the spring hour is empty.
+
+**dv/v is labelled at the end of its stack.** The 1-day stack of Saturday
+carries Sunday 00:00. For weekdays, shift it first:
+``tsa.as_series(s).shift(freq="-1D")``. A stack of W days also shows
+everything late: a peak or a lag by about W/2 (30-day stacks: 15 days, more
+than the error given), a sudden change by 0 to W. PSD RMS and RSAM are
+labelled at the start.
 
 Daily and weekly cycles
 -----------------------
@@ -199,11 +208,10 @@ slow cycles: daily medians of a series with a 12.42-h tide oscillate with a
 candidates, then look.
 
 **Series from moving stacks** (dv/v of 10-day stacks, say) are smooth by
-construction: consecutive values share most of their data, the day-to-day
-correlation is close to 1, and daily medians give many spurious breaks (see
-the calibration table: 12 % false breaks already at φ = 0.8). Use
-``freq`` about the stack length (``freq="10D"`` for 10-day stacks), so that
-consecutive values are nearly independent, and ``min_size`` in those units.
+construction: consecutive values share most of their data. The penalty takes
+it into account (calibration table: no false break in 2 years, 19 % in 1 year
+of 30-day stacks), but one sudden change becomes a ramp, which can give two
+breaks; the date is that of the change or later.
 
 .. plot::
 
@@ -365,10 +373,15 @@ or the share of 95 % intervals containing the truth (nominal 95 %).
    * - ``robust_trend`` (Huber, annual sinusoid and a step)
      - false 4.5 / 3.0 / 5.0 % (4.5 % at φ = 0.95; 1.5 / 1.0 % with 30 % gaps at φ = 0.5 / 0.8)
      - 2 years daily, 200 runs
+   * - ``robust_trend`` without the step, φ 0.8 / 0.95 / 0.98
+     - slope false 9 / 15 / 25 %, seasonal term 8 / 21 / 21 % (warning from a residual
+       lag-1 autocorrelation of 0.92)
+     - 2 years daily, 200 runs (Dec 2026)
    * - ``robust_trend`` with an exp recovery searched (3 years daily, step −0.3, φ 0.5)
      - coverage of ``ci_*_tau`` (union over the τ set): step / drop / slope 98 / 100 / 97 %
        (true τ 600 d, not identified), 100 / 98 / 100 % (no recovery), 100 % (τ 100 d);
-       ``p_present`` false 1 / 3 / 4 % (φ 0 / 0.5 / 0.8), power 99–100 % (τ 100–300 d)
+       ``p_present`` false 1 / 3 / 4 % (φ 0 / 0.5 / 0.8), power 99–100 % (τ 100–300 d);
+       on moving stacks of 5 / 10 / 30 days: 31–75 / 0 / 0 %, a large p says nothing there
      - 100 runs (Dec 2026)
    * - ``change_points`` (≥ 1 false break), φ = 0 / 0.9 / 0.95; 10- and 30-day moving stacks
      - 2 years: 0 / 3 / 6 %; 0 / 0 %. 1 year: 0 / 5 / 20 %; 0 / 19 %. A 3σ step found within ±30 d: 88–100 %
@@ -417,7 +430,8 @@ dv/v against temperature, rain or groundwater; RSAM against DSAR; two stations:
   reject 10–18 % of independent pairs; now about 5 %). Predictive, not
   physical causality: a shared season gives the same answer.
 - :func:`~msnoise.plots.tsa.hysteresis`: *y* against *x*; a lag makes a loop.
-  The mean annual (or daily) cycle is drawn with its area and lag.
+  The mean annual (or daily) cycle is drawn with its area, lag and the
+  correlation at that lag (negative: *y* falls when *x* rises).
 
 .. plot::
 
@@ -477,10 +491,9 @@ plots in :mod:`msnoise.plots.tsa_circular`) work on unit vectors
   ``weights`` (rectilinearity, coherence, H/V ratio): weighted phasor means.
   :func:`~msnoise.core.tsa.circ_stats` adds the Rayleigh test (is there a
   preferred direction?) :footcite:p:`Zar2010`.
-- Tests. :func:`~msnoise.core.tsa.circ_group_test` (Watson–Williams
-  :footcite:p:`WatsonWilliams1956` on one mean direction per run of
-  consecutive samples in the same group; p is NaN when the runs are too
-  dispersed, κ < 2: the test is not valid there),
+- Tests. :func:`~msnoise.core.tsa.circ_group_test` (block permutation; it
+  replaces the Watson–Williams test :footcite:p:`WatsonWilliams1956`, not
+  valid for dispersed directions, κ < 2),
   :func:`~msnoise.core.tsa.circ_compare_periods` (change of the mean
   direction, block-bootstrap interval; NaN when a period has no preferred
   direction).
@@ -557,8 +570,10 @@ Cautions
 - Angles need the circular functions (above); tilt or dip angles that
   do not wrap are ordinary values.
 - Correlation is not causation; and a common season correlates
-  everything with everything. Remove the seasonal part first
-  (:func:`~msnoise.core.tsa.decompose`), then relate the residuals.
+  everything with everything. Remove the season first (the seasonal terms of
+  :func:`~msnoise.core.tsa.robust_trend`), then relate the rest.
+  :func:`~msnoise.core.tsa.decompose` removes daily and weekly cycles, and
+  its 7-day trend takes every slower change with it.
 
 .. footbibliography::
 '''

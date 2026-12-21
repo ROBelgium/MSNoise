@@ -125,7 +125,8 @@ def to_local(s, time_zone="UTC", freq="auto", agg="mean") -> pd.Series:
     ``freq="auto"``: the median sample spacing (a finer bin would leave every
     other bin empty). Daylight-saving changes: hours are wall-clock hours; the
     repeated autumn hour is aggregated into the same bins, the missing spring
-    hour is empty.
+    hour is empty. Daily values keep their (UTC) day: convert before averaging
+    by day.
     """
     s = as_series(s)
     step = s.index.to_series().diff().median() if len(s) > 1 else None
@@ -140,7 +141,11 @@ def to_local(s, time_zone="UTC", freq="auto", agg="mean") -> pd.Series:
         except ValueError:          # calendar offsets ("MS", "W-MON"): as given
             pass
     out = s.dropna()
-    if time_zone not in (None, "UTC"):
+    if step is not None and step >= pd.Timedelta("1D"):
+        if time_zone not in (None, "UTC"):
+            warnings.warn("to_local: daily values cannot be moved to local days: kept in UTC",
+                          stacklevel=2)
+    elif time_zone not in (None, "UTC"):
         # the repeated autumn hour gives duplicate local times: resample
         # aggregates both into the same bins (nothing dropped)
         out = out.tz_localize("UTC").tz_convert(time_zone).tz_localize(None)
@@ -1363,8 +1368,10 @@ def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, c=1.
         ``drop``, ``drop_lo``, ``drop_hi``: step + amplitude, when the
         date is also a step; ``identified``: τ interval closed;
         ``p_present``, ``sup_score``: test of a recovery at all (sup-score
-        over the τ grid, Davies 1987 bound; use this, not the amplitude p,
-        to decide whether there is a recovery); warnings at
+        over the τ grid, Davies 1987 bound): a small p shows a recovery, a
+        large one does not exclude it on a moving stack (a clear healing is
+        found in 100 % of 1-day series, 0 % of 10- and 30-day stacks: test
+        the 1-day stack); warnings at
         the grid edge, ``|corr| > 0.9``, log τmax ≥ record),
         ``tau_sensitivity`` (DataFrame indexed by recovery and τ: ``step``,
         ``amplitude``, ``drop``), ``harmonics`` (DataFrame per period:
@@ -1438,6 +1445,10 @@ def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, c=1.
     sens = _tau_uncertainty(ctx, recs, free, grids, rtab, coef, q, bounds, df) if free \
         else pd.DataFrame()
     b = coef.loc["slope_per_day"]
+    if rho >= 0.92 and not _ma_length(r):
+        warnings.warn(f"robust_trend: persistent residuals (lag-1 autocorrelation {rho:.2f}): "
+                      f"intervals too narrow; on two years of such noise 15–25 % of the "
+                      f"slopes and seasonal terms have p < 0.05 by chance", stacklevel=2)
     if free:       # τ searched: intervals and p over the τ set, no single se
         ci95, p_out, se_out = (float(b["ci_lo_tau"]), float(b["ci_hi_tau"])), float(b["p_tau"]), np.nan
     else:
@@ -1511,7 +1522,7 @@ def change_points(s, freq="1D", log=False, penalty="bic", min_size=7, method="pe
     Limits: one year of φ ≥ 0.95 or of a 30-day moving stack gives 14–20 %
     false-break series (warning when fewer than 15 independent values);
     near a random walk (φ ≥ 0.97) breaks are unreliable (warning). A moving
-    stack is detected and reported (break dates uncertain by its length).
+    stack is detected and reported (break dates late by up to its length).
     Breaks remain candidates: check them.
     *min_size*: shortest segment (in *freq* steps). *deseason*: remove the
     median profile of that group first (``"weekday"``: the weekly cycle of
@@ -1579,7 +1590,7 @@ def change_points(s, freq="1D", log=False, penalty="bic", min_size=7, method="pe
     k = _ma_length(y)
     if k:
         warnings.warn(f"change_points: the series looks like a {k}-sample moving stack: break "
-                      f"dates are uncertain by ±{k} samples", stacklevel=2)
+                      f"dates can be up to {k} samples late", stacklevel=2)
     edges = [0] + list(bk) + [len(y)]
     rows = []
     for a, b in zip(edges[:-1], edges[1:]):
@@ -1747,7 +1758,10 @@ def granger(x, y, freq="1D", step="auto", max_lag=10, lags="bic") -> dict:
     values share data and the test rejects too often (10–18 % at 5 % for
     independent 30-day stacks; also with BIC lags or HAC). *step*:
     ``"auto"`` detects a moving average (k samples, from the differences)
-    and tests every k-th sample (warning); a number: test every *step*-th
+    and tests every k-th sample (warning). The detection takes a strong daily
+    or weekly cycle for a stack, and misses a stack under a strong season:
+    give the number when you know it. Average *x* over the stack length
+    first, or most of it is not used. A number: test every *step*-th
     sample (give the stack length in *freq* steps); 1: all. Lags shorter
     than the stack cannot be tested. Ljung–Box p of the residuals
     (``lb_p``): below 0.01 (warning) the p is unreliable.
@@ -1830,8 +1844,12 @@ def hysteresis(x, y, by="month", freq="auto"):
 
     *by*: ``month`` or ``week`` (annual, ISO week 53 is a partial group) or
     ``hour`` (daily). Loop area: shoelace, in units of x·y (sign: +
-    anticlockwise); lag of *y* behind *x* on that cycle: cross-correlation, in
-    groups.
+    anticlockwise). Lag of *y* behind *x* on that cycle, in groups: the
+    largest cross-correlation in absolute value, so that a *y* that falls
+    when *x* rises (dv/v against groundwater) gets its own delay. The
+    correlation there is in ``cycle.attrs["r"]``. On a pure sinusoid −r at
+    lag L and +r at L plus half a cycle are the same thing: the shorter lag
+    is given.
 
     :returns: ``(cycle DataFrame [x, y], area, lag)``.
     """
@@ -1846,9 +1864,15 @@ def hysteresis(x, y, by="month", freq="auto"):
     area = 0.5 * float(np.sum(xs * np.roll(ys, -1) - np.roll(xs, -1) * ys))
     xa, ya = xs - xs.mean(), ys - ys.mean()
     n = len(xa)
-    cc = [np.dot(xa, np.roll(ya, -k)) for k in range(n)]
-    lag = int(np.argmax(cc))
-    lag = lag - n if lag > n // 2 else lag
+    norm = np.sqrt((xa @ xa) * (ya @ ya)) or 1.0
+    cc = np.array([np.dot(xa, np.roll(ya, -k)) for k in range(n)]) / norm
+    best = [(k - n if k > n // 2 else k) for k in (int(np.argmax(cc)), int(np.argmin(cc)))]
+    pos, neg = cc.max(), -cc.min()
+    if abs(pos - neg) < 0.05 * max(pos, neg):       # same peak half a cycle apart
+        lag = min(best, key=abs)
+    else:
+        lag = best[0] if pos > neg else best[1]
+    cyc.attrs["r"] = float(cc[lag])
     return cyc, area, lag
 
 
