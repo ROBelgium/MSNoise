@@ -53,6 +53,9 @@ documentation, "Migrating from 1.x", for the command map and pitfalls).
   archive projects with obs_clean or rotate_to_zne = Y get different (now
   cleaned or rotated) results. A station-day whose channels lack
   orientation metadata is skipped (as on the FDSN path).
+* config check / admin: the output volume estimate counts only the days
+  with data (short or scattered datasets in a long period were counted as
+  continuous: 228 GB estimated for 2 GB written).
 * Huddle tests (msnoise.core.huddle, experimental): self-noise of N
   co-located sensors (Sleeman 2006 triplets), relative response, gain and
   azimuth, fits of each sensor's poles/zeros, gain and delay against its
