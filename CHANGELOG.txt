@@ -61,6 +61,13 @@ documentation, "Migrating from 1.x", for the command map and pitfalls).
   azimuth, fits of each sensor's poles/zeros, gain and delay against its
   nominal response (Ringler et al. 2012) and batch statistics; plots in
   msnoise.plots.huddle.
+* Source location from cross-correlations, core functions (experimental,
+  no workflow step yet): msnoise.core.traveltime (local azimuthal
+  equidistant plane for DEG or UTM networks from 100 m to 100 km, constant
+  velocity and 1-D travel-time curves, predicted CCF lags on a grid) and
+  msnoise.core.srcloc (envelope or |CCF| observables, sum or product
+  back-projection with a floor, peak, contrast, edge flag, probability
+  regions or pair bootstrap, velocity scan and moveout velocity).
 * obs_clean: the transfer-function correction no longer rings at the record
   edges (records are odd-reflected instead of zero-padded before the FFT;
   the tilt-leak step was also circular). BRUIT-FM training data: +3 points

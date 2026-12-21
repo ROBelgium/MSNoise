@@ -1,0 +1,302 @@
+"""Source location from cross-correlations: observables and grid engine.
+
+2-D back-projection of CCFs (one map per time window):
+
+- observable per pair: smoothed envelope of the CCF (default) or ``|CCF|``,
+  optionally summed over ``+-halfwidth`` around the predicted lag
+  (Ballmer et al. 2013; Nowé et al. 2021), normalised per pair;
+- combination over pairs: ``"sum"`` (shift-and-stack, Ballmer et al. 2013,
+  Droznin et al. 2015) or ``"product"`` (log-likelihoods with a floor, after
+  Li & Gudmundsson 2020), the latter normalised to a probability map;
+- peak, contrast, edge flag and highest-density regions (``product``), or a
+  pair-bootstrap stability ellipse (``sum``).
+
+Predicted lags come from :func:`msnoise.core.traveltime.differential_times`
+(sign: ``t(x -> sta2) - t(x -> sta1)``, the MSNoise CCF convention).
+"""
+import numpy as np
+from scipy.signal import hilbert, butter, sosfiltfilt
+
+__all__ = [
+    "observable", "backproject", "map_peak", "hdr_ellipse", "map_entropy",
+    "velocity_scan", "moveout_velocity", "locate",
+]
+
+
+def observable(ccf, fs, kind="envelope", smooth=0.0, norm="max",
+               band=None, zero_lag_mask=0.0):
+    """Per-pair observable of CCFs.
+
+    :param ccf: ``(n_pairs, n_lags)`` array (lags ``-maxlag..+maxlag``).
+    :param fs: CCF sampling rate (Hz).
+    :param kind: ``"envelope"`` (modulus of the analytic signal) or ``"abs"``.
+    :param smooth: moving-average length (s), applied forward and backward.
+    :param norm: ``"max"``, ``"rms"`` or ``None``, per pair.
+    :param band: ``(fmin, fmax)`` zero-phase band-pass before (refilter).
+    :param zero_lag_mask: set ``|lag| < zero_lag_mask`` (s) to 0.
+    :returns: array like *ccf*; rows that are all NaN or zero stay NaN.
+    """
+    c = np.atleast_2d(np.asarray(ccf, float))
+    bad = ~np.isfinite(c).all(1) | (np.abs(c).max(1) == 0)
+    c = np.where(np.isfinite(c), c, 0.0)
+    if band is not None:
+        sos = butter(4, band, btype="band", fs=fs, output="sos")
+        c = sosfiltfilt(sos, c, axis=1)
+    e = np.abs(hilbert(c, axis=1)) if kind == "envelope" else np.abs(c)
+    n = int(round(smooth * fs))
+    if n > 1:
+        k = np.ones(n) / n
+        e = np.apply_along_axis(lambda r: np.convolve(r, k, "same"), 1, e)
+        e = np.apply_along_axis(lambda r: np.convolve(r[::-1], k, "same")[::-1], 1, e)
+    if zero_lag_mask > 0:
+        lag = (np.arange(e.shape[1]) - e.shape[1] // 2) / fs
+        e[:, np.abs(lag) < zero_lag_mask] = 0.0
+    if norm == "max":
+        s = e.max(1, keepdims=True)
+    elif norm == "rms":
+        s = np.sqrt((e ** 2).mean(1, keepdims=True))
+    else:
+        s = np.ones((e.shape[0], 1))
+    e = e / np.where(s > 0, s, 1)
+    e[bad] = np.nan
+    return e
+
+
+def _sample(obs, fs, dt, halfwidth=0.0):
+    """Value of each pair's observable at its predicted lag (per node).
+
+    :param obs: ``(n_pairs, n_lags)``; :param dt: ``(n_pairs, ...)`` seconds.
+    With *halfwidth* > 0, the mean over ``dt +- halfwidth`` (cumulative sum).
+    Lags outside the CCF give NaN.
+    """
+    npair, nl = obs.shape
+    mid = nl // 2
+    pos = dt.reshape(npair, -1) * fs + mid
+    out = np.empty(pos.shape, float)
+    if halfwidth > 0:
+        h = halfwidth * fs
+        cs = np.concatenate([np.zeros((npair, 1)), np.cumsum(obs, 1)], 1)
+        idx = np.arange(nl + 1)
+        for p in range(npair):
+            lo = np.interp(pos[p] - h + 0.5, idx, cs[p])
+            hi = np.interp(pos[p] + h + 0.5, idx, cs[p])
+            out[p] = (hi - lo) / (2 * h)
+    else:
+        idx = np.arange(nl)
+        for p in range(npair):
+            out[p] = np.interp(pos[p], idx, obs[p])
+    halfw = halfwidth * fs if halfwidth > 0 else 0.0
+    out[(pos - halfw < 0) | (pos + halfw > nl - 1)] = np.nan
+    return out.reshape(dt.shape)
+
+
+def backproject(obs, fs, dt, mode="sum", floor=0.05, sharpness=1.0,
+                halfwidth=0.0, weights=None):
+    """Combine pairs into one map.
+
+    :param obs: ``(n_pairs, n_lags)`` from :func:`observable` (max-normalised
+        for ``product``).
+    :param dt: ``(n_pairs, ny, nx)`` predicted lags (s).
+    :param mode: ``"sum"``: weighted mean of the sampled observables;
+        ``"product"``: ``sum log(floor + (1 - floor) * value**sharpness)``,
+        returned as a probability map (sums to 1).
+    :returns: ``(map, n_pairs_used)``.
+    """
+    ok = np.isfinite(obs).all(1)
+    if not ok.any():
+        return np.full(dt.shape[1:], np.nan), 0
+    obs, dt = obs[ok], dt[ok]
+    w = np.ones(ok.sum()) if weights is None else np.asarray(weights, float)[ok]
+    v = _sample(obs, fs, dt, halfwidth)
+    valid = np.isfinite(v)
+    if mode == "sum":
+        num = np.nansum(v * w[:, None, None], 0)
+        den = (valid * w[:, None, None]).sum(0)
+        return np.where(den > 0, num / np.where(den > 0, den, 1), np.nan), int(ok.sum())
+    if mode != "product":
+        raise ValueError(f"unknown mode {mode!r}")
+    v = np.clip(np.where(valid, v, 0.0), 0, 1)
+    ll = (w[:, None, None] * np.log(floor + (1 - floor) * v ** sharpness)).sum(0)
+    p = np.exp(ll - ll.max())
+    return p / p.sum(), int(ok.sum())
+
+
+def map_peak(m, gx, gy):
+    """Peak of a map: sub-grid position, value, contrast and edge flag.
+
+    :returns: dict ``x, y, value, contrast, edge, ix, iy``.
+    """
+    if not np.isfinite(m).any():
+        return dict(x=np.nan, y=np.nan, value=np.nan, contrast=np.nan,
+                    edge=True, ix=-1, iy=-1)
+    iy, ix = np.unravel_index(np.nanargmax(m), m.shape)
+    x, y = float(gx[ix]), float(gy[iy])
+    for axis, i, n in ((1, ix, gx.size), (0, iy, gy.size)):
+        if 0 < i < n - 1:
+            a = m[iy, ix - 1:ix + 2] if axis == 1 else m[iy - 1:iy + 2, ix]
+            den = a[0] - 2 * a[1] + a[2]
+            if np.isfinite(den) and den < 0:
+                d = 0.5 * (a[0] - a[2]) / den
+                if axis == 1:
+                    x += d * (gx[1] - gx[0])
+                else:
+                    y += d * (gy[1] - gy[0])
+    med = np.nanmedian(m)
+    edge = ix < 2 or iy < 2 or ix > gx.size - 3 or iy > gy.size - 3
+    return dict(x=x, y=y, value=float(m[iy, ix]),
+                contrast=float(m[iy, ix] / med) if med > 0 else np.inf,
+                edge=bool(edge), ix=int(ix), iy=int(iy))
+
+
+def hdr_ellipse(p, gx, gy, level=0.68):
+    """Ellipse of the highest-density region of a probability map.
+
+    :returns: ``(major, minor, azimuth_deg)`` — semi-axes (m) of the ellipse
+        with the region's area and second moments; azimuth clockwise from
+        north of the major axis.
+    """
+    q = np.where(np.isfinite(p), p, 0).ravel()
+    o = np.argsort(q)[::-1]
+    cs = np.cumsum(q[o])
+    if cs[-1] <= 0:
+        return np.nan, np.nan, np.nan
+    sel = o[:np.searchsorted(cs, level * cs[-1]) + 1]
+    X, Y = np.meshgrid(gx, gy)
+    x, y, w = X.ravel()[sel], Y.ravel()[sel], q[sel]
+    mx, my = np.average(x, weights=w), np.average(y, weights=w)
+    cov = np.cov(np.vstack([x - mx, y - my]), aweights=w) if sel.size > 2 else np.zeros((2, 2))
+    vals, vecs = np.linalg.eigh(cov)
+    vals = np.clip(vals, 0, None)
+    area = sel.size * abs((gx[1] - gx[0]) * (gy[1] - gy[0]))
+    if vals[1] <= 0:
+        r = np.sqrt(area / np.pi)
+        return r, r, 0.0
+    ratio = np.sqrt(vals[0] / vals[1])
+    major = np.sqrt(area / (np.pi * max(ratio, 1e-6)))
+    az = np.degrees(np.arctan2(vecs[0, 1], vecs[1, 1])) % 180
+    return float(major), float(major * ratio), float(az)
+
+
+def map_entropy(m):
+    """Shannon entropy of a non-negative map normalised to sum 1."""
+    q = np.where(np.isfinite(m), np.clip(m, 0, None), 0).ravel()
+    s = q.sum()
+    if s <= 0:
+        return np.nan
+    q = q[q > 0] / s
+    return float(-(q * np.log(q)).sum())
+
+
+def velocity_scan(obs, fs, dist, pairs, velocities, mode="sum",
+                  metric="likelihood", **kw):
+    """Map focusing versus velocity.
+
+    :param metric: ``"likelihood"`` (default): the joint maximum over
+        position and velocity — peak of the sum map, or peak log-likelihood
+        of the product (before normalisation); ``"contrast"``: peak / median;
+        ``"entropy"``: minimum map entropy (Li et al. 2017; biased towards low
+        velocities, which shrink the map — use with a narrow scan).
+    :returns: ``(best_v, metric_values)``.
+    """
+    from .traveltime import ConstantVelocity, differential_times
+    floor = kw.pop("floor", 0.05)
+    sharp = kw.pop("sharpness", 1.0)
+    halfw = kw.pop("halfwidth", 0.0)
+    ok = np.isfinite(obs).all(1)
+    vals = []
+    for v in velocities:
+        dt = differential_times(dist, pairs, ConstantVelocity(v))
+        if metric == "likelihood":
+            s = _sample(obs[ok], fs, dt[ok], halfw)
+            if mode == "product":
+                s = np.clip(np.where(np.isfinite(s), s, 0), 0, 1)
+                score = np.log(floor + (1 - floor) * s ** sharp).sum(0)
+            else:
+                score = np.nanmean(s, 0)
+            vals.append(np.nanmax(score))
+            continue
+        m, _ = backproject(obs, fs, dt, mode=mode, floor=floor,
+                           sharpness=sharp, halfwidth=halfw)
+        if metric == "entropy":
+            vals.append(map_entropy(m if mode == "product" else m - np.nanmin(m)))
+        else:
+            vals.append(map_peak(m, np.arange(m.shape[1]), np.arange(m.shape[0]))["contrast"])
+    vals = np.array(vals, float)
+    if not np.isfinite(vals).any():
+        return np.nan, vals
+    best = np.nanargmin(vals) if metric == "entropy" else np.nanargmax(vals)
+    return float(velocities[best]), vals
+
+
+def moveout_velocity(obs, fs, pair_dist, quantiles=None):
+    """Apparent velocity from |lag of maximum| versus inter-station distance.
+
+    Huber-robust fit of ``|lag| = d / v`` through the origin. With
+    *quantiles* (e.g. ``(0.05, 0.95)``), also the velocities of the lines
+    through those quantiles of ``d / |lag|`` (Nowé et al. 2021 envelopes).
+
+    :returns: dict ``v, v_err, lag, v_quantiles``.
+    """
+    obs = np.asarray(obs, float)
+    ok = np.isfinite(obs).all(1)
+    nl = obs.shape[1]
+    lag = np.full(obs.shape[0], np.nan)
+    lag[ok] = np.abs(np.argmax(obs[ok], 1) - nl // 2) / fs
+    d = np.asarray(pair_dist, float)
+    sel = ok & (lag > 0) & (d > 0)
+    out = dict(v=np.nan, v_err=np.nan, lag=lag, v_quantiles=None)
+    if sel.sum() < 2:
+        return out
+    x, y = d[sel], lag[sel]
+    s = (x @ y) / (x @ x)                       # slowness, LS start
+    for _ in range(20):                         # IRLS Huber
+        r = y - s * x
+        mad = 1.4826 * np.median(np.abs(r - np.median(r))) or 1e-12
+        k = 1.345 * mad
+        w = np.where(np.abs(r) <= k, 1.0, k / np.maximum(np.abs(r), 1e-300))
+        s_new = (w * x @ y) / (w * x @ x)
+        if abs(s_new - s) < 1e-12:
+            break
+        s = s_new
+    r = y - s * x
+    s_err = np.sqrt((w * r ** 2).sum() / max(sel.sum() - 1, 1) / (w * x @ x))
+    out.update(v=1 / s, v_err=s_err / s ** 2)
+    if quantiles is not None:
+        out["v_quantiles"] = tuple(float(np.quantile(x / y, q)) for q in quantiles)
+    return out
+
+
+def locate(obs, fs, dt, gx, gy, mode="sum", bootstrap=0, rng=None, **kw):
+    """Map, peak and uncertainty for one window.
+
+    :param bootstrap: ``sum`` mode: number of pair resamplings for the
+        stability ellipse (0 = none).
+    :returns: dict with ``map``, ``n_pairs``, peak fields and
+        ``unc68`` / ``unc95`` ``(major, minor, azimuth)``.
+    """
+    m, n = backproject(obs, fs, dt, mode=mode, **kw)
+    res = dict(map=m, n_pairs=n, **map_peak(m, gx, gy))
+    nan3 = (np.nan, np.nan, np.nan)
+    res["unc68"], res["unc95"] = nan3, nan3
+    if mode == "product" and n:
+        res["unc68"] = hdr_ellipse(m, gx, gy, 0.68)
+        res["unc95"] = hdr_ellipse(m, gx, gy, 0.95)
+    elif mode == "sum" and bootstrap and n > 2:
+        rng = np.random.default_rng(rng)
+        ok = np.flatnonzero(np.isfinite(obs).all(1))
+        pts = []
+        for _ in range(int(bootstrap)):
+            pick = rng.choice(ok, ok.size, replace=True)
+            mb, _ = backproject(obs[pick], fs, dt[pick], mode="sum", **kw)
+            pk = map_peak(mb, gx, gy)
+            pts.append((pk["x"], pk["y"]))
+        pts = np.array(pts)
+        pts = pts[np.isfinite(pts).all(1)]
+        if len(pts) > 2:
+            c = np.cov(pts.T)
+            vals, vecs = np.linalg.eigh(c)
+            vals = np.clip(vals, 0, None)
+            az = float(np.degrees(np.arctan2(vecs[0, 1], vecs[1, 1])) % 180)
+            for key, k in (("unc68", 1.515), ("unc95", 2.448)):   # chi2 2 dof
+                res[key] = (float(k * np.sqrt(vals[1])), float(k * np.sqrt(vals[0])), az)
+    return res
