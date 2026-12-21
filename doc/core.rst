@@ -23,6 +23,7 @@ One page per module. Readers of the outputs: :doc:`results` and
    core/fdsn_and_eida_data_access
    core/rotation
    core/ocean_bottom
+   core/huddle_tests
    core/hvsr
    core/peak_tracking
    core/window_quality_control

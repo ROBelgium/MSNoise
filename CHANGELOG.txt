@@ -46,6 +46,11 @@ documentation, "Migrating from 1.x", for the command map and pitfalls).
   reset --in-progress; db init --tech 2|3 --host/--database/--user without
   questions. The script warns when the estimated memory of a CC job
   exceeds --mem.
+* Huddle tests (msnoise.core.huddle, experimental): self-noise of N
+  co-located sensors (Sleeman 2006 triplets), relative response, gain and
+  azimuth, fits of each sensor's poles/zeros, gain and delay against its
+  nominal response (Ringler et al. 2012) and batch statistics; plots in
+  msnoise.plots.huddle.
 * Projects as files: msnoise db init --from-yaml / db export-yaml (project
   YAML), project export/import archives, reproducible-paper bundles.
 * Every parameter is documented in one place (msnoise/config/*.csv):
