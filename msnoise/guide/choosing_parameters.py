@@ -65,7 +65,10 @@ The sampling rate, ``ramn_window`` and the lag starts (``dtt_minlag`` …) do
 not scale this way.
 
 The table gives starting points per band (check them on your CCFs and
-with the benchmark notebooks); the scaled values are close to it:
+with the benchmark notebooks). Above 0.5 Hz the scaled values are 2–7 times
+shorter than these (at 2–8 Hz: ``mwcs_wlen`` 0.8 s, ``dtt_width`` 2 s). A
+longer window gives a more precise dv/v as long as the coda is above the
+noise: set the table's values if your CCFs have coda there.
 
 .. list-table::
    :header-rows: 1

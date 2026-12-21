@@ -160,9 +160,9 @@ results do not depend on the band, the sampling rate or the grid density:
   in periods.
 
 The grid only samples the transform. A band holds about
-:math:`\ln(f_{max}/f_{min})/0.46` independent frequencies (3 for 0.5–2 Hz,
-5 for 0.1–1 Hz: the wavelet bandwidth and the scale smoothing set it), the
-same with 8 or 24 frequencies per octave; more frequencies cost time and
+:math:`\ln(f_{max}/f_{min})/0.62` independent frequencies (2.2 for
+0.5–2 Hz, 3.7 for 0.1–1 Hz; 0.46 for the wavelet alone, 0.62 with the
+default scale smoothing), the same with 8 or 24 frequencies per octave; more frequencies cost time and
 storage, not information (:doc:`/notebooks/nb_unit_07_wct`).
 
 The band dv/v (aggregate step) is the weighted median (default), weighted

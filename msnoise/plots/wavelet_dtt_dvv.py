@@ -5,8 +5,9 @@ Two styles (``--visualize``):
 
 - ``timeseries`` (default): the network dv/v against time, one panel per
   moving stack (from :ref:`step_dvv`);
-- ``heatmap``: dv/v of one pair against time and frequency (from
-  :ref:`step_wct_dtt`): see which frequencies, hence depths, change.
+- ``heatmap``: dt/t (= −dv/v), error and coherence of one pair against time
+  and frequency (from :ref:`step_wct_dtt`): see which frequencies, hence
+  depths, change.
 
 .. code-block:: sh
 
@@ -68,7 +69,7 @@ def _plot_heatmap(result, mov_stack, comp, logger):
     freqs = dtt_df.columns.astype(float)
 
     fig, axes = plt.subplots(3, 1, figsize=(14, 10), sharex=True)
-    variables = [("dtt", "dt/t", tok("div"), None, None),         # diverging around 0
+    variables = [("dtt", "dt/t (= −dv/v)", tok("div"), None, None),         # diverging around 0
                  ("err", "Error", tok("seq"), 0, None),
                  ("coh", "Coherence", tok("seq"), 0, 1)]
 
@@ -82,6 +83,9 @@ def _plot_heatmap(result, mov_stack, comp, logger):
             vmin = np.nanpercentile(vdf.values, 2)
         if vmax is None:
             vmax = np.nanpercentile(vdf.values, 98)
+        if var.lower() == "dtt":            # the middle colour is zero
+            vmax = max(abs(vmin), abs(vmax))
+            vmin = -vmax
         mesh = ax.pcolormesh(full_idx, freqs, vdata.T,
                              cmap=cmap, vmin=vmin, vmax=vmax)
         cb = fig.colorbar(mesh, ax=ax, shrink=0.8)

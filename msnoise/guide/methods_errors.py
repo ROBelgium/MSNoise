@@ -113,8 +113,8 @@ multiplied by :math:`\sqrt{\min(\tau f_s, n)\,N/(N-1)}`. For the band
 average, the errors of the frequencies combine as :math:`N_f` independent
 values (:ref:`methods_phasor`).
 
-Monte Carlo at the defaults (``wct_codacycles`` 5, ``wct_width`` 30 s,
-phasor fit, :math:`n_s` 0.6, :math:`n_t` 0.25, 8 voices per octave), dv/v
+Monte Carlo (``wct_codacycles`` 5, ``wct_width`` 30 s in the three bands,
+which is its default at 0.1 Hz only; phasor fit, :math:`n_s` 0.6, :math:`n_t` 0.25, 8 voices per octave), dv/v
 0.05 %, 3 references × 80 noise realisations, rms of the errors over the
 standard deviation of the estimates:
 
