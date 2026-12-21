@@ -20,21 +20,37 @@ _NETWORK_FS = ("nfs", "nfs4", "cifs", "smb", "smbfs", "fuse.sshfs", "lustre",
 
 
 def _days(gp, session):
-    """Days of the processing period.
+    """Days of the processing period that hold data.
 
-    Clipped to the data availability when the period is left at its defaults.
+    Without data availability yet: the whole period (0 when left at its
+    defaults).  With it: the days covered by at least one file inside the
+    period, so that short or scattered datasets over a long period are not
+    counted as continuous.
     """
+    import datetime
     import pandas as pd
     from sqlalchemy import func
     from ..msnoise_table_def import DataAvailability
     t0, t1 = pd.Timestamp(str(gp.startdate)), pd.Timestamp(str(gp.enddate))
-    lo, hi = session.query(func.min(DataAvailability.starttime),
-                           func.max(DataAvailability.endtime)).first()
-    if lo is not None:
-        t0, t1 = max(t0, pd.Timestamp(lo)), min(t1, pd.Timestamp(hi))
-    elif t0.year <= 1970 or t1.year >= 2100:
-        return 0
-    return max(0, (t1.normalize() - t0.normalize()).days + 1)
+    rows = (session.query(func.date(DataAvailability.starttime),
+                          func.date(DataAvailability.endtime))
+            .distinct().all())
+    if not rows:
+        if t0.year <= 1970 or t1.year >= 2100:
+            return 0
+        return max(0, (t1.normalize() - t0.normalize()).days + 1)
+    lo, hi = t0.date(), t1.date()
+    days = set()
+    one = datetime.timedelta(days=1)
+    for a, b in rows:
+        if a is None or b is None:
+            continue
+        a, b = pd.Timestamp(str(a)).date(), pd.Timestamp(str(b)).date()
+        d, b = max(a, lo), min(b, hi)
+        while d <= b:
+            days.add(d)
+            d += one
+    return len(days)
 
 
 def _stations(session):
