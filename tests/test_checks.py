@@ -481,3 +481,48 @@ def test_remote_source_read_by_several_steps(project):
     assert "data.fetch" in _codes(project, "warning")
     _set(project, "global.fdsn_keep_raw", "Y")
     assert "data.fetch" not in _codes(project)
+
+
+def _issues(db, code):
+    from msnoise.core.checks import check_project
+    return [i for i in check_project(db) if i.code == code]
+
+
+def test_obs_clean_band_overlaps_z_horizontal(project):
+    code = "preprocess.obs_clean_band"
+    _set(project, "preprocess.obs_clean", "Y")
+    _set(project, "filter.freqmin", "0.05")
+    _set(project, "filter.freqmax", "0.3")
+    _set(project, "cc.components_to_compute", "ZZ")
+    assert not _issues(project, code)                         # ZZ only: fine
+    _set(project, "cc.components_to_compute", "ZZ,ZE,ZN")     # between stations: info
+    assert {i.level for i in _issues(project, code)} == {"info"}
+    _set(project, "cc.components_to_compute_single_station", "ZE")
+    assert "warning" in {i.level for i in _issues(project, code)}
+    _set(project, "preprocess.obs_clean_fmax_tilt", "0.045")  # 1.2 x 0.045 > 0.05
+    assert _issues(project, code)
+    _set(project, "preprocess.obs_clean_fmax_tilt", "0.04")   # 0.048 < 0.05
+    assert not _issues(project, code)
+    _set(project, "preprocess.obs_clean", "N")
+    assert not _issues(project, code)
+
+
+def test_obs_clean_band_pressure_uses_station_depth(project):
+    from msnoise.msnoise_table_def import declare_tables
+    code = "preprocess.obs_clean_band"
+    Station = declare_tables().Station
+    _set(project, "preprocess.obs_clean", "Y")
+    _set(project, "preprocess.obs_clean_fmax_tilt", "0.01")
+    _set(project, "cc.components_to_compute", "ZZ,ZH")
+    _set(project, "filter.freqmin", "0.05")
+    _set(project, "filter.freqmax", "0.3")
+    stas = project.query(Station).filter(Station.used == True).all()  # noqa: E712
+    for s in stas:
+        s.altitude = -4000.0                                  # cut-off ~0.03 Hz
+    project.commit()
+    assert not _issues(project, code)
+    stas[0].altitude = -100.0                                 # shelf: ~0.19 Hz
+    project.commit()
+    assert _issues(project, code)
+    _set(project, "preprocess.obs_clean_fmax_compliance", "0.04")
+    assert not _issues(project, code)

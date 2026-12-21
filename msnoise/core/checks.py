@@ -1386,6 +1386,70 @@ def _rule_amplitude(p, names, ctx):
     return out
 
 
+def _rule_obs_clean_band(p, names, ctx):
+    """obs_clean removes signal that Z-horizontal correlations measure.
+
+    ``preprocess.obs_clean`` removes from Z everything coherent with the
+    horizontals below ~1.2 × ``obs_clean_fmax_tilt`` (and with pressure below
+    the compliance cut-off), on each station.  The cleaned Z then has no
+    cross-spectrum left with its own horizontals in that band: single-station
+    Z-horizontal correlations (ZN, ZE, ZR, Z1...) lose their signal, tilt or
+    Rayleigh waves alike.  Between stations the loss is only the Rayleigh
+    part of the local Z-horizontal coherence (small where the horizontals
+    are tilt-dominated; cleaning then often improves ZZ): reported as info.
+    """
+    pre, cc, flt = _layer(p, "preprocess"), _layer(p, "cc"), _layer(p, "filter")
+    if pre is None or cc is None or flt is None or not _yes(_s(pre, "obs_clean", "N")):
+        return []
+    fmin, fmax = _f(flt, "freqmin"), _f(flt, "freqmax")
+    if fmin is None or fmax is None:
+        return []
+    single = _comps(_s(cc, "components_to_compute_single_station"))
+    cross = _comps(_s(cc, "components_to_compute"))
+    steps = (_step_of(names, "preprocess"), _step_of(names, "filter"))
+    only = " (stations with these channels only: land stations are not cleaned)"
+    out = []
+    ft = _f(pre, "obs_clean_fmax_tilt", 0.1)
+    ft_eff = 1.2 * ft if ft else None      # the tilt-leak step tapers to 1.2 x fmax
+    if ft_eff and fmin < ft_eff:
+        for comps, level, what in ((single, "warning", "single-station"),
+                                   (cross, "info", "between-station")):
+            zh = sorted({c for c in comps if "Z" in c and set(c) & set("NE12RT")})
+            if not zh:
+                continue
+            effect = ("their common signal (tilt or Rayleigh waves) is removed" if level == "warning"
+                      else "the Rayleigh part of each station's Z-horizontal coherence "
+                           "is removed too, which may reduce their signal")
+            out.append(Issue(level, "preprocess.obs_clean_band",
+                             f"obs_clean removes from Z what is coherent with the horizontals "
+                             f"below {ft_eff:g} Hz (1.2 × obs_clean_fmax_tilt), which overlaps "
+                             f"the filter band {fmin:g}–{fmax:g} Hz of the {what} Z-horizontal "
+                             f"correlations {', '.join(zh)}: {effect}{only}.",
+                             f"Set preprocess.obs_clean_fmax_tilt below {fmin / 1.2:g} Hz, or "
+                             f"compute these components on a branch without obs_clean.",
+                             steps, ("preprocess.obs_clean_fmax_tilt", "filter.freqmin")))
+    zp = sorted({c for c in single + cross if "Z" in c and set(c) & set("HGF")})
+    fc = _f(pre, "obs_clean_fmax_compliance", 0.0) or 0.0
+    if zp:
+        if fc > 0:
+            fc_eff, how = fc, "obs_clean_fmax_compliance"
+        else:
+            deep = [-a for a in ctx.get("altitudes") or [] if a is not None and a < -10]
+            # as preprocessing: 1.5 x sqrt(g / (2 pi H)); no depth known: 0.03 Hz
+            fc_eff = max(1.5 * math.sqrt(9.81 / (2 * math.pi * h)) for h in deep) if deep else 0.03
+            how = ("1.5 × the infragravity cut-off of the shallowest ocean-bottom "
+                   "station" if deep else "the default without station depths")
+        if fmin < fc_eff:
+            out.append(Issue("warning", "preprocess.obs_clean_band",
+                             f"obs_clean removes from Z what is coherent with pressure below "
+                             f"{fc_eff:.3g} Hz ({how}), which overlaps the filter band "
+                             f"{fmin:g}–{fmax:g} Hz of {', '.join(zp)}{only}.",
+                             f"Set preprocess.obs_clean_fmax_compliance below {fmin:g} Hz, or "
+                             f"compute these components on a branch without obs_clean.",
+                             steps, ("preprocess.obs_clean_fmax_compliance", "filter.freqmin")))
+    return out
+
+
 # rule -> category whose step "owns" it (it runs once per lineage ending there)
 LINEAGE_RULES = [
     ("cc", _rule_positive), ("mwcs_dtt", _rule_positive), ("stretching", _rule_positive),
@@ -1397,7 +1461,7 @@ LINEAGE_RULES = [
     ("cc", _rule_tile_layout),
     ("cc", _rule_components),
     ("filter", _rule_filter), ("filter", _rule_single_station),
-    ("filter", _rule_hvsr_amplitudes),
+    ("filter", _rule_hvsr_amplitudes), ("filter", _rule_obs_clean_band),
     ("filter", _rule_band_scale), ("stack", _rule_band_scale), ("refstack", _rule_band_scale),
     ("filter", _rule_normalisation),
     ("mwcs", _rule_mwcs),
@@ -1747,6 +1811,8 @@ def check_project(session, max_paths=200, overrides=None, only_steps=None, disk=
     from sqlalchemy import func
     from ..msnoise_table_def import DataAvailability
     ctx = {"distances": _distances(session), "disk": disk}
+    from ..msnoise_table_def import Station
+    ctx["altitudes"] = [s.altitude for s in session.query(Station).filter(Station.used == True).all()]  # noqa: E712
     ctx["raw_sr"] = session.query(func.max(DataAvailability.samplerate)).scalar()
     lo, hi = session.query(func.min(DataAvailability.starttime),
                            func.max(DataAvailability.endtime)).first()
