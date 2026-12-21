@@ -774,6 +774,65 @@ of P to vertical acceleration (m/s^2): <span class="math notranslate nohighlight
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.obs_clean.compliance_signal">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.obs_clean.</span></span><span class="sig-name descname"><span class="pre">compliance_signal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">z</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h1</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h2</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">7200.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmax_tilt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmax_compliance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">depth_m</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lowpass</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.obs_clean.compliance_signal" title="Link to this definition"></a></dt>
+<dd><p>The part of the vertical that pressure explains (seafloor compliance).</p>
+<p>Tilt is removed first (horizontals), then the vertical predicted from
+pressure through the conditioned transfer function is returned (default
+removal order 1, 2, P; another order also changes the tilt terms):
+<code class="docutils literal notranslate"><span class="pre">clean_vertical(z,</span> <span class="pre">h1,</span> <span class="pre">h2)</span> <span class="pre">-</span> <span class="pre">clean_vertical(z,</span> <span class="pre">h1,</span> <span class="pre">h2,</span> <span class="pre">p)</span></code>.  This is
+the compliance waveform (input to compliance studies), without the
+earthquakes, the tilt noise and the noise incoherent with pressure.  On
+the BRUIT-FM challenge training data (Crawford et al. 2026) it matches
+the reference “clean for compliance” waveform (score 99–100).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>lowpass</strong> – optional zero-phase low-pass (Hz; default None, e.g.
+the compliance band edge) on the result.</p></li>
+<li><p><strong>kwargs</strong> – passed to <a class="reference internal" href="#msnoise.core.obs_clean.clean_vertical" title="msnoise.core.obs_clean.clean_vertical"><code class="xref py py-func docutils literal notranslate"><span class="pre">clean_vertical()</span></code></a> (<code class="docutils literal notranslate"><span class="pre">quiet</span></code>,
+<code class="docutils literal notranslate"><span class="pre">rotate_first</span></code>, <code class="docutils literal notranslate"><span class="pre">order</span></code>…).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>compliance part of <em>z</em> (same length).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.obs_clean.compliance_fit">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.obs_clean.</span></span><span class="sig-name descname"><span class="pre">compliance_fit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xi</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coh2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coh_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.7</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extrapolate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">on_fail</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'raise'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.obs_clean.compliance_fit" title="Link to this definition"></a></dt>
+<dd><p>Smooth compliance curve: polynomial in log f fitted to log xi.</p>
+<p>Weights <span class="math notranslate nohighlight">\(\gamma^2/(1-\gamma^2)\)</span> (inverse variance of
+<span class="math notranslate nohighlight">\(\log|H|\)</span>, Bendat &amp; Piersol), only where the coherence
+<span class="math notranslate nohighlight">\(\gamma^2 \ge\)</span> <em>coh_min</em>.  Where the coherence is low because of
+noise on pressure (e.g. above the infragravity cut-off), the raw
+estimate of <a class="reference internal" href="#msnoise.core.obs_clean.compliance" title="msnoise.core.obs_clean.compliance"><code class="xref py py-func docutils literal notranslate"><span class="pre">compliance()</span></code></a> is biased low (<span class="math notranslate nohighlight">\(H = G_{pa}/G_{pp}\)</span>);
+noise on the vertical does not bias it but makes it scatter.  A smooth
+fit to the coherent band does better than the raw curve (BRUIT-FM
+training data: compliance score 56 → 67 over 8 one-day sets, degree 2).</p>
+<p>Outside the fitted band the curve continues linearly in log-log with the
+slope at the band edge, up to <em>extrapolate</em> decades (NaN beyond).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>f</strong><strong>,</strong><strong>​xi</strong><strong>,</strong><strong>​coh2</strong> – output of <a class="reference internal" href="#msnoise.core.obs_clean.compliance" title="msnoise.core.obs_clean.compliance"><code class="xref py py-func docutils literal notranslate"><span class="pre">compliance()</span></code></a>.</p></li>
+<li><p><strong>deg</strong> – polynomial degree in log-log (2 is enough for 1–2 decades).</p></li>
+<li><p><strong>on_fail</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;raise&quot;</span></code> (ValueError) or <code class="docutils literal notranslate"><span class="pre">&quot;nan&quot;</span></code> (NaN arrays) when
+fewer than <code class="docutils literal notranslate"><span class="pre">deg</span> <span class="pre">+</span> <span class="pre">3</span></code> frequencies are coherent.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(xi_fit,</span> <span class="pre">u)</span></code> on <em>f</em>: <em>u</em> is a log factor, the bounds are
+<code class="docutils literal notranslate"><span class="pre">xi_fit</span> <span class="pre">*</span> <span class="pre">exp(±u)</span></code>: 2 × the weighted rms misfit in ln (degrees of
+freedom corrected) inside the band, plus the distance in ln f outside
+it.  NaN where f ≤ 0 or beyond the extrapolation limit.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.obs_clean.coherence_threshold">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.obs_clean.</span></span><span class="sig-name descname"><span class="pre">coherence_threshold</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nwin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.95</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.obs_clean.coherence_threshold" title="Link to this definition"></a></dt>
 <dd><p>Coherence (squared) significance level for <em>nwin</em> independent windows.</p>
@@ -823,7 +882,7 @@ ocean bottom seismometers using ambient noise correlation. GRL 40.</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-21 09:39.
+      <span class="lastupdated">Last updated on 2026-12-21 10:04.
       </span></p>
   </div>
 
