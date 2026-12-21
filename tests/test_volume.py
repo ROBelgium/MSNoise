@@ -110,3 +110,24 @@ def test_preflight_memory_warning(project):
     assert any(s.startswith("cc: about") for s in w)
     w, _ = preflight(project, [], {"cc": 1}, 1, mem="1mb", mem_per={"cc": "500gb"})
     assert not any(s.startswith("cc: about") for s in w)
+
+
+def test_days_counts_only_days_with_data(project):
+    """Two short bursts far apart: days with data, not the whole span."""
+    import datetime
+    from msnoise.msnoise_table_def import declare_tables
+    DA = declare_tables().DataAvailability
+    _set(project, "global.startdate", "2020-01-01")
+    _set(project, "global.enddate", "2021-12-31")
+    for t0, n in ((datetime.datetime(2020, 3, 1), 5), (datetime.datetime(2021, 6, 1), 3)):
+        for i in range(n):
+            s = t0 + datetime.timedelta(days=i)
+            project.add(DA(net="XX", sta="A", loc="", chan="HHZ", path="p", file=f"f{s:%j%Y}",
+                           starttime=s, endtime=s + datetime.timedelta(hours=23, minutes=59),
+                           data_duration=86340.0, gaps_duration=0.0, samplerate=100.0, flag="N"))
+    # one multi-day file, partly outside the period
+    project.add(DA(net="XX", sta="B", loc="", chan="HHZ", path="p", file="long",
+                   starttime=datetime.datetime(2021, 12, 30), endtime=datetime.datetime(2022, 1, 3),
+                   data_duration=1.0, gaps_duration=0.0, samplerate=100.0, flag="N"))
+    project.commit()
+    assert vol.estimate(project)["days"] == 5 + 3 + 2
