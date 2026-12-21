@@ -13,6 +13,7 @@ and draw in the local plane (km); station labels and lon/lat ticks come from
 the Dataset.
 """
 import numpy as np
+import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.patches import Ellipse
 
@@ -86,12 +87,13 @@ def plot_locate_track(ds, min_contrast=None, show=False, outfile=None):
     ok = np.isfinite(c) & ~ds.edge.values.astype(bool)
     if min_contrast is not None:
         ok &= c >= min_contrast
+    t = pd.to_datetime(ds.times.values)
     fig, axs = plt.subplots(3, 1, sharex=True, figsize=(9, 6))
-    for ax, v, lab in ((axs[0], ds.peak_x / k, f"x ({unit})"),
-                       (axs[1], ds.peak_y / k, f"y ({unit})")):
-        ax.scatter(ds.times[ok], v[ok], c=c[ok], s=8, cmap="viridis")
+    for ax, v, lab in ((axs[0], ds.peak_x.values / k, f"x ({unit})"),
+                       (axs[1], ds.peak_y.values / k, f"y ({unit})")):
+        ax.scatter(t[ok], v[ok], c=c[ok], s=8, cmap="viridis")
         ax.set_ylabel(lab)
-    axs[2].plot(ds.times, c, ".", ms=3, color="0.4")
+    axs[2].plot(t, c, ".", ms=3, color="0.4")
     axs[2].set_ylabel("contrast")
     if min_contrast is not None:
         axs[2].axhline(min_contrast, color="r", lw=0.8)
@@ -176,8 +178,9 @@ def plot_vscan(ds, show=False, outfile=None):
     if "vscan" not in ds:
         raise ValueError("no velocity scan in this Dataset")
     fig, ax = plt.subplots(figsize=(9, 3.5))
-    ax.pcolormesh(ds.times, ds.v, ds.vscan.T, shading="auto", cmap="viridis")
-    ax.plot(ds.times, ds.v_used, "r.", ms=3)
+    t = pd.to_datetime(ds.times.values)
+    ax.pcolormesh(t, ds.v.values, ds.vscan.values.T, shading="auto", cmap="viridis")
+    ax.plot(t, ds.v_used.values, "r.", ms=3)
     ax.set_ylabel("velocity (m/s)")
     fig.tight_layout()
     if outfile:
