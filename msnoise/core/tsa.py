@@ -1160,22 +1160,69 @@ def _drop_update(rtab, recs, names, beta, cov, q, first=False):
             rtab.loc[row, "drop_hi"] = max(rtab.loc[row, "drop_hi"], est + q * se)
 
 
-def _amp_ci(W, sbar, alpha=0.05):
-    """Interval of the amplitude A from the Wald statistic *W* ~ χ'²₂(A²/σ̄²) (Rice).
+def _amp_ci(beta, S, alpha=0.05):
+    """Interval of the amplitude A = |β| of a sinusoid, β = (c, d) with covariance *S*.
 
-    Equal-tailed inversion of the noncentral χ² in λ; lower end 0 when W is not
-    significant at α/2.
+    Profile-likelihood inversion: A is kept when
+    Q(A) = min_{|μ|=A} (β − μ)ᵀ S⁻¹ (β − μ) ≤ χ²₁(1 − α) (the phase is a
+    nuisance parameter). Q is solved exactly (secular equation of the
+    sphere-constrained quadratic, Lagrange multiplier η: μ = (I + η S)⁻¹ β);
+    it decreases to Q(Â) = 0 and then increases, so each end is one root and
+    the interval always contains Â. S need not be isotropic (cos and sin
+    terms of a record that is not a whole number of periods, or with
+    autocorrelated noise, have unequal variances and correlate). Lower end 0
+    when Q(0) = W, the Wald statistic of A = 0, is below χ²₂(1 − α) (cosinor
+    test, Bingham et al. 1982). NaN for a non-finite or singular S.
     """
     from scipy import optimize, stats
+    beta = np.asarray(beta, float)
+    S = np.asarray(S, float)
+    if not (np.isfinite(beta).all() and np.isfinite(S).all()):
+        return np.nan, np.nan
+    w, V = np.linalg.eigh(S)
+    if not w[0] > 1e-12 * w[-1]:                              # singular / degenerate S
+        return np.nan, np.nan
+    s = np.sqrt(w[-1])
+    w = w / w[-1]                                             # w[0] ≤ w[1] = 1
+    b = V.T @ beta / s                                        # eigenbasis, σ_max units
+    bn = float(np.hypot(*b))
 
-    def lam(target):
-        f = lambda la: stats.ncx2.cdf(W, 2, la) - target if la > 0 else stats.chi2.cdf(W, 2) - target
-        hi = max(4 * W, 10.0)
-        while f(hi) > 0:
-            hi *= 2
-        return optimize.brentq(f, 0.0, hi) if f(0.0) > 0 else 0.0
-    lo = 0.0 if stats.chi2.cdf(W, 2) <= 1 - alpha / 2 else lam(1 - alpha / 2)
-    return sbar * np.sqrt(lo), sbar * np.sqrt(lam(alpha / 2))
+    def q(a):
+        if a == 0.0:
+            return float(np.sum(b ** 2 / w))
+        if w[0] > 1 - 1e-12:                                  # isotropic
+            return (bn - a) ** 2
+        m = lambda eta: b / (1 + eta * w)
+        f = lambda eta: np.hypot(*m(eta)) - a
+        if a < bn:
+            top = 1.0
+            while f(top) > 0:
+                top *= 2
+            eta = optimize.brentq(f, 0.0, top, xtol=1e-15, rtol=1e-15)
+        elif a > bn:
+            bot = -1 + 1e-15
+            if f(bot) < 0:                                    # hard case: μ on the major axis
+                m0 = b[0] / (1 - w[0])
+                return (b[0] - m0) ** 2 / w[0] + (a * a - m0 * m0)
+            eta = optimize.brentq(f, bot, 0.0, xtol=1e-15, rtol=1e-15)
+        else:
+            return 0.0
+        r = b - m(eta)
+        return float(np.sum(r * r / w))
+
+    crit = stats.chi2.ppf(1 - alpha, 1)
+    g = lambda a: q(a) - crit
+    top = bn + 10.0
+    if g(top) <= 0:                                           # Â/σ beyond float resolution
+        u = b / bn
+        h = np.sqrt(crit * np.sum(u * u * w))
+        return s * max(bn - h, 0.0), s * (bn + h)
+    hi = optimize.brentq(g, bn, top, xtol=1e-12, rtol=1e-15)
+    if q(0.0) <= stats.chi2.ppf(1 - alpha, 2) or g(0.0) <= 0:
+        lo = 0.0
+    else:
+        lo = optimize.brentq(g, 0.0, bn, xtol=1e-12, rtol=1e-15)
+    return float(s * lo), float(s * hi)
 
 
 def _phase_arc(beta, S, z):
@@ -1204,8 +1251,9 @@ def _harmonics_table(coef, cov, names, harmonics, t0, q):
     φ = atan2(d, c), t_peak = φ/ω after *t0* (mod the period). With S the
     (HAC) covariance of (c, d): ``p`` of the zero-amplitude Wald test
     W = (c, d) S⁻¹ (c, d)ᵀ ~ χ²₂ (the cosinor test, Bingham et al. 1982);
-    ``amp_lo``–``amp_hi`` by inverting W ~ χ'²₂(A²/σ̄²), σ̄ = det(S)^¼
-    (never below 0; the delta method fails near A = 0); the phase interval
+    ``amp_lo``–``amp_hi`` by profile-likelihood inversion under the full S
+    (:func:`_amp_ci`; never below 0, always containing the estimate; the
+    delta method fails near A = 0); the phase interval
     by test inversion (Fieller-type), NaN when every phase is compatible
     (amplitude not distinguishable from 0). ``phase_se_deg`` and
     ``peak_days_se`` are half that interval / the quantile *q*.
@@ -1226,7 +1274,7 @@ def _harmonics_table(coef, cov, names, harmonics, t0, q):
         except np.linalg.LinAlgError:
             W, sbar = np.nan, np.nan
         if np.isfinite(W) and sbar > 0:
-            a_lo, a_hi = _amp_ci(W, sbar, alpha)
+            a_lo, a_hi = _amp_ci(beta, S, alpha)
             p_lo, p_hi = _phase_arc(beta, S, q) if A > 0 else (np.nan, np.nan)
         else:
             a_lo = a_hi = p_lo = p_hi = np.nan

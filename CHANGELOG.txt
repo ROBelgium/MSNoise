@@ -251,6 +251,13 @@ Parameter documentation, one source (2026-12-05):
   wct_ns and wct_vpo are integers (the code truncated 5.5 to 5); the PSD
   smoothing/step descriptions quoted ObsPy's coarser defaults (MSNoise's
   are finer on purpose); stretching resolution is 2*max/(nsteps-1).
+* tsa.robust_trend: the seasonal amplitude interval (harmonics amp_lo /
+  amp_hi) inverted a noncentral chi2 with det(S)^1/4, valid only when the
+  cos and sin terms have equal variance and no correlation; for a record
+  that is not a whole number of periods it covered the true amplitude in
+  12-65 % of simulations and could exclude the estimate. Now a profile-
+  likelihood interval under the full covariance (exact solver; 0 kept when
+  the cosinor test is not significant): 94-97 %. Estimates and p unchanged.
 * config check: stretching_max wider than 20 half widths of the
   correlation peak is reported (info). Where the coherence is low the
   maximum lands on a noise peak: simulated at coherence 0.3, 4-9 % of the
