@@ -639,7 +639,7 @@ def _prepare(st, inventory, ref, components, align, band):
     fs = fs.pop()
     t0 = max(tr.stats.starttime for tr in st)
     t1 = min(tr.stats.endtime for tr in st)
-    st.trim(t0, t1, nearest_sample=False)
+    st.trim(t0, t1)    # nearest sample: offsets within ± half a sample
     sensors = sorted({_sensor_id(tr) for tr in st})
     ref = ref or sensors[0]
     if ref not in sensors:

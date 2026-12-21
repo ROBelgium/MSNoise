@@ -271,9 +271,9 @@ def test_subsample_start_offset_is_corrected():
         tr.data = _delay(tr.data.astype(float), -0.4, FS)
         tr.stats.starttime += 0.4
     ds = hd.huddle(st, window=14400, nperseg=3600, components="Z")
-    # common start = S1's (latest); S0 and S2 first samples are 0.6 s later
+    # common start = S1's (latest); nearest samples of S0 and S2 are 0.4 s early
     assert ds.start_offset.sel(sensor="XX.S1.").item() == 0.0
-    assert ds.start_offset.sel(sensor="XX.S0.").item() == pytest.approx(0.6, abs=1e-6)
+    assert ds.start_offset.sel(sensor="XX.S0.").item() == pytest.approx(-0.4, abs=1e-6)
     band = (ds.frequency > 0.01) & (ds.frequency < 0.25)
     ph = ds.rel_phase.sel(sensor="XX.S1.", component="Z").where(band)
     assert float(np.abs(ph).max()) < 2.0
