@@ -1386,6 +1386,54 @@ def _rule_amplitude(p, names, ctx):
     return out
 
 
+def _rule_obs_clean_band(p, names, ctx):
+    """obs_clean removes signal that vertical-horizontal correlations measure.
+
+    ``preprocess.obs_clean`` subtracts from Z everything coherent with the
+    horizontals below ``obs_clean_fmax_tilt`` (and with pressure below the
+    compliance cut-off).  In that band this is also the Z-horizontal (or
+    Z-pressure) coherence of Rayleigh waves that ZN, ZE, ZR, Z1... (or ZH,
+    ZG, ZF) correlations and noise orientation rely on.
+    """
+    pre, cc, flt = _layer(p, "preprocess"), _layer(p, "cc"), _layer(p, "filter")
+    if pre is None or cc is None or flt is None or not _yes(_s(pre, "obs_clean", "N")):
+        return []
+    fmin, fmax = _f(flt, "freqmin"), _f(flt, "freqmax")
+    if fmin is None or fmax is None:
+        return []
+    comps = _comps(_s(cc, "components_to_compute")) + \
+        _comps(_s(cc, "components_to_compute_single_station"))
+    out = []
+    ft = _f(pre, "obs_clean_fmax_tilt", 0.1)
+    zh = sorted({c for c in comps if "Z" in c and set(c) & set("NE12RT")})
+    if zh and ft and fmin < ft:
+        out.append(Issue("warning", "preprocess.obs_clean_band",
+                         f"obs_clean removes from Z what is coherent with the horizontals "
+                         f"below {ft:g} Hz, which overlaps the filter band {fmin:g}–{fmax:g} Hz "
+                         f"of the Z-horizontal correlations {', '.join(zh)}: their common "
+                         f"Rayleigh-wave signal is removed too.",
+                         f"Set preprocess.obs_clean_fmax_tilt below {fmin:g} Hz, or compute "
+                         f"these components on a branch without obs_clean.",
+                         (_step_of(names, "preprocess"), _step_of(names, "filter")),
+                         ("preprocess.obs_clean_fmax_tilt", "filter.freqmin")))
+    zp = sorted({c for c in comps if "Z" in c and set(c) & set("HGF")})
+    fc = _f(pre, "obs_clean_fmax_compliance", 0.0) or 0.0
+    # 0: 1.5 x the infragravity cut-off of the station depth (0.03-0.1 Hz for
+    # 2-5 km... 100 m); without depths here, assume the shallowest common case
+    fc_eff = fc if fc > 0 else 0.1
+    if zp and fmin < fc_eff:
+        out.append(Issue("warning", "preprocess.obs_clean_band",
+                         f"obs_clean removes from Z what is coherent with pressure below "
+                         f"{'%g Hz' % fc if fc > 0 else 'the infragravity cut-off (up to ~0.1 Hz in shallow water)'}, "
+                         f"which may overlap the filter band {fmin:g}–{fmax:g} Hz of "
+                         f"{', '.join(zp)}.",
+                         "Set preprocess.obs_clean_fmax_compliance below the band, or compute "
+                         "these components on a branch without obs_clean.",
+                         (_step_of(names, "preprocess"), _step_of(names, "filter")),
+                         ("preprocess.obs_clean_fmax_compliance", "filter.freqmin")))
+    return out
+
+
 # rule -> category whose step "owns" it (it runs once per lineage ending there)
 LINEAGE_RULES = [
     ("cc", _rule_positive), ("mwcs_dtt", _rule_positive), ("stretching", _rule_positive),
@@ -1397,7 +1445,7 @@ LINEAGE_RULES = [
     ("cc", _rule_tile_layout),
     ("cc", _rule_components),
     ("filter", _rule_filter), ("filter", _rule_single_station),
-    ("filter", _rule_hvsr_amplitudes),
+    ("filter", _rule_hvsr_amplitudes), ("filter", _rule_obs_clean_band),
     ("filter", _rule_band_scale), ("stack", _rule_band_scale), ("refstack", _rule_band_scale),
     ("filter", _rule_normalisation),
     ("mwcs", _rule_mwcs),

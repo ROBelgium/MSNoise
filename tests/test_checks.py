@@ -481,3 +481,22 @@ def test_remote_source_read_by_several_steps(project):
     assert "data.fetch" in _codes(project, "warning")
     _set(project, "global.fdsn_keep_raw", "Y")
     assert "data.fetch" not in _codes(project)
+
+
+def test_obs_clean_band_overlaps_z_horizontal(project):
+    _set(project, "preprocess.obs_clean", "Y")
+    _set(project, "filter.freqmin", "0.05")
+    _set(project, "filter.freqmax", "0.3")
+    _set(project, "cc.components_to_compute", "ZZ")
+    assert "preprocess.obs_clean_band" not in _codes(project)       # ZZ only: fine
+    _set(project, "cc.components_to_compute", "ZZ,ZE,ZN")
+    assert "preprocess.obs_clean_band" in _codes(project, "warning")
+    _set(project, "preprocess.obs_clean_fmax_tilt", "0.04")          # below the band
+    assert "preprocess.obs_clean_band" not in _codes(project)
+    _set(project, "cc.components_to_compute", "ZZ,ZH")              # pressure, cut-off default
+    assert "preprocess.obs_clean_band" in _codes(project, "warning")
+    _set(project, "preprocess.obs_clean_fmax_compliance", "0.03")
+    assert "preprocess.obs_clean_band" not in _codes(project)
+    _set(project, "preprocess.obs_clean", "N")
+    _set(project, "cc.components_to_compute", "ZZ,ZE,ZN")
+    assert "preprocess.obs_clean_band" not in _codes(project)
