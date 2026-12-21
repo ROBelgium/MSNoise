@@ -378,7 +378,11 @@ class MSNoiseResult:
                 ref_qc = ck.check_references(obs, ref_ids, allsta,
                                              max_drift=reference_max_drift, min_coh=min_coh)
                 bad = [r_ for r_ in ref_ids if not ref_qc.loc[r_, "ok"]]
-                if bad and len(bad) < len(ref_ids):
+                if bad and len(bad) == len(ref_ids):
+                    logger.warning(f"get_clock: no reference agrees with another within "
+                                   f"{reference_max_drift:g} s/day: all kept, one or more "
+                                   f"may drift (see 'reference_qc')")
+                elif bad:
                     logger.warning(f"get_clock: reference(s) {bad} drift against the "
                                    f"others; treated as unknowns")
                     ref_ids = [r_ for r_ in ref_ids if r_ not in bad]
@@ -613,7 +617,9 @@ class MSNoiseResult:
         est = pd.DataFrame(rows)
         if est.empty:
             raise ValueError(f"no {h1}Z/{h2}Z/ZZ stacks found for {station}")
-        res = orient_station(est, min_rrz=min_rrz, min_snr=min_snr, nboot=nboot)
+        # windows that share data are resampled together
+        block = max(1, int(np.ceil(pd.to_timedelta(mov_stack[0]) / pd.to_timedelta(mov_stack[1]))))
+        res = orient_station(est, min_rrz=min_rrz, min_snr=min_snr, nboot=nboot, block=block)
         res["estimates"] = est
         res["band"] = (fmin, fmax)
         return res

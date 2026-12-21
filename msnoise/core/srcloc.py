@@ -7,13 +7,15 @@
   (Ballmer et al. 2013; Nowé et al. 2021), normalised per pair;
 - combination over pairs: ``"sum"`` (shift-and-stack, Ballmer et al. 2013,
   Droznin et al. 2015) or ``"product"`` (log-likelihoods with a floor, after
-  Li & Gudmundsson 2020), the latter normalised to a probability map;
+  Li & Gudmundsson 2020), the latter normalised to a sum of 1;
 - peak, contrast, edge flag and highest-density regions (``product``), or a
   pair-bootstrap stability ellipse (``sum``).
 
 Predicted lags come from :func:`msnoise.core.traveltime.differential_times`
 (sign: ``t(x -> sta2) - t(x -> sta1)``, the MSNoise CCF convention).
 """
+import logging
+
 import numpy as np
 from scipy.signal import hilbert, butter, sosfiltfilt
 
@@ -99,7 +101,10 @@ def backproject(obs, fs, dt, mode="sum", floor=0.05, sharpness=1.0,
     :param dt: ``(n_pairs, ny, nx)`` predicted lags (s).
     :param mode: ``"sum"``: weighted mean of the sampled observables;
         ``"product"``: ``sum log(floor + (1 - floor) * value**sharpness)``,
-        returned as a probability map (sums to 1).
+        returned as ``exp`` of it, normalised to a sum of 1. It is not a
+        calibrated probability: its 68 % region holds nearly every source.
+        A pair whose predicted lag is outside the CCF says nothing about the
+        node: the sum is scaled to the number of pairs.
     :returns: ``(map, n_pairs_used)``.
     """
     ok = np.isfinite(obs).all(1)
@@ -115,9 +120,14 @@ def backproject(obs, fs, dt, mode="sum", floor=0.05, sharpness=1.0,
         return np.where(den > 0, num / np.where(den > 0, den, 1), np.nan), int(ok.sum())
     if mode != "product":
         raise ValueError(f"unknown mode {mode!r}")
+    # values in 0–1, whatever the normalisation of *obs*
+    v = v / np.maximum(np.nanmax(obs, axis=1), 1.0)[:, None, None]
     v = np.clip(np.where(valid, v, 0.0), 0, 1)
-    ll = (w[:, None, None] * np.log(floor + (1 - floor) * v ** sharpness)).sum(0)
-    p = np.exp(ll - ll.max())
+    ww = w[:, None, None] * valid
+    used = ww.sum(0)
+    ll = (ww * np.log(floor + (1 - floor) * v ** sharpness)).sum(0)
+    ll = np.where(used > 0, ll * w.sum() / np.where(used > 0, used, 1), -np.inf)
+    p = np.exp(ll - ll.max()) if np.isfinite(ll).any() else np.full(ll.shape, np.nan)
     return p / p.sum(), int(ok.sum())
 
 
@@ -165,14 +175,12 @@ def hdr_ellipse(p, gx, gy, level=0.68):
     x, y, w = X.ravel()[sel], Y.ravel()[sel], q[sel]
     mx, my = np.average(x, weights=w), np.average(y, weights=w)
     cov = np.cov(np.vstack([x - mx, y - my]), aweights=w) if sel.size > 2 else np.zeros((2, 2))
+    # each cell is a square, not a point: a row of cells has a width
+    cov = cov + np.diag([(gx[1] - gx[0]) ** 2, (gy[1] - gy[0]) ** 2]) / 12.0
     vals, vecs = np.linalg.eigh(cov)
-    vals = np.clip(vals, 0, None)
     area = sel.size * abs((gx[1] - gx[0]) * (gy[1] - gy[0]))
-    if vals[1] <= 0:
-        r = np.sqrt(area / np.pi)
-        return r, r, 0.0
     ratio = np.sqrt(vals[0] / vals[1])
-    major = np.sqrt(area / (np.pi * max(ratio, 1e-6)))
+    major = np.sqrt(area / (np.pi * ratio))
     az = np.degrees(np.arctan2(vecs[0, 1], vecs[1, 1])) % 180
     return float(major), float(major * ratio), float(az)
 
@@ -319,6 +327,8 @@ def locate_ccfs(ccfs, stations, fs, velocity=None, tt=None, mode="sum",
     :param fs: CCF sampling rate (Hz).
     :param velocity: m/s (constant velocity), or *tt* a travel-time model.
     :param band: ``(fmin, fmax)`` refilter; must lie inside *parent_band*.
+    :param velocity: m/s, of the energy: the group velocity in the band for
+        the envelopes.
     :param smooth: envelope smoothing (s); ``None``: ``1 / fmin`` of the band.
     :param vscan: velocities (m/s) scanned per window (``tt`` ignored); the
         chosen one is stored as ``v_used``.
@@ -353,6 +363,13 @@ def locate_ccfs(ccfs, stations, fs, velocity=None, tt=None, mode="sum",
     if vscan is None:
         model = tt if tt is not None else ttm.ConstantVelocity(velocity)
         dt_fixed = ttm.differential_times(dist, pairs, model)
+        maxlag = (ccfs[keys[0]].shape[-1] // 2) / fs
+        far = float(np.mean(np.abs(dt_fixed) > maxlag))
+        if far > 0:
+            (log or logging.getLogger("msnoise.srcloc")).warning(
+                f"locate: {100 * far:.0f} % of the predicted lags are outside the CCFs "
+                f"(up to {np.abs(dt_fixed).max():.3g} s, maxlag {maxlag:g} s): nodes seen "
+                f"by few pairs. Raise cc.maxlag, use max_dist, or check the velocity (m/s).")
     # common time axis
     tset = sorted(set().union(*[set(ccfs[k].times.values) for k in keys]))
     if times is not None:
@@ -411,7 +428,7 @@ def locate_ccfs(ccfs, stations, fs, velocity=None, tt=None, mode="sum",
         model=repr(tt) if tt is not None else (f"vscan {vscan_metric}" if vscan is not None
                                                else f"ConstantVelocity({velocity} m/s)"),
         band=str(band or parent_band), fs=float(fs), dx_m=float(gx[1] - gx[0]),
-        map_type="pdf" if mode == "product" else "mean observable",
+        map_type="normalised product (not calibrated)" if mode == "product" else "mean observable",
     )
     return _to_dataset(peak, tset, gx, gy, proj, coords,
                        maps if save_maps else None, vscan, scans,
