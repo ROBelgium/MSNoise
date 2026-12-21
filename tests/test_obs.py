@@ -397,3 +397,21 @@ def test_get_clock_mwcs_from_intercepts():
     c = r.get_clock_mwcs(reference=["N.A", "N.R"])
     assert float(c["fit"].loc["N.B", "drift_s_per_day"]) == pytest.approx(1e-3, rel=1e-3)
     assert float(c["fit"].loc["N.C", "drift_s_per_day"]) == pytest.approx(-5e-4, rel=1e-3)
+
+
+def test_clean_vertical_no_ringing_at_record_edges():
+    """Non-periodic records (trend, red noise): the correction must not ring
+    at the first and last samples (zero-padded FFT did)."""
+    rng = np.random.default_rng(11)
+    fs, n = 1.0, 86400
+    t = np.arange(n)
+    walk = np.cumsum(rng.standard_normal(n))          # red, non-periodic
+    h1 = walk + 2000 + 0.01 * t
+    h2 = np.cumsum(rng.standard_normal(n)) - 500
+    sig = rng.standard_normal(n)
+    z = sig + 0.05 * h1 - 0.03 * h2
+    zc = clean_vertical(z, h1, h2, None, fs=fs, fmax_tilt=0.1)
+    err = zc - zc.mean() - (sig - sig.mean())
+    edge = np.abs(np.r_[err[:600], err[-600:]]).max()
+    mid = np.abs(err[n // 4: 3 * n // 4]).max()
+    assert edge < 3 * mid
