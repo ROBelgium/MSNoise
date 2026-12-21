@@ -46,6 +46,13 @@ documentation, "Migrating from 1.x", for the command map and pitfalls).
   reset --in-progress; db init --tech 2|3 --host/--database/--user without
   questions. The script warns when the estimated memory of a CC job
   exceeds --mem.
+* preprocess: obs_clean and rotate_to_zne now run on local archives. The
+  archive path preprocessed one component at a time, so both options did
+  nothing there (they worked on the FDSN path and in the unit tests).
+  They now run once all components of a station-day are preprocessed:
+  archive projects with obs_clean or rotate_to_zne = Y get different (now
+  cleaned or rotated) results. A station-day whose channels lack
+  orientation metadata is skipped (as on the FDSN path).
 * config check / admin: the output volume estimate counts only the days
   with data (short or scattered datasets in a long period were counted as
   continuous: 228 GB estimated for 2 GB written).
