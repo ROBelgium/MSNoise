@@ -1227,7 +1227,8 @@ def config_add_band(ctx, freqmin, freqmax, from_filter):
         f = db.query(WorkflowStep).filter_by(category="filter",
                                              set_number=from_filter).first()
         if f is not None:
-            n_done, n_steps, _ = outdated_after_change(db, "filter", from_filter)
+            n_done, n_steps, _ = outdated_after_change(db, "filter", from_filter,
+                                                       all_branches=True)
             if n_done:
                 click.echo(f"  (the CC step computes every band at once: this also "
                            f"recomputes the {n_done} Done jobs of the existing "
@@ -1976,7 +1977,11 @@ def reset(jobtype, alljobs, downstream, rule, clear, yes, in_progress):
         from ..core.actions import step_output_dirs
         from ..core.config import get_config
         root = get_config(session, "output_folder")
-        dirs = step_output_dirs(root, reset_steps)
+        seeds = ([jobtype] if jobtype in reset_steps and "_" in jobtype
+                 and jobtype.rsplit("_", 1)[1].isdigit()
+                 else [s for s in reset_steps if s.rsplit("_", 1)[0] == jobtype])
+        dirs = step_output_dirs(root, reset_steps, through=seeds if downstream
+                                and not jobtype.startswith("global") else None)
         if dirs:
             click.echo(f"Results to delete ({len(dirs)} folder(s)):")
             for d in dirs[:20]:

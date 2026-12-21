@@ -1836,7 +1836,11 @@ def reset_jobs(session, jobtype, alljobs=False, reset_i=True, reset_e=True,
     A step (``"cc_1"``) or every active step of a category (``"cc"``).
 
     :param alljobs: all jobs; else only In progress (*reset_i*) and Failed (*reset_e*).
-    :param downstream: also the steps reachable through active links.
+    :param downstream: also the steps reachable through active links;
+        there, only the jobs whose lineage passes through a seed step (a
+        downstream step shared by several branches, e.g. ``mwcs_1`` after
+        ``refstack_2`` and ``refstack_3``, keeps the jobs of the other
+        branches).
     :param rule: SQL condition on the jobs table, e.g. ``"day >= '2019-01-01'"``,
         inserted as is: trusted input only (``msnoise reset --rule``), never
         a value from a web form or another user.
@@ -1894,9 +1898,17 @@ def reset_jobs(session, jobtype, alljobs=False, reset_i=True, reset_e=True,
             flags.append('F')
 
     from sqlalchemy import text as _text
+    seed_names = {s.step_name for s in seed_steps}
+    through = None
+    # global steps have no jobs and are not in the lineage strings: every
+    # job downstream of them is on their branch
+    if downstream and all(s.category != "global" for s in seed_steps):
+        through = lineage_ids_through(session, seed_names)
     now = datetime.datetime.now(datetime.timezone.utc)
     for step in target_steps:
         q = sa_update(Job).where(Job.jobtype == step.step_name)
+        if through is not None and step.step_name not in seed_names:
+            q = q.where(Job.lineage_id.in_(through) | Job.lineage_id.is_(None))
         if rule:
             q = q.where(_text(rule))
         # synchronize_session=False: the session must not try to evaluate the
@@ -1916,6 +1928,13 @@ def reset_jobs(session, jobtype, alljobs=False, reset_i=True, reset_e=True,
     session.commit()
     return [s.step_name for s in target_steps]
 
+
+
+def lineage_ids_through(session, step_names):
+    """Ids of the lineages that pass through any of *step_names*."""
+    names = set(step_names)
+    return [lid for lid, s in session.query(Lineage.lineage_id, Lineage.lineage_str)
+            if names & set(str(s).split("/"))]
 
 
 def get_job_types(session, jobtype):

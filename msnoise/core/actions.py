@@ -176,13 +176,15 @@ def follow_filter_band(session, step_names):
     return changed
 
 
-def outdated_after_change(session, category, set_number):
+def outdated_after_change(session, category, set_number, all_branches=False):
     """What a parameter change of *category*_*set_number* makes stale.
 
     :returns: ``(n_done, n_steps, command)``: Done jobs of the step and its
         downstream steps, number of such steps, and the reset command to
         recompute them (``None`` when nothing is computed yet, or for
         ``global``).
+    :param all_branches: count every job downstream of the seed step (a
+        filter change recomputes the CC step, hence every band's branch).
     """
     from sqlalchemy import func
     from ..msnoise_table_def import Job, WorkflowStep
@@ -203,17 +205,31 @@ def outdated_after_change(session, category, set_number):
         if cc is None:
             return 0, 0, None
         seed = cc
+    from .workflow import lineage_ids_through
     ids, _ = _downstream(session, seed.step_id)
+    # downstream steps shared with other branches: only the jobs whose
+    # lineage passes through the changed step
+    n = session.query(func.count(Job.ref)).filter(
+        Job.step_id == seed.step_id, Job.flag == "D").scalar() or 0
+    if ids:
+        q = session.query(func.count(Job.ref)).filter(
+            Job.step_id.in_(ids), Job.flag == "D")
+        if not all_branches:
+            through = lineage_ids_through(session, {step.step_name})
+            q = q.filter(Job.lineage_id.in_(through) | Job.lineage_id.is_(None))
+        n += q.scalar() or 0
     ids = set(ids) | {seed.step_id}
-    n = session.query(func.count(Job.ref)).filter(Job.step_id.in_(ids),
-                                                  Job.flag == "D").scalar() or 0
     if not n:
         return 0, len(ids), None
     return n, len(ids), f"msnoise reset {seed.step_name} -a -d"
 
 
-def step_output_dirs(root, step_names):
+def step_output_dirs(root, step_names, through=None):
     """Output folders written by the steps *step_names* (all lineages).
+
+    *through*: step names; keep only the folders of steps in *through* and
+    those whose lineage path passes through one of them (``reset -d
+    --clear`` on one branch leaves the results of the other branches).
 
     Every step writes to ``<root>/<lineage>/<step>/_output``, except CC,
     which writes to ``<lineage>/<cc_N>/<filter_M>/_output``; a filter step
@@ -231,6 +247,10 @@ def step_output_dirs(root, step_names):
         pat = (os.path.join(root, "**", name, "filter_*", "_output") if cat == "cc"
                else os.path.join(root, "**", name, "_output"))
         out.update(d for d in glob.glob(pat, recursive=True) if os.path.isdir(d))
+    if through:
+        keep = set(through)
+        out = {d for d in out
+               if keep & set(os.path.relpath(d, root).split(os.sep))}
     return sorted(out)
 
 
