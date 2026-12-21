@@ -64,7 +64,8 @@ documentation, "Migrating from 1.x", for the command map and pitfalls).
 * obs_clean: the transfer-function correction no longer rings at the record
   edges (records are odd-reflected instead of zero-padded before the FFT;
   the tilt-leak step was also circular). BRUIT-FM training data: +3 points
-  on the earthquake-cleaned score.
+  on the earthquake-cleaned score. The cleaned Z keeps the mean of the input
+  Z (the mean of the tilt leak is no longer subtracted).
 * Projects as files: msnoise db init --from-yaml / db export-yaml (project
   YAML), project export/import archives, reproducible-paper bundles.
 * Every parameter is documented in one place (msnoise/config/*.csv):

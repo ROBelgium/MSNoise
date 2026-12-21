@@ -145,7 +145,7 @@ def clean_vertical(z, h1=None, h2=None, p=None, fs=1.0, window_s=7200.0,
     if a_ is not None:
         # applied below fmax_tilt only (cosine roll-off to 1.2 fmax_tilt), so
         # the band used for the correlations is never touched
-        pad_ = min(n - 1, nper)
+        pad_ = min(n - 1, 2 * nper)
         x_ = _reflect(a_ * np.asarray(h1, float) + b_ * np.asarray(h2, float), pad_)
         nf_ = int(2 ** np.ceil(np.log2(x_.size)))
         ff_ = np.fft.rfftfreq(nf_, 1.0 / fs)
@@ -167,8 +167,9 @@ def clean_vertical(z, h1=None, h2=None, p=None, fs=1.0, window_s=7200.0,
     cth = coherence_threshold(max(2, int(nwin / 1.9) * 5))
     # full-length spectra to which the TFs are applied (zero-padded FFT)
     # odd reflection at both ends (continuous value and slope): the
-    # non-causal transfer functions then do not ring at the record edges
-    pad = min(n - 1, nper)
+    # non-causal transfer functions then do not ring at the record edges;
+    # 2 windows: the interpolated transfer functions reach beyond one
+    pad = min(n - 1, 2 * nper)
     nfft = int(2 ** np.ceil(np.log2(n + 2 * pad)))
     F = {k: np.fft.rfft(_reflect(v, pad), nfft) for k, v in chans.items()}
     ff = np.fft.rfftfreq(nfft, 1.0 / fs)
