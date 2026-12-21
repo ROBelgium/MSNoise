@@ -56,6 +56,11 @@ documentation, "Migrating from 1.x", for the command map and pitfalls).
 * config check / admin: the output volume estimate counts only the days
   with data (short or scattered datasets in a long period were counted as
   continuous: 228 GB estimated for 2 GB written).
+* Huddle tests (msnoise.core.huddle, experimental): self-noise of N
+  co-located sensors (Sleeman 2006 triplets), relative response, gain and
+  azimuth, fits of each sensor's poles/zeros, gain and delay against its
+  nominal response (Ringler et al. 2012) and batch statistics; plots in
+  msnoise.plots.huddle.
 * Projects as files: msnoise db init --from-yaml / db export-yaml (project
   YAML), project export/import archives, reproducible-paper bundles.
 * Every parameter is documented in one place (msnoise/config/*.csv):
