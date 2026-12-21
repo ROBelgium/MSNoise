@@ -256,7 +256,9 @@ Parameter documentation, one source (2026-12-05):
   branches (e.g. mwcs_1 after refstack_2 and refstack_3, from config
   copy-set), only the jobs and results whose lineage passes through the
   reset step. Before, the other branches were reset (and deleted with
-  --clear) too and recomputed for nothing.
+  --clear) too and recomputed for nothing. reset stack_N -d no longer
+  resets the REF jobs (a reference depends on CC only); global_N still
+  resets everything.
 * tsa.robust_trend: the seasonal amplitude interval (harmonics amp_lo /
   amp_hi) inverted a noncentral chi2 with det(S)^1/4, valid only when the
   cos and sin terms have equal variance and no correlation; for a record

@@ -89,3 +89,26 @@ def test_reset_clear_and_stale_count_per_branch(tmp_path, monkeypatch):
     assert res.exit_code == 0, res.output
     assert (tmp_path / "OUT" / LIN / "stack_1" / "refstack_1" / "mwcs_1" / "_output").is_dir()
     assert not (tmp_path / "OUT" / LIN / "stack_1" / "refstack_2" / "mwcs_1" / "_output").exists()
+
+
+def test_reset_global_seed_resets_everything(tmp_path, monkeypatch):
+    """global_N is in no lineage string: no branch restriction for it."""
+    from msnoise.core.workflow import reset_jobs
+    db = _project(tmp_path, monkeypatch)
+    reset_jobs(db, "global_1", alljobs=True, downstream=True)
+    assert set(_flags(db).values()) == {"T"}
+    db.close()
+    res = CliRunner().invoke(cli, ["reset", "global_1", "-a", "-d", "--clear", "-y"], obj={})
+    assert res.exit_code == 0, res.output
+    for r in ("refstack_1", "refstack_2"):
+        assert not (tmp_path / "OUT" / LIN / "stack_1" / r / "mwcs_1" / "_output").exists()
+
+
+def test_stale_count_all_branches_for_add_band(tmp_path, monkeypatch):
+    """add-band recomputes the CC step, hence every band: count them all."""
+    from msnoise.core.actions import outdated_after_change
+    db = _project(tmp_path, monkeypatch)
+    _job(db, "mwcs_1", "2020-01-07", "preprocess_1/cc_1/filter_9/stack_1/refstack_1/mwcs_1")
+    assert outdated_after_change(db, "filter", 1, all_branches=True)[0] == 11
+    assert outdated_after_change(db, "filter", 1)[0] == 10
+    db.close()

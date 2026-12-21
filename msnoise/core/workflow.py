@@ -1900,7 +1900,9 @@ def reset_jobs(session, jobtype, alljobs=False, reset_i=True, reset_e=True,
     from sqlalchemy import text as _text
     seed_names = {s.step_name for s in seed_steps}
     through = None
-    if downstream:
+    # global steps have no jobs and are not in the lineage strings: every
+    # job downstream of them is on their branch
+    if downstream and all(s.category != "global" for s in seed_steps):
         through = lineage_ids_through(session, seed_names)
     now = datetime.datetime.now(datetime.timezone.utc)
     for step in target_steps:

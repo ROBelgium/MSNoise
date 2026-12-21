@@ -176,13 +176,15 @@ def follow_filter_band(session, step_names):
     return changed
 
 
-def outdated_after_change(session, category, set_number):
+def outdated_after_change(session, category, set_number, all_branches=False):
     """What a parameter change of *category*_*set_number* makes stale.
 
     :returns: ``(n_done, n_steps, command)``: Done jobs of the step and its
         downstream steps, number of such steps, and the reset command to
         recompute them (``None`` when nothing is computed yet, or for
         ``global``).
+    :param all_branches: count every job downstream of the seed step (a
+        filter change recomputes the CC step, hence every band's branch).
     """
     from sqlalchemy import func
     from ..msnoise_table_def import Job, WorkflowStep
@@ -207,13 +209,15 @@ def outdated_after_change(session, category, set_number):
     ids, _ = _downstream(session, seed.step_id)
     # downstream steps shared with other branches: only the jobs whose
     # lineage passes through the changed step
-    through = lineage_ids_through(session, {step.step_name})
     n = session.query(func.count(Job.ref)).filter(
         Job.step_id == seed.step_id, Job.flag == "D").scalar() or 0
     if ids:
-        n += session.query(func.count(Job.ref)).filter(
-            Job.step_id.in_(ids), Job.flag == "D",
-            Job.lineage_id.in_(through) | Job.lineage_id.is_(None)).scalar() or 0
+        q = session.query(func.count(Job.ref)).filter(
+            Job.step_id.in_(ids), Job.flag == "D")
+        if not all_branches:
+            through = lineage_ids_through(session, {step.step_name})
+            q = q.filter(Job.lineage_id.in_(through) | Job.lineage_id.is_(None))
+        n += q.scalar() or 0
     ids = set(ids) | {seed.step_id}
     if not n:
         return 0, len(ids), None
