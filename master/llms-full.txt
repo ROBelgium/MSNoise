@@ -14584,6 +14584,30 @@ DataArrays keyed by (pair, comp, mov_stack).
 
 
 
+locate(components='ZZ', mov_stack=None, velocity=None, **kw)
+
+Locate sources window by window from this branch’s moving stacks.
+
+Experimental (2-D, surface sources). Reads get_ccf() of one
+component and moving stack, the station coordinates and the filter
+band, then calls msnoise.core.srcloc.locate_ccfs() (all keyword
+arguments are passed on: mode, kind, band, halfwidth,
+dx, extent, vscan, times, …).
+
+Parameters
+
+mov_stack – (window, step); default: the first configured.
+
+velocity – m/s, unless vscan or tt is given.
+
+Returns
+
+xarray.Dataset (see locate_ccfs).
+
+!! processed by numpydoc !!
+
+
+
 get_ccf_raw(pair=None, components=None, date=None, kind='all')
 
 CCFs of the CC step before stacking.

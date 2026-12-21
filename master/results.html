@@ -667,6 +667,28 @@ DataArrays keyed by <code class="docutils literal notranslate"><span class="pre"
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.locate">
+<span class="sig-name descname"><span class="pre">locate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">components</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'ZZ'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">velocity</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kw</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.MSNoiseResult.locate" title="Link to this definition"></a></dt>
+<dd><p>Locate sources window by window from this branch’s moving stacks.</p>
+<p>Experimental (2-D, surface sources). Reads <a class="reference internal" href="#msnoise.results.MSNoiseResult.get_ccf" title="msnoise.results.MSNoiseResult.get_ccf"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_ccf()</span></code></a> of one
+component and moving stack, the station coordinates and the filter
+band, then calls <code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.srcloc.locate_ccfs()</span></code> (all keyword
+arguments are passed on: <code class="docutils literal notranslate"><span class="pre">mode</span></code>, <code class="docutils literal notranslate"><span class="pre">kind</span></code>, <code class="docutils literal notranslate"><span class="pre">band</span></code>, <code class="docutils literal notranslate"><span class="pre">halfwidth</span></code>,
+<code class="docutils literal notranslate"><span class="pre">dx</span></code>, <code class="docutils literal notranslate"><span class="pre">extent</span></code>, <code class="docutils literal notranslate"><span class="pre">vscan</span></code>, <code class="docutils literal notranslate"><span class="pre">times</span></code>, …).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>mov_stack</strong> – <code class="docutils literal notranslate"><span class="pre">(window,</span> <span class="pre">step)</span></code>; default: the first configured.</p></li>
+<li><p><strong>velocity</strong> – m/s, unless <em>vscan</em> or <em>tt</em> is given.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.Dataset</span></code> (see <code class="docutils literal notranslate"><span class="pre">locate_ccfs</span></code>).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.get_ccf_raw">
 <span class="sig-name descname"><span class="pre">get_ccf_raw</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pair</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">date</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kind</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'all'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.MSNoiseResult.get_ccf_raw" title="Link to this definition"></a></dt>
 <dd><p>CCFs of the CC step before stacking.</p>
@@ -1121,7 +1143,7 @@ or one <code class="docutils literal notranslate"><span class="pre">.nc</span></
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-21 16:49.
+      <span class="lastupdated">Last updated on 2026-12-21 17:14.
       </span></p>
   </div>
 
