@@ -1993,7 +1993,7 @@ class MSNoiseResult:
 
         :param path: folder (files ``dvv_<pair_type>_<comp>__<lineage>__m<ms>.nc``)
             or one ``.nc`` path (then exactly one combination).
-        :param components, mov_stack: ``None``: all found.
+        :param pair_type, components, mov_stack: ``None``: all found.
         :returns: paths written.
         """
         import datetime
@@ -2001,29 +2001,10 @@ class MSNoiseResult:
 
         from .core.config import lineage_to_plot_tag
 
-        # Collect datasets via get_dvv (dict keyed by (pt, comp, ms))
-        raw = self.get_dvv(pair_type=pair_type, components=components,
-                           mov_stack=mov_stack)
-
-        # Normalise to {(pt, comp, ms_tuple): ds}
-        datasets = {}
-        if isinstance(raw, dict):
-            for key, ds in raw.items():
-                if len(key) == 3:
-                    datasets[key] = ds
-                elif len(key) == 2:
-                    # get_dvv collapsed one dimension
-                    if mov_stack is not None:
-                        pt, comp_k = key
-                        datasets[(pt, comp_k, mov_stack)] = ds
-                    else:
-                        pt, ms_k = key
-                        datasets[(pt, pair_type, ms_k)] = ds
-        elif hasattr(raw, "times"):
-            # Single xr.Dataset returned when both components and mov_stack given
-            datasets[(pair_type,
-                      components or "unknown",
-                      mov_stack or ("?", "?"))] = raw
+        # {(pair type, components, mov_stack): ds}
+        wanted = (pair_type, components, tuple(mov_stack) if mov_stack else None)
+        datasets = {key: ds for key, ds in self.get_dvv().items()
+                    if all(w is None or w == k for w, k in zip(wanted, key))}
 
         if not datasets:
             raise FileNotFoundError(
@@ -2034,7 +2015,7 @@ class MSNoiseResult:
         lin_str     = "/".join(self.lineage_names)
         lin_tag     = lineage_to_plot_tag(self.lineage_names)
         params_yaml = self.params.to_yaml_string()
-        generated   = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds") + "Z"
+        generated   = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
 
         # Collect station IDs from all pairs active in this project.
         # We use all station pairs rather than trying to parse pair names
