@@ -46,6 +46,10 @@ documentation, "Migrating from 1.x", for the command map and pitfalls).
   reset --in-progress; db init --tech 2|3 --host/--database/--user without
   questions. The script warns when the estimated memory of a CC job
   exceeds --mem.
+* preprocess: obs_clean and rotate_to_zne now run on local archives. The
+  archive path preprocessed one component at a time, so both options did
+  nothing there (they worked on the FDSN path and in the unit tests).
+  They now run once all components of a station-day are preprocessed.
 * Projects as files: msnoise db init --from-yaml / db export-yaml (project
   YAML), project export/import archives, reproducible-paper bundles.
 * Every parameter is documented in one place (msnoise/config/*.csv):

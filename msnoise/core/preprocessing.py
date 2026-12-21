@@ -5,6 +5,7 @@ See :mod:`msnoise.s02_preprocessing` for what it does and its parameters.
 
 __all__ = [
     "apply_preprocessing_to_stream",
+    "apply_station_steps",
     "preprocess",
 ]
 
@@ -26,12 +27,16 @@ from scipy.signal import iirfilter as _iirfilter, zpk2sos as _zpk2sos, sosfiltfi
 logger = _logging.getLogger("msnoise.preprocessing")
 
 
-def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
+def apply_preprocessing_to_stream(stream, params, responses=None, logger=None,
+                                  station_steps=True):
     """Preprocess a raw Stream of one station (archive or FDSN path).
 
     Sub-sample alignment, gap filling (``preprocess_max_gap``), resampling,
     detrend, taper, high/low-pass, response removal (``remove_response``),
-    rotation to ZNE (``rotate_to_zne``).
+    then the steps that need all components of the station
+    (:func:`apply_station_steps`: ``obs_clean``, ``rotate_to_zne``) unless
+    *station_steps* is False (the archive path preprocesses one component at
+    a time and applies them once the station is complete).
     Returns an empty Stream if the data cannot be processed.
     """
     import numpy as np
@@ -52,7 +57,6 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
     max_gap_s      = float(pp.preprocess_max_gap)
     resamp_method  = pp.resampling_method
     do_response    = pp.remove_response
-    do_rotate      = bool(getattr(pp, "rotate_to_zne", False))
 
     # 1. Phase-shift alignment
     # flow: Shift each trace onto the sample grid (sub-sample, frequency domain)
@@ -196,6 +200,34 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
                 f"'msnoise config set preprocess.remove_response N'.")
             return _Stream()
 
+    if station_steps:
+        return apply_station_steps(stream, params, responses, logger)
+    return _finalise(stream)
+
+
+def _finalise(stream):
+    for tr in stream:
+        if tr.data.dtype != np.float32:
+            tr.data = tr.data.astype(np.float32)
+        if tr.stats.location == "":
+            tr.stats.location = "--"
+    return stream
+
+
+def apply_station_steps(stream, params, responses=None, logger=None):
+    """Preprocessing steps that need all components of one station.
+
+    Tilt and compliance removal (``obs_clean``) and rotation to Z, N, E
+    (``rotate_to_zne``), on the preprocessed traces of one station-day.
+    """
+    from obspy import Stream as _Stream
+    if logger is None:
+        logger = get_logger("msnoise.preprocessing")
+    pp = params.preprocess
+    do_rotate = bool(getattr(pp, "rotate_to_zne", False))
+    for tr in stream:
+        if tr.stats.location == "--":
+            tr.stats.location = ""
     # 5b. Tilt and compliance noise removal (ocean-bottom stations)
     # flow: ? obs_clean?
     if bool(getattr(pp, "obs_clean", False)) and len(stream) > 1:
@@ -214,13 +246,8 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
                          f"day is skipped (rotate_to_zne = Y).")
             return _Stream()
 
-    for tr in stream:
-        if tr.data.dtype != np.float32:
-            tr.data = tr.data.astype(np.float32)
-        if tr.stats.location == "":
-            tr.stats.location = "--"
+    return _finalise(stream)
 
-    return stream
 
 def _obs_clean_stream(stream, pp, responses, logger):
     """Tilt/compliance cleaning of the Z traces of one station's day.
@@ -352,6 +379,7 @@ def preprocess(stations, comps, goal_day, params, responses=None, loglevel="INFO
     # flow: ? each station and component
     for istation, station in enumerate(stations):
         net, sta, loc = station.split(".")
+        sta_out = Stream()
         for comp in comps:
             files = datafiles[station][comp]
             if len(files) != 0:
@@ -423,13 +451,17 @@ def preprocess(stations, comps, goal_day, params, responses=None, loglevel="INFO
                     continue
                 # flow: > msnoise.core.preprocessing.apply_preprocessing_to_stream
                 stream = apply_preprocessing_to_stream(
-                    stream, params, responses=responses, logger=logger)
+                    stream, params, responses=responses, logger=logger,
+                    station_steps=False)
                 if not len(stream):
                     logger.debug(" has only too small traces, skipping...")
                     continue
-                output += stream
+                sta_out += stream
                 del stream
             del files
+        # flow: Station-level steps on all components (obs_clean, rotate_to_zne)
+        if len(sta_out):
+            output += apply_station_steps(sta_out, params, responses=responses, logger=logger)
 
     del MULTIPLEX_files
     logger.debug("Finished preprocessing")
