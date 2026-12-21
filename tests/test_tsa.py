@@ -591,3 +591,25 @@ def test_amplitude_ci_high_snr_and_degenerate():
     assert abs((hi - lo) / (2 * 1.959964 * np.sqrt(u @ S @ u)) - 1) < 0.01
     assert all(np.isnan(_amp_ci(np.array([0.3, 0.4]), np.diag([1e-4, 1e-18]))))
     assert all(np.isnan(_amp_ci(np.array([0.3, 0.4]), np.full((2, 2), np.nan))))
+
+
+def test_slow_variation_under_noise_needs_ten_day_values():
+    # AR(1) φ 0.95 + white noise of the same size, no trend: the lag-1
+    # correction misses the slow part on daily values
+    rng = np.random.default_rng(99)
+    n, t = 1460, pd.date_range("2018-01-01", periods=1460, freq="1D")
+    false = 0
+    for _ in range(40):
+        e = rng.normal(size=n + 300) * np.sqrt(1 - 0.95 ** 2)
+        y = np.zeros(n + 300)
+        for i in range(1, n + 300):
+            y[i] = 0.95 * y[i - 1] + e[i]
+        false += tsa.trend(pd.Series(y[300:] + rng.normal(size=n), index=t), freq="10D")["p"] < 0.05
+    assert false <= 7                       # 5 % expected; about 20 of 40 on daily values
+
+
+def test_robust_trend_monthly_values_on_a_short_record():
+    t = pd.date_range("2018-01-01", periods=730, freq="1D")
+    x = pd.Series(np.random.default_rng(2).normal(size=730), index=t)
+    r = tsa.robust_trend(x, freq="30D", harmonics=())
+    assert r["n"] >= 24 and np.isfinite(r["slope_per_day"])

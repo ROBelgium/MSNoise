@@ -1401,7 +1401,7 @@ def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, c=1.
     recs = _parse_recoveries(recoveries, step_days)
     free = [j for j, (_, kind, tau) in enumerate(recs)
             if tau is None or (kind == "log" and tau[1] is None)]
-    bounds = _tau_bounds(tau_bounds, step_days, span)
+    bounds = _tau_bounds(tau_bounds, step_days, span) if free else None
     grids = {j: _tau_grid(recs[j][1], recs[j][2], *bounds) for j in free}
     X, names, groups = _trend_design(d, tday, harmonics, steps, slope_changes,
                                      [[st, k, (1.0 if tau is None else tau) if k == "exp"

@@ -35,6 +35,8 @@ lockdown from 16 March 2020 that lowers the daytime noise, a Monday holiday on
    step or a recovery (:ref:`tsa_significance`, :ref:`tsa_trends`). If dv/v has
    a season, two periods at different times of the year differ without any
    event: compare the same months, or fit the season with ``robust_trend``.
+   Use ``freq="10D"`` in these functions: on daily values, slow variations
+   under the measurement noise pass for changes.
    Check the curve first: :doc:`/result_quality`.
 
 .. contents::
@@ -211,7 +213,8 @@ candidates, then look.
 construction: consecutive values share most of their data. The penalty takes
 it into account (calibration table: no false break in 2 years, 19 % in 1 year
 of 30-day stacks), but one sudden change becomes a ramp, which can give two
-breaks; the date is that of the change or later.
+breaks; the date is that of the change or later. For dv/v with slow
+variations use ``freq="10D"`` (:ref:`tsa_significance`).
 
 .. plot::
 
@@ -347,6 +350,17 @@ effect sizes. The table below gives their calibration on simulated
 autoregressive noise (AR(1), lag-1 correlation φ of the daily or hourly
 values, no effect): the share of false detections at p < 0.05 (nominal 5 %)
 or the share of 95 % intervals containing the truth (nominal 95 %).
+
+.. warning::
+
+   Use ``freq="10D"`` on daily dv/v. The tests correct for the lag-1
+   correlation of the values. That is right for AR(1) noise, not for a slow
+   variation with measurement noise on top, which is what dv/v often is: the
+   measurement noise hides the slow part from the lag-1 correlation. With
+   equal parts of both (φ = 0.95, 4 years, no trend, no event), daily values
+   gave a false trend in 53 % of the series, a false break in all of them and a
+   false difference between two half-years in 49 %; ``freq="10D"`` gave 5, 5
+   and 0 % (100 series; breaks 40, with ``min_size=3, deseason=None``).
 
 .. list-table:: Calibration on AR(1) noise (φ = 0 / 0.5 / 0.8 unless stated)
    :header-rows: 1
