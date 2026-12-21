@@ -237,3 +237,92 @@ def test_fit_batch_and_plots(tmp_path):
     plot_selfnoise(ds, show=False, outfile=tmp_path / "sn.png")
     plot_relative(ds, show=False, outfile=tmp_path / "rel.png")
     assert (tmp_path / "sn.png").stat().st_size > 0
+
+
+def test_polarity_flip_even_window_count():
+    st = _stream(3, days=2)
+    for tr in st.select(station="S2", channel="HHZ"):
+        tr.data = -tr.data
+    # 2 days, 4 h windows, 50 % overlap -> 11 windows; drop one: even count
+    st.trim(st[0].stats.starttime, st[0].stats.starttime + 2 * 86400 - 7200)
+    ds = hd.huddle(st, window=14400, nperseg=3600, components="Z")
+    assert ds.polarity.sel(sensor="XX.S2.", component="Z").item() == -1
+    band = (ds.frequency > 0.01) & (ds.frequency < 0.25)
+    ph = np.abs(ds.rel_phase.sel(sensor="XX.S2.", component="Z").where(band))
+    assert float(ph.max()) < 5.0
+    g = ds.gain_coherent.sel(sensor="XX.S2.", component="Z", stat="median").item()
+    assert g == pytest.approx(1.0, rel=0.02)
+
+
+def test_one_horizontal_reversed_is_flipped_not_rotated():
+    st = _stream(3, days=2, misalign={1: 2.0})
+    for tr in st.select(station="S1", channel="HH2"):
+        tr.data = -tr.data
+    ds = hd.huddle(st, window=14400, nperseg=3600)
+    assert ds.polarity.sel(sensor="XX.S1.", component="E").item() == -1
+    assert ds.azimuth.sel(sensor="XX.S1.").item() == pytest.approx(2.0, abs=0.1)
+
+
+def test_subsample_start_offset_is_corrected():
+    st = _stream(3, days=2, misalign=None)
+    # S1 recorded the same signal but its samples are stamped 0.4 s late
+    from msnoise.core.huddle import _delay
+    for tr in st.select(station="S1"):
+        tr.data = _delay(tr.data.astype(float), -0.4, FS)
+        tr.stats.starttime += 0.4
+    ds = hd.huddle(st, window=14400, nperseg=3600, components="Z")
+    # common start = S1's (latest); S0 and S2 first samples are 0.6 s later
+    assert ds.start_offset.sel(sensor="XX.S1.").item() == 0.0
+    assert ds.start_offset.sel(sensor="XX.S0.").item() == pytest.approx(0.6, abs=1e-6)
+    band = (ds.frequency > 0.01) & (ds.frequency < 0.25)
+    ph = ds.rel_phase.sel(sensor="XX.S1.", component="Z").where(band)
+    assert float(np.abs(ph).max()) < 2.0
+
+
+def test_gap_in_one_horizontal_does_not_leak_through_rotation():
+    from obspy.core.inventory import Channel, Inventory, Network, Station
+    from obspy import UTCDateTime
+    st = _stream(3, days=2)
+    t0 = UTCDateTime(2024, 1, 1)
+    stations = []
+    for i in range(3):
+        az = 30.0 if i == 1 else 0.0
+        chans = [Channel(code=c, location_code="", latitude=0, longitude=0, elevation=0,
+                         depth=0, azimuth=a, dip=d, sample_rate=FS, start_date=t0)
+                 for c, a, d in (("HHZ", 0, -90), ("HH1", az, 0), ("HH2", az + 90, 0))]
+        stations.append(Station(f"S{i}", 0, 0, 0, channels=chans, start_date=t0))
+    inv = Inventory(networks=[Network("XX", stations=stations)], source="test")
+    # S1 truly at 30 deg: re-record its horizontals so the inventory is right
+    n1 = st.select(station="S1", channel="HH1")[0]
+    e1 = st.select(station="S1", channel="HH2")[0]
+    a = np.radians(30.0)
+    n, e = n1.data.copy(), e1.data.copy()
+    n1.data, e1.data = n * np.cos(a) + e * np.sin(a), -n * np.sin(a) + e * np.cos(a)
+    # gap of 3 h in S1's channel 1
+    n1.data = np.ma.masked_array(n1.data, mask=np.zeros(n1.data.size, bool))
+    n1.data.mask[40000:50800] = True
+    ds = hd.huddle(st, inventory=inv, window=14400, nperseg=3600)
+    assert ds.azimuth.sel(sensor="XX.S1.").item() == pytest.approx(0.0, abs=0.2)
+    band = (ds.frequency > 0.01) & (ds.frequency < 0.25)
+    med = ds.selfnoise_mean.sel(component="E", sensor="XX.S1.").where(band).median().item()
+    assert med == pytest.approx(2 * 0.4 ** 2, rel=0.25)
+
+
+def test_two_sensors_holcomb_warns(caplog):
+    import logging
+    st = _stream(2, days=1)
+    for tr in st.select(station="S1"):
+        tr.data = 1.3 * tr.data
+    with caplog.at_level(logging.WARNING, logger="msnoise.huddle"):
+        hd.huddle(st, window=14400, nperseg=3600, components="Z")
+    assert any("Holcomb" in r.message and "biased" in r.message for r in caplog.records)
+
+
+def test_reference_lacking_a_component(caplog):
+    import logging
+    st = _stream(4, days=1, z_only=(0,))
+    with caplog.at_level(logging.WARNING, logger="msnoise.huddle"):
+        ds = hd.huddle(st, window=14400, nperseg=3600)
+    assert ds.rel_reference.sel(component="N").item() == "XX.S1."
+    assert ds.rel_reference.sel(component="Z").item() == "XX.S0."
+    assert any("lacks this component" in r.message for r in caplog.records)

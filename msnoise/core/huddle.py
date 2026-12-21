@@ -123,7 +123,7 @@ def sleeman(P, i, j, k):
         return np.real(P[..., i, i]) - np.real(P[..., j, i] * P[..., i, k] / P[..., j, k])
 
 
-def selfnoise(P, method="sleeman"):
+def selfnoise(P, method="sleeman", mask=True):
     """Self-noise PSD of every sensor (same units as *P*).
 
     :param P: (..., n, n) cross-spectra (one window or many).
@@ -131,9 +131,11 @@ def selfnoise(P, method="sleeman"):
         estimate for n = 3, median over all triplets containing the sensor
         for n > 3; alias ``"triplets"``), ``"factor"`` (one-factor model,
         all sensors at once; n ≥ 3) or ``"holcomb"`` (Holcomb 1989,
-        :math:`P_{ii} - |P_{ij}|`, median over the other sensors; equal
-        responses assumed).
-    :returns: (..., n) real; non-physical (negative) values are NaN.
+        :math:`P_{ii} - \\mathrm{Re}(P_{ij})`, median over the other sensors;
+        equal responses assumed: biased otherwise).
+    :param mask: non-physical (≤ 0) values → NaN.  Use False before taking
+        quantiles over windows (masking first biases them high).
+    :returns: (..., n) real.
     """
     P = np.asarray(P)
     n = P.shape[-1]
@@ -157,12 +159,13 @@ def selfnoise(P, method="sleeman"):
         out = _factor(P)[1]
     elif method == "holcomb":
         for i in range(n):
-            est = [d[..., i] - np.abs(P[..., i, j]) for j in range(n) if j != i]
+            est = [d[..., i] - np.real(P[..., i, j]) for j in range(n) if j != i]
             out[..., i] = np.nanmedian(np.stack(est, -1), -1)
     else:
         raise ValueError(f"unknown method {method!r}")
-    with np.errstate(invalid="ignore"):
-        out[~(out > 0)] = np.nan
+    if mask:
+        with np.errstate(invalid="ignore"):
+            out[~(out > 0)] = np.nan
     return out
 
 
@@ -187,7 +190,7 @@ def _factor(P, niter=30, tol=1e-6):
     M = 0.5 * (M + np.conj(np.swapaxes(M, -1, -2)))
     d = np.real(np.diagonal(M, axis1=-2, axis2=-1))
     with np.errstate(all="ignore"):
-        noise = selfnoise(M, "sleeman")
+        noise = selfnoise(M, "sleeman", mask=True)
     noise = np.where(np.isfinite(noise), noise, 0.1 * d)
     floor = 1e-9 * d.max(-1, keepdims=True)
     idx = np.arange(n)
@@ -227,6 +230,15 @@ def fsmooth(f, P, frac=1 / 8.0, axis=-3):
         sel = (f >= fk / fac) & (f <= fk * fac)
         out[k] = x[sel].mean(0)
     return np.moveaxis(out, 0, axis)
+
+
+def fsmooth_bins(f, frac=1 / 8.0):
+    """Number of frequency bins averaged by :func:`fsmooth` at each frequency."""
+    f = np.asarray(f, float)
+    if not frac:
+        return np.ones(f.size, int)
+    fac = 2 ** (frac / 2)
+    return np.array([((f >= fk / fac) & (f <= fk * fac)).sum() if fk > 0 else 0 for fk in f])
 
 
 # ------------------------------------------------------ relative response --
@@ -468,7 +480,11 @@ def _sensor_id(tr):
 
 
 def _to_zne(st, inventory):
-    """Channels 1/2 → N/E with the inventory azimuths (per sensor)."""
+    """Channels 1/2 → N/E with the inventory azimuths (per sensor).
+
+    Data must be float arrays with NaN in the gaps (a masked gap in one
+    channel would otherwise leak wrong samples into the rotated ones).
+    """
     out = st.copy()
     ids = sorted({_sensor_id(tr) for tr in out})
     for sid in ids:
@@ -493,36 +509,78 @@ def _response(inventory, tr_id, t, f, output="ACC"):
         return None
 
 
+def _delay(x, dt, fs):
+    """*x* delayed by *dt* seconds (fractional, frequency domain; NaN kept)."""
+    bad = ~np.isfinite(x)
+    y = np.where(bad, 0.0, x)
+    n = y.size
+    Y = np.fft.rfft(y, 2 * n)
+    f = np.fft.rfftfreq(2 * n, 1.0 / fs)
+    y = np.fft.irfft(Y * np.exp(-2j * np.pi * f * dt), 2 * n)[:n]
+    if bad.any():
+        y[bad] = np.nan
+    return y
+
+
+def _bandpass(x, fs, band):
+    from scipy.signal import butter, sosfiltfilt
+    sos = butter(4, band, btype="band", fs=fs, output="sos")
+    x = np.asarray(x, float)
+    ok = np.isfinite(x)
+    y = sosfiltfilt(sos, np.where(ok, x - np.nanmean(x), 0.0))
+    y[~ok] = np.nan
+    return y
+
+
+def _polarity(x_ref, x, fs, band):
+    """+1 / -1: sign of the zero-lag correlation in *band*."""
+    a, b = _bandpass(x_ref, fs, band), _bandpass(x, fs, band)
+    ok = np.isfinite(a) & np.isfinite(b)
+    return 1 if np.sum(a[ok] * b[ok]) >= 0 else -1
+
+
 # -------------------------------------------------------------- top level --
 def huddle(st, inventory=None, ref=None, window=14400.0, overlap=0.5, nperseg=None,
            components="ZNE", band=(1 / 8.0, 1 / 4.0), align=True,
-           method="sleeman", quantiles=(0.05, 0.5, 0.95), smooth=1 / 8.0):
+           method="sleeman", quantiles=(0.05, 0.5, 0.95), smooth=1 / 8.0,
+           min_bins=3):
     """Huddle-test analysis of co-located sensors.
 
     :param st: Stream with the sensors (``NET.STA.LOC`` each), same sampling
         rate; channels Z/N/E or Z/1/2 (rotated with *inventory*).  Traces are
-        trimmed to the common time span (gaps → NaN windows).
+        cut to the common time span; sub-sample start offsets are corrected
+        by a fractional shift; gaps → NaN windows (dropped).
     :param inventory: responses (optional): PSDs and self-noise in
         acceleration (dB re 1 (m/s²)²/Hz) instead of counts.
     :param ref: reference sensor id (default: the first sensor).  Horizontals
-        are oriented against it; relative responses and gains are against it.
-    :param band: microseism band (Hz) for orientation and relative gain.
+        are oriented against it; relative responses and gains are against it
+        (or, for a component it lacks, against the first sensor that has it:
+        ``rel_reference``).
+    :param band: microseism band (Hz) for orientation, polarity and relative
+        gain.
     :param method: self-noise and relative-response method
-        (:func:`selfnoise`).
+        (:func:`selfnoise`).  Components recorded by only two sensors use
+        Holcomb (equal responses assumed: a warning is logged when the gains
+        differ).
     :param smooth: fractional-octave averaging of the cross-spectra before
         the estimates (adds degrees of freedom; per-window estimates from few
         averages are biased low).
+    :param min_bins: per-window quantiles are NaN where the smoothing averages
+        fewer bins (lowest frequencies: still biased low there).
     :returns: xarray Dataset with ``psd``, ``selfnoise`` (quantiles of the
         per-window estimates, counts²/Hz or (m/s²)²/Hz), ``selfnoise_mean``
         (from the cross-spectra averaged over all windows: the least biased
-        curve), ``selfnoise_db`` (if
-        *inventory*), ``coherence`` (median over windows, mean over the
-        other sensors), ``rel_amp``/``rel_phase`` (median relative response
-        against *ref*), ``gain_coherent``/``gain_psd`` (median and
-        2.5/97.5 % over windows) and ``azimuth`` (relative to *ref*).
+        curve), ``*_db``, ``coherence`` (median over windows, mean over the
+        other sensors), ``rel_real``/``rel_imag`` (complex median relative
+        response) with ``rel_amp``/``rel_phase``, ``gain_coherent``/
+        ``gain_psd`` (median and 2.5/97.5 % over windows), ``azimuth``
+        (relative to the reference, after the inventory azimuths),
+        ``polarity`` (±1 per sensor and component, data flipped before the
+        estimates when -1) and ``start_offset`` (s, corrected).
     """
-    st, fs, t0, t1, sensors, data, azim, corr = _prepare(st, inventory, ref, components,
-                                                         align, band)
+    prep = _prepare(st, inventory, ref, components, align, band)
+    st, fs, t0, t1, sensors, data = prep["st"], prep["fs"], prep["t0"], prep["t1"], \
+        prep["sensors"], prep["data"]
     res = {}
     f = None
     for c in components:
@@ -531,21 +589,49 @@ def huddle(st, inventory=None, ref=None, window=14400.0, overlap=0.5, nperseg=No
             continue
         out = _estimate(np.vstack([data[(s, c)] for s in have]), fs, window, overlap,
                         nperseg, smooth, method, band)
-        if out is not None:
-            f = out.pop("f")
-            res[c] = dict(out, sensors=have)
+        if out is None:
+            continue
+        f = out.pop("f")
+        res[c] = dict(out, sensors=have)
+        if have[0] != sensors[0]:
+            log.warning(f"{c}: reference {sensors[0]} lacks this component; relative "
+                        f"responses and gains against {have[0]}")
+        if len(have) == 2:
+            g = np.nanmedian(out["gain"]["coherent"][:, 1])
+            msg = (f"{c}: only two sensors, self-noise by Holcomb (equal responses "
+                   f"assumed)")
+            if abs(g - 1) > 0.05:
+                msg += f"; their relative gain is {g:.3f}: the estimate is biased"
+            log.warning(msg)
     if f is None:
         raise ValueError("not enough sensors with a common component")
-    return _assemble(res, f, st, inventory, sensors, components, quantiles, azim, corr,
-                     dict(reference=sensors[0], method=method, window_s=window,
-                          smooth_octave=smooth or 0.0,
-                          overlap=overlap, band_hz=list(band), starttime=str(t0),
-                          endtime=str(t1)))
+    attrs = dict(reference=sensors[0], method=method, window_s=window,
+                 smooth_octave=smooth or 0.0, min_bins=min_bins, overlap=overlap,
+                 band_hz=list(band), starttime=str(t0), endtime=str(t1))
+    ds = _assemble(res, f, st, inventory, sensors, components, quantiles, prep, attrs)
+    nb = fsmooth_bins(f, smooth)
+    low = nb < min_bins
+    for k in ("selfnoise", "selfnoise_db"):
+        ds[k] = ds[k].where(~xr_mask(ds, low))
+    return ds
+
+
+def xr_mask(ds, mask):
+    """DataArray of *mask* along ``ds.frequency``."""
+    import xarray as xr
+    return xr.DataArray(np.asarray(mask, bool), coords={"frequency": ds.frequency},
+                        dims="frequency")
 
 
 def _prepare(st, inventory, ref, components, align, band):
-    """Common span, N/E, reference first, horizontals oriented to the reference."""
+    """Data ready for the estimates.
+
+    Float/NaN data, N/E, common span with sub-sample alignment, reference
+    first, horizontals oriented to the reference, polarities.
+    """
     st = st.copy().merge(fill_value=None)
+    for tr in st:
+        tr.data = np.ma.filled(np.ma.masked_invalid(np.ma.asarray(tr.data, float)), np.nan)
     st = _to_zne(st, inventory)
     fs = {tr.stats.sampling_rate for tr in st}
     if len(fs) != 1:
@@ -553,31 +639,71 @@ def _prepare(st, inventory, ref, components, align, band):
     fs = fs.pop()
     t0 = max(tr.stats.starttime for tr in st)
     t1 = min(tr.stats.endtime for tr in st)
-    st.trim(t0, t1)
+    st.trim(t0, t1, nearest_sample=False)
     sensors = sorted({_sensor_id(tr) for tr in st})
     ref = ref or sensors[0]
     if ref not in sensors:
         raise ValueError(f"reference {ref} not in the stream")
     sensors = [ref] + [s for s in sensors if s != ref]
+    offset = {s: 0.0 for s in sensors}
+    for tr in st:
+        dt = float(tr.stats.starttime - t0)
+        if abs(dt) > 0.01 / fs:
+            tr.data = _delay(np.asarray(tr.data, float), dt, fs)
+            offset[_sensor_id(tr)] = max(offset[_sensor_id(tr)], dt, key=abs)
+            log.info(f"{tr.id}: starts {dt:.4f} s after the common start; shifted")
+        tr.stats.starttime = t0
     npts = min(tr.stats.npts for tr in st)
     data = {}
     for s in sensors:
         for c in components:
             sel = st.select(id=f"{s}.??{c}")
             if sel:
-                x = np.ma.filled(np.ma.masked_invalid(np.ma.asarray(sel[0].data, float)), np.nan)
-                data[(s, c)] = x[:npts]
+                data[(s, c)] = np.asarray(sel[0].data, float)[:npts]
+    pol = {(s, c): 1 for s in sensors for c in components}
+    azim, corr = _align(data, sensors, components, fs, band, align, pol)
+    _polarities(data, sensors, components, fs, band, align, corr, pol)
+    return dict(st=st, fs=fs, t0=t0, t1=t1, sensors=sensors, data=data, azim=azim,
+                corr=corr, pol=pol, offset=offset)
+
+
+def _align(data, sensors, components, fs, band, align, pol):
+    """Orient every sensor's horizontals to the reference's (in place)."""
     azim = {s: 0.0 for s in sensors}
     corr = {s: np.nan for s in sensors}
-    if align and (ref, "N") in data and (ref, "E") in data:
+    if align and (sensors[0], "N") in data and (sensors[0], "E") in data:
         for s in sensors[1:]:
             if (s, "N") not in data or (s, "E") not in data:
                 continue
-            azim[s], corr[s] = orientation(data[(ref, "N")], data[(ref, "E")],
-                                           data[(s, "N")], data[(s, "E")], fs, band)
-            data[(s, "N")], data[(s, "E")] = rotate_horizontals(data[(s, "N")], data[(s, "E")],
-                                                                 azim[s])
-    return st, fs, t0, t1, sensors, data, azim, corr
+            nr, er, ni, ei = data[(sensors[0], "N")], data[(sensors[0], "E")], data[(s, "N")], data[(s, "E")]
+            a1, c1 = orientation(nr, er, ni, ei, fs, band)
+            a2, c2 = orientation(nr, er, ni, -ei, fs, band)
+            if c2 > c1 + 0.1:     # one horizontal reversed (left-handed set)
+                ei, (a1, c1) = -ei, (a2, c2)
+                pol[(s, "E")] = -1
+                log.warning(f"{s}: E (or 2) reversed against N: flipped")
+            azim[s], corr[s] = a1, c1
+            if abs(a1) > 90:
+                log.warning(f"{s}: azimuth {a1:.1f}° against {sensors[0]}: installed backwards "
+                            f"or both horizontals reversed (rotated by the azimuth)")
+            data[(s, "N")], data[(s, "E")] = rotate_horizontals(ni, ei, a1)
+    elif align and any(c in components for c in "NE"):
+        log.warning(f"reference {sensors[0]} has no N and E: horizontals not oriented")
+    return azim, corr
+
+
+def _polarities(data, sensors, components, fs, band, align, corr, pol):
+    """Flip reversed channels against the component reference (in place)."""
+    for c in components:
+        have = [s for s in sensors if (s, c) in data]
+        for s in have[1:]:
+            if c in "NE" and align and corr[s] == corr[s]:
+                continue    # horizontals: sign handled by the orientation
+            p = _polarity(data[(have[0], c)], data[(s, c)], fs, band)
+            if p < 0:
+                data[(s, c)] = -data[(s, c)]
+                pol[(s, c)] = -pol[(s, c)]
+                log.warning(f"{s} {c}: reversed polarity against {have[0]}: flipped")
 
 
 def _estimate(x, fs, window, overlap, nperseg, smooth, method, band):
@@ -594,9 +720,9 @@ def _estimate(x, fs, window, overlap, nperseg, smooth, method, band):
     cohm = np.array([np.nanmedian(np.nanmean(np.delete(coh[..., i, :], i, -1), -1), 0)
                      for i in range(n)])
     return dict(f=f, psd=np.real(np.diagonal(P, axis1=-2, axis2=-1)),
-                noise=selfnoise(P, m), noise_mean=selfnoise(P.mean(0), m), coh=cohm,
-                rr=relative_response(P, 0, mr), gain=relative_gain(f, P, 0, band, mr),
-                nwin=len(P))
+                noise=selfnoise(P, m, mask=False), noise_mean=selfnoise(P.mean(0), m),
+                coh=cohm, rr=relative_response(P, 0, mr),
+                gain=relative_gain(f, P, 0, band, mr), nwin=len(P))
 
 
 def _sensor_response(st, inventory, sid, c, t0, f):
@@ -616,14 +742,14 @@ def _sensor_response(st, inventory, sid, c, t0, f):
     return None
 
 
-def _assemble(res, f, st, inventory, sensors, components, quantiles, azim, corr, attrs):
+def _assemble(res, f, st, inventory, sensors, components, quantiles, prep, attrs):
     import xarray as xr
     q = np.asarray(quantiles)
     ns, nc = len(sensors), len(components)
     shape = (ns, nc, f.size)
     v = {k: np.full(shape + (q.size,), np.nan) for k in ("psd", "selfnoise")}
     v.update({k: np.full(shape, np.nan)
-              for k in ("selfnoise_mean", "coherence", "rel_amp", "rel_phase")})
+              for k in ("selfnoise_mean", "coherence", "rel_real", "rel_imag")})
     gc = np.full((ns, nc, 3), np.nan)
     gp = np.full((ns, nc, 3), np.nan)
     have_resp = np.zeros((ns, nc), bool)
@@ -639,22 +765,36 @@ def _assemble(res, f, st, inventory, sensors, components, quantiles, azim, corr,
             hr = _sensor_response(st, inventory, s, c, t0, f)
             resp = np.ones(f.size) if hr is None else hr
             have_resp[si, ci] = hr is not None
-            v["psd"][si, ci] = np.nanquantile(r["psd"][:, :, k], q, 0).T / resp[:, None]
-            v["selfnoise"][si, ci] = np.nanquantile(r["noise"][:, :, k], q, 0).T / resp[:, None]
-            v["selfnoise_mean"][si, ci] = r["noise_mean"][:, k] / resp
-            v["coherence"][si, ci] = r["coh"][k]
-            rel = r["rr"][:, :, k]
-            v["rel_amp"][si, ci] = np.nanmedian(np.abs(rel), 0)
-            v["rel_phase"][si, ci] = np.degrees(np.nanmedian(np.angle(rel), 0))
-            gc[si, ci] = np.nanquantile(r["gain"]["coherent"][:, k], [0.5, 0.025, 0.975])
-            gp[si, ci] = np.nanquantile(r["gain"]["psd"][:, k], [0.5, 0.025, 0.975])
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", RuntimeWarning)
+                v["psd"][si, ci] = np.nanquantile(r["psd"][:, :, k], q, 0).T / resp[:, None]
+                # quantiles of the raw estimates, then non-physical values masked
+                sq = np.nanquantile(r["noise"][:, :, k], q, 0).T
+                sq[~(sq > 0)] = np.nan
+                v["selfnoise"][si, ci] = sq / resp[:, None]
+                v["selfnoise_mean"][si, ci] = r["noise_mean"][:, k] / resp
+                v["coherence"][si, ci] = r["coh"][k]
+                rel = r["rr"][:, :, k]
+                v["rel_real"][si, ci] = np.nanmedian(rel.real, 0)
+                v["rel_imag"][si, ci] = np.nanmedian(rel.imag, 0)
+                gc[si, ci] = np.nanquantile(r["gain"]["coherent"][:, k], [0.5, 0.025, 0.975])
+                gp[si, ci] = np.nanquantile(r["gain"]["psd"][:, k], [0.5, 0.025, 0.975])
+    if inventory is not None and have_resp.any() and not have_resp[
+            [sensors.index(s) for c in res for s in res[c]["sensors"]]].all():
+        log.warning("responses missing for some channels: their PSDs stay in counts")
     dims = ("sensor", "component", "frequency")
     data_vars = {k: (dims + ("quantile",) if x.ndim == 4 else dims, x) for k, x in v.items()}
+    rc = v["rel_real"] + 1j * v["rel_imag"]
     data_vars.update({
+        "rel_amp": (dims, np.abs(rc)),
+        "rel_phase": (dims, np.degrees(np.angle(rc))),
         "gain_coherent": (("sensor", "component", "stat"), gc),
         "gain_psd": (("sensor", "component", "stat"), gp),
-        "azimuth": (("sensor",), np.array([azim[s] for s in sensors])),
-        "azimuth_corr": (("sensor",), np.array([corr[s] for s in sensors])),
+        "azimuth": (("sensor",), np.array([prep["azim"][s] for s in sensors])),
+        "azimuth_corr": (("sensor",), np.array([prep["corr"][s] for s in sensors])),
+        "polarity": (("sensor", "component"),
+                     np.array([[prep["pol"][(s, c)] for c in components] for s in sensors])),
+        "start_offset": (("sensor",), np.array([prep["offset"][s] for s in sensors])),
         "has_response": (("sensor", "component"), have_resp),
         "rel_reference": (("component",), np.array(rel_ref, dtype=object))})
     attrs["units"] = "(m/s^2)^2/Hz" if have_resp.all() else "counts^2/Hz (or mixed)"
@@ -736,7 +876,7 @@ def fit_batch(ds, inventory=None, paz=None, component="Z", fmin=None, fmax=None,
         if nom is None or not np.isfinite(r.rel_amp.values).any():
             continue
         zeros, poles, full = nom
-        rel = r.rel_amp.values * np.exp(1j * np.radians(r.rel_phase.values))
+        rel = r.rel_real.values + 1j * r.rel_imag.values
         coh = r.coherence.values
         ok = sel & np.isfinite(rel) & (coh >= coh_min)
         if ok.sum() < 3 * len(free):
@@ -763,8 +903,10 @@ def fit_batch(ds, inventory=None, paz=None, component="Z", fmin=None, fmax=None,
     if not len(table):
         return table, None
     params = [p for p in ("gain", "f0", "h") if p in free]
-    fitted = table[table["corner_fitted"].astype(bool) & ~table["at_bound"].astype(bool)]
-    stats = batch_stats(table, ["gain"])
+    # the reference is gain 1, delay 0 by construction: not part of the statistics
+    others = table.drop(index=ref, errors="ignore")
+    fitted = others[others["corner_fitted"].astype(bool) & ~others["at_bound"].astype(bool)]
+    stats = batch_stats(others, ["gain"])
     if len(fitted) and any(p in params for p in ("f0", "h")):
         stats = (stats[0].combine_first(batch_stats(fitted, [p for p in params
                                                              if p != "gain"])[0]), stats[1])

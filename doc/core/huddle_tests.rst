@@ -6,7 +6,8 @@ Huddle tests: self-noise and sensor responses
    **Experimental.** New in MSNoise 2; checked on synthetic batches and on
    one co-located set (IU.TUC 00/10/60, STS-6A, STS-2.5, STS-1). Defaults and
    outputs may change. Cross-check with the USGS ASL Sensor Test Suite
-   (doi:10.5066/P9XXBOVR) before publishing.
+   (doi:10.5066/P9XXBOVR, https://code.usgs.gov/asl/asl-sensor-suite) before
+   publishing.
 
 :func:`msnoise.core.huddle.huddle` takes an ObsPy Stream of N co-located
 sensors (``NET.STA.LOC`` each; Z/N/E or Z/1/2; same or different gains,
@@ -36,8 +37,19 @@ Practice built in
 
 - Several days, 4 h windows with 50 % overlap (Ringler et al. 2021).
 - The cross-spectra are averaged over 1/8 octave **before** the ratios:
-  per-window estimates from a few Welch averages are biased low (about
-  −20 % with 7 averages, in the synthetic tests).
+  per-window estimates from m Welch averages are biased low (mean about
+  (m − 1)/m of the truth, median lower: −14 % and −20 % with 7 averages).
+  Where the smoothing holds fewer than ``min_bins`` bins (the longest
+  periods: about 11 × the frequency resolution), the per-window quantiles
+  are left out; ``selfnoise_mean`` (window-averaged spectra) is kept there.
+- Polarity: a reversed channel (negative zero-lag correlation in the
+  microseism band) is flipped before the estimates and reported in
+  ``polarity``; one reversed horizontal is detected by the orientation fit;
+  both horizontals reversed show as an azimuth near 180°.
+- Sub-sample start offsets between digitizers are corrected by a fractional
+  shift (``start_offset``); gaps are NaN before any rotation.
+- Two sensors only: Holcomb's estimate assumes equal responses (a warning
+  says when the gains differ).
 - Acceleration PSDs (dB re 1 (m/s²)²/Hz) and NLNM/NHNM when an inventory is
   given; counts otherwise.
 - Coherent noise (tilt, temperature, pressure) is not self-noise but cannot
@@ -47,8 +59,14 @@ Practice built in
 - The long-period corner is fitted only when the coherent band reaches it;
   otherwise it stays nominal (``corner_fitted`` False).
 - The ``delay`` parameter catches timing or digitizer-filter delays that the
-  metadata do not match (IU.TUC.10 LH: 1.076 s against 00 in March 2025,
-  while the raw data are aligned).
+  metadata do not match. IU.TUC, LH, March 2025: the full nominal responses
+  of 00 and 60 carry a 1.087 s residual FIR delay (group delay 16.08
+  samples, ``decimation_correction`` 15), that of 10 0.015 s; the raw data
+  are aligned, so 10 shows a fitted delay of 1.076 s against 00, the
+  difference of the two metadata delays. Relative data cannot tell which
+  sensor's metadata is wrong (here most likely 00 and 60).
+- Azimuths are relative to the reference after the inventory azimuths:
+  they absorb both sensors' metadata errors.
 
 Example
 -------
