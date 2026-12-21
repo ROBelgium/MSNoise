@@ -539,3 +539,16 @@ def test_seasonal_amplitude_coverage_white_noise():
         assert h.amp_lo <= h.amplitude <= h.amp_hi
         hits += h.amp_lo <= 0.5 <= h.amp_hi
     assert hits >= 16
+
+
+def test_amplitude_ci_high_snr_and_degenerate():
+    """High A/σ, anisotropic S: width ≈ 2·1.96·√(uᵀSu) (a grid search was
+    too narrow there); singular S: NaN."""
+    from msnoise.core.tsa import _amp_ci
+    S = np.array([[9e-6, 0.0], [0.0, 1e-6]])
+    beta = np.array([0.6, 0.8])
+    lo, hi = _amp_ci(beta, S)
+    u = beta / np.hypot(*beta)
+    assert abs((hi - lo) / (2 * 1.959964 * np.sqrt(u @ S @ u)) - 1) < 0.01
+    assert all(np.isnan(_amp_ci(np.array([0.3, 0.4]), np.diag([1e-4, 1e-18]))))
+    assert all(np.isnan(_amp_ci(np.array([0.3, 0.4]), np.full((2, 2), np.nan))))
