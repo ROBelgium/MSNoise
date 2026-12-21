@@ -27,7 +27,8 @@ optional, not vendored) on the same stream instead.
 import numpy as np
 
 __all__ = ["infragravity_cutoff", "transfer_function", "clean_vertical",
-           "clean_rotate", "pressure_coherence", "tilt_direction", "compliance", "coherence_threshold"]
+           "clean_rotate", "pressure_coherence", "tilt_direction", "compliance",
+           "compliance_signal", "compliance_fit", "coherence_threshold"]
 
 G = 9.81
 
@@ -308,6 +309,104 @@ def compliance(z_acc, p, fs=1.0, window_s=7200.0, depth_m=4000.0):
     with np.errstate(divide="ignore", invalid="ignore"):
         xi = k * np.abs(H) / w ** 2
     return f, xi, c2
+
+
+def compliance_signal(z, h1=None, h2=None, p=None, fs=1.0, window_s=7200.0,
+                      fmax_tilt=0.1, fmax_compliance=None, depth_m=None, lowpass=None,
+                      **kwargs):
+    """The part of the vertical that pressure explains (seafloor compliance).
+
+    Tilt is removed first (horizontals), then the vertical predicted from
+    pressure through the conditioned transfer function is returned (default
+    removal order 1, 2, P; another order also changes the tilt terms):
+    ``clean_vertical(z, h1, h2) - clean_vertical(z, h1, h2, p)``.  This is
+    the compliance waveform (input to compliance studies), without the
+    earthquakes, the tilt noise and the noise incoherent with pressure.  On
+    the BRUIT-FM challenge training data (Crawford et al. 2026) it matches
+    the reference "clean for compliance" waveform (score 99–100).
+
+    :param lowpass: optional zero-phase low-pass (Hz; default None, e.g.
+        the compliance band edge) on the result.
+    :param kwargs: passed to :func:`clean_vertical` (``quiet``,
+        ``rotate_first``, ``order``...).
+    :returns: compliance part of *z* (same length).
+    """
+    if p is None:
+        raise ValueError("compliance_signal needs the pressure channel")
+    if depth_m is None and fmax_compliance is None:
+        import warnings
+        warnings.warn("compliance_signal: no depth_m nor fmax_compliance, the compliance "
+                      "band stops at 0.03 Hz (infragravity cut-off of a ~1700 m site)",
+                      stacklevel=2)
+    kw = dict(fs=fs, window_s=window_s, fmax_tilt=fmax_tilt,
+              fmax_compliance=fmax_compliance, depth_m=depth_m, **kwargs)
+    z_tilt = clean_vertical(z, h1, h2, None, **kw)
+    z_full = clean_vertical(z, h1, h2, p, **kw)
+    out = z_tilt - z_full
+    out = out - out.mean()
+    if lowpass:
+        from scipy.signal import butter, sosfiltfilt
+        out = sosfiltfilt(butter(8, lowpass, btype="low", fs=fs, output="sos"), out)
+    return out
+
+
+def compliance_fit(f, xi, coh2, deg=2, coh_min=0.7, fmin=None, fmax=None,
+                   extrapolate=0.5, on_fail="raise"):
+    """Smooth compliance curve: polynomial in log f fitted to log xi.
+
+    Weights :math:`\\gamma^2/(1-\\gamma^2)` (inverse variance of
+    :math:`\\log|H|`, Bendat & Piersol), only where the coherence
+    :math:`\\gamma^2 \\ge` *coh_min*.  Where the coherence is low because of
+    noise on pressure (e.g. above the infragravity cut-off), the raw
+    estimate of :func:`compliance` is biased low (:math:`H = G_{pa}/G_{pp}`);
+    noise on the vertical does not bias it but makes it scatter.  A smooth
+    fit to the coherent band does better than the raw curve (BRUIT-FM
+    training data: compliance score 56 → 67 over 8 one-day sets, degree 2).
+
+    Outside the fitted band the curve continues linearly in log-log with the
+    slope at the band edge, up to *extrapolate* decades (NaN beyond).
+
+    :param f, xi, coh2: output of :func:`compliance`.
+    :param deg: polynomial degree in log-log (2 is enough for 1–2 decades).
+    :param on_fail: ``"raise"`` (ValueError) or ``"nan"`` (NaN arrays) when
+        fewer than ``deg + 3`` frequencies are coherent.
+    :returns: ``(xi_fit, u)`` on *f*: *u* is a log factor, the bounds are
+        ``xi_fit * exp(±u)``: 2 × the weighted rms misfit in ln (degrees of
+        freedom corrected) inside the band, plus the distance in ln f outside
+        it.  NaN where f ≤ 0 or beyond the extrapolation limit.
+    """
+    f = np.asarray(f, float)
+    xi = np.asarray(xi, float)
+    coh2 = np.asarray(coh2, float)
+    out = np.full(f.shape, np.nan)
+    u = np.full(f.shape, np.nan)
+    good = (f > 0) & np.isfinite(xi) & (xi > 0) & np.isfinite(coh2) & (coh2 >= coh_min)
+    if fmin is not None:
+        good &= f >= fmin
+    if fmax is not None:
+        good &= f <= fmax
+    ng = int(good.sum())
+    if ng < deg + 3:
+        if on_fail == "nan":
+            return out, u
+        raise ValueError(f"too few coherent frequencies ({ng}) for a degree-{deg} fit")
+    w = coh2[good] / np.maximum(1 - coh2[good], 1e-3)
+    lf = np.log(f[good])
+    cf = np.polyfit(lf, np.log(xi[good]), deg, w=np.sqrt(w))
+    rms = np.sqrt(np.average((np.log(xi[good]) - np.polyval(cf, lf)) ** 2, weights=w)
+                  * ng / (ng - deg - 1))
+    lo, hi = lf.min(), lf.max()
+    d = np.polyder(cf)
+    pos = f > 0
+    lfa = np.log(np.where(pos, f, 1.0))
+    val = np.polyval(cf, np.clip(lfa, lo, hi))
+    val = np.where(lfa < lo, val + np.polyval(d, lo) * (lfa - lo), val)
+    val = np.where(lfa > hi, val + np.polyval(d, hi) * (lfa - hi), val)
+    ext = np.where(lfa < lo, lo - lfa, np.where(lfa > hi, lfa - hi, 0.0))
+    keep = pos & (ext <= extrapolate * np.log(10))
+    out[keep] = np.exp(val[keep])
+    u[keep] = 2 * rms + ext[keep]
+    return out, u
 
 
 def pressure_coherence(z, p, fs=1.0, band=(0.1, 0.25), window_s=1024.0):

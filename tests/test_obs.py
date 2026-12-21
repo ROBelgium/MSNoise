@@ -416,3 +416,46 @@ def test_clean_vertical_no_ringing_at_record_edges():
     mid = np.abs(err[n // 4: 3 * n // 4]).max()
     assert edge < 3 * mid
     assert abs(zc.mean() - z.mean()) < 0.01 * np.std(z)    # mean of Z kept
+
+
+def test_compliance_signal_and_fit():
+    from msnoise.core.obs_clean import compliance_fit, compliance_signal
+    rng = np.random.default_rng(21)
+    fs, n = 1.0, 2 * 86400
+    f = np.fft.rfftfreq(n, 1 / fs)
+
+    def red(fc, k=4):
+        X = np.fft.rfft(rng.standard_normal(n)) / (1 + (f / fc) ** k)
+        return np.fft.irfft(X, n)
+    cur = red(0.05)
+    h1, h2 = 3 * cur + red(0.05), 0.5 * cur + 3 * red(0.05)
+    p = 10 * red(0.015)
+    comp = np.fft.irfft(np.fft.rfft(0.02 * p) * np.exp(-0.3j), n)    # compliance part
+    sig = 0.05 * red(0.4, 8)
+    z = sig + 0.08 * h1 - 0.05 * h2 + comp
+    cs = compliance_signal(z, h1, h2, p, fs=fs, depth_m=4000)
+    band = (f > 0.003) & (f < 0.02)
+    E, C = np.fft.rfft(cs - comp), np.fft.rfft(comp)
+    assert np.sum(np.abs(E[band]) ** 2) < 0.05 * np.sum(np.abs(C[band]) ** 2)
+    with pytest.raises(ValueError):
+        compliance_signal(z, h1, h2, None)
+    # smooth fit: power law; pressure noise biases the raw estimate low
+    # where the coherence is low (both ends of the band)
+    ff = np.linspace(0.002, 0.04, 80)
+    true = 1e-11 * (ff / 0.01) ** 1.2
+    c2 = np.clip(1 - np.abs(np.log(ff / 0.01)) / 3, 0.1, 0.99)
+    raw = true * c2 * np.exp(0.03 * rng.standard_normal(ff.size))   # H1 = c2 * H
+    raw[c2 >= 0.7] = true[c2 >= 0.7] * np.exp(0.03 * rng.standard_normal((c2 >= 0.7).sum()))
+    fit, u = compliance_fit(ff, raw, c2, deg=2, coh_min=0.7, extrapolate=1.0)
+    ok = c2 >= 0.7
+    assert np.max(np.abs(fit[ok] / true[ok] - 1)) < 0.08
+    assert np.all(u[~ok] > u[ok].max())          # extrapolation widens the bounds
+    lo_b, hi_b = fit * np.exp(-u), fit * np.exp(u)
+    assert np.all((true >= lo_b) & (true <= hi_b))
+    assert np.median(np.abs(fit[~ok] / true[~ok] - 1)) < np.median(np.abs(raw[~ok] / true[~ok] - 1))
+    # beyond the extrapolation limit: NaN; too few coherent bins
+    f2, u2 = compliance_fit(np.r_[1e-4, ff], np.r_[1e-12, raw], np.r_[0.1, c2], extrapolate=0.5)
+    assert np.isnan(f2[0]) and np.isnan(u2[0])
+    assert np.all(np.isnan(compliance_fit(ff, raw, c2 * 0, on_fail="nan")[0]))
+    with pytest.raises(ValueError):
+        compliance_fit(ff, raw, c2 * 0)
