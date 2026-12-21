@@ -1,0 +1,623 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Huddle tests: self-noise and sensor responses &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=8b895a45" />
+      <link rel="stylesheet" type="text/css" href="../_static/vivid.css?v=49aa5a02" />
+      <link rel="stylesheet" type="text/css" href="../_static/dark_mode_css/general.css?v=c0a7eb24" />
+      <link rel="stylesheet" type="text/css" href="../_static/dark_mode_css/dark.css?v=70edf1c7" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=30d551ce"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      <script src="../_static/theme-auto.js?v=1296d7e7"></script>
+      <script src="../_static/versions.js?v=4dba8bf9"></script>
+      <script src="../_static/a11y.js?v=39f38ce3"></script>
+      <script src="../_static/dark_mode_js/default_light.js?v=c2e647ce"></script>
+      <script src="../_static/dark_mode_js/theme_switcher.js?v=358d3910"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="H/V spectral ratio" href="hvsr.html" />
+    <link rel="prev" title="Ocean-bottom stations" href="ocean_bottom.html" /><script>document.documentElement.setAttribute("data-part", "reference");</script>
+   
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            MSNoise
+              <img src="../_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Start here</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/nb_quickstart_demo.html">Quickstart: your first dv/v in 15 minutes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../using_ai.html">Using MSNoise with an AI assistant</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Choose &amp; check</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../choosing_parameters.html">Choosing parameters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../choose_dvv_method.html">Which dv/v method?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../result_quality.html">Is my result good?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Results &amp; examples</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example notebooks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plot_themes.html">Plot themes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tsa.html">Time-series analysis of results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../share_project.html">Share a project</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">Reproducible papers</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">MSNoise 2 workflow concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../methods.html">How dv/v is measured</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../audit_chain.html">Audit the processing chain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../comparison.html">Comparison with MSNoise 1.x</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration parameter reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../core.html">Core modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="database_and_connection.html">Database and connection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="configuration_and_parameters.html">Configuration and parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="workflow_and_jobs.html">Workflow and jobs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="logging_and_progress.html">Logging and progress</a></li>
+<li class="toctree-l2"><a class="reference internal" href="io.html">I/O</a></li>
+<li class="toctree-l2"><a class="reference internal" href="signal_processing.html">Signal processing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="computation.html">Computation (CC / MWCS / WCT)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="preprocessing.html">Preprocessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="stations_and_data_sources.html">Stations and data sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fdsn_and_eida_data_access.html">FDSN and EIDA data access</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rotation.html">Rotation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ocean_bottom.html">Ocean-bottom stations</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Huddle tests: self-noise and sensor responses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="hvsr.html">H/V spectral ratio</a></li>
+<li class="toctree-l2"><a class="reference internal" href="peak_tracking.html">Peak tracking</a></li>
+<li class="toctree-l2"><a class="reference internal" href="window_quality_control.html">Window quality control</a></li>
+<li class="toctree-l2"><a class="reference internal" href="project_io.html">Project archive I/O</a></li>
+<li class="toctree-l2"><a class="reference internal" href="time_series_analysis.html">Time-series analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot_themes.html">Plot theme functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="benchmarks_and_synthetics.html">Benchmarks and synthetics (<code class="docutils literal notranslate"><span class="pre">msnoise.demo</span></code>)</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced.html">Advanced workflow topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with plugins</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">About &amp; contribute</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reviewing_papers.html">Reporting and reviewing MSNoise processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">Databases and performance</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item part-crumb">Reference</li>
+          <li class="breadcrumb-item"><a href="../core.html">Core modules</a></li>
+      <li class="breadcrumb-item active">Huddle tests: self-noise and sensor responses</li>
+
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/core/huddle_tests.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="huddle-tests-self-noise-and-sensor-responses">
+<h1>Huddle tests: self-noise and sensor responses<a class="headerlink" href="#huddle-tests-self-noise-and-sensor-responses" title="Link to this heading"></a></h1>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p><strong>Experimental.</strong> New in MSNoise 2; checked on synthetic batches and on
+one co-located set (IU.TUC 00/10/60, STS-6A, STS-2.5, STS-1). Defaults and
+outputs may change. Cross-check with the USGS ASL Sensor Test Suite
+(doi:10.5066/P9XXBOVR, https://code.usgs.gov/asl/asl-sensor-suite) before
+publishing.</p>
+</div>
+<p><a class="reference internal" href="#msnoise.core.huddle.huddle" title="msnoise.core.huddle.huddle"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.huddle.huddle()</span></code></a> takes an ObsPy Stream of N co-located
+sensors (<code class="docutils literal notranslate"><span class="pre">NET.STA.LOC</span></code> each; Z/N/E or Z/1/2; same or different gains,
+models or brands) and returns, per sensor and component:</p>
+<ul class="simple">
+<li><p>the self-noise (Sleeman, van Wettum &amp; Trampert 2006; with N &gt; 3, the
+median over all triplets; optional one-factor model using all sensors at
+once), as percentiles over windows and from the window-averaged
+cross-spectra (<code class="docutils literal notranslate"><span class="pre">selfnoise_mean</span></code>, the least biased curve);</p></li>
+<li><p>the relative response (amplitude, phase) and coherence against a
+reference sensor;</p></li>
+<li><p>the relative gain in the microseism band (Ringler et al. 2015), from the
+coherent part and from the PSD ratio, with its spread over windows;</p></li>
+<li><p>the relative azimuth of the horizontals (Ringler et al. 2021); horizontals
+are rotated before the estimates, since misalignment leaks the common
+signal into the self-noise (Gerner &amp; Bokelmann 2013).</p></li>
+</ul>
+<p><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.huddle.fit_batch()</span></code> then fits each sensor’s deviation from
+its own nominal poles and zeros (gain, long-period corner and damping, and
+a time delay), coarse grid search then least squares with 99 % intervals
+(Ringler et al. 2012), and <a class="reference internal" href="#msnoise.core.huddle.batch_stats" title="msnoise.core.huddle.batch_stats"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.huddle.batch_stats()</span></code></a> compares
+the batch (robust spread, outliers). Different models are fitted on their
+own nominal responses (from the inventory).</p>
+<section id="practice-built-in">
+<h2>Practice built in<a class="headerlink" href="#practice-built-in" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Several days, 4 h windows with 50 % overlap (Ringler et al. 2021).</p></li>
+<li><p>The cross-spectra are averaged over 1/8 octave <strong>before</strong> the ratios:
+per-window estimates from m Welch averages are biased low (mean about
+(m − 1)/m of the truth, median lower: −14 % and −20 % with 7 averages).
+Where the smoothing holds fewer than <code class="docutils literal notranslate"><span class="pre">min_bins</span></code> bins (the longest
+periods: about 11 × the frequency resolution), the per-window quantiles
+are left out; <code class="docutils literal notranslate"><span class="pre">selfnoise_mean</span></code> (window-averaged spectra) is kept there.</p></li>
+<li><p>Polarity: a reversed channel (negative zero-lag correlation in the
+microseism band) is flipped before the estimates and reported in
+<code class="docutils literal notranslate"><span class="pre">polarity</span></code>; one reversed horizontal is detected by the orientation fit;
+both horizontals reversed show as an azimuth near 180°.</p></li>
+<li><p>Sub-sample start offsets between digitizers are corrected by a fractional
+shift (<code class="docutils literal notranslate"><span class="pre">start_offset</span></code>); gaps are NaN before any rotation.</p></li>
+<li><p>Two sensors only: Holcomb’s estimate assumes equal responses (a warning
+says when the gains differ).</p></li>
+<li><p>Acceleration PSDs (dB re 1 (m/s²)²/Hz) and NLNM/NHNM when an inventory is
+given; counts otherwise.</p></li>
+<li><p>Coherent noise (tilt, temperature, pressure) is not self-noise but cannot
+be separated from it: the horizontals of shallow sensors show tilt as
+self-noise. Under a strong microseism the estimate is limited by the
+precision of the cancellation, not by the sensors.</p></li>
+<li><p>The long-period corner is fitted only when the coherent band reaches it;
+otherwise it stays nominal (<code class="docutils literal notranslate"><span class="pre">corner_fitted</span></code> False).</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">delay</span></code> parameter catches timing or digitizer-filter delays that the
+metadata do not match. IU.TUC, LH, March 2025: the full nominal responses
+of 00 and 60 carry a 1.087 s residual FIR delay (group delay 16.08
+samples, <code class="docutils literal notranslate"><span class="pre">decimation_correction</span></code> 15), that of 10 0.015 s; the raw data
+are aligned, so 10 shows a fitted delay of 1.076 s against 00, the
+difference of the two metadata delays. Relative data cannot tell which
+sensor’s metadata is wrong (here most likely 00 and 60).</p></li>
+<li><p>Azimuths are relative to the reference after the inventory azimuths:
+they absorb both sensors’ metadata errors.</p></li>
+</ul>
+</section>
+<section id="example">
+<h2>Example<a class="headerlink" href="#example" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">obspy</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span><span class="p">,</span> <span class="n">read_inventory</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.core.huddle</span><span class="w"> </span><span class="kn">import</span> <span class="n">huddle</span><span class="p">,</span> <span class="n">fit_batch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.plots.huddle</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot_selfnoise</span><span class="p">,</span> <span class="n">plot_relative</span>
+
+<span class="n">st</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="s2">"huddle/*.mseed"</span><span class="p">)</span>
+<span class="n">inv</span> <span class="o">=</span> <span class="n">read_inventory</span><span class="p">(</span><span class="s2">"huddle.xml"</span><span class="p">)</span>
+<span class="n">ds</span> <span class="o">=</span> <span class="n">huddle</span><span class="p">(</span><span class="n">st</span><span class="p">,</span> <span class="n">inventory</span><span class="o">=</span><span class="n">inv</span><span class="p">,</span> <span class="n">ref</span><span class="o">=</span><span class="s2">"XX.REF.00"</span><span class="p">)</span>   <span class="c1"># xarray Dataset</span>
+<span class="n">plot_selfnoise</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span>
+<span class="n">plot_relative</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="s2">"Z"</span><span class="p">)</span>
+<span class="n">fits</span><span class="p">,</span> <span class="p">(</span><span class="n">summary</span><span class="p">,</span> <span class="n">flagged</span><span class="p">)</span> <span class="o">=</span> <span class="n">fit_batch</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">inventory</span><span class="o">=</span><span class="n">inv</span><span class="p">,</span> <span class="n">component</span><span class="o">=</span><span class="s2">"Z"</span><span class="p">,</span> <span class="n">fmax</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Holcomb, L. G. (1989). A direct method for calculating instrument noise
+levels in side-by-side seismometer evaluations. USGS Open-File Report
+89-214.</p></li>
+<li><p>Sleeman, R., van Wettum, A. &amp; Trampert, J. (2006). Three-channel
+correlation analysis. BSSA 96(1), 258–271.</p></li>
+<li><p>Ringler, A. T. &amp; Hutt, C. R. (2010). Self-noise models of seismic
+instruments. SRL 81(6), 972–983.</p></li>
+<li><p>Ringler, A. T., Hutt, C. R., Aster, R., Bolton, H., Gee, L. S. &amp; Storm, T.
+(2012). Estimating pole-zero errors in GSN-IRIS/USGS network calibration
+metadata. BSSA 102(2), 836–841.</p></li>
+<li><p>Gerner, A. &amp; Bokelmann, G. (2013). Instrument self-noise and sensor
+misalignment. Adv. Geosci. 36, 17–20.</p></li>
+<li><p>Ringler, A. T., Storm, T., Gee, L. S., Hutt, C. R. &amp; Wilson, D. (2015).
+Uncertainty estimates in broadband seismometer sensitivities using
+microseisms. J. Seismol. 19(2), 317–327.</p></li>
+<li><p>Tasič, I. (2020). Estimating “noise-floor PSD” by using two or three
+collocated seismometers. Acta Geod. Geophys. 55, 437–449.</p></li>
+<li><p>Ringler, A. T. et al. (2021). Pure Appl. Geophys.,
+doi:10.1007/s00024-021-02895-9.</p></li>
+</ul>
+</section>
+<section id="module-msnoise.core.huddle">
+<span id="api"></span><h2>API<a class="headerlink" href="#module-msnoise.core.huddle" title="Link to this heading"></a></h2>
+<p>Huddle tests: self-noise, orientation, relative gain and response of co-located sensors.</p>
+<p>N sensors record the same ground motion side by side (same model with the same
+or different gains, other brands, a short-period reference…).  Per component,
+the output of sensor <em>i</em> is modelled as</p>
+<div class="math notranslate nohighlight">
+\[X_i(f) = H_i(f)\,S(f) + n_i(f)\]</div>
+<p>with <span class="math notranslate nohighlight">\(S\)</span> the common ground motion, <span class="math notranslate nohighlight">\(H_i\)</span> the sensor response and
+<span class="math notranslate nohighlight">\(n_i\)</span> its self-noise (sensor + digitizer, incoherent between sensors).
+With the cross-spectra <span class="math notranslate nohighlight">\(P_{ij} = \langle X_i^* X_j \rangle\)</span>:</p>
+<ul class="simple">
+<li><p><strong>self-noise</strong> (Sleeman, van Wettum &amp; Trampert 2006, BSSA 96(1)):
+<span class="math notranslate nohighlight">\(N_{ii} = P_{ii} - P_{ji} P_{ik} / P_{jk}\)</span> for any two other sensors
+<em>j</em>, <em>k</em>; no assumption on the responses.  With N &gt; 3 sensors every pair
+(<em>j</em>, <em>k</em>) gives an estimate: <a class="reference internal" href="#msnoise.core.huddle.selfnoise" title="msnoise.core.huddle.selfnoise"><code class="xref py py-func docutils literal notranslate"><span class="pre">selfnoise()</span></code></a> returns their median
+(<code class="docutils literal notranslate"><span class="pre">&quot;triplets&quot;</span></code>) or fits all sensors at once with a one-factor model
+<span class="math notranslate nohighlight">\(P = g g^H + \mathrm{diag}(n)\)</span> (<code class="docutils literal notranslate"><span class="pre">&quot;factor&quot;</span></code>, experimental: a few
+% low in tests, and slower).  <code class="docutils literal notranslate"><span class="pre">&quot;holcomb&quot;</span></code>
+(Holcomb 1989, two sensors, equal responses) is a cross-check: a band
+where two- and three-sensor estimates disagree points at a problem in the
+test (Tasič 2020).</p></li>
+<li><p><strong>relative response</strong>: <span class="math notranslate nohighlight">\(H_i / H_j = P_{ki} / P_{kj}\)</span> (any <em>k</em> ≠ <em>i</em>,
+<em>j</em>), or <span class="math notranslate nohighlight">\(g_i / g_j\)</span> from the factor model.</p></li>
+<li><p><strong>relative gain</strong>: the relative response amplitude in the microseism band
+(4–8 s by default; Ringler et al. 2015, J. Seismol. 19; Ringler et al.
+2021, PAGEOPH 178), and the plain PSD ratio for comparison.</p></li>
+<li><p><strong>orientation</strong>: relative azimuth of each sensor’s horizontals against the
+reference sensor, least squares on band-passed traces (4–8 s; Ringler et
+al. 2021).  Misalignment leaks the coherent signal into the self-noise
+(Gerner &amp; Bokelmann 2013): horizontals are rotated before the estimates.</p></li>
+<li><p><strong>poles and zeros</strong> (<a class="reference internal" href="#msnoise.core.huddle.fit_paz" title="msnoise.core.huddle.fit_paz"><code class="xref py py-func docutils literal notranslate"><span class="pre">fit_paz()</span></code></a>): the relative response times the
+reference’s nominal response is fitted by perturbing the nominal poles and
+zeros (gain, long-period corner frequency and damping by default): coarse
+grid search, then non-linear least squares, with 99 % intervals from the
+Jacobian (Ringler et al. 2012, BSSA 102(2)).  <a class="reference internal" href="#msnoise.core.huddle.batch_stats" title="msnoise.core.huddle.batch_stats"><code class="xref py py-func docutils literal notranslate"><span class="pre">batch_stats()</span></code></a> compares
+the sensors of a batch.</p></li>
+</ul>
+<p>Practice (Ringler &amp; Hutt 2010; Ringler et al. 2021): several days, 4 h
+windows with 50 % overlap, percentiles over windows, results compared with
+the NLNM.  Coherent noise (tilt, temperature, pressure) is not self-noise but
+is counted as such; a low coherence makes the estimates unreliable.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.huddle.cross_spectra">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.huddle.</span></span><span class="sig-name descname"><span class="pre">cross_spectra</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">14400.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overlap</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nperseg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.huddle.cross_spectra" title="Link to this definition"></a></dt>
+<dd><p>Cross-spectral matrices per window.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> – array (n_sensors, n_samples), same start and rate.  NaN
+samples (gaps) make the windows that contain them NaN.</p></li>
+<li><p><strong>window</strong> – window length (s); each window is a Welch average of
+sub-segments of <em>nperseg</em> samples (default window / 4, 50 % overlap,
+Hann, linear detrend).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">f</span></code> (Hz), <code class="docutils literal notranslate"><span class="pre">P</span></code> complex (n_windows, n_freq, n, n), one-sided
+density with <code class="docutils literal notranslate"><span class="pre">P[...,</span> <span class="pre">i,</span> <span class="pre">j]</span> <span class="pre">=</span> <span class="pre">&lt;conj(X_i)</span> <span class="pre">X_j&gt;</span></code>, and the window start
+offsets (s).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.huddle.fsmooth">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.huddle.</span></span><span class="sig-name descname"><span class="pre">fsmooth</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">P</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frac</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.125</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">axis</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-3</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.huddle.fsmooth" title="Link to this definition"></a></dt>
+<dd><p>Fractional-octave average of (cross-)spectra along the frequency axis.</p>
+<p>Averaging the cross-spectra <em>before</em> the ratios of <a class="reference internal" href="#msnoise.core.huddle.selfnoise" title="msnoise.core.huddle.selfnoise"><code class="xref py py-func docutils literal notranslate"><span class="pre">selfnoise()</span></code></a> and
+<a class="reference internal" href="#msnoise.core.huddle.relative_response" title="msnoise.core.huddle.relative_response"><code class="xref py py-func docutils literal notranslate"><span class="pre">relative_response()</span></code></a> adds degrees of freedom: estimates from few
+averages are biased low (a ratio of noisy spectra).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.huddle.sleeman">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.huddle.</span></span><span class="sig-name descname"><span class="pre">sleeman</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">P</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">i</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">j</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.huddle.sleeman" title="Link to this definition"></a></dt>
+<dd><p>Sleeman et al. (2006) self-noise of sensor <em>i</em> from the triplet (i, j, k).</p>
+<p><span class="math notranslate nohighlight">\(N_{ii} = P_{ii} - P_{ji} P_{ik} / P_{jk}\)</span> (real part).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.huddle.orientation">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.huddle.</span></span><span class="sig-name descname"><span class="pre">orientation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">e_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_i</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">e_i</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">band</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(0.125,</span> <span class="pre">0.25)</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.huddle.orientation" title="Link to this definition"></a></dt>
+<dd><p>Azimuth (degrees, clockwise) of sensor <em>i</em>’s north axis.</p>
+<p>Relative to the reference’s north, least squares on band-passed traces.</p>
+<p>Sensor <em>i</em> with azimuth α records <code class="docutils literal notranslate"><span class="pre">N_i</span> <span class="pre">=</span> <span class="pre">N</span> <span class="pre">cos</span> <span class="pre">α</span> <span class="pre">+</span> <span class="pre">E</span> <span class="pre">sin</span> <span class="pre">α</span></code>,
+<code class="docutils literal notranslate"><span class="pre">E_i</span> <span class="pre">=</span> <span class="pre">-N</span> <span class="pre">sin</span> <span class="pre">α</span> <span class="pre">+</span> <span class="pre">E</span> <span class="pre">cos</span> <span class="pre">α</span></code>; <a class="reference internal" href="#msnoise.core.huddle.rotate_horizontals" title="msnoise.core.huddle.rotate_horizontals"><code class="xref py py-func docutils literal notranslate"><span class="pre">rotate_horizontals()</span></code></a> undoes it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>(azimuth, correlation after rotation).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.huddle.rotate_horizontals">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.huddle.</span></span><span class="sig-name descname"><span class="pre">rotate_horizontals</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_i</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">e_i</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">azimuth</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.huddle.rotate_horizontals" title="Link to this definition"></a></dt>
+<dd><p>North and east of a sensor whose north axis points at <em>azimuth</em> (deg).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.huddle.selfnoise">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.huddle.</span></span><span class="sig-name descname"><span class="pre">selfnoise</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">P</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'sleeman'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.huddle.selfnoise" title="Link to this definition"></a></dt>
+<dd><p>Self-noise PSD of every sensor (same units as <em>P</em>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>P</strong> – (…, n, n) cross-spectra (one window or many).</p></li>
+<li><p><strong>method</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;sleeman&quot;</span></code> (Sleeman et al. 2006: exact three-channel
+estimate for n = 3, median over all triplets containing the sensor
+for n &gt; 3; alias <code class="docutils literal notranslate"><span class="pre">&quot;triplets&quot;</span></code>), <code class="docutils literal notranslate"><span class="pre">&quot;factor&quot;</span></code> (one-factor model,
+all sensors at once; n ≥ 3) or <code class="docutils literal notranslate"><span class="pre">&quot;holcomb&quot;</span></code> (Holcomb 1989,
+<span class="math notranslate nohighlight">\(P_{ii} - \mathrm{Re}(P_{ij})\)</span>, median over the other sensors;
+equal responses assumed: biased otherwise).</p></li>
+<li><p><strong>mask</strong> – non-physical (≤ 0) values → NaN.  Use False before taking
+quantiles over windows (masking first biases them high).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>(…, n) real.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.huddle.relative_response">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.huddle.</span></span><span class="sig-name descname"><span class="pre">relative_response</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">P</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'sleeman'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.huddle.relative_response" title="Link to this definition"></a></dt>
+<dd><p>Relative response <span class="math notranslate nohighlight">\(H_i / H_{ref}\)</span> (complex, (…, n)).</p>
+<p><code class="docutils literal notranslate"><span class="pre">&quot;sleeman&quot;</span></code>: median (real and imaginary parts) of
+<span class="math notranslate nohighlight">\(P_{ki} / P_{k,ref}\)</span> over the third sensors <em>k</em>; <code class="docutils literal notranslate"><span class="pre">&quot;factor&quot;</span></code>:
+<span class="math notranslate nohighlight">\(g_i / g_{ref}\)</span>.  With two sensors, <span class="math notranslate nohighlight">\(P_{ref,i} / P_{ref,ref}\)</span>
+(biased by the reference’s self-noise).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.huddle.relative_gain">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.huddle.</span></span><span class="sig-name descname"><span class="pre">relative_gain</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">P</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">band</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(0.125,</span> <span class="pre">0.25)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'sleeman'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.huddle.relative_gain" title="Link to this definition"></a></dt>
+<dd><p>Relative gain of every sensor against <em>ref</em> in <em>band</em> (Hz).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict <code class="docutils literal notranslate"><span class="pre">coherent</span></code> (<a href="#id1"><span class="problematic" id="id2">|H_i / H_ref|</span></a> averaged over the band, per
+window, (n_windows, n)) and <code class="docutils literal notranslate"><span class="pre">psd</span></code> (sqrt of the PSD ratio, Ringler et
+al. 2015; includes the self-noise).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.huddle.coherence">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.huddle.</span></span><span class="sig-name descname"><span class="pre">coherence</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">P</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.huddle.coherence" title="Link to this definition"></a></dt>
+<dd><p>Magnitude-squared coherence <span class="math notranslate nohighlight">\(|P_{ij}|^2 / (P_{ii} P_{jj})\)</span>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.huddle.paz_response">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.huddle.</span></span><span class="sig-name descname"><span class="pre">paz_response</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zeros</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">poles</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gain</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">norm_freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.huddle.paz_response" title="Link to this definition"></a></dt>
+<dd><p>Response of a Laplace (rad/s) pole-zero model, <code class="docutils literal notranslate"><span class="pre">gain</span></code> at <em>norm_freq</em>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.huddle.fit_paz">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.huddle.</span></span><span class="sig-name descname"><span class="pre">fit_paz</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zeros</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">poles</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">norm_freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">free</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('gain',</span> <span class="pre">'f0',</span> <span class="pre">'h',</span> <span class="pre">'delay')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grid</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">11</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">span</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gain0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_eff</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.huddle.fit_paz" title="Link to this definition"></a></dt>
+<dd><p>Fit perturbations of nominal poles and zeros to a measured response.</p>
+<p><em>target</em> is the complex response to fit (e.g. relative response times the
+reference’s nominal response).  Free parameters: <code class="docutils literal notranslate"><span class="pre">gain</span></code> (factor at
+<em>norm_freq</em>), <code class="docutils literal notranslate"><span class="pre">f0</span></code> and <code class="docutils literal notranslate"><span class="pre">h</span></code> (corner frequency and damping of the
+long-period pole pair), <code class="docutils literal notranslate"><span class="pre">delay</span></code> (s, a time shift: timing or
+digitizer-filter delay not matched by the metadata); other poles and
+zeros stay nominal.  Misfit: log amplitude and phase, weighted.  Coarse
+grid search (±*span*) then <a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.least_squares.html#scipy.optimize.least_squares" title="(in SciPy v1.18.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">scipy.optimize.least_squares()</span></code></a> (Ringler
+et al. 2012); 99 % intervals from the Jacobian.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>gain0</strong> – nominal gain (default: median of <a href="#id3"><span class="problematic" id="id4">|target|</span></a> / <a href="#id5"><span class="problematic" id="id6">|model|</span></a>).</p></li>
+<li><p><strong>n_eff</strong> – number of independent frequencies (smoothed spectra are
+correlated): the covariance is scaled by n / n_eff.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict of best values, <code class="docutils literal notranslate"><span class="pre">ci99</span></code> (half-widths), <code class="docutils literal notranslate"><span class="pre">nominal</span></code> values,
+<code class="docutils literal notranslate"><span class="pre">rms</span></code> and the fitted <code class="docutils literal notranslate"><span class="pre">response</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.huddle.batch_stats">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.huddle.</span></span><span class="sig-name descname"><span class="pre">batch_stats</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">table</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('gain',</span> <span class="pre">'f0',</span> <span class="pre">'h')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_rel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.005</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.huddle.batch_stats" title="Link to this definition"></a></dt>
+<dd><p>Statistics of fitted parameters over a batch of sensors.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>table</strong> – DataFrame, one row per sensor (and component), columns
+<em>params</em>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>(summary DataFrame: mean, std, median, robust sigma (1.4826
+MAD), relative spread; table with robust z-scores and an <code class="docutils literal notranslate"><span class="pre">outlier</span></code>
+flag: <a href="#id7"><span class="problematic" id="id8">|z|</span></a> &gt; <em>z</em> on any parameter).  The robust sigma used for z has a
+floor of <em>min_rel</em> × <a href="#id9"><span class="problematic" id="id10">|median|</span></a> (identical sensors: no flag from
+sub-per-mille scatter).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.huddle.smooth_octave">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.huddle.</span></span><span class="sig-name descname"><span class="pre">smooth_octave</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frac</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.125</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.huddle.smooth_octave" title="Link to this definition"></a></dt>
+<dd><p>Running mean over ±*frac*/2 octave (NaN-aware), along the last axis.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.huddle.huddle">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.huddle.</span></span><span class="sig-name descname"><span class="pre">huddle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">st</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inventory</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">14400.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overlap</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nperseg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'ZNE'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">band</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(0.125,</span> <span class="pre">0.25)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">align</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'sleeman'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quantiles</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(0.05,</span> <span class="pre">0.5,</span> <span class="pre">0.95)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smooth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.125</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_bins</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.huddle.huddle" title="Link to this definition"></a></dt>
+<dd><p>Huddle-test analysis of co-located sensors.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>st</strong> – Stream with the sensors (<code class="docutils literal notranslate"><span class="pre">NET.STA.LOC</span></code> each), same sampling
+rate; channels Z/N/E or Z/1/2 (rotated with <em>inventory</em>).  Traces are
+cut to the common time span; sub-sample start offsets are corrected
+by a fractional shift; gaps → NaN windows (dropped).</p></li>
+<li><p><strong>inventory</strong> – responses (optional): PSDs and self-noise in
+acceleration (dB re 1 (m/s²)²/Hz) instead of counts.</p></li>
+<li><p><strong>ref</strong> – reference sensor id (default: the first sensor).  Horizontals
+are oriented against it; relative responses and gains are against it
+(or, for a component it lacks, against the first sensor that has it:
+<code class="docutils literal notranslate"><span class="pre">rel_reference</span></code>).</p></li>
+<li><p><strong>band</strong> – microseism band (Hz) for orientation, polarity and relative
+gain.</p></li>
+<li><p><strong>method</strong> – self-noise and relative-response method
+(<a class="reference internal" href="#msnoise.core.huddle.selfnoise" title="msnoise.core.huddle.selfnoise"><code class="xref py py-func docutils literal notranslate"><span class="pre">selfnoise()</span></code></a>).  Components recorded by only two sensors use
+Holcomb (equal responses assumed: a warning is logged when the gains
+differ).</p></li>
+<li><p><strong>smooth</strong> – fractional-octave averaging of the cross-spectra before
+the estimates (adds degrees of freedom; per-window estimates from few
+averages are biased low).</p></li>
+<li><p><strong>min_bins</strong> – per-window quantiles are NaN where the smoothing averages
+fewer bins (lowest frequencies: still biased low there).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>xarray Dataset with <code class="docutils literal notranslate"><span class="pre">psd</span></code>, <code class="docutils literal notranslate"><span class="pre">selfnoise</span></code> (quantiles of the
+per-window estimates, counts²/Hz or (m/s²)²/Hz), <code class="docutils literal notranslate"><span class="pre">selfnoise_mean</span></code>
+(from the cross-spectra averaged over all windows: the least biased
+curve), <code class="docutils literal notranslate"><span class="pre">*_db</span></code>, <code class="docutils literal notranslate"><span class="pre">coherence</span></code> (median over windows, mean over the
+other sensors), <code class="docutils literal notranslate"><span class="pre">rel_real</span></code>/<code class="docutils literal notranslate"><span class="pre">rel_imag</span></code> (complex median relative
+response) with <code class="docutils literal notranslate"><span class="pre">rel_amp</span></code>/<code class="docutils literal notranslate"><span class="pre">rel_phase</span></code>, <code class="docutils literal notranslate"><span class="pre">gain_coherent</span></code>/
+<code class="docutils literal notranslate"><span class="pre">gain_psd</span></code> (median and 2.5/97.5 % over windows), <code class="docutils literal notranslate"><span class="pre">azimuth</span></code>
+(relative to the reference, after the inventory azimuths),
+<code class="docutils literal notranslate"><span class="pre">polarity</span></code> (±1 per sensor and component, data flipped before the
+estimates when -1) and <code class="docutils literal notranslate"><span class="pre">start_offset</span></code> (s, corrected).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<p id="module-msnoise.plots.huddle">Plots of <a class="reference internal" href="#msnoise.core.huddle.huddle" title="msnoise.core.huddle.huddle"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.huddle.huddle()</span></code></a> results.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.plots.huddle.plot_selfnoise">
+<span class="sig-prename descclassname"><span class="pre">msnoise.plots.huddle.</span></span><span class="sig-name descname"><span class="pre">plot_selfnoise</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">show</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outfile</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quantile</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.plots.huddle.plot_selfnoise" title="Link to this definition"></a></dt>
+<dd><p>PSD and self-noise per sensor, one panel per component, against period.</p>
+<p>NLNM/NHNM (Peterson 1993) are drawn when the units are acceleration.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.plots.huddle.plot_relative">
+<span class="sig-prename descclassname"><span class="pre">msnoise.plots.huddle.</span></span><span class="sig-name descname"><span class="pre">plot_relative</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">component</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Z'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">show</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outfile</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coh_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.9</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.plots.huddle.plot_relative" title="Link to this definition"></a></dt>
+<dd><p>Relative response (amplitude, phase) and coherence against the reference.</p>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="ocean_bottom.html" class="btn btn-neutral float-left" title="Ocean-bottom stations" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="hvsr.html" class="btn btn-neutral float-right" title="H/V spectral ratio" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-21 08:43.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>

@@ -145,6 +145,7 @@
 - [FDSN and EIDA data access](core/fdsn_and_eida_data_access.html)
 - [Rotation](core/rotation.html)
 - [Ocean-bottom stations](core/ocean_bottom.html)
+- [Huddle tests: self-noise and sensor responses](core/huddle_tests.html)
 - [H/V spectral ratio](core/hvsr.html)
 - [Peak tracking](core/peak_tracking.html)
 - [Window quality control](core/window_quality_control.html)
