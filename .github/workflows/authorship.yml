@@ -1,0 +1,32 @@
+name: authorship
+
+# Fails when a commit credits an AI assistant (author, committer,
+# Co-authored-by / Signed-off-by trailer, "Generated with" line).
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  authorship:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: PR commits
+        if: github.event_name == 'pull_request'
+        run: python tools/check_authorship.py "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+      - name: PR title and body
+        if: github.event_name == 'pull_request'
+        env:
+          TEXT: ${{ github.event.pull_request.title }} ${{ github.event.pull_request.body }}
+        run: |
+          if printf '%s' "$TEXT" | grep -qiE "co-authored-by:.*(claude|anthropic)|generated with .*claude"; then
+            echo "::error::PR title/body credits an AI assistant (it ends up in the squash commit)"; exit 1; fi
+      - name: pushed commits
+        if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+        run: python tools/check_authorship.py "${{ github.event.before }}..${{ github.sha }}"
