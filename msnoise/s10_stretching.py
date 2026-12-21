@@ -131,10 +131,11 @@ small-perturbation result: at low ``Coeff`` (below about 0.5) the
 :math:`CC(\varepsilon)` peak is broad and noisy and the error is a lower
 bound; :confval:`stretching_dvv.dvv_quality_min` leaves those days out.
 
-The reference is stretched by :math:`1+\varepsilon` and ``Delta − 1``
-reads as dv/v. The exact relation is
-:math:`dv/v = \varepsilon/(1+\varepsilon)`: the difference is
-:math:`\varepsilon^2`, below 0.04 % of dv/v at 2 %: negligible.
+``Delta − 1`` is dv/v to first order, like :math:`-dt/t` of MWCS and WCT:
+for a true change :math:`x` it is :math:`x/(1+x)`, so
+:math:`dv/v = \varepsilon/(1-\varepsilon)` with
+:math:`\varepsilon` = ``Delta − 1``. A true 2 % reads 1.96 %, a true 6 %
+reads 5.66 %.
 
 On synthetic codas (dv/v 0.1 %, 0.1–8 Hz, SNR 0.5–5, the same noise for
 +dv/v and −dv/v) stretching recovered 1.00 of the dv/v, also with a noisy
