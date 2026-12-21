@@ -1160,22 +1160,40 @@ def _drop_update(rtab, recs, names, beta, cov, q, first=False):
             rtab.loc[row, "drop_hi"] = max(rtab.loc[row, "drop_hi"], est + q * se)
 
 
-def _amp_ci(W, sbar, alpha=0.05):
-    """Interval of the amplitude A from the Wald statistic *W* ~ χ'²₂(A²/σ̄²) (Rice).
+def _amp_ci(beta, S, alpha=0.05):
+    """Interval of the amplitude A = |β| of a sinusoid, β = (c, d) with covariance *S*.
 
-    Equal-tailed inversion of the noncentral χ² in λ; lower end 0 when W is not
-    significant at α/2.
+    Profile-likelihood inversion: A is kept when
+    Q(A) = min_φ (β − A u_φ)ᵀ S⁻¹ (β − A u_φ) ≤ χ²₁(1 − α), u_φ = (cos φ, sin φ)
+    (the phase is a nuisance parameter). Q(Â) = 0, so the interval always
+    contains the estimate, and S need not be isotropic (cos and sin terms of
+    a record that is not a whole number of periods, or with autocorrelated
+    noise, have unequal variances and correlate). Lower end 0 when Q(0) = W,
+    the Wald statistic of A = 0, is below χ²₂(1 − α) (cosinor test, Bingham
+    et al. 1982).
     """
-    from scipy import optimize, stats
+    from scipy import stats
+    beta = np.asarray(beta, float)
+    Si = np.linalg.inv(S)
+    crit = stats.chi2.ppf(1 - alpha, 1)
+    g = np.radians(np.arange(0, 3600) / 10.0)
+    U = np.stack([np.cos(g), np.sin(g)], axis=1)              # (n_phi, 2)
+    a_hat = float(np.hypot(*beta))
+    smax = float(np.sqrt(np.linalg.eigvalsh(S).max()))
+    grid = np.linspace(0.0, a_hat + 8 * smax, 4001)
 
-    def lam(target):
-        f = lambda la: stats.ncx2.cdf(W, 2, la) - target if la > 0 else stats.chi2.cdf(W, 2) - target
-        hi = max(4 * W, 10.0)
-        while f(hi) > 0:
-            hi *= 2
-        return optimize.brentq(f, 0.0, hi) if f(0.0) > 0 else 0.0
-    lo = 0.0 if stats.chi2.cdf(W, 2) <= 1 - alpha / 2 else lam(1 - alpha / 2)
-    return sbar * np.sqrt(lo), sbar * np.sqrt(lam(alpha / 2))
+    def q(a):
+        r = beta[None, :] - a * U
+        return float(np.min(np.einsum("ij,jk,ik->i", r, Si, r)))
+    Q = np.array([q(a) for a in grid])
+    ok = Q <= crit
+    if not ok.any():                                          # grid too coarse: degenerate S
+        return a_hat, a_hat
+    # A = 0 kept when the cosinor test (W = Q(0) ~ χ²₂ under A = 0) is not
+    # significant: the χ²₁ profile undercovers there (85 % at α = 0.05)
+    lo = 0.0 if (ok[0] or Q[0] <= stats.chi2.ppf(1 - alpha, 2)) else float(grid[np.argmax(ok)])
+    hi = float(grid[len(ok) - 1 - np.argmax(ok[::-1])])
+    return lo, hi
 
 
 def _phase_arc(beta, S, z):
@@ -1204,8 +1222,9 @@ def _harmonics_table(coef, cov, names, harmonics, t0, q):
     φ = atan2(d, c), t_peak = φ/ω after *t0* (mod the period). With S the
     (HAC) covariance of (c, d): ``p`` of the zero-amplitude Wald test
     W = (c, d) S⁻¹ (c, d)ᵀ ~ χ²₂ (the cosinor test, Bingham et al. 1982);
-    ``amp_lo``–``amp_hi`` by inverting W ~ χ'²₂(A²/σ̄²), σ̄ = det(S)^¼
-    (never below 0; the delta method fails near A = 0); the phase interval
+    ``amp_lo``–``amp_hi`` by profile-likelihood inversion under the full S
+    (:func:`_amp_ci`; never below 0, always containing the estimate; the
+    delta method fails near A = 0); the phase interval
     by test inversion (Fieller-type), NaN when every phase is compatible
     (amplitude not distinguishable from 0). ``phase_se_deg`` and
     ``peak_days_se`` are half that interval / the quantile *q*.
@@ -1226,7 +1245,7 @@ def _harmonics_table(coef, cov, names, harmonics, t0, q):
         except np.linalg.LinAlgError:
             W, sbar = np.nan, np.nan
         if np.isfinite(W) and sbar > 0:
-            a_lo, a_hi = _amp_ci(W, sbar, alpha)
+            a_lo, a_hi = _amp_ci(beta, S, alpha)
             p_lo, p_hi = _phase_arc(beta, S, q) if A > 0 else (np.nan, np.nan)
         else:
             a_lo = a_hi = p_lo = p_hi = np.nan

@@ -507,3 +507,35 @@ def test_granger_size_moving_stacks():
                              pd.Series(_ma(730, 30, rng), index=t))["p"] < 0.05
                  for _ in range(40))
     assert fp <= 5
+
+
+def test_amplitude_ci_anisotropic_contains_estimate():
+    """Unequal / correlated cos-sin variances: the interval contains |β|
+    (the noncentral-χ² inversion with det(S)^¼ could exclude it)."""
+    from msnoise.core.tsa import _amp_ci
+    beta = np.array([-0.477, -0.153])
+    S = np.array([[2.8e-5, 1.5e-5], [1.5e-5, 2.9e-5]])
+    lo, hi = _amp_ci(beta, S)
+    a = float(np.hypot(*beta))
+    assert lo < a < hi
+    # isotropic S: the profile interval is ≈ Â ± 1.96 σ
+    lo, hi = _amp_ci(np.array([0.3, 0.4]), np.eye(2) * 1e-4)
+    assert abs(lo - (0.5 - 1.96e-2)) < 2e-3 and abs(hi - (0.5 + 1.96e-2)) < 2e-3
+    # not significant (W < χ²₂ 95 %): lower end 0
+    lo, hi = _amp_ci(np.array([0.01, 0.0]), np.eye(2) * 1e-4)
+    assert lo == 0.0 and hi > 0.01
+
+
+def test_seasonal_amplitude_coverage_white_noise():
+    """2-year record (not a whole number of years), white noise: the 95 %
+    interval covers the true amplitude in most realisations (was ~12 %)."""
+    rng = np.random.default_rng(0)
+    idx = pd.date_range("2020-03-12", "2022-04-13")
+    t = np.arange(len(idx))
+    hits = 0
+    for _ in range(20):
+        s = pd.Series(0.5 * np.cos(2 * np.pi * t / 365.25) + 0.1 * rng.standard_normal(len(t)), index=idx)
+        h = tsa.robust_trend(s, freq="1D", harmonics=("365.25D",))["harmonics"].iloc[0]
+        assert h.amp_lo <= h.amplitude <= h.amp_hi
+        hits += h.amp_lo <= 0.5 <= h.amp_hi
+    assert hits >= 16
