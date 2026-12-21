@@ -202,7 +202,7 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None,
 
     if station_steps:
         return apply_station_steps(stream, params, responses, logger)
-    return _finalise(stream)
+    return stream
 
 
 def _finalise(stream):
@@ -225,9 +225,6 @@ def apply_station_steps(stream, params, responses=None, logger=None):
         logger = get_logger("msnoise.preprocessing")
     pp = params.preprocess
     do_rotate = bool(getattr(pp, "rotate_to_zne", False))
-    for tr in stream:
-        if tr.stats.location == "--":
-            tr.stats.location = ""
     # 5b. Tilt and compliance noise removal (ocean-bottom stations)
     # flow: ? obs_clean?
     if bool(getattr(pp, "obs_clean", False)) and len(stream) > 1:
@@ -238,13 +235,18 @@ def apply_station_steps(stream, params, responses=None, logger=None):
     # flow: ? rotate_to_zne?
     if do_rotate and responses is not None and len(stream) > 1:
         # flow: Rotate to ZNE (azimuth and dip of each channel's epoch)
+        sid = stream[0].id   # obspy may empty the stream before raising
         try:
             stream.rotate("->ZNE", inventory=responses,
                           components=("ZNE", "Z12", "123"))
         except Exception as exc:  # noqa: BLE001 (logged)
-            logger.error(f"Could not rotate {stream[0].id} to ZNE: {exc}. The "
+            logger.error(f"Could not rotate {sid} to ZNE: {exc}. The "
                          f"day is skipped (rotate_to_zne = Y).")
             return _Stream()
+        left = sorted({tr.stats.channel for tr in stream if tr.stats.channel[-1] in "123"})
+        if left:
+            logger.warning(f"{sid}: {','.join(left)} not rotated (a component is "
+                           f"missing that day); kept as recorded.")
 
     return _finalise(stream)
 

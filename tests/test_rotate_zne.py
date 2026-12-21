@@ -98,3 +98,26 @@ def test_archive_path_applies_station_steps(monkeypatch):
     for comp in "NE":
         assert np.corrcoef(out.select(component=comp)[0].data,
                            ref.select(component=comp)[0].data)[0, 1] > 0.999
+
+
+def test_station_steps_empty_location_and_missing_metadata():
+    """Location '' reaches the inventory lookup; a channel without metadata
+    skips the day instead of crashing."""
+    from msnoise.core.preprocessing import apply_station_steps
+    rng = np.random.default_rng(2)
+    n = 20 * 600
+    t0 = UTCDateTime(2020, 6, 1)
+    inv = _inventory(30.0)
+    for net in inv:
+        for sta in net:
+            for ch in sta:
+                ch.location_code = ""
+
+    def st(loc):
+        return Stream([Trace(rng.standard_normal(n).astype(np.float32), header=dict(
+            network="XX", station="AAA", location=loc, channel=c, sampling_rate=20.0,
+            starttime=t0)) for c in ("HHZ", "HHN", "HHE")])
+    out = apply_station_steps(st(""), _params(True), responses=inv)
+    assert len(out) == 3 and all(tr.stats.location == "--" for tr in out)
+    out = apply_station_steps(st("10"), _params(True), responses=inv)   # no metadata
+    assert len(out) == 0
