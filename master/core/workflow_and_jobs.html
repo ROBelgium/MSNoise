@@ -689,7 +689,11 @@ is computed on-the-fly at MWCS/stretching/WCT time via
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>alljobs</strong> – all jobs; else only In progress (<em>reset_i</em>) and Failed (<em>reset_e</em>).</p></li>
-<li><p><strong>downstream</strong> – also the steps reachable through active links.</p></li>
+<li><p><strong>downstream</strong> – also the steps reachable through active links;
+there, only the jobs whose lineage passes through a seed step (a
+downstream step shared by several branches, e.g. <code class="docutils literal notranslate"><span class="pre">mwcs_1</span></code> after
+<code class="docutils literal notranslate"><span class="pre">refstack_2</span></code> and <code class="docutils literal notranslate"><span class="pre">refstack_3</span></code>, keeps the jobs of the other
+branches).</p></li>
 <li><p><strong>rule</strong> – SQL condition on the jobs table, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;day</span> <span class="pre">&gt;=</span> <span class="pre">'2019-01-01'&quot;</span></code>,
 inserted as is: trusted input only (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">--rule</span></code>), never
 a value from a web form or another user.</p></li>
@@ -903,7 +907,7 @@ is a pass-through (no worker, no jobs).</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-21 01:49.
+      <span class="lastupdated">Last updated on 2026-12-21 06:38.
       </span></p>
   </div>
 
