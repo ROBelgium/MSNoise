@@ -107,7 +107,9 @@ def plot_locate_track(ds, min_contrast=None, show=False, outfile=None):
 
 def plot_locate_density(ds, start=None, end=None, min_contrast=None, bins=None,
                         ax=None, show=False, outfile=None):
-    """2-D histogram of the peaks (weighted by contrast) over a period."""
+    """2-D histogram of the peaks over a period, weighted by contrast
+    (``mode="product"``: counted; its contrast is a ratio of probabilities and
+    one window would hold all the weight)."""
     k, unit = _km(ds)
     d = ds.sel(times=slice(start, end))
     ok = np.isfinite(d.contrast.values) & ~d.edge.values.astype(bool)
@@ -118,9 +120,10 @@ def plot_locate_density(ds, start=None, end=None, min_contrast=None, bins=None,
         fig, ax = plt.subplots(figsize=(6.5, 5.5))
     bins = bins or [np.append(ds.x.values, ds.x.values[-1] + float(ds.attrs.get("dx_m", 1))) / k,
                     np.append(ds.y.values, ds.y.values[-1] + float(ds.attrs.get("dx_m", 1))) / k]
+    count = ds.attrs.get("mode") == "product"
     h = ax.hist2d(d.peak_x.values[ok] / k, d.peak_y.values[ok] / k, bins=bins,
-                  weights=d.contrast.values[ok], cmap="magma_r", cmin=1e-9)
-    plt.colorbar(h[3], ax=ax, label="sum of contrast")
+                  weights=None if count else d.contrast.values[ok], cmap="magma_r", cmin=1e-9)
+    plt.colorbar(h[3], ax=ax, label="number of windows" if count else "sum of contrast")
     _stations(ax, ds, k)
     ax.set_aspect("equal")
     ax.set_xlabel(f"x east ({unit})")

@@ -149,6 +149,12 @@ is robust to decorrelation (shape changes) but biased if the frequency
 content of the noise changes between reference and current. Whitening
 (:confval:`stretching.stretching_whiten`) reduces that bias.
 
+A clock error shifts the whole CCF, and stretching has no intercept to
+absorb it: with one side of the CCF (``stretching_sides`` = left or right) a
+0.05 s shift gives a false dv/v of 0.24 %, 0.2 s 0.96 % (lags 10–40 s), with
+a ``Coeff`` still near 1. With both sides the two errors cancel (0.02 % at
+0.2 s) as long as the shift stays below half a period.
+
 With :confval:`stretching.stretching_whiten` the stack and reference are first
 divided by their smoothed amplitude spectra (:ref:`whitening_dvv`).
 
@@ -568,7 +574,12 @@ def main(loglevel="INFO"):
                 # a best stretch on the edge of the search is NaN: say so when
                 # it is frequent (a dv/v beyond the range is otherwise silent)
                 n_edge = int(np.sum(np.isnan(alldeltas) & np.isfinite(allcoefs)))
-                if n_edge > 0.1 * len(alldeltas):
+                if minlag >= params.cc.maxlag:
+                    logger.warning(
+                        f"{pair} {components} {mov_stack[0]}_{mov_stack[1]}: the lag window "
+                        f"starts beyond maxlag: no dv/v. Lower stretching_minlag, raise "
+                        f"stretching_v or maxlag.")
+                elif n_edge > 0.1 * len(alldeltas):
                     logger.warning(
                         f"{pair} {components} {mov_stack[0]}_{mov_stack[1]}: "
                         f"{n_edge} of {len(alldeltas)} stretches at the edge "

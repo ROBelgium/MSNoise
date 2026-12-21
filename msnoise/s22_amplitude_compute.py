@@ -42,9 +42,9 @@ Processing
 ----------
 
 Per channel and segment (gaps split the day; the neighbouring days are read,
-so midnight is not a segment end): linear detrend, cosine taper of
-``max(10 s, 2/fmin)``, response removal if :confval:`amplitude.amp_remove_response`
-(ground velocity, m/s), optional integration to displacement
+so midnight is not a segment end): response removal if
+:confval:`amplitude.amp_remove_response` (ground velocity, m/s), linear detrend,
+cosine taper of ``max(10 s, 2/fmin)``, optional integration to displacement
 (:confval:`amplitude.amp_envelope_integrate`), then per band a zero-phase
 Butterworth band-pass of order :confval:`amplitude.amp_filter_order` (forward
 and backward). Blocks within ``taper + 2/fmin`` seconds of a segment end are

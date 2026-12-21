@@ -175,8 +175,9 @@ def symmetry_shift(ccf, taxis, fs, fmin, fmax, tmin, tmax, method="envelope"):
     The causal arrival sits at :math:`T + \\Delta`, the acausal one at
     :math:`-T + \\Delta`, so :math:`\\Delta = (t^+ - |t^-|)/2`.
 
-    - ``method="envelope"`` (default; Naranjo et al. 2024): arrival times are
-      the energy centroids around the maxima of the smoothed band-passed
+    - ``method="envelope"`` (default; after Naranjo et al. 2024, who use the
+      envelopes to choose the windows, then correlate the waveforms):
+      arrival times are the energy centroids around the maxima of the smoothed band-passed
       envelopes on each side.  It does not
       compare waveforms, so it works when the two sides carry different
       signals (one-sided sources, water-coupled modes on OBS pairs).
