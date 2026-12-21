@@ -71,9 +71,11 @@ documentation, "Migrating from 1.x", for the command map and pitfalls).
   compliance curve fitted to the coherent band, with uncertainties. On the
   BRUIT-FM challenge training data: compliance waveform score 99-100,
   compliance curve 56 -> 67.
-* config check: warns when preprocess.obs_clean's tilt (or compliance) band
-  overlaps the filter band of Z-horizontal (or Z-pressure) correlations:
-  obs_clean removes their common Rayleigh-wave signal too.
+* config check: warns when preprocess.obs_clean's tilt band (1.2 x
+  obs_clean_fmax_tilt) overlaps the filter band of single-station
+  Z-horizontal correlations (their signal is removed; between stations:
+  info), or its compliance band (from the station depths) that of
+  Z-pressure correlations.
 * Projects as files: msnoise db init --from-yaml / db export-yaml (project
   YAML), project export/import archives, reproducible-paper bundles.
 * Every parameter is documented in one place (msnoise/config/*.csv):
