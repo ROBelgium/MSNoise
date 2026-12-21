@@ -40,6 +40,12 @@ def _days(gp, session):
             return 0
         return max(0, (t1.normalize() - t0.normalize()).days + 1)
     lo, hi = t0.date(), t1.date()
+    if all(a is None or b is None for a, b in rows):
+        # dates not parsed by the database: period clipped to the availability
+        lo_, hi_ = session.query(func.min(DataAvailability.starttime),
+                                 func.max(DataAvailability.endtime)).first()
+        t0, t1 = max(t0, pd.Timestamp(lo_)), min(t1, pd.Timestamp(hi_))
+        return max(0, (t1.normalize() - t0.normalize()).days + 1)
     days = set()
     one = datetime.timedelta(days=1)
     for a, b in rows:
