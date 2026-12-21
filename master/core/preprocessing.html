@@ -183,12 +183,23 @@
 <p>See <a class="reference internal" href="../workflow_ccf/004b_preprocess.html#module-msnoise.s02_preprocessing" title="msnoise.s02_preprocessing"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s02_preprocessing</span></code></a> for what it does and its parameters.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.preprocessing.apply_preprocessing_to_stream">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.preprocessing.</span></span><span class="sig-name descname"><span class="pre">apply_preprocessing_to_stream</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stream</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">responses</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">logger</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.preprocessing.apply_preprocessing_to_stream" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.preprocessing.</span></span><span class="sig-name descname"><span class="pre">apply_preprocessing_to_stream</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stream</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">responses</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">logger</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station_steps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.preprocessing.apply_preprocessing_to_stream" title="Link to this definition"></a></dt>
 <dd><p>Preprocess a raw Stream of one station (archive or FDSN path).</p>
 <p>Sub-sample alignment, gap filling (<code class="docutils literal notranslate"><span class="pre">preprocess_max_gap</span></code>), resampling,
 detrend, taper, high/low-pass, response removal (<code class="docutils literal notranslate"><span class="pre">remove_response</span></code>),
-rotation to ZNE (<code class="docutils literal notranslate"><span class="pre">rotate_to_zne</span></code>).
+then the steps that need all components of the station
+(<a class="reference internal" href="#msnoise.core.preprocessing.apply_station_steps" title="msnoise.core.preprocessing.apply_station_steps"><code class="xref py py-func docutils literal notranslate"><span class="pre">apply_station_steps()</span></code></a>: <code class="docutils literal notranslate"><span class="pre">obs_clean</span></code>, <code class="docutils literal notranslate"><span class="pre">rotate_to_zne</span></code>) unless
+<em>station_steps</em> is False (the archive path preprocesses one component at
+a time and applies them once the station is complete).
 Returns an empty Stream if the data cannot be processed.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.preprocessing.apply_station_steps">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.preprocessing.</span></span><span class="sig-name descname"><span class="pre">apply_station_steps</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stream</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">responses</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">logger</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.preprocessing.apply_station_steps" title="Link to this definition"></a></dt>
+<dd><p>Preprocessing steps that need all components of one station.</p>
+<p>Tilt and compliance removal (<code class="docutils literal notranslate"><span class="pre">obs_clean</span></code>) and rotation to Z, N, E
+(<code class="docutils literal notranslate"><span class="pre">rotate_to_zne</span></code>), on the preprocessed traces of one station-day.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -223,7 +234,7 @@ availability table.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-21 06:38.
+      <span class="lastupdated">Last updated on 2026-12-21 08:24.
       </span></p>
   </div>
 
