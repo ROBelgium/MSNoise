@@ -877,6 +877,17 @@ def _parse_recoveries(recoveries, step_days):
     return out
 
 
+def _event_names(steps, slope_changes, recs):
+    """Column names of the events, three lists: ``step date``, … with the time
+    of day on a date that holds several steps or several recoveries."""
+    lists = [[pd.Timestamp(t) for t in x]
+             for x in (steps, slope_changes, [r[0] for r in recs])]
+    busy = {t.date() for x in lists for t in x
+            if [u.date() for u in x].count(t.date()) > 1}
+    return [[f"{kind} {t.date()}" + (f" {t:%H:%M:%S}" if t.date() in busy else "")
+             for t in x] for kind, x in zip(("step", "slope change", "recovery"), lists)]
+
+
 def _trend_design(d, tday, harmonics, steps, slope_changes, recs):
     """Design matrix of :func:`robust_trend`: (X, names, groups)."""
     cols, names = [np.ones(len(d)), tday], ["intercept", "slope_per_day"]
@@ -890,19 +901,18 @@ def _trend_design(d, tday, harmonics, steps, slope_changes, recs):
         cols += [np.cos(2 * np.pi * tday / Pd), np.sin(2 * np.pi * tday / Pd)]
         names += [f"cos {P}", f"sin {P}"]
         groups += ["seasonal", "seasonal"]
+    n_step, n_slope, n_rec = _event_names(steps, slope_changes, recs)
+    names += n_step + n_slope + n_rec          # in the order of the columns below
     for st in steps:
         cols.append((d.index >= pd.Timestamp(st)).astype(float))
-        names.append(f"step {pd.Timestamp(st).date()}")
         groups.append("steps")
     for st in slope_changes:
         t0 = (pd.Timestamp(st) - d.index[0]) / pd.Timedelta("1D")
         cols.append(np.where(tday >= t0, tday - t0, 0.0))
-        names.append(f"slope change {pd.Timestamp(st).date()}")
         groups.append("trend")
     for st, kind, tau in recs:
         t0 = (st - d.index[0]) / pd.Timedelta("1D")
         cols.append(_rec_basis(tday, t0, kind, tau))
-        names.append(f"recovery {st.date()}")
         groups.append("recoveries")
     return np.column_stack(cols), names, groups
 
@@ -992,10 +1002,11 @@ def _tau_uncertainty(ctx, recs, free, grids, rtab, coef, q, bounds, df):
                 continue
             recs[j][2] = v if kind == "exp" else (keep[0], v)
             bg, _, names = _refit(ctx, recs)
-            row = {"recovery": f"recovery {st.date()}", "tau": v,
-                   "amplitude": bg[names.index(f"recovery {st.date()}")]}
-            if f"step {st.date()}" in names:
-                row["step"] = bg[names.index(f"step {st.date()}")]
+            rn = names[len(names) - len(recs) + j]
+            sn = rn.replace("recovery", "step", 1)
+            row = {"recovery": rn, "tau": v, "amplitude": bg[names.index(rn)]}
+            if sn in names:
+                row["step"] = bg[names.index(sn)]
                 row["drop"] = row["step"] + row["amplitude"]
             rows.append(row)
         recs[j][2] = keep
@@ -1117,7 +1128,7 @@ def _tau_table(recs, free, grids, resid, X, r, sig, c, pos, cov, names, span):
     rows = []
     ib = names.index("slope_per_day")
     for j, (st, kind, tau) in enumerate(recs):
-        col = names.index(f"recovery {st.date()}")
+        col = len(names) - len(recs) + j
         val = tau if kind == "exp" else tau[1]
         row = {"time": st, "kind": kind, "tau": float(val),
                "tau_min": float(tau[0]) if kind == "log" else np.nan,
@@ -1141,7 +1152,7 @@ def _tau_table(recs, free, grids, resid, X, r, sig, c, pos, cov, names, span):
             warnings.warn(f"robust_trend: recovery at {st.date()} and slope correlated "
                           f"({row['corr_slope']:+.2f}): wide intervals", stacklevel=3)
         rows.append(row)
-    return pd.DataFrame(rows, index=[f"recovery {x[0].date()}" for x in recs])
+    return pd.DataFrame(rows, index=names[len(names) - len(recs):])
 
 
 def _drop_update(rtab, recs, names, beta, cov, q, first=False):
@@ -1150,8 +1161,8 @@ def _drop_update(rtab, recs, names, beta, cov, q, first=False):
     Step + recovery amplitude (identified even when τ is not); its interval
     widened to the union over the fits given.
     """
-    for k, (st, _, _) in enumerate(recs):
-        sn, rn = f"step {st.date()}", f"recovery {st.date()}"
+    for k, rn in enumerate(names[len(names) - len(recs):]):     # the last columns
+        sn = rn.replace("recovery", "step", 1)
         if sn not in names:
             continue
         i, j = names.index(sn), names.index(rn)
@@ -1377,8 +1388,9 @@ def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, c=1.
         ``amplitude``, ``drop``), ``harmonics`` (DataFrame per period:
         ``amplitude`` with ``amp_lo``/``amp_hi``, ``phase_deg`` and
         ``phase_se_deg``, ``first_peak`` (date of the first maximum),
-        ``peak_days_se``, ``peak_day_of_year`` for the annual term; delta
-        method on the HAC covariance; the amplitude is biased up when it is
+        ``peak_days_se``, ``peak_day_of_year`` for the annual term; from the
+        HAC covariance, amplitude interval by profile likelihood, phase
+        interval by test inversion (Fieller type); the amplitude is biased up when it is
         close to its standard error),
         ``fit`` (DataFrame: ``observed``, ``trend`` (a + b·t + slope changes),
         ``seasonal``, ``steps``, ``recoveries``, ``fitted``, ``resid``,
@@ -1664,7 +1676,7 @@ def periodogram(s, min_period="2h", max_period="30D", oversample=5, max_freqs=50
     T = max(t[-1] - t[0], p1)
     dt = np.median(np.diff(t))
     k = np.rint(t / dt).astype(np.int64) if dt > 0 else None
-    if k is not None and np.allclose(k * dt, t, atol=1e-6 * dt) and k[-1] < 5e7:
+    if k is not None and np.allclose(k * dt, t, rtol=0, atol=1e-6 * dt) and k[-1] < 5e7:
         M = int(np.ceil(oversample * max(k[-1] + 1, p1 / dt)))
         M = 1 << int(np.ceil(np.log2(M)))              # FFT-friendly, finer grid
         f = np.arange(M) / (M * dt)                     # cycles per hour

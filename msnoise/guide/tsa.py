@@ -361,6 +361,8 @@ or the share of 95 % intervals containing the truth (nominal 95 %).
    gave a false trend in 53 % of the series, a false break in all of them and a
    false difference between two half-years in 49 %; ``freq="10D"`` gave 5, 5
    and 0 % (100 series; breaks 40, with ``min_size=3, deseason=None``).
+   To see whether your series is concerned, compare its autocorrelation at 1
+   and 10 days: about 0.5 and 0.3 is this case; 0.5 and 0 is AR(1).
 
 .. list-table:: Calibration on AR(1) noise (φ = 0 / 0.5 / 0.8 unless stated)
    :header-rows: 1
