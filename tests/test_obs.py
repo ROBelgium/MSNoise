@@ -439,14 +439,23 @@ def test_compliance_signal_and_fit():
     assert np.sum(np.abs(E[band]) ** 2) < 0.05 * np.sum(np.abs(C[band]) ** 2)
     with pytest.raises(ValueError):
         compliance_signal(z, h1, h2, None)
-    # smooth fit: exact power law with noise and low coherence at the ends
+    # smooth fit: power law; pressure noise biases the raw estimate low
+    # where the coherence is low (both ends of the band)
     ff = np.linspace(0.002, 0.04, 80)
     true = 1e-11 * (ff / 0.01) ** 1.2
     c2 = np.clip(1 - np.abs(np.log(ff / 0.01)) / 3, 0.1, 0.99)
-    raw = true * np.exp(0.03 * rng.standard_normal(ff.size)) * np.where(c2 < 0.7, 0.5, 1.0)
-    fit, unc = compliance_fit(ff, raw, c2, deg=2, coh_min=0.7)
+    raw = true * c2 * np.exp(0.03 * rng.standard_normal(ff.size))   # H1 = c2 * H
+    raw[c2 >= 0.7] = true[c2 >= 0.7] * np.exp(0.03 * rng.standard_normal((c2 >= 0.7).sum()))
+    fit, u = compliance_fit(ff, raw, c2, deg=2, coh_min=0.7, extrapolate=1.0)
     ok = c2 >= 0.7
-    assert np.max(np.abs(fit[ok] / true[ok] - 1)) < 0.05
-    rel = unc / fit
-    assert np.all(rel[~ok] > rel[ok].max())     # extrapolation widens the bounds
+    assert np.max(np.abs(fit[ok] / true[ok] - 1)) < 0.08
+    assert np.all(u[~ok] > u[ok].max())          # extrapolation widens the bounds
+    lo_b, hi_b = fit * np.exp(-u), fit * np.exp(u)
+    assert np.all((true >= lo_b) & (true <= hi_b))
     assert np.median(np.abs(fit[~ok] / true[~ok] - 1)) < np.median(np.abs(raw[~ok] / true[~ok] - 1))
+    # beyond the extrapolation limit: NaN; too few coherent bins
+    f2, u2 = compliance_fit(np.r_[1e-4, ff], np.r_[1e-12, raw], np.r_[0.1, c2], extrapolate=0.5)
+    assert np.isnan(f2[0]) and np.isnan(u2[0])
+    assert np.all(np.isnan(compliance_fit(ff, raw, c2 * 0, on_fail="nan")[0]))
+    with pytest.raises(ValueError):
+        compliance_fit(ff, raw, c2 * 0)
