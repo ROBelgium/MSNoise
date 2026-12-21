@@ -974,6 +974,50 @@ class MSNoiseResult:
             return {k[2]: v for k, v in results.items()}
         return results
 
+    @_lineage_method("stack")
+    def locate(self, components="ZZ", mov_stack=None, velocity=None, **kw):
+        """Locate sources window by window from this branch's moving stacks.
+
+        Experimental (2-D, surface sources). Reads :meth:`get_ccf` of one
+        component and moving stack, the station coordinates and the filter
+        band, then calls :func:`msnoise.core.srcloc.locate_ccfs` (all keyword
+        arguments are passed on: ``mode``, ``kind``, ``band``, ``halfwidth``,
+        ``dx``, ``extent``, ``vscan``, ``times``, ...).
+
+        :param mov_stack: ``(window, step)``; default: the first configured.
+        :param velocity: m/s, unless *vscan* or *tt* is given.
+        :returns: :class:`xarray.Dataset` (see ``locate_ccfs``).
+        """
+        from .core.srcloc import locate_ccfs
+        mov_stack = tuple(mov_stack or self.params.stack.mov_stack[0])
+        raw = self.get_ccf(components=components, mov_stack=mov_stack)
+        ccfs = {k[0]: v for k, v in raw.items() if k[1] == components}
+        if not ccfs:
+            raise ValueError(f"no {components} CCFs for mov_stack {mov_stack}")
+        names = {".".join(s.split(".")[:2]) for k in ccfs for s in k.split(":")}
+        stations = {}
+        for n in sorted(names):
+            net, sta = n.split(".")
+            try:
+                if self._db is not None:
+                    from msnoise.api import get_station
+                    st = get_station(self._db, net, sta)
+                else:
+                    st = self._station_map()[n]
+            except Exception:  # noqa: BLE001
+                continue
+            stations[n] = (float(st.X), float(st.Y),
+                           float(getattr(st, "altitude", 0.0) or 0.0),
+                           getattr(st, "coordinates", "DEG") or "DEG")
+        f = self.params.filter
+        ds = locate_ccfs(ccfs, stations, float(self.params.cc.cc_sampling_rate),
+                         velocity=velocity,
+                         parent_band=(float(f.freqmin), float(f.freqmax)), **kw)
+        ds.attrs.update(components=components, mov_stack="_".join(mov_stack),
+                        lineage="/".join(self.lineage_names),
+                        time_label="window_end")
+        return ds
+
     @_lineage_method("cc")
     def get_ccf_raw(self, pair=None, components=None, date=None, kind="all"):
         """CCFs of the CC step before stacking.

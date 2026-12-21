@@ -300,3 +300,185 @@ def locate(obs, fs, dt, gx, gy, mode="sum", bootstrap=0, rng=None, **kw):
             for key, k in (("unc68", 1.515), ("unc95", 2.448)):   # chi2 2 dof
                 res[key] = (float(k * np.sqrt(vals[1])), float(k * np.sqrt(vals[0])), az)
     return res
+
+
+def locate_ccfs(ccfs, stations, fs, velocity=None, tt=None, mode="sum",
+                kind="envelope", smooth=None, norm="max", band=None,
+                parent_band=None, halfwidth=0.0, floor=0.05, sharpness=1.0,
+                zero_lag_mask=0.0, min_dist=0.0, max_dist=np.inf,
+                dx=None, margin=0.5, extent=None, center=None, src_elev=None,
+                nmax=250000, bootstrap=0, vscan=None, vscan_metric="likelihood",
+                save_maps=True, times=None, log=None):
+    """Locate sources window by window from moving-stack CCFs.
+
+    :param ccfs: ``{"N.S.L:N.S.L": DataArray(times, taxis)}`` of one
+        component and one moving stack (e.g. from
+        :meth:`msnoise.results.MSNoiseResult.get_ccf`).
+    :param stations: ``{"N.S": (X, Y, altitude_m, coordinates)}``;
+        coordinates ``"DEG"`` or ``"UTM"`` (one system for all).
+    :param fs: CCF sampling rate (Hz).
+    :param velocity: m/s (constant velocity), or *tt* a travel-time model.
+    :param band: ``(fmin, fmax)`` refilter; must lie inside *parent_band*.
+    :param smooth: envelope smoothing (s); ``None``: ``1 / fmin`` of the band.
+    :param vscan: velocities (m/s) scanned per window (``tt`` ignored); the
+        chosen one is stored as ``v_used``.
+    :param times: subset of the CCF times to process.
+    :returns: :class:`xarray.Dataset` with the peak table ``(times)``,
+        ``map(times, y, x)`` (if *save_maps*), ``vscan(times, v)`` and the
+        grid coordinates (``x``, ``y`` in m; ``lon``/``lat`` or ``E``/``N``).
+    """
+    from . import traveltime as ttm
+
+    if band is not None and parent_band is not None:
+        if band[0] < parent_band[0] - 1e-9 or band[1] > parent_band[1] + 1e-9:
+            raise ValueError(f"band {band} outside the filter band {parent_band}")
+    systems = {str(s[3] or "DEG").upper() for s in stations.values()}
+    if len(systems) != 1:
+        raise ValueError(f"stations mix coordinate systems {sorted(systems)}")
+    coords = systems.pop()
+
+    names, pairs, keys, X, Y, Z = _select_pairs(ccfs, stations)
+    proj = ttm.Projection.for_stations(X, Y, coords, center=center)
+    xs, ys = proj.forward(X, Y)
+    pdist = np.array([np.hypot(xs[i] - xs[j], ys[i] - ys[j]) for i, j in pairs])
+    keep = (pdist >= min_dist) & (pdist <= max_dist)
+    pairs = [p for p, k in zip(pairs, keep) if k]
+    keys = [k for k, ok in zip(keys, keep) if ok]
+    pdist = pdist[keep]
+    gx, gy = ttm.make_grid(xs, ys, dx=dx, margin=margin, extent=extent, nmax=nmax)
+    dist = ttm.station_distances(gx, gy, xs, ys,
+                                 zs=Z if src_elev is not None else None,
+                                 z_src=src_elev)
+
+    if vscan is None:
+        model = tt if tt is not None else ttm.ConstantVelocity(velocity)
+        dt_fixed = ttm.differential_times(dist, pairs, model)
+    # common time axis
+    tset = sorted(set().union(*[set(ccfs[k].times.values) for k in keys]))
+    if times is not None:
+        want = set(np.asarray(times, "datetime64[ns]"))
+        tset = [t for t in tset if t in want]
+    fmin = (band or parent_band or (None, None))[0]
+    if smooth is None:
+        smooth = 1.0 / fmin if fmin else 0.0
+    nlag = ccfs[keys[0]].shape[-1]
+
+    peak = {k: [] for k in ("x", "y", "value", "contrast", "edge", "n_pairs",
+                            "v_used", "unc68_major", "unc68_minor", "unc68_az",
+                            "unc95_major", "unc95_minor", "unc95_az")}
+    maps, scans = [], []
+    kw = dict(floor=floor, sharpness=sharpness, halfwidth=halfwidth)
+    for t in tset:
+        rows = []
+        for k in keys:
+            da = ccfs[k]
+            rows.append(da.sel(times=t).values if t in da.times.values
+                        else np.full(nlag, np.nan))
+        obs = observable(np.array(rows), fs, kind=kind, smooth=smooth, norm=norm,
+                         band=band, zero_lag_mask=zero_lag_mask)
+        if vscan is not None:
+            v_used, sc = velocity_scan(obs, fs, dist, pairs, np.asarray(vscan, float),
+                                       mode=mode, metric=vscan_metric, **kw)
+            scans.append(sc)
+            dt = ttm.differential_times(dist, pairs, ttm.ConstantVelocity(v_used)) \
+                if np.isfinite(v_used) else None
+        else:
+            v_used = getattr(tt, "velocity", velocity) if tt is not None else velocity
+            dt = dt_fixed
+        if dt is None:
+            r = dict(map=np.full((gy.size, gx.size), np.nan), n_pairs=0,
+                     **map_peak(np.full((gy.size, gx.size), np.nan), gx, gy))
+            r["unc68"] = r["unc95"] = (np.nan,) * 3
+        else:
+            r = locate(obs, fs, dt, gx, gy, mode=mode, bootstrap=bootstrap, **kw)
+        for k in ("x", "y", "value", "contrast", "edge", "n_pairs"):
+            peak[k].append(r[k])
+        peak["v_used"].append(np.nan if v_used is None else v_used)
+        for lev in ("unc68", "unc95"):
+            for i, s in enumerate(("major", "minor", "az")):
+                peak[f"{lev}_{s}"].append(r[lev][i])
+        if save_maps:
+            maps.append(r["map"].astype(np.float32))
+        if log is not None:
+            log.debug(f"locate {t}: x={r['x']:.0f} y={r['y']:.0f} "
+                      f"contrast={r['contrast']:.2f} pairs={r['n_pairs']}")
+
+    attrs = dict(
+        coordinates=coords, center_X=proj.x0, center_Y=proj.y0,
+        projection="azimuthal equidistant (sphere, local radius)" if coords == "DEG" else "UTM plane",
+        mode=mode, observable=kind, smooth_s=float(smooth), norm=str(norm),
+        halfwidth_s=float(halfwidth), floor=float(floor), sharpness=float(sharpness),
+        model=repr(tt) if tt is not None else (f"vscan {vscan_metric}" if vscan is not None
+                                               else f"ConstantVelocity({velocity} m/s)"),
+        band=str(band or parent_band), fs=float(fs), dx_m=float(gx[1] - gx[0]),
+        map_type="pdf" if mode == "product" else "mean observable",
+    )
+    return _to_dataset(peak, tset, gx, gy, proj, coords,
+                       maps if save_maps else None, vscan, scans,
+                       names, xs, ys, X, Y, keys, pdist, attrs)
+
+
+def _select_pairs(ccfs, stations):
+    """Inter-station pairs with coordinates: names, index pairs, keys, X, Y, Z."""
+    names, pairs, keys = [], [], []
+    for key in sorted(ccfs):
+        a, b = key.split(":")
+        sa, sb = ".".join(a.split(".")[:2]), ".".join(b.split(".")[:2])
+        if sa == sb or sa not in stations or sb not in stations:
+            continue
+        for s in (sa, sb):
+            if s not in names:
+                names.append(s)
+        pairs.append((names.index(sa), names.index(sb)))
+        keys.append(key)
+    if len(names) < 3:
+        raise ValueError("need at least 3 stations with coordinates")
+    X = np.array([stations[n][0] for n in names], float)
+    Y = np.array([stations[n][1] for n in names], float)
+    Z = np.array([stations[n][2] or 0.0 for n in names], float)
+    return names, pairs, keys, X, Y, Z
+
+
+def _to_dataset(peak, tset, gx, gy, proj, coords, maps, vscan, scans,
+                names, xs, ys, X, Y, keys, pdist, attrs):
+    """Assemble the output Dataset of :func:`locate_ccfs`."""
+    import xarray as xr
+    tt_ax = np.array(tset, dtype="datetime64[ns]")
+    ren = {"x": "peak_x", "y": "peak_y"}
+    ds = xr.Dataset({ren.get(k, k): ("times", np.array(v)) for k, v in peak.items()},
+                    coords={"times": tt_ax, "x": gx, "y": gy})
+    px, py = proj.inverse(np.array(peak["x"]), np.array(peak["y"]))
+    lab = ("lon", "lat") if coords == "DEG" else ("E", "N")
+    ds[f"peak_{lab[0]}"] = ("times", px)
+    ds[f"peak_{lab[1]}"] = ("times", py)
+    GX, GY = np.meshgrid(gx, gy)
+    LX, LY = proj.inverse(GX, GY)
+    ds[lab[0]] = (("y", "x"), LX)
+    ds[lab[1]] = (("y", "x"), LY)
+    if maps:
+        ds["map"] = (("times", "y", "x"), np.array(maps))
+    if vscan is not None:
+        ds = ds.assign_coords(v=np.asarray(vscan, float))
+        ds["vscan"] = (("times", "v"), np.array(scans).reshape(len(tset), -1))
+    for k, v in (("station", names), ("station_x", xs), ("station_y", ys),
+                 ("station_X", X), ("station_Y", Y)):
+        ds[k] = ("station", np.asarray(v))
+    ds["pair"] = ("pair", keys)
+    ds["pair_dist"] = ("pair", pdist)
+    ds.attrs.update(attrs)
+    return ds
+
+
+def hyperbola_lags(ccfs, kind="envelope", fs=None, smooth=0.0, band=None):
+    """Lag of the maximum of each pair (input of the hyperbola plot).
+
+    :param ccfs: ``{pair: 1-D array}`` (one window or a period mean).
+    :returns: ``{pair: lag_s}``.
+    """
+    out = {}
+    for k, c in ccfs.items():
+        o = observable(np.asarray(c, float)[None], fs, kind=kind, smooth=smooth,
+                       band=band)[0]
+        if np.isfinite(o).all():
+            out[k] = (np.argmax(o) - o.size // 2) / fs
+    return out
