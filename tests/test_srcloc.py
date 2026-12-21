@@ -195,3 +195,62 @@ def test_curve1d_and_slant_distance():
     assert d[0, 0, 0] == pytest.approx(np.sqrt(500 ** 2 + 100 ** 2))
     with pytest.raises(ValueError):
         tt.make_grid([0, 1e5], [0, 1e5], dx=1.0)
+
+
+def test_locate_ccfs_dataset_deg_network():
+    import xarray as xr
+    lon0, lat0 = -17.0, 64.3
+    xs, ys = _square(20e3, n=6, rng=4)
+    p = tt.Projection("DEG", (lon0, lat0))
+    lons, lats = p.inverse(xs, ys)
+    stations = {f"Z7.S{i}": (lons[i], lats[i], 500.0, "DEG") for i in range(6)}
+    srcs = [(5e3, -4e3), (-6e3, 3e3)]
+    fs = 20.0
+    times = np.array(["2014-08-01", "2014-08-02"], "datetime64[ns]")
+    ccfs = {}
+    for ii, (i, j) in enumerate(itertools.combinations(range(6), 2)):
+        rows = [_synthetic(xs, ys, s, 2500.0, fs, 30.0, 1.0, pairs=[(i, j)])[0][0]
+                for s in srcs]
+        lag = np.arange(rows[0].size) / fs - 30.0
+        ccfs[f"Z7.S{i}.00:Z7.S{j}.00"] = xr.DataArray(
+            np.array(rows), dims=("times", "taxis"), coords={"times": times, "taxis": lag})
+    ds = sl.locate_ccfs(ccfs, stations, fs, velocity=2500.0, parent_band=(0.5, 2.0),
+                        dx=250.0)
+    assert ds["map"].shape[0] == 2 and ds.attrs["coordinates"] == "DEG"
+    for k, s in enumerate(srcs):
+        lo, la = p.inverse(*s)
+        xx, yy = p.forward(float(ds.peak_lon[k]), float(ds.peak_lat[k]))
+        assert np.hypot(xx - s[0], yy - s[1]) < 400
+    ds2 = sl.locate_ccfs(ccfs, stations, fs, mode="product", vscan=np.arange(1800, 3300, 100.0),
+                         parent_band=(0.5, 2.0), dx=500.0, save_maps=False)
+    assert "map" not in ds2 and np.all(np.abs(ds2.v_used - 2500) <= 200)
+    with pytest.raises(ValueError):
+        sl.locate_ccfs(ccfs, stations, fs, velocity=2500.0, band=(0.1, 1.0),
+                       parent_band=(0.5, 2.0))
+
+
+def test_plots_smoke(tmp_path):
+    import matplotlib
+    matplotlib.use("Agg")
+    import xarray as xr
+    from msnoise.plots import location as pl
+    xs, ys = _square(20e3, n=5, rng=6)
+    stations = {f"XX.S{i}": (xs[i], ys[i], 0.0, "UTM") for i in range(5)}
+    times = np.array(["2015-06-01", "2015-06-02", "2015-06-03"], "datetime64[ns]")
+    ccfs = {}
+    for i, j in itertools.combinations(range(5), 2):
+        row = _synthetic(xs, ys, (3e3, 2e3), 2000.0, 10.0, 30.0, 0.8, pairs=[(i, j)])[0][0]
+        lag = np.arange(row.size) / 10.0 - 30.0
+        ccfs[f"XX.S{i}.00:XX.S{j}.00"] = xr.DataArray(
+            np.tile(row, (3, 1)), dims=("times", "taxis"), coords={"times": times, "taxis": lag})
+    ds = sl.locate_ccfs(ccfs, stations, 10.0, mode="product", vscan=[1800.0, 2000.0, 2200.0],
+                        dx=500.0)
+    lags = sl.hyperbola_lags({k: v.values[0] for k, v in ccfs.items()}, fs=10.0, smooth=1.0)
+    assert len(lags) == 10
+    pl.plot_locate_map(ds, time="2015-06-02", outfile=tmp_path / "m.png")
+    pl.plot_locate_map(ds, start="2015-06-01", end="2015-06-03", outfile=tmp_path / "mm.png")
+    pl.plot_locate_track(ds, outfile=tmp_path / "t.png")
+    pl.plot_locate_density(ds, outfile=tmp_path / "d.png")
+    pl.plot_hyperbolas(ds, lags, 2000.0, outfile=tmp_path / "h.png")
+    pl.plot_vscan(ds, outfile=tmp_path / "v.png")
+    assert len(list(tmp_path.glob("*.png"))) == 6
