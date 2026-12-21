@@ -605,9 +605,8 @@ def main(loglevel="INFO", chunk_size=0):
         if not _preprocess_stored(params):
             # flow: Preprocess the day in memory (local archive or FDSN), nothing written
             from types import SimpleNamespace
-            from .core.preprocessing import preprocess_day
-            if _responses is None and (str(params.preprocess.remove_response).upper() in ("Y", "TRUE")
-                                       or params.preprocess.rotate_to_zne):
+            from .core.preprocessing import needs_inventory, preprocess_day
+            if _responses is None and needs_inventory(params):
                 from .core.signal import preload_instrument_responses
                 _responses = preload_instrument_responses(db, return_format="inventory")
             stream, _, _missing = preprocess_day(
