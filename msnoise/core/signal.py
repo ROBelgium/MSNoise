@@ -1976,8 +1976,17 @@ def wiener_filt(data, M, N, gap_threshold=None, mode="scipy", row_spacing=None,
     return filtered_data
 
 
-def resample_stack(dr, step, min_coverage=0.0, period=86400.0):
-    """Mean of the CCFs of *dr* in consecutive windows of *step*.
+def min_rows(min_coverage, expected):
+    """Rows a stack needs: the fraction *min_coverage* of *expected*, at least 1.
+
+    Rounded before the ceiling: 0.28 * 25 is 7.000000000000001 in floats.
+    """
+    return int(max(1, np.ceil(round(min_coverage * expected, 6))))
+
+
+def resample_stack(dr, step, min_coverage=0.0, period=86400.0,
+                   stack_method="linear", **stack_kwargs):
+    """Stack of the CCFs of *dr* in consecutive windows of *step*.
 
     Labels at the end, on a grid from the epoch; for moving stacks whose window
     equals their step.
@@ -1986,17 +1995,24 @@ def resample_stack(dr, step, min_coverage=0.0, period=86400.0):
         a label needs; fewer: dropped. 0 keeps a label with one CCF.
     :param period: Time of one CCF row (``corr_duration`` with keep_all, a
         day otherwise), in s.
+    :param stack_method: ``linear``, ``pws`` or ``tfpws`` (:func:`stack`, which
+        gets *stack_kwargs*).
     """
-    import numpy as np
     import pandas as pd
-    xx = dr.resample(times=step, label="right", closed="right", skipna=True,
-                     origin="epoch").mean()
+    bins = dr.resample(times=step, label="right", closed="right", origin="epoch")
+    xx = bins.mean(skipna=True)
+    expected = pd.to_timedelta(step).total_seconds() / period
+    if stack_method != "linear":
+        for label, rows in bins.groups.items():
+            ccfs = dr["CCF"].values[rows]
+            ccfs = ccfs[~np.isnan(ccfs).any(axis=1)]
+            if len(ccfs):
+                xx["CCF"].loc[{"times": label}] = stack(ccfs, stack_method, **stack_kwargs)
     if min_coverage > 0:
-        expected = pd.to_timedelta(step).total_seconds() / period
         rows = dr["CCF"].notnull().any("taxis").astype(int)
         cnt = rows.resample(times=step, label="right", closed="right",
                             origin="epoch").sum()
-        xx = xx.where(cnt >= max(1, np.ceil(min_coverage * expected)))
+        xx = xx.where(cnt >= min_rows(min_coverage, expected))
     return xx.dropna("times", how="all")
 
 
