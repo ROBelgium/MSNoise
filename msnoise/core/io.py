@@ -804,7 +804,7 @@ def xr_save_ccf_all(root, lineage, step_name, station1, station2,
 
         <root>/<lineage>/<step_name>/_output/all/<components>/<sta1>_<sta2>/<date>.nc
 
-    :param window_times: 1-D array of window start times (datetime strings or
+    :param window_times: 1-D array of window end times (datetime strings or
         datetime objects): the ``times`` dimension.
     :param taxis: 1-D lag-time axis array: the ``taxis`` dimension.
     :param corrs: 2-D numpy array ``(n_windows, n_taxis)`` of CCF data.
