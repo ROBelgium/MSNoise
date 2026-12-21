@@ -97,6 +97,12 @@ def transfer_function(X, Y, smooth=5):
     return H, coh2
 
 
+def _reflect(x, pad):
+    """*x* minus its mean, odd-reflected by *pad* samples at both ends."""
+    x = np.asarray(x, float)
+    return np.pad(x - x.mean(), pad, mode="reflect", reflect_type="odd")
+
+
 def clean_vertical(z, h1=None, h2=None, p=None, fs=1.0, window_s=7200.0,
                    fmax_tilt=0.1, fmax_compliance=None, depth_m=None,
                    order=("1", "2", "P"), quiet=True, return_info=False,
@@ -139,10 +145,13 @@ def clean_vertical(z, h1=None, h2=None, p=None, fs=1.0, window_s=7200.0,
     if a_ is not None:
         # applied below fmax_tilt only (cosine roll-off to 1.2 fmax_tilt), so
         # the band used for the correlations is never touched
-        ff_ = np.fft.rfftfreq(n, 1.0 / fs)
+        pad_ = min(n - 1, 2 * nper)
+        x_ = _reflect(a_ * np.asarray(h1, float) + b_ * np.asarray(h2, float), pad_)
+        nf_ = int(2 ** np.ceil(np.log2(x_.size)))
+        ff_ = np.fft.rfftfreq(nf_, 1.0 / fs)
         w_ = np.clip((1.2 * fmax_tilt - ff_) / (0.2 * fmax_tilt), 0, 1)
         w_ = 0.5 - 0.5 * np.cos(np.pi * w_)
-        leak = np.fft.irfft(np.fft.rfft(a_ * np.asarray(h1, float) + b_ * np.asarray(h2, float)) * w_, n)
+        leak = np.fft.irfft(np.fft.rfft(x_, nf_) * w_, nf_)[pad_:pad_ + n]
         z = z - leak
     chans = {"Z": z}
     for k, v in (("1", h1), ("2", h2), ("P", p)):
@@ -157,8 +166,12 @@ def clean_vertical(z, h1=None, h2=None, p=None, fs=1.0, window_s=7200.0,
     # 50 % overlapping Hann windows: ~ nwin/1.9 independent; x5 frequency bins
     cth = coherence_threshold(max(2, int(nwin / 1.9) * 5))
     # full-length spectra to which the TFs are applied (zero-padded FFT)
-    nfft = int(2 ** np.ceil(np.log2(n)))
-    F = {k: np.fft.rfft(v - v.mean(), nfft) for k, v in chans.items()}
+    # odd reflection at both ends (continuous value and slope): the
+    # non-causal transfer functions then do not ring at the record edges;
+    # 2 windows: the interpolated transfer functions reach beyond one
+    pad = min(n - 1, 2 * nper)
+    nfft = int(2 ** np.ceil(np.log2(n + 2 * pad)))
+    F = {k: np.fft.rfft(_reflect(v, pad), nfft) for k, v in chans.items()}
     ff = np.fft.rfftfreq(nfft, 1.0 / fs)
     info = {"f": f, "nwin": nwin, "coh_threshold": cth, "tf": {}, "coh": {},
             "tf_used": {}, "rotate": None if a_ is None else (a_, b_),
@@ -190,7 +203,7 @@ def clean_vertical(z, h1=None, h2=None, p=None, fs=1.0, window_s=7200.0,
             info["tf_used"][key] = Hm
             info["coh"][key] = c2
         done.append(src)
-    out = np.fft.irfft(F["Z"], nfft)[:n] + z.mean()
+    out = np.fft.irfft(F["Z"], nfft)[pad:pad + n] + z.mean()
     return (out, info) if return_info else out
 
 
