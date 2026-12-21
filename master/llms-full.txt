@@ -11407,6 +11407,12 @@ preprocess.lowpass
 
 error — preprocess_lowpass … Hz is at or above the Nyquist frequency (… Hz) of the target sampling rate … Hz: aliasing. Fix: Set preprocess_lowpass below … Hz.
 
+preprocess.obs_clean_band
+
+warning — obs_clean removes from Z what is coherent with pressure below … Hz (…), which overlaps the filter band …–… Hz of ……. Fix: Set preprocess.obs_clean_fmax_compliance below … Hz, or compute these components on a branch without obs_clean.
+
+… — obs_clean removes from Z what is coherent with the horizontals below … Hz (1.2 × obs_clean_fmax_tilt), which overlaps the filter band …–… Hz of the … Z-horizontal correlations …: ……. Fix: Set preprocess.obs_clean_fmax_tilt below … Hz, or compute these components on a branch without obs_clean.
+
 preprocess.response
 
 error — remove_response=Y but the response folder ‘…’ is missing or empty. Fix: msnoise utils import-stationxml FILES, or set remove_response N.

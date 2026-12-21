@@ -457,6 +457,11 @@ at run time.</p>
 <li><p><strong>error</strong> — preprocess_lowpass … Hz is at or above the Nyquist frequency (… Hz) of the target sampling rate … Hz: aliasing. <em>Fix:</em> Set preprocess_lowpass below … Hz.</p></li>
 </ul>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">preprocess.obs_clean_band</span></code></dt><dd><ul class="simple">
+<li><p><strong>warning</strong> — obs_clean removes from Z what is coherent with pressure below … Hz (…), which overlaps the filter band …–… Hz of ……. <em>Fix:</em> Set preprocess.obs_clean_fmax_compliance below … Hz, or compute these components on a branch without obs_clean.</p></li>
+<li><p><strong>…</strong> — obs_clean removes from Z what is coherent with the horizontals below … Hz (1.2 × obs_clean_fmax_tilt), which overlaps the filter band …–… Hz of the … Z-horizontal correlations …: ……. <em>Fix:</em> Set preprocess.obs_clean_fmax_tilt below … Hz, or compute these components on a branch without obs_clean.</p></li>
+</ul>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">preprocess.response</span></code></dt><dd><ul class="simple">
 <li><p><strong>error</strong> — remove_response=Y but the response folder ‘…’ is missing or empty. <em>Fix:</em> msnoise utils import-stationxml FILES, or set remove_response N.</p></li>
 <li><p><strong>error</strong> — remove_response=Y but … channel response(s) cannot be evaluated: ……. Every preprocess job of these channels will fail. <em>Fix:</em> Import a StationXML with full responses (poles and zeros), or set remove_response N.</p></li>
@@ -733,7 +738,7 @@ disk space (counts the jobs: not for live checks); a dict from
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-21 10:04.
+      <span class="lastupdated">Last updated on 2026-12-21 10:29.
       </span></p>
   </div>
 
