@@ -175,7 +175,7 @@ def _overlap_operator(row_times, step, mov_stack):
     return sp.diags(1 / np.where(norm > 0, norm, 1.0)) @ K
 
 
-def _outliers_and_steps(A, d, w, D, lam, link, rows, k, use_steps=True):
+def _outliers_and_steps(A, d, w, D, lam, link, rows, k):
     """Measurements to leave out, and real steps, of a reconstruction.
 
     The cost is misfit + roughness, ``|W^1/2 (A x - d)|^2 + lam |D x|^2``. A
@@ -186,7 +186,7 @@ def _outliers_and_steps(A, d, w, D, lam, link, rows, k, use_steps=True):
     window as reference (``-1``/``-1``) both fit equally and the data are kept.
     Repeated until nothing gains.
 
-    :param rows: row (unknown) of each measurement.
+    :param rows: unknown at the date of each measurement.
     :returns: ``(outliers, steps, penalty matrix)``, indices of measurements.
     """
     import scipy.sparse as sp
@@ -225,7 +225,7 @@ def _outliers_and_steps(A, d, w, D, lam, link, rows, k, use_steps=True):
             break
         near = [i for i in (meas_of.get(r) for r in range(max(1, r0 - 3), r0 + 5))
                 if i is not None]
-        single = [("step", (i,)) for i in near if use_steps]
+        single = [("step", (i,)) for i in near]
         single += [("out", (i,)) for i in near if wt[i] > 0]
         # two bad measurements close to each other, when one is not enough
         double = [("out", (i, j)) for i in near for j in near
@@ -395,8 +395,8 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
 
     link = DtD - smooth * wbar * (D.T @ D)          # the gap links alone
     if robust and len(d) > 5 and nu > 4:
-        out, new_steps, DtD = _outliers_and_steps(A, d, w, D, smooth * wbar, link, rows,
-                                                  outlier_k, use_steps=not deconvolve)
+        out, new_steps, DtD = _outliers_and_steps(A, d, w, D, smooth * wbar, link,
+                                                  rows + nu - len(row_times), outlier_k)
         day = lambda k: str(pd.Timestamp(times[mi[k]]))[:16]        # noqa: E731
         if out:
             logger.warning("dv/v reconstruction: %d of %d measurements left out, they "

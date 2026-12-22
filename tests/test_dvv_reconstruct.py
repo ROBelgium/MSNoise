@@ -455,3 +455,13 @@ def test_errors_do_not_grow_with_the_series(b, e, W):
     ratio = np.sqrt(np.mean(err[10:] ** 2)) / np.sqrt(np.mean(np.array(xs)[:, 10:] ** 2))
     assert 0.85 < ratio < 1.25
     assert err[-1] < 2 * np.median(err)
+
+
+def test_deconvolve_keeps_a_real_step(caplog):
+    m_true = scenario("drop")
+    t, m, lead = measure(stack(m_true, 5), -10, -6)
+    with caplog.at_level("WARNING", logger="msnoise.dvv_reconstruct"):
+        x, _ = reconstruct(t, m, np.full(len(m), 1e-3), -10, -6, mov_stack=("5D", "1D"),
+                           deconvolve=True)
+    assert "left out" not in caplog.text
+    assert rms(x, m_true[lead:]) < 0.02

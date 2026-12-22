@@ -196,7 +196,8 @@ Removing the moving stack
 :math:`\mathbf H = (\mathbf I - \mathbf K_{ref})\,\mathbf K_R`. The boxcar
 :math:`\mathbf K_R` has spectral zeros at periods :math:`R/k`, so this
 relies on the regularisation: sharp changes are recovered better than by the
-moving stack, but rounded. With a fixed reference nothing is reconstructed.
+moving stack, but rounded, unless they are far above the errors (a step is
+then recognised, see above). With a fixed reference nothing is reconstructed.
 
 Choosing the reference
 ~~~~~~~~~~~~~~~~~~~~~~
