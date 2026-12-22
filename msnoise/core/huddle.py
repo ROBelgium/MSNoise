@@ -706,21 +706,43 @@ def _polarities(data, sensors, components, fs, band, align, corr, pol):
                 log.warning(f"{s} {c}: reversed polarity against {have[0]}: flipped")
 
 
+def _noise_equalised(f, P, smooth, method):
+    """Self-noise from cross-spectra smoothed over *smooth* octaves: per
+    window, and from their mean.
+
+    Sleeman's ratio cancels the ground motion at one frequency. Averaged over
+    a band where the sensors' responses differ (another corner, a few ms of
+    delay), part of it stays: up to 40 dB above the self-noise under the
+    microseism. The channels are brought to the response of the first one
+    before the average, and the noise back to their own after.
+    """
+    r = relative_response(P.mean(0), 0)                    # (f, n), unsmoothed
+    r = np.where(np.isfinite(r) & (np.abs(r) > 0), r, 1.0)
+    Q = fsmooth(f, P / (np.conj(r)[:, :, None] * r[:, None, :]), smooth)
+    back = np.abs(r) ** 2
+    return selfnoise(Q, method, mask=False) * back, selfnoise(Q.mean(0), method) * back
+
+
 def _estimate(x, fs, window, overlap, nperseg, smooth, method, band):
     """Per-window estimates for one component (sensor 0 = reference)."""
     f, P, _ = cross_spectra(x, fs, window, overlap, nperseg)
     P = P[np.all(np.isfinite(P.reshape(P.shape[0], -1)), 1)]
     if not len(P):
         return None
-    P = fsmooth(f, P, smooth)
     n = P.shape[-1]
     m = method if n >= 3 else "holcomb"
     mr = method if n >= 3 else "sleeman"
+    if n >= 3 and smooth:
+        noise = _noise_equalised(f, P, smooth, m)
+        P = fsmooth(f, P, smooth)
+    else:
+        P = fsmooth(f, P, smooth)
+        noise = selfnoise(P, m, mask=False), selfnoise(P.mean(0), m)
     coh = coherence(P)
     cohm = np.array([np.nanmedian(np.nanmean(np.delete(coh[..., i, :], i, -1), -1), 0)
                      for i in range(n)])
     return dict(f=f, psd=np.real(np.diagonal(P, axis1=-2, axis2=-1)),
-                noise=selfnoise(P, m, mask=False), noise_mean=selfnoise(P.mean(0), m),
+                noise=noise[0], noise_mean=noise[1],
                 coh=cohm, rr=relative_response(P, 0, mr),
                 gain=relative_gain(f, P, 0, band, mr), nwin=len(P))
 
