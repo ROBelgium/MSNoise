@@ -132,8 +132,10 @@ def selfnoise(P, method="sleeman", mask=True):
         for n > 3; alias ``"triplets"``), ``"factor"`` (one-factor model,
         all sensors at once; n ≥ 3) or ``"coherence"`` (two sensors:
         :math:`P_{ii}\\,(1 - |P_{ij}| / \\sqrt{P_{ii} P_{jj}})`, median over
-        the other sensors; the mean noise of the two, in units of sensor *i*).
-        Any gain and phase between the sensors cancel, unlike in
+        the other sensors; the mean noise of the two, in units of sensor *i*,
+        where it is well below the signal, each one's own where it is far
+        above). At one frequency any gain and phase between the sensors
+        cancel, unlike in
         :math:`P_{ii} - \\mathrm{Re}\\,P_{ij}` (Holcomb 1989), where a gain
         difference of 1 % leaves 1 % of the ground motion in the noise.
     :param mask: non-physical (≤ 0) values → NaN.  Use False before taking
@@ -715,7 +717,10 @@ def _noise_equalised(f, P, smooth, method):
     a band where the sensors' responses differ (another corner, a few ms of
     delay), part of it stays: up to 40 dB above the self-noise under the
     microseism. The channels are brought to the response of the first one
-    before the average, and the noise back to their own after.
+    before the average, and the noise back to their own after. With two sensors
+    the response is known less well: between a 120 s and a 30 s sensor, 50 dB
+    of ground motion above the noise, the noise at 20–100 s is still 9 dB too high;
+    a delay of 50 ms adds 21 dB under a strong microseism.
     """
     r = relative_response(P.mean(0), 0)                    # (f, n), unsmoothed
     r = np.where(np.isfinite(r) & (np.abs(r) > 0), r, 1.0)
@@ -733,7 +738,7 @@ def _estimate(x, fs, window, overlap, nperseg, smooth, method, band):
     n = P.shape[-1]
     m = method if n >= 3 else "coherence"
     mr = method if n >= 3 else "sleeman"
-    if n >= 3 and smooth:
+    if smooth:
         noise = _noise_equalised(f, P, smooth, m)
         P = fsmooth(f, P, smooth)
     else:

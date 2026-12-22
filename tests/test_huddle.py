@@ -95,6 +95,23 @@ def test_two_sensor_noise_whatever_the_gain(gain):
     np.testing.assert_allclose(10 * np.log10(n / [2e-4, 2e-4 * gain ** 2]), 0, atol=0.5)
 
 
+def test_two_sensors_with_different_corners():
+    """The phase difference varies within the smoothed band: 6 dB too much at 0.05-0.2 Hz."""
+    rng, fs, n = np.random.default_rng(9), 5.0, 86400 * 5
+    f = np.fft.rfftfreq(n, 1 / fs)
+
+    def sensor(t0):
+        w, w0 = 2j * np.pi * f, 2 * np.pi / t0
+        return w ** 2 / (w ** 2 + 2 * 0.707 * w0 * w + w0 ** 2)
+    S = np.fft.rfft(rng.normal(size=n))
+    x = np.array([np.fft.irfft(S * sensor(t0), n) for t0 in (120, 30)])
+    x += 0.003 * rng.normal(size=x.shape)
+    r = hd._estimate(x, fs, 14400.0, 0.5, 8192, 1 / 8, "sleeman", (0.1, 0.2))
+    band = (r["f"] > 0.05) & (r["f"] < 0.2)
+    db = 10 * np.log10(np.nanmedian(r["noise_mean"][band], 0) / (2 * 0.003 ** 2 / fs))
+    np.testing.assert_allclose(db, 0, atol=1.5)
+
+
 def test_coherence_matches_sleeman_for_equal_responses():
     rng = np.random.default_rng(3)
     f, S = _ground(rng)
