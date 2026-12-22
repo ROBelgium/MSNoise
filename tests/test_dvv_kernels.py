@@ -250,8 +250,7 @@ def test_stretching_edge_is_nan():
     rs, dl = stretch_mat_creation(g, 0.01, 1001)
     apply_coda_mask(rs, mid, 15, 45, fs)
     apply_coda_mask(cur, mid, 15, 45, fs)
-    d, c, e, _ = stretching_measure(rs, dl, cur, 0.01, 1001, band=(0.5, 2.0),
-                                    sampling_rate=fs)
+    d, c, e, _ = stretching_measure(rs, dl, cur)
     assert np.isfinite(d[0]) and np.isnan(d[1]) and np.isnan(e[1])
 
 

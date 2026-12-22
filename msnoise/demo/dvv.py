@@ -74,9 +74,7 @@ def stretching(ref, cur, taxis, distance=0.0, whiten=False, params=None,
     rs, deltas = _STR_CACHE[key]
     c = apply_coda_mask(np.array(cur, float), mid, start, stop, fs,
                         sides=p.stretching_sides)
-    d, _, _, _ = stretching_measure(rs, deltas, c, p.stretching_max,
-                                    p.stretching_nsteps, band=band,
-                                    sampling_rate=fs)
+    d, _, _, _ = stretching_measure(rs, deltas, c)
     return (d[0] - 1) * 100
 
 

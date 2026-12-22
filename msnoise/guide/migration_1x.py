@@ -358,7 +358,7 @@ purpose:
   window, rejects by ``dtt_maxerr_cycles`` and ``dtt_maxdtt`` (1.x
   ``dtt_maxdt`` was never applied) and fits robustly (Huber). On synthetics
   1.x dt/t was biased low at low SNR and its errors 1.3–1.7× too small.
-* Stretching errors are in dv/v (Weaver); 1.x wrote the half width of
+* Stretching errors are in dv/v; 1.x wrote the half width of
   the correlation peak in stretch steps. 1.x did not mask the current trace's
   negative lags beyond the window.
 * WCT: 1.x smoothed each frequency with the next frequency's scale and
