@@ -1242,6 +1242,23 @@ def _rule_normalisation(p, names, ctx):
                          "it (or whitening for inter-station PCC).",
                          (cst, fst), ("cc.cc_type", "cc.cc_type_single_station_AC",
                                       "cc.whitening", "filter.freqmin", "filter.freqmax")))
+    # brutal whitening divides by the spectrum of the whole window: a filter as
+    # long as the window, which spreads an earthquake over all of it before the
+    # phase is taken
+    pcc_whitened = whitened and [k for k, on, name in (
+        ("inter-station pairs", do_cc, "cc_type"),
+        ("same-station cross-components", do_sc, "cc_type_single_station_SC"))
+        if on and str(_s(cc, name, "CC")).upper() == "PCC"]
+    if pcc_whitened and str(_s(cc, "whitening_type", "B")).strip().upper() != "PSD":
+        out.append(Issue("warning", "cc.pcc_whitening",
+                         f"PCC ({', '.join(pcc_whitened)}) after whitening_type = "
+                         f"{_s(cc, 'whitening_type', 'B')}: an earthquake is spread over the "
+                         f"whole window before the phase is taken, and PCC loses most of its "
+                         f"robustness to it.",
+                         "Set cc.whitening_type = PSD (smoothed spectrum), or cc.whitening = N "
+                         "in a narrow band.",
+                         (cst,), ("cc.cc_type", "cc.cc_type_single_station_SC", "cc.whitening",
+                                  "cc.whitening_type")))
     return out
 
 

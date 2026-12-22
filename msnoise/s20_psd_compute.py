@@ -204,12 +204,29 @@ def response_usable(responses, stats, cache=None):
     return ok
 
 
+def is_pressure(responses, stats):
+    """True if the response of the channel of *stats* is that of a pressure sensor (Pa)."""
+    sel = responses.select(network=stats.get("network", ""), station=stats.get("station", ""),
+                           location=stats.get("location", ""),
+                           channel=stats.get("channel", ""), time=stats.starttime)
+    try:
+        resp = sel[0][0][0].response
+        units = (resp.instrument_sensitivity.input_units if resp.instrument_sensitivity
+                 else resp.response_stages[0].input_units)
+    except (IndexError, AttributeError):
+        return False
+    return str(units or "").strip().upper() in ("PA", "HPA", "KPA", "MBAR", "PASCAL", "PASCALS")
+
+
 def make_ppsd(stats, mode, responses, **kw):
     """PPSD of one channel and the unit of its PSDs.
 
     :param mode: ``psd.psd_response``: ``remove``, ``counts`` or ``auto``.
     :returns: ``(ppsd, unit)`` with *unit* ``"acceleration"`` or ``"counts"``,
         or ``(None, None)`` when ``remove`` and no usable response.
+
+    A pressure channel (hydrophone, infrasound) has no ground acceleration:
+    counts with ``auto``, nothing with ``remove``.
 
     Counts: ObsPy's ``special_handling="ringlaser"`` with a sensitivity of 1,
     i.e. the Welch PSD of the raw samples, no response and no differentiation.
@@ -218,7 +235,8 @@ def make_ppsd(stats, mode, responses, **kw):
     if mode not in ("remove", "counts", "auto"):
         raise ValueError(f"psd_response must be remove, counts or auto, not {mode!r}")
     cache = kw.pop("cache", None)
-    usable = mode != "counts" and response_usable(responses, stats, cache)
+    usable = (mode != "counts" and response_usable(responses, stats, cache)
+              and not is_pressure(responses, stats))
     if usable:
         return PPSD(stats, metadata=responses, **kw), "acceleration"
     if mode == "remove":
@@ -414,7 +432,9 @@ def main(loglevel="INFO", chunk_size=0):
                     if tr.id not in _no_resp:
                         _no_resp.add(tr.id)
                         logger.warning(
-                            f"{tr.id}: no usable instrument response, "
+                            f"{tr.id}: " + ("pressure channel, not a ground motion, " if responses
+                                            and is_pressure(responses, tr.stats)
+                                            else "no usable instrument response, ")
                             + ("no PSD (psd_response = remove)" if ppsd is None
                                else "PSD in counts (psd_response = auto)"))
                     if ppsd is None:

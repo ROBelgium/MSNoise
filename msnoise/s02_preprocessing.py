@@ -98,7 +98,10 @@ response (StationXML, :confval:`global.response_path`) is deconvolved in the
 frequency domain, :math:`X(f)/I(f)`, within the cosine pre-filter
 :confval:`preprocess.response_prefilt` (four corner frequencies) that keeps
 the division away from the frequencies where :math:`I(f)` is small. The
-output is ground velocity (m/s, ObsPy's default), whatever the sensor.
+output is ground velocity (m/s, ObsPy's default), whatever the sensor. Where
+:math:`|I(f)|` is more than 60 dB below its maximum it is raised to that
+level (ObsPy's water level): far below the corner of a short-period sensor
+the velocity is too small (4.5 Hz geophone: 0.5 of it at 0.1 Hz).
 
 **Orientation.** With :confval:`preprocess.rotate_to_zne`, the components
 are rotated to Z, N, E with the azimuth and dip of each channel in the

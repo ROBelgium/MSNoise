@@ -275,6 +275,13 @@ first trace), as in FastPCC's ``pcc2_set``.
 ``MAX`` and ``ABSMAX`` normalisation work as for CC; ``POW`` is ignored (the
 amplitudes are gone).
 
+With PCC use ``whitening_type = PSD``. The default ``B`` divides by the
+spectrum of the whole window, which spreads an earthquake over all of it
+before the phase is taken: with 6 earthquakes (100 times the noise) in 48
+synthetic windows, the ambient arrival had a signal-to-noise ratio of 96 and
+the earthquake one of 12, against 115 and 7 with ``PSD``, 122 and 7 without
+whitening.
+
 Cross-components of one station (SC)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
