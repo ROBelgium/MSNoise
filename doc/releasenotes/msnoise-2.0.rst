@@ -98,8 +98,7 @@ Upgrading from 1.x
   on the step page of the web admin) empties it again.
 - The parameters in seconds of the dv/v steps (``mwcs_wlen``, ``mwcs_step``,
   ``dtt_width``, ``stretching_width``, ``wct_width``, …) are empty by default
-  and scale with the band (value at 0.1 Hz × 0.1 / ``freqmin``, with the
-  floors of ``msnoise config check``). Unchanged at the default 0.1–1 Hz.
+  and follow the band (:ref:`recipe_band`). Unchanged at the default 0.1–1 Hz.
 - A **negative** :confval:`refstack.ref_begin` / :confval:`refstack.ref_end`
   now means a *rolling* reference (1.x: a fixed REF over the last days). Use
   dates for a fixed REF.

@@ -52,20 +52,28 @@ bands: ``msnoise config add-band`` (:doc:`workflow_000/005_configsets`).
 Parameters in seconds, per band
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The parameters in seconds of the dv/v steps are empty by default and scale
-with the band: their value at 0.1 Hz × 0.1 / ``freqmin`` (``mwcs.freqmin``
-for MWCS, ``filter.freqmin`` for stretching, ``wct_dtt_freqmin`` for the
-wavelet), with two floors from ``msnoise config check``: ``mwcs_wlen`` ≥ 5 /
-(``freqmax`` − ``freqmin``) and ``dtt_width`` ≥ 2.5 × ``mwcs_wlen``;
-``mwcs_step`` = ``mwcs_wlen`` / 6. Scaled: ``mwcs_wlen`` (12 s at 0.1 Hz),
-``mwcs_step`` (2 s), ``mwcs_whiten_mute`` and ``dtt_ac_minlag`` (5 s),
-``dtt_width``, ``stretching_width`` and ``wct_width`` (30 s). The web admin
-shows the value in the empty field. A value you set is kept as it is.
-The sampling rate, ``ramn_window`` and the lag starts (``dtt_minlag`` …) do
-not scale this way.
+The parameters in seconds of the dv/v steps are empty by default and follow
+the lower band limit (``mwcs.freqmin`` for MWCS, ``filter.freqmin`` for
+stretching, ``wct_dtt_freqmin`` for the wavelet): ``mwcs_wlen``, the widths
+(``dtt_width``, ``stretching_width``, ``wct_width``) and the starts for single
+stations (``dtt_ac_minlag``, ``stretching_ac_minlag``, ``wct_ac_minlag``) take
+the values of the table below, interpolated between its bands; below 0.1 Hz
+and above 2 Hz they keep the same number of periods. ``mwcs_step`` =
+``mwcs_wlen`` / 6; ``mwcs_whiten_mute`` is half a period. Two floors:
+``mwcs_wlen`` ≥ 5 / (``freqmax`` − ``freqmin``) and ``dtt_width`` ≥ 2.5 ×
+``mwcs_wlen``. The web admin shows the value in the empty field. A value you
+set is kept as it is. The sampling rate, ``ramn_window`` and the starts for
+station pairs (``dtt_minlag`` …) do not follow the band.
 
-The table gives starting points per band (check them on your CCFs and
-with the benchmark notebooks); the scaled values are close to it:
+A long window is worth it when the coda lasts: with a coda that decays by e
+in half the width or more, MWCS and stretching scatter 3–8 times less than
+with windows of the same number of periods as at 0.1 Hz, the WCT 1–3 times
+less (synthetics, 0.5–2, 1–4 and 2–8 Hz). With a coda much shorter than the
+window (decay in a tenth of it) MWCS scatters up to 2–3 times more: look at
+the CCFs (``msnoise cc plot interferogram``) and set a shorter width then.
+
+The table gives the starting points per band (check them on your CCFs and
+with the benchmark notebooks):
 
 .. list-table::
    :header-rows: 1
@@ -73,14 +81,14 @@ with the benchmark notebooks); the scaled values are close to it:
    * - band (Hz)
      - ``cc_sampling_rate`` / ``preprocess_lowpass`` (Hz)
      - ``mwcs_wlen`` / ``mwcs_step`` (s)
-     - ``dtt_ac_minlag`` (s)
-     - ``dtt_width``, ``stretching_width`` (s)
+     - ``dtt_``, ``stretching_``, ``wct_ac_minlag`` (s)
+     - ``dtt_``, ``stretching_``, ``wct_width`` (s)
      - ``ramn_window`` (s)
    * - 0.02–0.2
      - 5 / 1.5
      - 60 / 10
      - 25
-     - 200
+     - 150
      - 12–25
    * - 0.1–1 (defaults)
      - 20 / 8

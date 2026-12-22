@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime
+import math
 import os
 from collections import OrderedDict
 from obspy.core.util.attribdict import AttribDict
@@ -261,19 +262,40 @@ def resolve_auto_bands(layers):
     return done
 
 
-#: Parameters in seconds that scale with the band when empty:
-#: (category, name, value at 0.1 Hz, band category, band name).
-#: Empty = value × 0.1 / freqmin (the defaults are set for 0.1–1 Hz).
+#: Starting values (s) at the lower band limit (Hz), from the benchmarks: the
+#: windows shorten less than the periods, since at high frequency the coda
+#: lasts many more of them (guide: recipe_band).
+_WLEN = {0.1: 12.0, 0.5: 6.0, 1.0: 4.0, 2.0: 3.0}
+_WIDTH = {0.1: 30.0, 0.5: 30.0, 1.0: 20.0, 2.0: 15.0}
+_AC_START = {0.1: 5.0, 0.5: 4.0, 1.0: 2.0, 2.0: 1.0}
+_PERIOD = {0.1: 5.0}
+
+#: Parameters in seconds that follow the band when empty:
+#: (category, name, values at lower band limits, band category, band name).
 AUTO_SECONDS = (
-    ("mwcs", "mwcs_wlen", 12.0, "mwcs", "freqmin"),
-    ("mwcs", "mwcs_step", 2.0, "mwcs", "freqmin"),
-    ("mwcs", "mwcs_whiten_mute", 5.0, "mwcs", "freqmin"),
-    ("mwcs_dtt", "dtt_width", 30.0, "mwcs", "freqmin"),
-    ("mwcs_dtt", "dtt_ac_minlag", 5.0, "mwcs", "freqmin"),
-    ("stretching", "stretching_width", 30.0, "filter", "freqmin"),
-    ("wavelet_dtt", "wct_width", 30.0, "wavelet_dtt", "wct_dtt_freqmin"),
+    ("mwcs", "mwcs_wlen", _WLEN, "mwcs", "freqmin"),
+    ("mwcs", "mwcs_step", {0.1: 2.0}, "mwcs", "freqmin"),
+    ("mwcs", "mwcs_whiten_mute", _PERIOD, "mwcs", "freqmin"),
+    ("mwcs_dtt", "dtt_width", _WIDTH, "mwcs", "freqmin"),
+    ("mwcs_dtt", "dtt_ac_minlag", _AC_START, "mwcs", "freqmin"),
+    ("stretching", "stretching_width", _WIDTH, "filter", "freqmin"),
+    ("stretching", "stretching_ac_minlag", _AC_START, "filter", "freqmin"),
+    ("wavelet_dtt", "wct_width", _WIDTH, "wavelet_dtt", "wct_dtt_freqmin"),
+    ("wavelet_dtt", "wct_ac_minlag", _AC_START, "wavelet_dtt", "wct_dtt_freqmin"),
 )
-AUTO_SECONDS_REF = 0.1   # Hz, the band the values above are set for
+
+
+def _at_band(table, fmin):
+    """Value of a table at *fmin*: straight line in log-log between the
+    entries, the same number of periods outside them."""
+    f = sorted(table)
+    if fmin <= f[0]:
+        return table[f[0]] * f[0] / fmin
+    if fmin >= f[-1]:
+        return table[f[-1]] * f[-1] / fmin
+    k = next(i for i in range(1, len(f)) if fmin <= f[i])
+    x = math.log(fmin / f[k - 1]) / math.log(f[k] / f[k - 1])
+    return table[f[k - 1]] * (table[f[k]] / table[f[k - 1]]) ** x
 
 
 def _round3(x):
@@ -283,9 +305,9 @@ def _round3(x):
 def resolve_auto_seconds(layers):
     """Fill empty parameters in seconds from the band, in place.
 
-    Empty (not 0: 0 s is a valid mute or start) means the 0.1 Hz value ×
-    0.1 / freqmin, freqmin from the band of :data:`AUTO_SECONDS` (after
-    :func:`resolve_auto_bands`). Without that band, the 0.1 Hz value.
+    Empty (not 0: 0 s is a valid mute or start) means the value of
+    :data:`AUTO_SECONDS` at freqmin (after :func:`resolve_auto_bands`).
+    Without that band, the 0.1 Hz value.
     Floors from ``msnoise config check``: ``mwcs_wlen`` ≥ 5 / (freqmax −
     freqmin), ``mwcs_step`` = ``mwcs_wlen`` / 6, ``dtt_width`` ≥ 2.5 ×
     ``mwcs_wlen`` (all equal to the defaults at 0.1–1 Hz).
@@ -294,7 +316,7 @@ def resolve_auto_seconds(layers):
     :returns: ``{"mwcs.mwcs_wlen": "mwcs.freqmin", …}``, what was scaled.
     """
     done = {}
-    for cat, k, v01, bcat, bk in AUTO_SECONDS:
+    for cat, k, table, bcat, bk in AUTO_SECONDS:
         if cat not in layers:
             continue
         own = layers[cat]
@@ -304,7 +326,7 @@ def resolve_auto_seconds(layers):
             fmin = float(layers[bcat].get(bk)) if bcat in layers else 0.0
         except (TypeError, ValueError):
             fmin = 0.0
-        v = v01 * AUTO_SECONDS_REF / fmin if fmin > 0 else v01
+        v = _at_band(table, fmin) if fmin > 0 else table[0.1]
         m = layers.get("mwcs", {})
         if (cat, k) == ("mwcs", "mwcs_wlen"):
             # ≥ 5 independent frequencies in the band (check mwcs.bandwidth)
