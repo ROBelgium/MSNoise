@@ -1111,9 +1111,28 @@ def mwcs_dtt_fit_rows(M, EM, MCOH, taxis, teff=None, gamma=None, **kw):
     return out
 
 
+def _dtt_offset(M, EM, t, ok, k=3.0):
+    """Constant delay (s) of each row, robust line; 0 where below *k* errors
+    (windows taken as independent) or with fewer than 4 windows."""
+    n = ok.sum(axis=1)
+    y = np.where(ok, M, 0.0)
+    pos = EM[ok & (EM > 0)]
+    floor = float(pos.min()) if pos.size else 1e-12
+    w2 = np.where(ok, 1.0 / np.maximum(np.where(np.isfinite(EM), EM, np.inf), floor) ** 2, 0.0)
+    m, _, a, _, _ = _dtt_fit1(w2, t, y, n)
+    for _ in range(10):
+        r1 = y - np.nan_to_num(m)[:, None] * t[None, :] - np.nan_to_num(a)[:, None]
+        m, _, a, _, _ = _dtt_fit1(w2 * _huber_factor(np.sqrt(w2) * r1, ok), t, y, n)
+    r1 = y - np.nan_to_num(m)[:, None] * t[None, :] - np.nan_to_num(a)[:, None]
+    ea = _huber_se(w2, t, r1, ok, n, intercept=True)[1]
+    ea = np.fmax(ea, _dtt_propagated(w2, t, n)[2])
+    with np.errstate(invalid="ignore"):
+        return np.where((n >= 4) & np.isfinite(a) & (np.abs(a) > k * ea), a, 0.0)
+
+
 def mwcs_dtt_fit(M, EM, MCOH, taxis, start, width, wlen, sides="both",
                  mincoh=0.65, maxerr=0.1, maxdtt=0.1, fit="huber", huber_iter=10,
-                 gamma=None, pmax=0.05):
+                 gamma=None, pmax=0.05, offset=False):
     """dt/t of each row from MWCS delays.
 
     The kernel of the ``mwcs_dtt`` step (method:
@@ -1129,6 +1148,11 @@ def mwcs_dtt_fit(M, EM, MCOH, taxis, start, width, wlen, sides="both",
     :param taxis: window lags (s).
     :param gamma, pmax: phase test (:func:`mwcs_phase_pvalue`); rows with
         p > *pmax* are NaN; 0 or ``None``: no test.
+    :param offset: a clock error is possible (two stations): *maxdtt* and the
+        phase test apply after removing a constant delay, where it is larger
+        than 3 times its error (:func:`_dtt_offset`). ``m0`` has no constant:
+        its windows are gated on the delays as measured, and it is NaN in the
+        rows that pass the phase test only without the constant.
     :returns: dict of ``(n_times,)`` arrays ``m, em, a, ea, m0, em0, mcoh,
         good, p``, plus ``tindex`` and the ``valid`` mask.
     """
@@ -1157,41 +1181,43 @@ def mwcs_dtt_fit(M, EM, MCOH, taxis, start, width, wlen, sides="both",
     with np.errstate(invalid="ignore"):
         coh_ok = inwin[None, :] & (MCOH >= mincoh) & (MCOH > 0)
         err_ok = (EM <= maxerr) if maxerr > 0 else np.ones_like(EM, dtype=bool)
+        usable = coh_ok & err_ok & np.isfinite(M) & np.isfinite(EM)
+        a0 = _dtt_offset(M, EM, tArray, usable) if offset else np.zeros(n_times)
         # |dt/t| > maxdtt rejected (zero-lag windows: inf, rejected too)
-        dtt_values = np.abs(np.divide(M, tArray, where=tArray != 0,
-                                      out=np.full_like(M, np.inf)))
-        coh_ok &= ~(dtt_values > maxdtt)
+        gate0, gate = (~(np.abs(np.divide(M - c, tArray, where=tArray != 0,
+                                          out=np.full_like(M, np.inf))) > maxdtt)
+                       for c in (0.0, a0[:, None]))
+        coh_ok0, coh_ok = coh_ok & gate0, coh_ok & gate
     # non-finite windows (no maximum inside the delay search, NaN data) are
     # not measurements
-    valid = (coh_ok & err_ok & np.isfinite(M) & np.isfinite(EM)
-             & np.isfinite(MCOH))
+    valid, valid0 = (c & err_ok & np.isfinite(M) & np.isfinite(EM)
+                     & np.isfinite(MCOH) for c in (coh_ok, coh_ok0))
     # weights 1/EM; EM == 0 (perfect fit) gets the largest weight, via the
     # smallest positive EM
-    _pos = EM[valid & (EM > 0) & np.isfinite(EM)]
+    _pos = EM[(valid | valid0) & (EM > 0) & np.isfinite(EM)]
     _em_floor = float(np.min(_pos)) if _pos.size else 1e-12
-    w_raw = np.where(valid, 1.0 / np.maximum(np.where(np.isfinite(EM), EM, np.inf),
-                                             _em_floor), 0.0) * valid
-    n_valid = valid.sum(axis=1)
-    good = n_valid >= 2
+    w_all = 1.0 / np.maximum(np.where(np.isfinite(EM), EM, np.inf), _em_floor) ** 2
+    n_valid, n_valid0 = valid.sum(axis=1), valid0.sum(axis=1)
 
     t = tArray
-    y = np.where(valid, M, 0.0)
-    w2 = w_raw ** 2
-    m0, em0, _ = _dtt_fit0(w2, t, y, n_valid)
+    # the line through the origin (0) and the one with an intercept
+    y, y0 = np.where(valid, M, 0.0), np.where(valid0, M, 0.0)
+    w2, w20 = np.where(valid, w_all, 0.0), np.where(valid0, w_all, 0.0)
+    m0, em0, _ = _dtt_fit0(w20, t, y0, n_valid0)
     m, em, a, ea, _ = _dtt_fit1(w2, t, y, n_valid)
     if fit == "huber":
         # IRLS: weights w²·h, h = min(1, k·s/|w r|), s = 1.4826·MAD of the
         # weighted residuals of the valid windows (Huber 1964, k = 1.345)
         for _ in range(huber_iter):
-            h0 = _huber_factor(np.sqrt(w2) * (y - m0[:, None] * t[None, :]), valid)
-            m0, em0, _ = _dtt_fit0(w2 * h0, t, y, n_valid)
+            h0 = _huber_factor(np.sqrt(w20) * (y0 - m0[:, None] * t[None, :]), valid0)
+            m0, em0, _ = _dtt_fit0(w20 * h0, t, y0, n_valid0)
         for _ in range(huber_iter):
             r1 = y - np.nan_to_num(m)[:, None] * t[None, :] - np.nan_to_num(a)[:, None]
             h1 = _huber_factor(np.sqrt(w2) * r1, valid)
             m, em, a, ea, _ = _dtt_fit1(w2 * h1, t, y, n_valid)
         # errors of the M-estimator (sandwich), not of the reweighted LS
-        em0 = _huber_se(w2, t, y - np.nan_to_num(m0)[:, None] * t[None, :],
-                        valid, n_valid, intercept=False)[0]
+        em0 = _huber_se(w20, t, y0 - np.nan_to_num(m0)[:, None] * t[None, :],
+                        valid0, n_valid0, intercept=False)[0]
         em, ea = _huber_se(w2, t, y - np.nan_to_num(m)[:, None] * t[None, :]
                            - np.nan_to_num(a)[:, None], valid, n_valid,
                            intercept=True)
@@ -1202,7 +1228,8 @@ def mwcs_dtt_fit(M, EM, MCOH, taxis, start, width, wlen, sides="both",
         raise ValueError(f"mwcs_dtt_fit: fit must be 'huber' or 'ls', not {fit!r}")
     # Floor: the errors propagated from the per-window errors (calibrated,
     # see mwcs_windows): with few windows the residuals underestimate them
-    pm0, pm, pa = _dtt_propagated(w2, t, n_valid)
+    pm0 = _dtt_propagated(w20, t, n_valid0)[0]
+    _, pm, pa = _dtt_propagated(w2, t, n_valid)
     em0, em, ea = np.fmax(em0, pm0), np.fmax(em, pm), np.fmax(ea, pa)
     # overlapping windows share data: the residuals are correlated
     if len(tArray) > 1:
@@ -1214,17 +1241,32 @@ def mwcs_dtt_fit(M, EM, MCOH, taxis, start, width, wlen, sides="both",
     # with few windows the residuals alone gave 4-5x too small errors
     # (red team, 2026-12-07). The 5/4 minimum of then left most days NaN
     # with published settings (Axial Seamount, Lee et al. 2024).
-    few0 = n_valid < 2
+    few0 = n_valid0 < 2
     few1 = n_valid < 3
     m0, em0 = np.where(few0, np.nan, m0), np.where(few0, np.nan, em0)
     m, em = np.where(few1, np.nan, m), np.where(few1, np.nan, em)
     a, ea = np.where(few1, np.nan, a), np.where(few1, np.nan, ea)
-    good = ~few0
+    good = ~(few0 & few1)
 
     # phase test: a current trace decorrelated from the reference
     p = np.full(n_times, np.nan)
     if gamma is not None and pmax and len(tindex):
         p = mwcs_phase_pvalue(gamma, tArray, tindex, maxdtt)
+        late = np.flatnonzero((a0 != 0) & (p > pmax))
+        if late.size:
+            # a clock error turns the phases: again without the constant. Its
+            # value was chosen on the same data: p times the number of
+            # different constants within a quarter window, 1 + wlen f_max, and
+            # 5 so that this second chance adds at most pmax / 5
+            v = 2 * np.pi * np.asarray(gamma["gbin"], int) * float(gamma["df"]) / int(gamma["padd"])
+            g2 = {k: (x[late] if isinstance(x, np.ndarray) and x.ndim == 3
+                      and x.shape[0] == n_times else x) for k, x in gamma.items()}
+            g2["gamma"] = g2["gamma"] * np.exp(-1j * v[None, None, :] * a0[late, None, None])
+            trials = 5 * (1 + float(wlen) * v.max() / (2 * np.pi))
+            p2 = np.minimum(1.0, trials * mwcs_phase_pvalue(g2, tArray, tindex, maxdtt))
+            p[late] = np.fmin(p[late], p2)
+            # m0 has no constant: the clock error is in it
+            m0[late], em0[late] = np.nan, np.nan
         dec = np.isfinite(p) & (p > pmax)
         for arr in (m0, em0, m, em, a, ea):
             arr[dec] = np.nan

@@ -48,8 +48,11 @@ Practice built in
   both horizontals reversed show as an azimuth near 180°.
 - Sub-sample start offsets between digitizers are corrected by a fractional
   shift (``start_offset``); gaps are NaN before any rotation.
-- Two sensors only: Holcomb's estimate assumes equal responses (a warning
-  says when the gains differ).
+- Two sensors only: the self-noise comes from their coherence, the mean noise
+  of the two (a warning says so). A constant gain between them has no effect;
+  different corner periods or a delay of tens of ms still leave some ground
+  motion in it, where the ground is 40 dB or more above the noise. Few windows
+  bias it low (1.4 dB for 10 averages at low coherence).
 - Acceleration PSDs (dB re 1 (m/s²)²/Hz) and NLNM/NHNM when an inventory is
   given; counts otherwise.
 - Coherent noise (tilt, temperature, pressure) is not self-noise but cannot

@@ -342,10 +342,8 @@ def fetch_and_preprocess(
         net, sta, loc = sid.split(".")
         fdsn_loc = "" if loc == "--" else loc
         sta_stream = raw_stream.select(network=net, station=sta, location=fdsn_loc)
-        # Normalise "" → "--" in the fetched stream to match MSNoise convention
-        for tr in sta_stream:
-            if tr.stats.location == "":
-                tr.stats.location = "--"
+        # an empty location stays "" for the StationXML lookups of the
+        # preprocessing, which names it "--" in its output
 
         if not sta_stream:
             log.warning(f"Station {sid} absent from FDSN bulk response — marking Failed")

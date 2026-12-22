@@ -411,3 +411,18 @@ def test_long_gap_not_extrapolated():
             - np.nanmean(xr[(tt >= days[80]) & (tt < days[100])]))
     true_step = 0.05 - np.mean(0.0005 * np.arange(80, 100))
     assert step == pytest.approx(true_step, abs=0.002)
+
+
+@pytest.mark.parametrize("b, e", [(30, 1), (10, 6)])
+def test_time_span_and_row_references_agree(b, e):
+    """Daily stacks: '-30D' and '-30' are the same reference. The time-span
+    operator assumed earlier stacks that never existed."""
+    k = np.arange(150)
+    t = pd.date_range("2020-01-02", periods=150)
+    x = -0.3 * np.exp(-k / 20)
+    m = np.array([x[i] - x[max(0, i - b):i - e + 1].mean() for i in range(e, 150)])
+    kw = dict(mov_stack=("1D", "1D"))
+    rows, _ = reconstruct(t[e:].values, m, np.full(m.size, 0.01), f"-{b}", f"-{e}", **kw)
+    span, _ = reconstruct(t[e:].values, m, np.full(m.size, 0.01), f"-{b}D", f"-{e}D", **kw)
+    np.testing.assert_allclose(span, rows, atol=1e-6)
+    np.testing.assert_allclose(span - span.mean(), x[e:] - x[e:].mean(), atol=5e-4)

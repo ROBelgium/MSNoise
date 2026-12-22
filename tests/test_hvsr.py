@@ -192,8 +192,7 @@ def test_get_hvsr_psd_subsample_time_offsets(tmp_path):
 
 
 def test_psd_day_files_overlap_at_midnight(tmp_path):
-    """The PSD step starts each day 1.5 windows early: the margin windows of
-    the previous day are in two files, and must be counted once (one daily
+    """Day files that hold windows of the previous day: counted once (one daily
     H/V per day, no duplicated window times)."""
     from msnoise.core.io import xr_load_psd
     root = str(tmp_path)
@@ -299,7 +298,7 @@ def test_get_hvsr_guard(project, recwarn):
     assert hv.attrs["amplitude_guard"].startswith("forced: cc_type_single_station_AC")
     ok = _res(project, names).get_hvsr(STA, method="ac")
     assert ok.attrs["amplitude_guard"] == "ok"
-    assert ok.attrs["maxlag_s"] == MAXLAG and ok.attrs["resolution_hz"] == 1 / MAXLAG
+    assert ok.attrs["maxlag_s"] == MAXLAG and ok.attrs["resolution_hz"] == 1.27 / MAXLAG
     assert not [w for w in recwarn if "get_hvsr" in str(w.message)]
     # the PSD route does not depend on the CC settings
     assert _res(project, ["psd_1"], cc_type_single_station_AC="PCC").get_hvsr(

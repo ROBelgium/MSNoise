@@ -67,8 +67,7 @@ def measure(cur, ref, smax=ps.stretching_max, nsteps=ps.stretching_nsteps,
         _cache[key] = (apply_coda_mask(rs, mid, start, stop, fs, sides=sides), deltas)
     rs, deltas = _cache[key]
     c = apply_coda_mask(np.array(cur, float), mid, start, stop, fs, sides=sides)
-    d, coef, err, corr = stretching_measure(rs, deltas, c, smax, nsteps,
-                                            band=BAND, sampling_rate=fs)
+    d, coef, err, corr = stretching_measure(rs, deltas, c)
     return (d[0] - 1) * 100, coef[0], err[0] * 100, deltas, corr[:, 0]
 
 
@@ -99,8 +98,8 @@ fig.tight_layout()
 
 # %% [markdown]
 r"""
-`Error` is the standard error of dv/v caused by the noise (Weaver et al.
-2011): it grows as `Coeff` drops. The width of the correlation peak (about
+`Error` is the standard error of dv/v caused by the noise: it grows
+as `Coeff` drops. The width of the correlation peak (about
 1 % here) is a resolution of the grid search, not an uncertainty: it was the
 `Error` before MSNoise 2.0. The sweep below checks `Error` against the
 actual scatter.

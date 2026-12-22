@@ -281,9 +281,48 @@ def _xr_insert_or_update(dataset, new):
 
 
 
+# What the variables of the CC to dv/v files hold, written in their attributes
+_WINDOW_END = {"long_name": "end of the time window", "time_label": "window_end"}
+_LAG = {"units": "s", "long_name": "lag time; positive: propagation from the "
+                                   "first to the second station"}
+_FRACTION = "1 (fraction)"
+_VAR_ATTRS = {
+    "CCF": {"long_name": "correlation function; amplitude set by "
+                         "cc.cc_normalisation and the whitening"},
+    "REF": {"long_name": "reference correlation function"},
+    "MWCS": {"long_name": "delay of each lag window, current minus reference",
+             "units_by_key": "M: s, EM: s, MCOH: 1"},
+    "TEFF": {"long_name": "effective lag of each window", "units": "s"},
+    "DTT": {"long_name": "dt/t against the reference; dv/v = -dt/t", "units": _FRACTION},
+    "ERR": {"long_name": "standard error of dt/t", "units": _FRACTION},
+    "COH": {"long_name": "mean coherence", "units": "1"},
+    "STR": {"long_name": "stretching or spectroscopy; dv/v = Delta - 1",
+            "units_by_key": "Delta: 1, Coeff: 1, Error: fraction of dv/v"},
+    "WXamp": {"long_name": "log amplitude of the cross-wavelet spectrum"},
+    "Wcoh": {"long_name": "wavelet coherence", "units": "1"},
+    "WXdt": {"long_name": "delay, current minus reference", "units": "s"},
+}
+_MWCS_DTT_KEYS = {"long_name": "fit of dt = m t + a; dv/v = -m",
+                  "units_by_key": "m, em, m0, em0: fraction; a, ea: s"}
+
+
+def _describe(dataset):
+    """Units and conventions of *dataset*, in its attributes (kept if set)."""
+    known = [v for v in dataset.data_vars if v in _VAR_ATTRS]
+    for v in known:
+        att = _MWCS_DTT_KEYS if v == "DTT" and "keys" in dataset[v].dims else _VAR_ATTRS[v]
+        dataset[v].attrs = {**att, **dataset[v].attrs}
+    if known:
+        for c, att in (("taxis", _LAG), ("times", _WINDOW_END),
+                       ("frequency", {"units": "Hz"}), ("freqs", {"units": "Hz"})):
+            if c in dataset.coords:
+                dataset[c].attrs = {**att, **dataset[c].attrs}
+
+
 def _xr_save_and_close(dataset, fn, encoding=None):
     """Write *dataset* to *fn* with :func:`_f32_encoding` by default."""
     import time
+    _describe(dataset)
     os.makedirs(os.path.dirname(fn), exist_ok=True)
     enc = encoding if encoding is not None else _f32_encoding(dataset)
     # On GPFS, creating a new file in a directory whose write token is held
@@ -804,7 +843,7 @@ def xr_save_ccf_all(root, lineage, step_name, station1, station2,
 
         <root>/<lineage>/<step_name>/_output/all/<components>/<sta1>_<sta2>/<date>.nc
 
-    :param window_times: 1-D array of window start times (datetime strings or
+    :param window_times: 1-D array of window end times (datetime strings or
         datetime objects): the ``times`` dimension.
     :param taxis: 1-D lag-time axis array: the ``taxis`` dimension.
     :param corrs: 2-D numpy array ``(n_windows, n_taxis)`` of CCF data.
@@ -1274,6 +1313,34 @@ def _weighted_median(d, w):
     return np.where(c[:, -1] > 0, out, np.nan)
 
 
+def _wct_shared_errors(ds, min_times=10):
+    """``ERR`` steadied by the other times and frequencies of the pair.
+
+    The lag window holds a few independent delays per frequency: ``ERR`` is
+    right on average but scatters by a factor 2, and the frequencies with a
+    small residual by chance take the weight of the band value and shrink its
+    error. ``ERR²`` is close to a level per time times a level per frequency;
+    each error is replaced by the geometric mean of itself and of that
+    product. With fewer than *min_times* times the errors are left as they are,
+    too small (by 1.3 to 4 in synthetics).
+    """
+    err = ds["ERR"].transpose("times", "frequency")
+    v = np.where(np.isfinite(err.values) & (err.values > 0), err.values ** 2, np.nan)
+    ok = np.isfinite(v)
+    if ok.any(axis=1).sum() < min_times or ok.sum() < 2 * sum(v.shape):
+        return ds
+    vz = np.where(ok, v, 0.0)
+    level_t, level_f = np.ones(v.shape[0]), np.ones(v.shape[1])
+    with np.errstate(invalid="ignore", divide="ignore"):
+        for _ in range(20):
+            level_f = (vz / level_t[:, None]).sum(axis=0) / ok.sum(axis=0)
+            level_f = np.where(level_f > 0, level_f, 1.0)
+            level_t = (vz / level_f).sum(axis=1) / ok.sum(axis=1)
+            level_t = np.where(level_t > 0, level_t, 1.0)
+        new = np.where(ok, (v * level_t[:, None] * level_f) ** 0.25, err.values)
+    return ds.assign(ERR=err.copy(data=new))
+
+
 def _freq_average_wct(ds, freqmin: float, freqmax: float,
                        quality_min: float, freq_agg: str = "mean", ns: float = 0.0):
     """Collapse WCT dt/t ``(times, frequency)`` to time series.
@@ -1741,6 +1808,87 @@ class NoDvvData(ValueError):
     """No dt/t result for a dv/v aggregate (nothing to write, not an error)."""
 
 
+def _random_effects_weights(dv, w):
+    """1 / (err² + τ²) weights, columns = times (DerSimonian & Laird 1986).
+
+    τ² is the variance of the pairs beyond their errors at that time, 0 when
+    the errors explain the scatter.
+
+    :param w: 1/err² (0: no value).
+    """
+    x = np.nan_to_num(dv)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        sw = w.sum(axis=0)
+        q = np.sum(w * (x - (w * x).sum(axis=0) / sw) ** 2, axis=0)
+        n = (w > 0).sum(axis=0)
+        tau2 = np.maximum((q - (n - 1)) / (sw - (w ** 2).sum(axis=0) / sw), 0.0)
+        tau2 = np.where((n > 1) & np.isfinite(tau2), tau2, 0.0)
+        return np.where(w > 0, 1.0 / (1.0 / w + tau2), 0.0)
+
+
+def _covered(series, begin=None, end=None):
+    """Values of each pair (between two dates), over those of the best covered pair."""
+    n = []
+    for times, dv, _ in series:
+        t = np.asarray(times, dtype="datetime64[ns]")
+        ok = np.isfinite(dv)
+        if begin is not None:
+            ok &= (t >= begin) & (t <= end)
+        n.append(ok.sum())
+    n = np.array(n, dtype=float)
+    return n / n.max() if len(n) and n.max() > 0 else np.zeros(len(n))
+
+
+def _align_late_pairs(series, covered, labels=None, unit="", min_rows=10):
+    """Put the pairs that miss a part of the reference period at the level of the others.
+
+    A dv/v curve is zero on average over the stacks its reference was made of. A
+    station installed after a change has its zero after it: in the network
+    mean that is a step on the day it starts. Each pair with *covered* < 0.9
+    is shifted by its median difference with the mean of the other pairs, over
+    the times they share (the error of the shift is not added to *err*).
+
+    :param series: list of ``(times, dv, err)``.
+    :returns: ``(series, shifts)``; NaN shift: fewer than *min_rows* common
+        times, pair unchanged.
+    """
+    full = np.asarray(covered) >= 0.9
+    shifts = np.zeros(len(series))
+    if full.all() or not full.any():
+        return series, shifts
+    import warnings
+    grid = np.array(sorted({t for times, _, _ in series for t in times}), dtype="datetime64[ns]")
+    level = np.full((int(full.sum()), len(grid)), np.nan)
+    for k, p in enumerate(np.flatnonzero(full)):
+        times, dv, _ = series[p]
+        level[k, np.searchsorted(grid, np.asarray(times, dtype="datetime64[ns]"))] = dv
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)         # no pair at that time
+        level = np.nanmean(level, axis=0)
+    out, common = list(series), {}
+    for p in np.flatnonzero(~full):
+        times, dv, err = series[p]
+        diff = level[np.searchsorted(grid, np.asarray(times, dtype="datetime64[ns]"))] - dv
+        diff = diff[np.isfinite(diff)]
+        common[p] = len(diff)
+        shifts[p] = np.median(diff) if len(diff) >= min_rows else np.nan
+        if np.isfinite(shifts[p]):
+            out[p] = (times, dv + shifts[p], err)
+    if labels is not None:
+        log = logging.getLogger("msnoise")
+        moved = [f"{labels[p]} {shifts[p]:+.3g}{unit} ({common[p]} times)" for p in np.flatnonzero(~full)
+                 if np.isfinite(shifts[p])]
+        lost = [labels[p] for p in np.flatnonzero(np.isnan(shifts))]
+        if moved:
+            log.info("dv/v: %d pair(s) without data in a part of the reference period, "
+                     "shifted to the level of the others: %s." % (len(moved), ", ".join(moved[:10])))
+        if lost:
+            log.warning("dv/v: %d pair(s) share no period with the others (fewer than %d times), "
+                        "their zero is their own: %s." % (len(lost), min_rows,
+                                                          ", ".join(lost[:10])))
+    return out, shifts
+
+
 def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
                         parent_category: str, mov_stack, component: str,
                         pair_type: str, pairs, params,
@@ -1849,7 +1997,7 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
             elif parent_category == "wavelet_dtt":
                 coeff = None
                 with xr_get_wct_dtt(root, dtt_lineage, sta1, sta2, comp, mov_stack) as ds:
-                    ds = ds.load()
+                    ds = _wct_shared_errors(ds.load())
                     # per-octave dv/v (1/ERR² mean within each octave)
                     oct_bands, ob_dv, ob_err = _wct_octave_series(
                         ds, wct_freqmin, wct_freqmax, quality_min,
@@ -1932,8 +2080,10 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
             # one datum for all pairs: the period they all measured. Each
             # pair anchored on its own coverage adds its own constant to the
             # network mean (12 % of a step for a pair starting later)
+            # (a pair with few values does not choose it: aligned below)
             spans = [(t[np.isfinite(d)].min(), t[np.isfinite(d)].max())
-                     for t, d, _ in pair_dvv if np.isfinite(d).any()]
+                     for (t, d, _), c in zip(pair_dvv, _covered(pair_dvv))
+                     if np.isfinite(d).any() and c >= 0.5]
             if spans:
                 a0 = max(s for s, _ in spans)
                 a1 = min(e for _, e in spans)
@@ -1971,6 +2121,28 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
         pair_dvv = rec
         if pair_oct:
             pair_oct = rec_oct
+
+    # 1c. one zero for all the pairs
+    shifts = np.zeros(len(pair_dvv))
+    fixed = recon_desc.startswith("fixed (")
+    if _is_yes(getattr(params.category_layer, "dvv_align_pairs", "Y")) and (recon_mode or fixed):
+        # flow: Late pairs: to the level of the others (dvv_align_pairs)
+        if recon_mode:
+            covered = np.where(_covered(pair_dvv) >= 0.5, 1.0, 0.0)
+            if anchor is not None:      # no value there: zero on its own mean
+                covered[_covered(pair_dvv, *anchor) == 0] = 0.0
+        else:
+            covered = _covered(pair_dvv, np.datetime64(pd.Timestamp(params.refstack.ref_begin), "ns"),
+                               np.datetime64(pd.Timestamp(params.refstack.ref_end)
+                                             + pd.Timedelta("1D"), "ns"))
+        if pair_oct:
+            for k in range(pair_oct[0][0].shape[1]):
+                band, _ = _align_late_pairs([(t_, ob[:, k], None) for (t_, _, _), (ob, _)
+                                             in zip(pair_dvv, pair_oct)], covered)
+                for p, (_, d_, _) in enumerate(band):
+                    pair_oct[p][0][:, k] = d_
+        pair_dvv, shifts = _align_late_pairs(pair_dvv, covered, pair_labels,
+                                             " %" if out_percent else "")
 
     # 2. Build (pairs × times) arrays on a common time axis
     all_times_sorted = np.array(sorted({t for times, _, _ in pair_dvv
@@ -2024,7 +2196,7 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
     # Percentiles
     # flow: Across pairs at each time: mean, std, n_pairs, percentiles
     for pct in percentiles:
-        key = f"q{int(pct):02d}"
+        key = f"q{pct:02g}"      # q05, q2.5
         pct_vals = np.nanpercentile(dv_mat, pct, axis=0)
         data_vars[key] = ("times", pct_vals)
 
@@ -2034,6 +2206,8 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
         # a pair without a dv/v at that time has no weight (a NaN dv/v with a
         # finite error counted as 0 with full weight before)
         w_mat = np.where((err_mat > 0) & np.isfinite(dv_mat), 1.0 / err_mat**2, 0.0)
+        if str(getattr(params.category_layer, "dvv_weights", "error")).strip().lower() == "random":
+            w_mat = _random_effects_weights(dv_mat, w_mat)
         w_sum = np.nansum(w_mat, axis=0)
         w_sum_safe = np.where(w_sum > 0, w_sum, np.nan)
         wmean = np.nansum(w_mat * np.nan_to_num(dv_mat), axis=0) / w_sum_safe
@@ -2087,9 +2261,11 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
         data_vars["trimmed_std"]  = ("times", tstd)
 
     # 4. Build output Dataset
+    unit = "percent" if out_percent else "fraction"
     ds_out = xr.Dataset(
         {k: xr.DataArray(v[1], dims=["times"],
-                          coords={"times": all_times_sorted})
+                          coords={"times": all_times_sorted},
+                          attrs={"units": "1" if k == "n_pairs" else unit})
          for k, v in data_vars.items()},
         attrs={
             "parent_category": parent_category,
@@ -2118,7 +2294,11 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
             "err": xr.DataArray(
                 err_mat, dims=["pair", "times"],
                 coords={"pair": pair_coords, "times": all_times_sorted},
-                attrs={"long_name": "dv/v error per pair"},
+                attrs={"long_name": "dv/v error per pair", "units": unit},
+            ),
+            "zero_shift": xr.DataArray(
+                shifts, dims=["pair"], coords={"pair": pair_coords},
+                attrs={"long_name": "added to dvv: level of the other pairs (dvv_align_pairs)"},
             ),
         },
         attrs={
@@ -2144,10 +2324,12 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
             rel_mat, dims=["pair", "times"],
             coords={"pair": pair_coords, "times": all_times_sorted},
             attrs={"long_name": "dv/v per pair, measured against the rolling "
-                                "reference (before reconstruction)"})
+                                "reference (before reconstruction)",
+                   "units": unit})
         ds_pairs["err_relative"] = xr.DataArray(
             rel_err, dims=["pair", "times"],
-            coords={"pair": pair_coords, "times": all_times_sorted})
+            coords={"pair": pair_coords, "times": all_times_sorted},
+            attrs={"long_name": "error of dvv_relative", "units": unit})
     return ds_out, ds_pairs
 
 
@@ -2202,10 +2384,8 @@ def xr_save_psd(root, lineage, step_name, seed_id, day, dataset):
 def xr_load_psd(root, lineage, step_name, seed_id, day):
     """Load a daily PSD NetCDF written by :func:`xr_save_psd`.
 
-    The PSD step reads each day from 1.5 PSD windows before midnight, so a
-    day file also holds the last windows of the previous day (which are in
-    that day's own file too). Only the windows starting in *day* (start
-    rounded to 1 s) are returned: each window comes from one file.
+    Only the windows starting in *day* (start rounded to 1 s) are returned:
+    each window comes from one file.
 
     Returns
     -------
@@ -2227,7 +2407,7 @@ def xr_load_psd(root, lineage, step_name, seed_id, day):
     t = pd.DatetimeIndex(ds["times"].values).round("1s")
     d0 = pd.Timestamp(day_str)
     inside = (t >= d0) & (t < d0 + pd.Timedelta("1D"))
-    if not inside.any():                    # only margin windows (data from 23:45 on)
+    if not inside.any():
         ds.close()
         return None
     return ds if inside.all() else ds.isel(times=np.flatnonzero(inside))

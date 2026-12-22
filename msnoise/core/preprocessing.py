@@ -6,6 +6,7 @@ See :mod:`msnoise.s02_preprocessing` for what it does and its parameters.
 __all__ = [
     "apply_preprocessing_to_stream",
     "apply_station_steps",
+    "needs_inventory",
     "preprocess",
 ]
 
@@ -58,10 +59,13 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None,
     resamp_method  = pp.resampling_method
     do_response    = pp.remove_response
 
-    # 1. Phase-shift alignment
+    # 1. Phase-shift alignment, before any merge: obspy's merge snaps a chunk
+    # to the sample grid of the first one, up to half a sample off
     # flow: Shift each trace onto the sample grid (sub-sample, frequency domain)
     for i, trace in enumerate(stream):
         stream[i] = check_and_phase_shift(trace)
+    # flow: Merge overlapping and adjacent traces, split at gaps
+    stream = _merge_chunks(stream)
 
     # 2. Gap detection and filling
     gaps = getGaps(stream)
@@ -73,7 +77,9 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None,
         while gaps:
             too_long = 0
             for gap in gaps:
-                if int(gap[-1]) <= max_gap:
+                same_rate = (stream[gap[0]].stats.sampling_rate
+                             == stream[gap[1]].stats.sampling_rate)
+                if same_rate and int(gap[-1]) <= max_gap:
                     try:
                         stream[gap[0]] = stream[gap[0]].__add__(
                             stream[gap[1]], method=1,
@@ -159,7 +165,7 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None,
                         f"{trace.id}: cannot decimate by non-integer factor "
                         f"{factor} (sr={trace.stats.sampling_rate} -> "
                         f"cc_sampling_rate={cc_sr}); skipping this trace. "
-                        f"Use Resample or Lanczos instead."
+                        f"Set preprocess.resampling_method to Lanczos."
                     )
                     bad_traces.append(trace)
                     continue
@@ -205,6 +211,26 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None,
     return stream
 
 
+def _merge_chunks(stream):
+    """Join overlapping and adjacent traces, without filling gaps.
+
+    One data type first (a sub-sample shift returns floats, untouched traces
+    can be integers: obspy refuses to join them). Traces whose header
+    sampling rates differ stay separate.
+    """
+    if len(stream) > 1 and len({tr.data.dtype for tr in stream}) > 1:
+        for tr in stream:
+            tr.data = tr.data.astype(np.float64)
+    out = Stream()
+    for sr in sorted({tr.stats.sampling_rate for tr in stream}):
+        part = Stream([tr for tr in stream if tr.stats.sampling_rate == sr])
+        if len(part) > 1:
+            part.merge(method=1, fill_value=None)
+        out += part.split()
+    out.sort()
+    return out
+
+
 def _finalise(stream):
     for tr in stream:
         if tr.data.dtype != np.float32:
@@ -212,6 +238,16 @@ def _finalise(stream):
         if tr.stats.location == "":
             tr.stats.location = "--"
     return stream
+
+
+def needs_inventory(params):
+    """True when a preprocessing option reads the StationXML.
+
+    ``obs_clean`` takes the water depth from it.
+    """
+    pp = params.preprocess
+    return any(str(getattr(pp, k, False)).upper() in ("Y", "TRUE")
+               for k in ("remove_response", "rotate_to_zne", "obs_clean"))
 
 
 def apply_station_steps(stream, params, responses=None, logger=None):
@@ -265,7 +301,9 @@ def _obs_clean_stream(stream, pp, responses, logger):
         try:
             tr0 = stream[0]
             coo = responses.get_coordinates(tr0.id, tr0.stats.starttime)
-            depth = -float(coo.get("elevation", 0.0)) + float(coo.get("local_depth", 0.0) or 0.0)
+            # water depth: the sensor's elevation. Not its local depth, the
+            # burial below the sea floor (StationXML)
+            depth = -float(coo.get("elevation", 0.0))
             depth = depth if depth > 10 else None
         except Exception:  # noqa: BLE001
             depth = None
@@ -278,7 +316,8 @@ def _obs_clean_stream(stream, pp, responses, logger):
                 for tr in stream:
                     if tr.stats.channel[-1] == L and tr.stats.starttime <= t0 + 1 \
                             and tr.stats.endtime >= t1 - 1:
-                        return tr.slice(t0, t1)
+                        # samples missing at an end: zeros, like the tapered data
+                        return tr.slice(t0, t1).trim(t0, t1, pad=True, fill_value=0)
             return None
         h1, h2, p = _pick("1N"), _pick("2E"), _pick("HGF")
         if h1 is None and h2 is None and p is None:
@@ -286,6 +325,7 @@ def _obs_clean_stream(stream, pp, responses, logger):
         n = z.stats.npts
         arrs = [None if c is None else c.data[:n] for c in (h1, h2, p)]
         if any(a is not None and len(a) < n for a in arrs):
+            logger.warning(f"obs_clean: {z.id} {t0} not cleaned, channels of different lengths")
             continue
         try:
             z.data = clean_vertical(z.data, *arrs, fs=z.stats.sampling_rate,
@@ -436,20 +476,6 @@ def preprocess(stations, comps, goal_day, params, responses=None, loglevel="INFO
                             station, comp, goal_day, ",".join(chans), best))
                 # flow: ? no data?
                 if not(len(stream)):
-                    continue
-                try:
-                    # merge overlapping/adjacent traces only — do NOT fill gaps here.
-                    # The gap-filling loop below (getGaps) handles interpolation up
-                    # to preprocess_max_gap; larger gaps are intentionally kept split
-                    # so the CC step can detect and remove gapped windows.
-                    stream.merge(method=1, fill_value=None)
-                except Exception:  # noqa: BLE001 (logged)
-                    logger.debug("Error while merging, continuing anyway")
-                    traceback.print_exc()
-                # flow: Merge overlapping traces, split at gaps
-                stream = stream.split()
-                stream.sort()
-                if not len(stream):
                     continue
                 # flow: > msnoise.core.preprocessing.apply_preprocessing_to_stream
                 stream = apply_preprocessing_to_stream(

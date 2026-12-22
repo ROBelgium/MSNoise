@@ -28,30 +28,36 @@ def test_stretching_error_matches_scatter(stacks):
     rs, deltas = stretch_mat_creation(g, 0.02, 2001)
     apply_coda_mask(rs, MID, L, L + W, FS)
     c = apply_coda_mask(curs.copy(), MID, L, L + W, FS)
-    d, coef, err, _ = stretching_measure(rs, deltas, c, 0.02, 2001,
-                                         band=BAND, sampling_rate=FS)
-    ratio = np.median(err) / np.std(d - 1)
-    assert 0.8 < ratio < 1.6
-    # the old error (half width of the peak) is a resolution, far larger
-    _, _, hwhm, _ = stretching_measure(rs, deltas, c, 0.02, 2001)
-    assert np.median(hwhm) > 10 * np.std(d - 1)
+    d, coef, err, _ = stretching_measure(rs, deltas, c)
+    assert 0.8 < np.sqrt(np.mean(err ** 2)) / np.std(d - 1) < 1.25
 
 
-def test_weaver_error_formula():
-    from msnoise.s10_stretching import weaver_error
-    # constant-energy window on both sides: Weaver's eq. 20 with 2(t2³ - t1³)
-    ref = np.zeros(TAXIS.size)
-    sel = (np.abs(TAXIS) >= L) & (np.abs(TAXIS) <= L + W)
-    ref[sel] = 1.0
-    X = 0.8
-    wc, T = np.pi * sum(BAND), 1 / (BAND[1] - BAND[0])
-    i_lag = 3 * np.sum(TAXIS[sel] ** 2) / FS
-    expected = np.sqrt(1 - X ** 2) / (2 * X) * np.sqrt(
-        6 * np.sqrt(np.pi / 2) * T / (wc ** 2 * i_lag))
-    # the envelope (smoothed over one period) dips at the window edges: ~1 %
-    assert weaver_error(X, ref, FS, BAND) == pytest.approx(expected, rel=0.03)
-    assert i_lag == pytest.approx(2 * ((L + W) ** 3 - L ** 3), rel=0.01)
-    assert np.isnan(weaver_error(-0.1, ref, FS, BAND))
+@pytest.mark.parametrize("coda, noise", [("peak", "peak"), ("peak", "flat"), ("flat", "peak")])
+@pytest.mark.parametrize("sides", ["both", "right"])
+def test_stretching_error_whatever_the_spectra(coda, noise, sides):
+    # Weaver's formula on the filter band gave 0.14, 0.4 and 3.4
+    from msnoise.s10_stretching import (apply_coda_mask, stretch_mat_creation,
+                                        stretching_measure)
+    rng = np.random.default_rng(5)
+    n = TAXIS.size
+    f = np.fft.rfftfreq(3 * n, 1 / FS)
+    flat = ((f > 0.1) & (f < 1)).astype(float)
+    S = {"flat": flat, "peak": flat * np.exp(-0.5 * ((f - 0.2) / 0.03) ** 2)}
+
+    def series(name, k):
+        X = (rng.normal(size=(k, f.size)) + 1j * rng.normal(size=(k, f.size))) * np.sqrt(S[name])
+        return np.fft.irfft(X, 3 * n)[:, n:2 * n]
+    keep = apply_coda_mask(np.ones(n), MID, 10, 60, FS, sides=sides) != 0
+    ratios = []
+    for _ in range(5):
+        g = series(coda, 1)[0] * np.exp(-np.abs(TAXIS) / 40)
+        x = series(noise, 40)
+        x *= np.std(g[keep]) / np.std(x) / 2                     # SNR 2
+        rs, deltas = stretch_mat_creation(g, 0.06, 601, keep=keep)
+        d, _, err, _ = stretching_measure(rs, deltas, (g + x) * keep)
+        ok = np.isfinite(d)
+        ratios.append(np.sqrt(np.mean(err[ok] ** 2)) / np.std(d[ok]))
+    assert 0.7 < np.median(ratios) < 1.4
 
 
 @pytest.mark.slow
@@ -407,7 +413,7 @@ def test_wct_phase_test_calibration_independent_coda():
         _wct_run(g, curs, t, fs, band, pmax=1.0)
     finally:
         S._wct_phase_pvalue = orig
-    P = np.array(P)
-    assert P.size == 120
-    assert np.mean(P <= 0.05) <= 0.11
-    assert 0.08 <= np.mean(P <= 0.2) <= 0.33
+    P = np.array(P).reshape(120, 3)               # the band, then its two octaves
+    print("p <= 0.05:", np.mean(P <= 0.05, axis=0), "p <= 0.2:", np.mean(P <= 0.2, axis=0))
+    assert (np.mean(P <= 0.05, axis=0) <= 0.11).all()
+    assert (np.mean(P <= 0.2, axis=0) >= 0.08).all() and (np.mean(P <= 0.2, axis=0) <= 0.33).all()

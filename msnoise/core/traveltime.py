@@ -6,7 +6,8 @@ Pure functions, SI units (m, s, m/s). Used by :mod:`msnoise.core.srcloc`.
   equidistant (AEQD) centred on the network, on a sphere of the local radius
   of curvature at the centre latitude. Distances from the centre are exact on
   that sphere; other distances are within about 0.05 % at 100 km from the
-  centre. ``UTM`` coordinates (metres) are used as they are.
+  centre. The sphere itself is within 0.35 % of the WGS84 ellipsoid (equator;
+  0.13 % at 51° N): a few hundred metres at 100 km. ``UTM`` coordinates (metres) are used as they are.
 - Travel-time models: :class:`ConstantVelocity`, :class:`Curve1D`.
 - Differential times of station pairs on a grid, with the MSNoise lag sign
   convention: a CCF of ``(sta1, sta2)`` peaks at ``+tau`` when the wave

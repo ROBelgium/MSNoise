@@ -210,11 +210,13 @@ def test_psd_rms_bands_above_nyquist():
     from msnoise.core.checks import _rule_psd
     p = _p(psd_rms={"psd_rms_frequency_ranges":
                     "[(1.0, 20.0), (4.0, 14.0), (2.0, 4.0), (12.0, 40.0)]"})
-    iss = {i.level: i.message for i in _rule_psd(p, ["psd_1", "psd_rms_1"], {"raw_sr": 20.0})
-           if i.code == "psd_rms.band"}
-    assert "1–20, 4–14 Hz are integrated up to the Nyquist" in iss["info"]
-    assert "12–40 Hz is above the Nyquist" in iss["warning"]
-    assert " 2–4" not in iss["info"] + iss["warning"]
+    iss = [i for i in _rule_psd(p, ["psd_1", "psd_rms_1"], {"raw_sr": 20.0})
+           if i.code == "psd_rms.band"]
+    assert {i.level for i in iss} == {"warning"}
+    text = " | ".join(i.message for i in iss)
+    assert "1–20, 4–14 Hz are integrated up to 8 Hz only" in text
+    assert "12–40 Hz is above 8 Hz" in text
+    assert " 2–4" not in text
 
 
 def test_band_scale_checks(project):
@@ -259,10 +261,24 @@ def test_wct_phase_wrap(project):
     _set(project, "wavelet_dtt.wct_dtt_freqmax", "8")
     _set(project, "wavelet_dtt.wct_lag", "static")
     _set(project, "wavelet_dtt.wct_minlag", "40")
-    # auto (default) uses the phasor fit where delays can wrap
-    assert "wavelet_dtt.wrap" not in _codes(project, "warning")
+    # a window shorter than its middle lag: the phasor fit wraps too
+    _set(project, "wavelet_dtt.wct_width", "10")
+    assert "wavelet_dtt.wrap" in _codes(project, "warning")
+    # as long as its middle lag: the phasor fit finds the right branch
+    _set(project, "wavelet_dtt.wct_minlag", "5")
+    _set(project, "wavelet_dtt.wct_width", "30")
+    assert "wavelet_dtt.wrap" not in _codes(project)
     _set(project, "wavelet_dtt.wct_fit", "huber")
     assert "wavelet_dtt.wrap" in _codes(project, "warning")
+
+
+def test_real_wavelet_is_an_error(project):
+    # a real wavelet has no phase: dv/v = 0 whatever the change
+    for name in ("('DOG', 2)", "('MexicanHat',)"):
+        _set(project, "wavelet.wavelet_type", name)
+        assert "wavelet.wavelet_type" in _codes(project, "error")
+    _set(project, "wavelet.wavelet_type", "('Paul', 4)")
+    assert "wavelet.wavelet_type" not in _codes(project)
 
 
 def test_stretching_resolution(project):
@@ -342,6 +358,18 @@ def test_pcc_wide_band(project):
     assert "cc.pcc_band" in _codes(project, "info")      # AC default: PCC, never whitened
     _set(project, "filter.freqmax", "1")
     assert "cc.pcc_band" not in _codes(project)
+
+
+def test_pcc_after_brutal_whitening(project):
+    # an earthquake is spread over the window before the phase is taken
+    assert "cc.pcc_whitening" not in _codes(project)
+    _set(project, "cc.cc_type", "PCC")
+    assert "cc.pcc_whitening" in _codes(project, "warning")
+    _set(project, "cc.whitening_type", "PSD")
+    assert "cc.pcc_whitening" not in _codes(project)
+    _set(project, "cc.whitening_type", "B")
+    _set(project, "cc.whitening", "N")
+    assert "cc.pcc_whitening" not in _codes(project)
 
 
 def test_dtt_window_count(project):

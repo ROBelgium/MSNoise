@@ -160,9 +160,9 @@ results do not depend on the band, the sampling rate or the grid density:
   in periods.
 
 The grid only samples the transform. A band holds about
-:math:`\ln(f_{max}/f_{min})/0.46` independent frequencies (3 for 0.5–2 Hz,
-5 for 0.1–1 Hz: the wavelet bandwidth and the scale smoothing set it), the
-same with 8 or 24 frequencies per octave; more frequencies cost time and
+:math:`\ln(f_{max}/f_{min})/0.62` independent frequencies (2.2 for
+0.5–2 Hz, 3.7 for 0.1–1 Hz; 0.46 for the wavelet alone, 0.62 with the
+default scale smoothing), the same with 8 or 24 frequencies per octave; more frequencies cost time and
 storage, not information (:doc:`/notebooks/nb_unit_07_wct`).
 
 The band dv/v (aggregate step) is the weighted median (default), weighted
@@ -190,7 +190,7 @@ weighted mean, at about 2.5 times the noise. Several ``wavelet_dtt_dvv`` sets
 (:confval:`wavelet_dtt_dvv.dvv_freqmin`, :confval:`wavelet_dtt_dvv.dvv_freqmax`)
 read other bands from one WCT run; the per-frequency DTT is
 :meth:`~msnoise.results.MSNoiseResult.get_wct_dtt`. Single-station pairs start their lag window at
-:confval:`wavelet_dtt.wct_ac_minlag` (5 s by default), not at ``wct_minlag``.
+:confval:`wavelet_dtt.wct_ac_minlag` (by default 5 s at 0.1 Hz, 1 s at 2 Hz), not at ``wct_minlag``.
 
 **Phase wrap.** The delay is unambiguous while :math:`|\delta t| =
 |dv/v|\, t < 1/(2f)`: at high frequency and late lag a moderate dv/v wraps

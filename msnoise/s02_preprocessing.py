@@ -98,7 +98,10 @@ response (StationXML, :confval:`global.response_path`) is deconvolved in the
 frequency domain, :math:`X(f)/I(f)`, within the cosine pre-filter
 :confval:`preprocess.response_prefilt` (four corner frequencies) that keeps
 the division away from the frequencies where :math:`I(f)` is small. The
-output is ground velocity (m/s, ObsPy's default), whatever the sensor.
+output is ground velocity (m/s, ObsPy's default), whatever the sensor. Where
+:math:`|I(f)|` is more than 60 dB below its maximum it is raised to that
+level (ObsPy's water level): far below the corner of a short-period sensor
+the velocity is too small (4.5 Hz geophone: 0.5 of it at 0.1 Hz).
 
 **Orientation.** With :confval:`preprocess.rotate_to_zne`, the components
 are rotated to Z, N, E with the azimuth and dip of each channel in the
@@ -139,7 +142,7 @@ import traceback
 from .core.db import connect, get_logger
 from .core.workflow import (resilient_worker, massive_update_job, claimed_batches)
 from .core.signal import preload_instrument_responses, save_preprocessed_streams
-from .core.preprocessing import preprocess_day
+from .core.preprocessing import needs_inventory, preprocess_day
 
 CATEGORY = "preprocess"
 
@@ -199,9 +202,8 @@ def main(loglevel="INFO", chunk_size=0):
                 # flow: Nothing to do here: the CC step preprocesses the day in memory
                 done_jobs, failed_jobs = jobs, []
             else:
-                # flow: Load the instrument responses (remove_response)
-                if params.preprocess.remove_response in ('Y', 'y', True) or \
-                        params.preprocess.rotate_to_zne:
+                # flow: Load the StationXML (remove_response, rotate_to_zne, obs_clean)
+                if needs_inventory(params):
                     if _responses is None:
                         logger.debug('Pre-loading all instrument responses')
                         _responses = preload_instrument_responses(db, return_format="inventory")

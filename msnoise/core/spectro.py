@@ -124,11 +124,13 @@ def spectro_measure(a, ref, freqs, band, q_band, str_range=0.02, nstr=401, min_s
         gives no error estimate):
 
         .. math:: \\sigma = \\sqrt{\\frac{1 - X^2}{N\\, X\\, |c''|}},
-            \\qquad N = 2\\,(q_{max} - q_{min})\\,(f_2 - f_1)
+            \\qquad N = 2\\,(q_{max} - q_{min})\\,(f_2 - f_1)\\,
+            \\frac{(\\sum_f w^2)^2}{n_f \\sum_f w^4}
 
-        *N*: independent values of the fluctuations in the band. On
-        synthetic finite stacks this error is 0.75–1.6 × the actual scatter
-        for N ≈ 13 (depending on the medium) and 0.95–1.15 × for N ≳ 80.
+        *N*: independent values of the fluctuations in the band, fewer when
+        the weights favour a part of it (a peaked spectrum). On synthetic
+        finite stacks this error is 0.75–1.6 × the actual scatter for N ≈ 13
+        (depending on the medium) and 0.95–1.15 × for N ≳ 80.
         NaN when the peak is on the edge of the search, or when less than
         *min_share* of the band keeps a weight (smooth parts ≈ 0: filter
         roll-off).
@@ -147,11 +149,12 @@ def spectro_measure(a, ref, freqs, band, q_band, str_range=0.02, nstr=401, min_s
     x = x - x.mean(axis=1, keepdims=True)
     x /= np.maximum(np.linalg.norm(x, axis=1, keepdims=True), _TINY)
     cc = np.empty((n, nstr))
-    for j in range(0, n, 64):                             # bounded memory
-        rw = (M @ (phi_r[None, :] * w[j:j + 64]).T).T.reshape(-1, nstr, k)
+    rows = max(1, int(2e7 // (nstr * k)))                 # ~160 MB per block
+    for j in range(0, n, rows):
+        rw = (M @ (phi_r[None, :] * w[j:j + rows]).T).T.reshape(-1, nstr, k)
         rw = rw - rw.mean(axis=2, keepdims=True)
         rw /= np.maximum(np.linalg.norm(rw, axis=2, keepdims=True), _TINY)
-        cc[j:j + 64] = np.einsum("nek,nk->ne", rw, x[j:j + 64])
+        cc[j:j + rows] = np.einsum("nek,nk->ne", rw, x[j:j + rows])
     best = np.argmax(cc, axis=1)
     r = np.arange(n)
     edge = (best == 0) | (best == nstr - 1) | ~valid
@@ -163,7 +166,9 @@ def spectro_measure(a, ref, freqs, band, q_band, str_range=0.02, nstr=401, min_s
     step = eps[1] - eps[0]
     dff = eps[i] + shift * step
     coeff = cc[r, best].astype(float)
-    n_ind = max(2.0 * (q_band[1] - q_band[0]) * (band[1] - band[0]), 1.0)
+    w2 = ws ** 2
+    used = w2.sum(axis=1) ** 2 / (k * np.maximum((w2 ** 2).sum(axis=1), _TINY))
+    n_ind = np.maximum(2.0 * (q_band[1] - q_band[0]) * (band[1] - band[0]) * used, 1.0)
     curv = -den / step ** 2                              # |c''| at the peak
     with np.errstate(invalid="ignore", divide="ignore"):
         err = np.sqrt(np.clip(1 - coeff ** 2, 0, None) / (n_ind * coeff * curv))

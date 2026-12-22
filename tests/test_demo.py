@@ -72,7 +72,7 @@ def test_ccf_series_and_stretching_kernel():
     apply_coda_mask(rs, mid, 5, 40, FS)
     cur = da.values.copy()
     apply_coda_mask(cur, mid, 5, 40, FS)
-    delta, coeff, err, corr = stretching_measure(rs, deltas, cur, 0.03, 1201)
+    delta, coeff, err, corr = stretching_measure(rs, deltas, cur)
     np.testing.assert_allclose((delta - 1) * 100, dvv, atol=0.005)
     assert (coeff > 0.99).all() and corr.shape == (1201, 5) and np.all(err > 0)
 

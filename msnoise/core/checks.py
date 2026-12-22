@@ -230,23 +230,23 @@ def _rule_ac_minlag(p, names, ctx):
     """Single-station pairs use *_ac_minlag, not *_minlag.
 
     A lag window set with ``*_minlag`` only does not apply to autocorrelations
-    and cross-components of one station: they start at ``*_ac_minlag`` (5 s by
-    default for stretching and WCT), a different part of the coda.
+    and cross-components of one station: they start at ``*_ac_minlag`` (by
+    default from the band), a different part of the coda.
     """
     flt = _layer(p, "filter")
     if flt is None or not (_yes(_s(flt, "SC", "N")) or _yes(_s(flt, "AC", "N"))):
         return []
     out = []
-    for cat, ml, aml, default in (("stretching", "stretching_minlag", "stretching_ac_minlag", 5.0),
-                                  ("wavelet_dtt", "wct_minlag", "wct_ac_minlag", 5.0),
-                                  ("mwcs_dtt", "dtt_minlag", "dtt_ac_minlag", None)):
+    for cat, ml, aml in (("stretching", "stretching_minlag", "stretching_ac_minlag"),
+                         ("wavelet_dtt", "wct_minlag", "wct_ac_minlag"),
+                         ("mwcs_dtt", "dtt_minlag", "dtt_ac_minlag")):
         lay = _layer(p, cat)
         if lay is None:
             continue
         m, a = _f(lay, ml), _f(lay, aml)
-        if not m or (a is not None and a != default):
+        if not m or f"{cat}.{aml}" not in getattr(p, "_auto_seconds", {}):    # set by hand
             continue
-        start = f"{default:g} s" if default is not None else "5 s × 0.1 Hz / mwcs.freqmin"
+        start = f"{a:g} s, from the band" if a is not None else "from the band"
         out.append(Issue("warning", f"{cat}.ac_minlag",
                          f"{ml} = {m:g} s is set, but single-station pairs (filter "
                          f"SC/AC = Y) start their lag window at {aml} ({start}), "
@@ -397,10 +397,10 @@ def _rule_components(p, names, ctx):
             pass
         out.append(Issue("info", "cc.rotation_run",
                          f"Rotated components ({', '.join(rot)}) are made by "
-                         f"'msnoise cc rotate', which run_workflow does not run: "
-                         f"run it after the stacks, before MWCS/stretching/WCT.",
-                         "msnoise utils run-workflow --until refstack; msnoise cc "
-                         "rotate; msnoise utils run-workflow --from mwcs",
+                         f"'msnoise cc rotate', after the stacks and before "
+                         f"MWCS/stretching/WCT.",
+                         "msnoise utils run-workflow runs it at the right place. "
+                         "Step by step: msnoise cc rotate after msnoise cc refstack.",
                          (_step_of(names, "cc"),), ("cc.rotation_components",)))
     return out
 
@@ -733,10 +733,19 @@ def _rule_wavelet(p, names, ctx):
     raw = (_s(w, "wavelet_type", "") or "").strip() if w is not None else ""
     if raw:
         import ast
+        kind = ""
         try:
-            ok = isinstance(ast.literal_eval(raw), tuple)
+            val = ast.literal_eval(raw)
+            ok = isinstance(val, tuple)
+            kind = str(val[0]).lower() if ok and val else ""
         except (ValueError, SyntaxError):
             ok = False
+        if kind in ("dog", "mexicanhat", "mexican_hat"):
+            out.append(Issue("error", "wavelet.wavelet_type",
+                             f"wavelet_type {raw}: a real wavelet has no phase, so no delay: "
+                             f"dv/v would be 0 everywhere.",
+                             "Use a complex wavelet: ('Morlet', 6.) or ('Paul', 4).",
+                             (_step_of(names, "wavelet"),), ("wavelet.wavelet_type",)))
         if not ok:      # every wavelet batch would fail on it
             out.append(Issue("error", "wavelet.wavelet_type",
                              f"wavelet_type {raw!r} is not a tuple like ('Morlet', 6.).",
@@ -763,14 +772,17 @@ def _rule_wavelet(p, names, ctx):
         cyc, minlag = _f(wd, "wct_codacycles"), _f(wd, "wct_minlag")
         wwid = _f(wd, "wct_width") or 0.0
         maxlag = _f(cc, "maxlag") if cc is not None else None
+        v = _f(wd, "wct_v")
+        dynamic = str(_s(wd, "wct_lag", "static")).lower() == "dynamic" and v
+        dmax = max(ctx["distances"]) / v if dynamic and ctx.get("distances") else 0.0
         if fmin and cyc and minlag is not None and maxlag and \
-                str(_s(wd, "wct_lag", "static")).lower() == "static" and \
-                minlag + 2 / fmin + max(cyc / fmin, wwid) > maxlag:
-            out.append(Issue("warning", "wavelet_dtt.lag",
+                dmax + minlag + 2 / fmin + max(cyc / fmin, wwid) > maxlag:
+            start = f"{dmax + minlag:.3g} s{' for the farthest pair' if dmax else ''}"
+            out.append(Issue("warning" if not dmax else "info", "wavelet_dtt.lag",
                              f"At {fmin:g} Hz the WCT lag window "
-                             f"({minlag:g} s + 1 period + {max(cyc / fmin, wwid):g} s, plus one "
+                             f"({start} + 1 period + {max(cyc / fmin, wwid):g} s, plus one "
                              f"period before the trace edge = "
-                             f"{minlag + 2 / fmin + max(cyc / fmin, wwid):g} s) exceeds maxlag "
+                             f"{dmax + minlag + 2 / fmin + max(cyc / fmin, wwid):.3g} s) exceeds maxlag "
                              f"{maxlag:g} s: low frequencies get few samples, "
                              f"or samples distorted by the edge of the trace.",
                              "Raise wct_dtt_freqmin, raise maxlag, or lower "
@@ -780,25 +792,26 @@ def _rule_wavelet(p, names, ctx):
                               "wavelet_dtt.wct_width")))
         # phase wrap: the WCT delay is the phase / (2 pi f), unambiguous while
         # |dt| = |dv/v| t < 1 / (2 f): at the highest frequency and the end of
-        # its lag window, larger dv/v wrap and are measured wrong
-        # (the phasor fit, used by the default auto, handles it)
+        # its lag window, larger dv/v wrap and are measured wrong. The phasor
+        # fit tells the right branch from the next one when the window is at
+        # least as long as its middle lag (their delays then differ by half a
+        # period at its ends)
         fmax = _f(wd, "wct_dtt_freqmax")
         wfit = str(_s(wd, "wct_fit", "phasor")).lower()
-        if fmax and cyc and minlag is not None and wfit not in ("phasor", "auto"):
-            dmax = 0.0
-            v = _f(wd, "wct_v")
-            if str(_s(wd, "wct_lag", "static")).lower() == "dynamic" and v and ctx.get("distances"):
-                dmax = max(ctx["distances"]) / v
+        phasor = wfit in ("phasor", "auto")
+        if fmax and cyc and minlag is not None:
             t_end = dmax + minlag + 1 / fmax + max(cyc / fmax, wwid)
             lim = 1.0 / (2 * fmax * t_end)
             mdt = _f(wd, "wct_maxdtt") or 0.02
-            if lim < mdt:
+            length = max(cyc / fmax, wwid)
+            if lim < mdt and not (phasor and length >= t_end - length / 2):
                 out.append(Issue("warning" if lim < 0.002 else "info", "wavelet_dtt.wrap",
                                  f"At {fmax:g} Hz and lag {t_end:.3g} s (end of its window"
                                  f"{', farthest pair' if dmax else ''}), the WCT phase wraps for "
                                  f"|dv/v| > {100 * lim:.2g} %: larger changes are measured "
                                  f"wrong (the delay exceeds half a period).",
-                                 f"Set wct_fit = phasor, lower wct_dtt_freqmax or wct_minlag, or set wct_maxdtt "
+                                 f"{'Raise wct_width' if phasor else 'Set wct_fit = phasor'}, lower "
+                                 f"wct_dtt_freqmax or wct_minlag, or set wct_maxdtt "
                                  f"≤ {lim:.2g} to reject such points.",
                                  (_step_of(names, "wavelet_dtt"),),
                                  ("wavelet_dtt.wct_fit", "wavelet_dtt.wct_dtt_freqmax",
@@ -1229,6 +1242,23 @@ def _rule_normalisation(p, names, ctx):
                          "it (or whitening for inter-station PCC).",
                          (cst, fst), ("cc.cc_type", "cc.cc_type_single_station_AC",
                                       "cc.whitening", "filter.freqmin", "filter.freqmax")))
+    # brutal whitening divides by the spectrum of the whole window: a filter as
+    # long as the window, which spreads an earthquake over all of it before the
+    # phase is taken
+    pcc_whitened = whitened and [k for k, on, name in (
+        ("inter-station pairs", do_cc, "cc_type"),
+        ("same-station cross-components", do_sc, "cc_type_single_station_SC"))
+        if on and str(_s(cc, name, "CC")).upper() == "PCC"]
+    if pcc_whitened and str(_s(cc, "whitening_type", "B")).strip().upper() != "PSD":
+        out.append(Issue("warning", "cc.pcc_whitening",
+                         f"PCC ({', '.join(pcc_whitened)}) after whitening_type = "
+                         f"{_s(cc, 'whitening_type', 'B')}: an earthquake is spread over the "
+                         f"whole window before the phase is taken, and PCC loses most of its "
+                         f"robustness to it.",
+                         "Set cc.whitening_type = PSD (smoothed spectrum), or cc.whitening = N "
+                         "in a narrow band.",
+                         (cst,), ("cc.cc_type", "cc.cc_type_single_station_SC", "cc.whitening",
+                                  "cc.whitening_type")))
     return out
 
 
@@ -1276,6 +1306,8 @@ def _rule_psd(p, names, ctx):
             rngs = ast.literal_eval(str(_s(lay, "psd_rms_frequency_ranges", "[]")))
         except (ValueError, SyntaxError):
             rngs = []
+        from .signal import PSD_NYQUIST_SHARE
+        top = PSD_NYQUIST_SHARE * sr / 2 if sr else None
         above, empty = [], []
         for r in rngs:
             try:
@@ -1286,28 +1318,28 @@ def _rule_psd(p, names, ctx):
                 out.append(Issue("error", "psd_rms.band", f"RMS band ({a:g}, {b:g}) Hz is inverted.",
                                  "Use (fmin, fmax).", (_step_of(names, "psd_rms"),),
                                  ("psd_rms.psd_rms_frequency_ranges",)))
-            elif sr and a >= sr / 2:
+            elif top and a >= top:
                 empty.append(f"{a:g}–{b:g}")
-            elif sr and b > sr / 2:
+            elif top and b > top:
                 above.append(f"{a:g}–{b:g}")
         # one issue per kind: the defaults (up to 40 Hz) are made for 100 Hz
-        # data. The PSD stops at Nyquist, so a band reaching above it is
-        # integrated up to Nyquist (label unchanged); a band above it is empty.
+        # data. psd_df_rms integrates up to PSD_NYQUIST_SHARE of Nyquist.
         if empty:
             out.append(Issue("warning", "psd_rms.band",
                              f"RMS band{'s' if len(empty) > 1 else ''} {', '.join(empty)} Hz "
-                             f"{'are' if len(empty) > 1 else 'is'} above the Nyquist "
-                             f"frequency of the raw data ({sr / 2:g} Hz): no RMS.",
+                             f"{'are' if len(empty) > 1 else 'is'} above {top:g} Hz "
+                             f"(0.8 × Nyquist of the {sr:g} Hz raw data): no RMS.",
                              f"Remove {'them' if len(empty) > 1 else 'it'} or use bands "
-                             f"below {sr / 2:g} Hz.", (_step_of(names, "psd_rms"),),
+                             f"below {top:g} Hz.", (_step_of(names, "psd_rms"),),
                              ("psd_rms.psd_rms_frequency_ranges",)))
         if above:
-            out.append(Issue("info", "psd_rms.band",
+            out.append(Issue("warning", "psd_rms.band",
                              f"RMS band{'s' if len(above) > 1 else ''} {', '.join(above)} Hz "
-                             f"{'are' if len(above) > 1 else 'is'} integrated up to the "
-                             f"Nyquist frequency of the raw data ({sr / 2:g} Hz) only; "
-                             f"the band labels are kept.",
-                             f"For exact bands, keep fmax ≤ {sr / 2:g} Hz.",
+                             f"{'are' if len(above) > 1 else 'is'} integrated up to {top:g} Hz "
+                             f"only (0.8 × Nyquist of the {sr:g} Hz raw data: above, the "
+                             f"anti-alias filter leaves digitizer noise); the band labels "
+                             f"are kept.",
+                             f"For exact bands, keep fmax ≤ {top:g} Hz.",
                              (_step_of(names, "psd_rms"),),
                              ("psd_rms.psd_rms_frequency_ranges",)))
     return out

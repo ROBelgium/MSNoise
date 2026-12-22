@@ -661,7 +661,7 @@ def circ_compare_periods(s, a, b, period=360.0, weights=None, freq="1D", n_boot=
 def _grid(u, step):
     t = ((u.index - u.index[0]) / step).values
     k = np.rint(t).astype(np.int64)
-    if not np.allclose(k, t, atol=1e-6):
+    if not np.allclose(k, t, rtol=0, atol=1e-6):
         raise ValueError("irregular times: use freq= to bin them")
     return k
 

@@ -55,6 +55,9 @@ behaves like a derivative at low frequency (gain :math:`\approx \omega\,c`,
 with :math:`c = -(b+e)/2` the delay, in rows, between the current stack and
 the centre of its reference):
 
+- a reference of **one window** (:math:`b = e = -L`) also has zero gain at the
+  periods :math:`L, L/2, L/3\dots`: with ``-7D``/``-7D`` a weekly cycle is lost
+  and the reconstruction cannot bring it back;
 - a **trend** :math:`a` per row gives a constant :math:`m = a\,c`;
 - a **drop between two flat epochs** gives a pulse lasting
   :math:`R/s + |b|` rows, then :math:`m = 0`: the new level is invisible;

@@ -126,8 +126,8 @@ def integrate_spectral(x, fs):
     Exact at every frequency. A cumulative sum (rectangle rule) overestimates
     by θ / sin θ, θ = π f / fs (+2 % at 12 Hz for 100 Hz data, +27 % at 15 Hz
     for 40 Hz data); the trapezoid rule of the published DSAR codes
-    (``cumtrapz``, ObsPy ``integrate``) underestimates by θ cot θ (−4.5 % at
-    12 Hz / 100 Hz, −18 % at 15 Hz / 50 Hz), which lowers the high band of
+    (``cumtrapz``, ObsPy ``integrate``) underestimates by θ cot θ (−4.8 % at
+    12 Hz / 100 Hz, −31 % at 15 Hz / 50 Hz), which lowers the high band of
     DSAR more than the low one: absolute DSAR values differ from those codes
     by these factors (relative changes in time do not).
     """

@@ -28,11 +28,13 @@ __all__ = ["ac_power_day", "psd_power_day", "flag_windows", "daily_summary"]
 def ac_power_day(args):
     """Zero lag of the windowed autocorrelations of one day, per component.
 
-    *args*: ``(root, cc_lineage, filter_step, station, comps, day)``.
+    *args*: ``(root, cc_lineage, filter_step, station, comps, day, win)``;
+    *win*: window length (s): the files label each window with its end, the
+    powers with its start (as the PSD windows).
 
     :returns: DataFrame (window times × components) or ``None``.
     """
-    root, cc_lineage, filter_step, station, comps, day = args
+    root, cc_lineage, filter_step, station, comps, day, win = args
     from .io import xr_get_ccf_all
     cols = {}
     for c in comps:
@@ -41,7 +43,8 @@ def ac_power_day(args):
         except (FileNotFoundError, KeyError, OSError):
             continue
         zero_lag = w.values[:, w.shape[1] // 2]
-        cols[c] = pd.Series(zero_lag, index=pd.DatetimeIndex(w.times.values))
+        cols[c] = pd.Series(zero_lag, index=pd.DatetimeIndex(w.times.values)
+                            - pd.Timedelta(seconds=win))
     return pd.DataFrame(cols) if cols else None
 
 

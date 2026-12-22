@@ -36,7 +36,8 @@ G = 9.81
 def infragravity_cutoff(depth_m):
     """Highest frequency (Hz) of infragravity waves felt at depth *depth_m*.
 
-    :math:`f_c = \\sqrt{g/(2\\pi H)}` (deep-water dispersion, kH ≈ 1)."""
+    :math:`f_c = \\sqrt{g/(2\\pi H)}`: the wavelength equals the depth (deep-water
+    dispersion, :math:`kH = 2\\pi`)."""
     return np.sqrt(G / (2 * np.pi * abs(depth_m)))
 
 
@@ -269,17 +270,17 @@ def tilt_direction(z, h1, h2, fs=1.0, window_s=7200.0, band=(0.01, 0.05)):
     nper = int(window_s * fs)
     f, S = _spectra({"z": z, "1": h1, "2": h2}, fs, nper, quiet_windows(z, fs, nper))
     sel = (f >= band[0]) & (f <= band[1])
-    best = (np.nan, -1.0)
-    for a in np.arange(0, 360, 1.0):
+    best, admittance = (np.nan, -1.0), 0.0
+    for a in np.arange(0, 180, 1.0):
         r = np.radians(a)
         Hh = np.cos(r) * S["1"] + np.sin(r) * S["2"]
         gxy = np.mean(np.conj(Hh) * S["z"], axis=0)[sel]
         c = np.mean(np.abs(gxy) ** 2 / (np.mean(np.abs(Hh) ** 2, 0)[sel] * np.mean(np.abs(S["z"]) ** 2, 0)[sel]))
         if c > best[1]:
-            best = (a, c)
-    # the coherence is the same for a and a+180: keep the one with positive
+            best, admittance = (a, c), np.sum(gxy.real)
+    # the coherence is the same for a and a + 180: keep the one with positive
     # real admittance (Z goes up when the tilt direction does)
-    return best
+    return best if admittance >= 0 else (best[0] + 180.0, best[1])
 
 
 def compliance(z_acc, p, fs=1.0, window_s=7200.0, depth_m=4000.0):

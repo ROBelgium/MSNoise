@@ -83,7 +83,9 @@ label :math:`t` is
 
 so a label is the end of its window (:ref:`concepts_time_labels`); one stack
 every step. By default a stack needs one CCF only: a ``30D`` stack after a
-long gap may rest on a single day, with the noise of one day.
+long gap may rest on a single day, with the noise of one day. With
+:confval:`cc.keep_all` = N the rows are the daily CCFs: a day with one window
+weighs as much as a full day.
 :confval:`stack.mov_min_coverage` sets the fraction of the windows (or days)
 a stack needs to be kept, e.g. 0.5.
 Stacks are labelled on days with CCFs only: a window that ends on a day
@@ -166,7 +168,8 @@ window of ``pws_timegate`` seconds and then raised to the power
    s(t) = \frac{1}{N} \sum_{j=1}^{N} d_j(t) \cdot c(t)^v
 
 Incoherent transients produce random instantaneous phases across traces, so
-:math:`c(t) \approx 0` at those times. Coherent arrivals give
+:math:`c(t) \approx \sqrt{\pi/(4N)}` at those times (0.34 for 7 traces, 0.13
+for 48): the more traces, the stronger the reduction. Coherent arrivals give
 :math:`c(t) \approx 1` and are kept.
 
 Practical notes:
@@ -232,8 +235,8 @@ autocorrelations at 3–18 Hz.
 Practical notes:
 
 - ``tfpws_nscales`` (default 20): more scales give a finer frequency
-  sampling, with memory and computing time in proportion. The memory is
-  :math:`O(N \times A \times T)` complex128 values.
+  sampling, with memory (:math:`A \times T` complex values) and computing
+  time in proportion.
 - ``pws_power`` is shared with the ``pws`` method (default 2).
 - ``freqmin`` and ``freqmax`` come from the filter set above this stack.
 
@@ -268,7 +271,6 @@ Comparison
 .. footbibliography::
 """
 from .core import log as _log
-import datetime
 import math
 import time
 
@@ -277,7 +279,7 @@ import pandas as pd
 import xarray as xr
 from .core.db import connect, get_logger
 from .core.workflow import (resilient_worker, get_t_axis, claimed_batches, finish_batch)
-from .core.signal import validate_stack_data, rolling_stack, resample_stack
+from .core.signal import validate_stack_data, min_rows, rolling_stack, resample_stack
 from .core.io import ccf_common_times, xr_load_ccf_for_stack, xr_save_ccf
 from .core.rotation import rotation_base_comps
 from .core.signal import wiener_filt
@@ -335,76 +337,43 @@ def sample_rolled_stack(xx, mov_sample):
               .dropna("times", how="all"))
 
 def _padded_days(days, mov_stacks, wienerfilt, wiener_mlen):
-    """Days to read for a batch: *days* plus, before each run of
-    consecutive days, the days the longest moving window needs (and, with
-    the Wiener filter, margins on both sides).
+    """Days to read for a batch, so that every stack it writes is complete.
 
-    :returns: ``(days, all_days, excess_days)``: the batch days as datetimes,
-        every day to read, and the padding days dropped before saving.
+    Each day needs the days of the longest window before it and, for a step
+    longer than a day, the days up to the end of its step. The Wiener filter
+    adds margins: ``wiener_mlen`` on both sides is filtered again and saved,
+    ``wiener_mlen`` more is read against the edge effects.
+
+    :returns: ``(all_days, own_days)``: the days to read, and the days whose
+        stacks are saved (:func:`_own_labels`).
     """
-    # Calculate the maximum mov_rolling value (in days)
-    max_mov_rolling = max(pd.to_timedelta(mov_stack[0]).total_seconds() for mov_stack in mov_stacks)
+    day = np.timedelta64(1, "D")
+    n_days = lambda span: math.ceil(pd.to_timedelta(span) / pd.Timedelta(day))
+    window = max(1, *(n_days(w) for w, _ in mov_stacks))
+    margin = n_days(wiener_mlen) if wienerfilt else 0
 
-    if wienerfilt:
-        wiener_mlen_days = math.ceil(pd.to_timedelta(wiener_mlen).total_seconds() / 86400)
-        max_mov_rolling_days = max(1, math.ceil(max_mov_rolling / 86400), 2*wiener_mlen_days) #2*wiener to minimise edge effect
-    else:
-        max_mov_rolling_days = int(max(1, math.ceil(max_mov_rolling / 86400)))
+    def around(d, before, after):
+        return np.unique(d[:, None] + np.arange(-before, after + 1) * day)
 
-    days = list(days)
-    days.sort()
-    days = [day if isinstance(day, datetime.datetime) else datetime.datetime.strptime(day, '%Y-%m-%d') for day in days]
-    day_diffs = np.diff(days)
-    gaps = [i+1 for i, diff in enumerate(day_diffs) if diff.days > 1] #get index of days with gaps
-    del day_diffs  # no longer needed; free timedelta array
-    gaps.insert(0,0) #zero index also 'gap' (need previous data for stacking)
+    days = np.unique(np.asarray([str(d)[:10] for d in days], dtype="datetime64[D]"))
+    own = around(days, margin, margin)
+    all_days = [around(own, window + margin, margin)]
+    for _, step in mov_stacks:
+        if pd.to_timedelta(step) > pd.Timedelta(day):
+            for d in own:
+                end = pd.Timestamp(d + day).ceil(step).ceil("D").to_datetime64()
+                all_days.append(np.arange(d, end.astype("datetime64[D]")))
+    return np.unique(np.concatenate(all_days)), own
 
-    all_days = list(days)
-    wiener_extra_days = []
-    excess_days = [] #excess days added for padding, for later removal
 
-    for gap_idx in gaps:
-        #Add days before start beginning of new segment
-        start = days[gap_idx]
-        for j in range(1, max_mov_rolling_days+1):
-            preceding_day = start - datetime.timedelta(days=j)
-            if preceding_day not in days: #if not already present
-                all_days.append(preceding_day)
-                # Handle excess days
-                if not wienerfilt:  # If Wiener filter is not true, add all new days to excess
-                    excess_days.append(preceding_day)
-                elif j <= wiener_mlen_days:
-                    #keep first half of padding window
-                    wiener_extra_days.append(preceding_day)
-                    if preceding_day in excess_days:
-                        #if day previously marked excess, remove
-                        excess_days.remove(preceding_day)
-                elif (j > wiener_mlen_days) and (preceding_day not in wiener_extra_days):
-                    #mark second half of padding window as excess data to be removed pre-save
-                    excess_days.append(preceding_day)
-
-        if wienerfilt:
-            #add days at end of previous segment (only necessary if wiener filt applied)
-            end = days[gap_idx-1]
-            for j in range(1, 2*wiener_mlen_days+1): #2*wiener to minimise edge effect
-                future_day = end + datetime.timedelta(days=j)
-                if future_day not in days: #if not already present
-                    all_days.append(future_day)
-                    if j <= wiener_mlen_days:
-                        #keep first half of padding window
-                        wiener_extra_days.append(future_day)
-                        if future_day in excess_days:
-                            #if day previously marked excess, remove
-                            excess_days.remove(future_day)
-                    elif (j > wiener_mlen_days) and (future_day not in wiener_extra_days):
-                        #mark second half of padding window as excess data to be removed pre-save
-                        excess_days.append(future_day)
-
-    all_days = sorted(set(all_days))
-    excess_days = sorted(set(excess_days))
-
-    return days, all_days, excess_days
-
+def _own_labels(labels, step, own_days):
+    """Mask of the stack *labels* to save: a day of *own_days* is in the last
+    *step* before the label (its window END)."""
+    labels = np.asarray(labels, dtype="datetime64[ns]")
+    own = np.asarray(own_days, dtype="datetime64[ns]")
+    last = np.searchsorted(own, labels, side="left") - 1      # last day before the label
+    end = own[np.maximum(last, 0)] + np.timedelta64(1, "D")
+    return (last >= 0) & (end > labels - pd.to_timedelta(step).to_timedelta64())
 
 
 def wiener_row_seconds(params):
@@ -447,15 +416,22 @@ def main(stype, loglevel="INFO"):
 
         mov_stacks   = params.stack.mov_stack
         stack_method = params.stack.stack_method
-        pws_timegate = params.stack.pws_timegate
-        pws_power    = params.stack.pws_power
+        stack_kwargs = dict(
+            stack_method=stack_method,
+            pws_timegate=params.stack.pws_timegate,
+            pws_power=params.stack.pws_power,
+            goal_sampling_rate=params.cc.cc_sampling_rate,
+            freqmin=params.filter.freqmin,
+            freqmax=params.filter.freqmax,
+            tfpws_nscales=params.stack.tfpws_nscales,
+        )
         if stack_method != "linear":
             logger.info(f"Moving stack: stack_method={stack_method!r}")
         wiener_mlen = params.stack.wiener_mlen
         wiener_nlen = params.stack.wiener_nlen
         wienerfilt = params.stack.wienerfilt
         wiener_mode = params.stack.wiener_mode
-        wiener_N = int(pd.to_timedelta(wiener_nlen).total_seconds() * params.cc.cc_sampling_rate)
+        wiener_N = max(1, int(pd.to_timedelta(wiener_nlen).total_seconds() * params.cc.cc_sampling_rate))
 
         if wienerfilt:
             logger.info('Wiener filter enabled, will apply to CCFs before stacking')
@@ -469,8 +445,9 @@ def main(stype, loglevel="INFO"):
         else:
             components_to_compute = params.cc.components_to_compute
 
-        # flow: Add the earlier days the longest window needs (and Wiener filter margins)
-        days, all_days, excess_days = _padded_days(days, mov_stacks, wienerfilt, wiener_mlen)
+        # flow: Add the days that complete the windows (and Wiener filter margins)
+        all_days, own_days = _padded_days(days, mov_stacks, wienerfilt, wiener_mlen)
+        all_days = list(pd.DatetimeIndex(all_days).to_pydatetime())
         _common_cache = {}
         # flow: ? each component
         for components in components_to_compute:
@@ -557,8 +534,12 @@ def main(stype, loglevel="INFO"):
             elif "Warning" in message:
                 logger.warning(f"{sta1}:{sta2}-{components}: {message}")
 
-            excess_dates = pd.to_datetime(excess_days).values
             min_cov = params.stack.mov_min_coverage
+            # no stack ends on a day without CCFs (Wiener margins in a gap)
+            _rows_ok = dr["CCF"].notnull().any("taxis").values
+            _data_days = (dr["times"].values[_rows_ok]
+                          - np.timedelta64(1, "ns")).astype("datetime64[D]")
+            own_days_c = own_days[np.isin(own_days, _data_days)]
             # flow: ? each moving stack (window, step)
             for mov_stack in mov_stacks:
                 mov_rolling, mov_sample = mov_stack
@@ -570,10 +551,11 @@ def main(stype, loglevel="INFO"):
                     # (start_day) anchors the bins at the first loaded day,
                     # so steps longer than a day ('5D') got another grid in
                     # every job batch, and both were merged in one file.
-                    # flow: Mean over consecutive windows
+                    # flow: Stack consecutive windows (stack_method)
                     xx = resample_stack(
                         dr, mov_sample, min_cov,
-                        params.cc.corr_duration if params.cc.keep_all else 86400.0)
+                        params.cc.corr_duration if params.cc.keep_all else 86400.0,
+                        **stack_kwargs)
                 else:
                     # flow: Rolling stack over the window (stack_method), sampled every step
                     mov_rolling = pd.to_timedelta(mov_rolling).total_seconds()
@@ -595,14 +577,9 @@ def main(stype, loglevel="INFO"):
                     _rows = _rows[np.isfinite(_rows)].astype(int)
                     rolled = rolling_stack(
                         dr["CCF"].values, duration_to_windows,
-                        stack_method=stack_method,
-                        min_periods=int(max(1, np.ceil(min_cov * duration_to_windows))),
+                        min_periods=min_rows(min_cov, duration_to_windows),
                         rows=_rows,
-                        pws_timegate=pws_timegate,
-                        pws_power=pws_power,
-                        goal_sampling_rate=params.cc.cc_sampling_rate,
-                        freqmin=params.filter.freqmin,
-                        freqmax=params.filter.freqmax,
+                        **stack_kwargs,
                     )
                     xx = xr.Dataset(
                         {"CCF": (dr["CCF"].dims, rolled)},
@@ -611,11 +588,8 @@ def main(stype, loglevel="INFO"):
                     xx = sample_rolled_stack(xx, mov_sample)
 
                 logger.debug(f"  [timing] rolling/resample {mov_stack}: {time.time()-_t0:.2f}s  shape={xx['CCF'].shape}")
-                # a label is the END of its window: its data belong to the
-                # day of (L - 1 ns); drop labels ending in a padding day
                 # flow: Drop the labels of the added days
-                mask = (xx.times - np.timedelta64(1, "ns")).dt.floor('D').isin(excess_dates)
-                xx_cleaned = xx.where(~mask, drop=True)
+                xx_cleaned = xx.isel(times=_own_labels(xx.times.values, mov_sample, own_days_c))
 
                 _t0 = time.time()
                 # flow: Write the stacks
@@ -625,7 +599,6 @@ def main(stype, loglevel="INFO"):
                 del xx, xx_cleaned
 
             del dr          # free resampled CCF dataset before next component
-            del excess_dates
 
         # flow: Mark Done, create the reference and dv/v jobs
         finish_batch(db, batch)

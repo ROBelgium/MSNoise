@@ -49,8 +49,12 @@ Apache-2.0) and the descriptions in Gouédard et al. (2014) and Hable et al.
 (2018).
 """
 
+import logging
+
 import numpy as np
 import pandas as pd
+
+logger = logging.getLogger("msnoise.clock")
 
 __all__ = ["phase_delay", "lapse_shift", "symmetry_shift", "invert_network",
            "lag_td", "detect_steps", "check_references",
@@ -77,6 +81,13 @@ def phase_delay(cur, ref, fs, fmin, fmax, smooth=5, iterations=30):
     numerator (40 % low on 10-day stacks of a 0.7-coherence pair).  The
     estimate is therefore iterated: *cur* is shifted back by the current
     delay and the residual slope added, which converges geometrically.
+
+    The error is the scatter of the phases about the line, propagated with the
+    correlation of neighbouring frequency bins. NaN when [fmin, fmax] holds
+    less than one independent value (band narrower than 2 to 3 / window
+    length): nothing to measure the scatter with. The noise is taken as
+    constant over the window; if it decays like the coda, the error is 0.7–0.85
+    of the scatter.
 
     :param iterations: number of demodulation steps (1: single fit).
     :returns: ``(delay, error, mean_coherence)``
@@ -116,8 +127,16 @@ def phase_delay(cur, ref, fs, fmin, fmax, smooth=5, iterations=30):
         if abs(dd) < 1e-5 / fs:
             break
     resid = phi - dd * x
-    dof = max(len(f) - 1, 1)
-    e = np.sqrt(np.sum((wgt * resid) ** 2) / dof / np.sum(wgt * x * x))
+    # neighbouring bins are correlated (zero padding, taper, smoothing): F bins
+    # per independent one, from the spectrum of the squared taper, once for the
+    # noise and once for the reference it multiplies, seen through the smoothing
+    rho = np.abs(np.fft.rfft(w ** 2, nfft)[:4 * smooth + 40]) ** 2
+    rho = np.concatenate([rho[:0:-1], rho])
+    rho = np.convolve(np.convolve(rho, k), k)
+    F = float(rho.sum() / rho.max())
+    N = max(len(f) / F, 1.5)
+    e = (np.sqrt(F * N / (N - 1) * np.sum((wgt * x * resid) ** 2))
+         / np.sum(wgt * x * x)) if len(f) >= F else np.nan
     return float(d), float(e), float(c.mean())
 
 
@@ -175,8 +194,9 @@ def symmetry_shift(ccf, taxis, fs, fmin, fmax, tmin, tmax, method="envelope"):
     The causal arrival sits at :math:`T + \\Delta`, the acausal one at
     :math:`-T + \\Delta`, so :math:`\\Delta = (t^+ - |t^-|)/2`.
 
-    - ``method="envelope"`` (default; Naranjo et al. 2024): arrival times are
-      the energy centroids around the maxima of the smoothed band-passed
+    - ``method="envelope"`` (default; after Naranjo et al. 2024, who use the
+      envelopes to choose the windows, then correlate the waveforms):
+      arrival times are the energy centroids around the maxima of the smoothed band-passed
       envelopes on each side.  It does not
       compare waveforms, so it works when the two sides carry different
       signals (one-sided sources, water-coupled modes on OBS pairs).
@@ -246,8 +266,9 @@ def detect_steps(series, threshold, min_side=5, max_steps=5, nmad=6.0):
     Candidate steps are the differences between the medians of *min_side*
     values after and before each sample; the strongest is accepted if it
     exceeds both *threshold* (s) and *nmad* times the robust day-to-day
-    scatter, then the search repeats within the segments.  Finally each
-    step's size is re-measured between the segment medians and steps below
+    scatter, then the search repeats within the segments.  Finally the sizes
+    are measured by one robust fit, an offset per segment and a common drift
+    (a drifting clock changed the size of the steps), and steps below
     *threshold* are dropped.
 
     :returns: list of ``(time, size)``, time being the first sample after
@@ -285,16 +306,16 @@ def detect_steps(series, threshold, min_side=5, max_steps=5, nmad=6.0):
         kbest = max(cand, key=lambda k: abs(np.mean(y[k:min(hi, k + min_side)])
                                             - np.mean(y[max(lo, k - min_side):k])))
         cuts.append(kbest)
-    # re-measure each step between the medians of its whole segments and
+    # re-measure the steps (offsets of the segments, common drift) and
     # drop the weakest one below threshold until all remain (a transient
     # excursion gives two opposite steps that vanish together)
     cuts = sorted(cuts)
+    td = (s.index - s.index[0]) / pd.Timedelta("1D")
     while cuts:
-        sizes = []
-        for i_, k in enumerate(cuts):
-            lo = cuts[i_ - 1] if i_ > 0 else 0
-            hi = cuts[i_ + 1] if i_ + 1 < len(cuts) else len(y)
-            sizes.append(float(np.median(y[k:hi]) - np.median(y[lo:k])))
+        seg = np.searchsorted(cuts, np.arange(len(y)), side="right")
+        G = np.column_stack([np.asarray(td, float)] + [seg == j for j in range(len(cuts) + 1)])
+        offsets = _huber_lstsq(G.astype(float), y, np.ones(len(y)))[0][1:]
+        sizes = [float(v) for v in np.diff(offsets)]
         weak = int(np.argmin(np.abs(sizes)))
         if abs(sizes[weak]) < thr:
             cuts.pop(weak)
@@ -370,7 +391,21 @@ def pair_shifts(stacks, ref, taxis, fs, fmin, fmax, tmin, tmax, mode="lapse"):
         else:
             rows.append(symmetry_shift(line, taxis, fs, fmin, fmax, tmin, tmax))
     cols = ["shift", "dvv_term", "err", "coh"] if mode == "lapse" else ["shift", "err", "coh"]
-    return pd.DataFrame(rows, index=idx, columns=cols)
+    out = pd.DataFrame(rows, index=idx, columns=cols)
+    if out["shift"].notna().any() and out["err"].isna().all():
+        logger.warning(f"clock: {fmin}-{fmax} Hz is too narrow for {tmin}-{tmax} s of lag: "
+                       "no error, the shifts are ignored by the network inversion")
+    return out
+
+
+def _linked(sta1, sta2, reference):
+    """Stations joined to a *reference* station by a chain of pairs."""
+    known, pairs = set(reference), set(zip(sta1, sta2))
+    while True:
+        new = {b if a in known else a for a, b in pairs if (a in known) != (b in known)}
+        if not new:
+            return known
+        known |= new
 
 
 def invert_epochs(obs, stations, reference=None, min_coh=0.0):
@@ -380,7 +415,8 @@ def invert_epochs(obs, stations, reference=None, min_coh=0.0):
     by weighted least squares (weights :math:`1/\\sigma^2`).  With
     *reference* stations their :math:`\\delta` is fixed to 0; without, the
     minimum-norm solution (mean zero) is returned, which synchronises the
-    network but not to UTC.
+    network but not to UTC. A station that no chain of pairs joins to a
+    reference at an epoch is NaN there: its clock is not measured.
 
     :param obs: DataFrame with columns ``time, sta1, sta2, shift, err``
         (and optionally ``coh``); several rows per pair (components) allowed.
@@ -395,7 +431,14 @@ def invert_epochs(obs, stations, reference=None, min_coh=0.0):
     if "coh" in o:
         o = o[o["coh"] >= min_coh]
     out, sig = {}, {}
+    lost = {}
     for t, g in o.groupby("time"):
+        if reference:
+            linked = _linked(g.sta1, g.sta2, reference)
+            for s in set(g.sta1) | set(g.sta2):
+                if s not in linked:
+                    lost[s] = lost.get(s, 0) + 1
+            g = g[g.sta1.isin(linked) & g.sta2.isin(linked)]
         G = np.zeros((len(g), len(stations)))
         r = np.arange(len(g))
         G[r, [col[s] for s in g.sta2]] += 1.0
@@ -434,6 +477,12 @@ def invert_epochs(obs, stations, reference=None, min_coh=0.0):
             srow[s] = e
         out[t] = row
         sig[t] = srow
+    if lost:
+        logger.warning("clock: no pair joins these stations to a reference (epochs "
+                       "left NaN): %s", ", ".join(f"{s} ({n})" for s, n in sorted(lost.items())))
+    if not out:
+        empty = pd.DataFrame(columns=stations, dtype=float)
+        return empty, empty.copy()
     return (pd.DataFrame.from_dict(out, orient="index")[stations].sort_index(),
             pd.DataFrame.from_dict(sig, orient="index")[stations].sort_index())
 
@@ -442,7 +491,8 @@ def invert_network(obs, stations, reference=None, t0=None, min_coh=0.0,
                    nboot=0, seed=0):
     """Linear clock model :math:`\\delta_i(t) = a_i (t - t_0) + b_i`, all stations at once.
 
-    Naranjo et al. (2024), eq. 5-6; weighted least squares.
+    Naranjo et al. (2024), eq. 5-6; weighted least squares. With *reference*,
+    stations that no chain of pairs joins to one are NaN.
 
     :param obs: as in :func:`invert_epochs`; ``time`` must be datetime-like.
     :param nboot: bootstrap resamples (over rows) for confidence intervals.
@@ -454,10 +504,15 @@ def invert_network(obs, stations, reference=None, t0=None, min_coh=0.0,
     o = obs.dropna(subset=["shift", "err"]).copy()
     if "coh" in o:
         o = o[o["coh"] >= min_coh]
+    apart = set()
+    if reference:
+        linked = _linked(o.sta1, o.sta2, reference)
+        apart = set(stations) - linked
+        o = o[o.sta1.isin(linked) & o.sta2.isin(linked)]
     t = pd.to_datetime(o["time"])
     t0 = pd.Timestamp(t0) if t0 is not None else t.min()
     o["tday"] = (t - t0).dt.total_seconds() / 86400.0
-    unk = [s for s in stations if s not in reference]
+    unk = [s for s in stations if s not in reference and s not in apart]
     col = {s: k for k, s in enumerate(unk)}
 
     def solve(df):
@@ -491,20 +546,24 @@ def invert_network(obs, stations, reference=None, t0=None, min_coh=0.0,
         res["offset_hi"] = np.percentile(bs[:, 1::2], 97.5, axis=0)
     for s in reference:
         res.loc[s] = 0.0
+    for s in sorted(apart):
+        res.loc[s] = np.nan
     res.index.name = "station"
     return res
 
 
 def _huber_lstsq(G, y, w0, k=1.345, niter=20):
-    """Weighted least squares with Huber reweighting (IRLS)."""
-    w = w0.copy()
-    x = np.linalg.lstsq(G * w[:, None], y * w, rcond=None)[0]
+    """Weighted least squares with Huber reweighting (IRLS).
+
+    *w0* multiplies the residuals (1/σ): the weights are its square.
+    """
+    x = np.linalg.lstsq(G * w0[:, None], y * w0, rcond=None)[0]
     for _ in range(niter):
-        r = y - G @ x
+        r = (y - G @ x) * w0
         sc = 1.4826 * np.median(np.abs(r - np.median(r))) + 1e-12
         u = np.abs(r) / (k * sc)
-        w = w0 * np.where(u <= 1, 1.0, 1.0 / np.maximum(u, 1e-12))
-        x_new = np.linalg.lstsq(G * np.sqrt(w)[:, None], y * np.sqrt(w), rcond=None)[0]
+        w = w0 / np.sqrt(np.maximum(u, 1.0))
+        x_new = np.linalg.lstsq(G * w[:, None], y * w, rcond=None)[0]
         if np.allclose(x_new, x, atol=1e-9):
             x = x_new
             break

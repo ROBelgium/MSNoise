@@ -378,7 +378,11 @@ class MSNoiseResult:
                 ref_qc = ck.check_references(obs, ref_ids, allsta,
                                              max_drift=reference_max_drift, min_coh=min_coh)
                 bad = [r_ for r_ in ref_ids if not ref_qc.loc[r_, "ok"]]
-                if bad and len(bad) < len(ref_ids):
+                if bad and len(bad) == len(ref_ids):
+                    logger.warning(f"get_clock: no reference agrees with another within "
+                                   f"{reference_max_drift:g} s/day: all kept, one or more "
+                                   f"may drift (see 'reference_qc')")
+                elif bad:
                     logger.warning(f"get_clock: reference(s) {bad} drift against the "
                                    f"others; treated as unknowns")
                     ref_ids = [r_ for r_ in ref_ids if r_ not in bad]
@@ -613,7 +617,9 @@ class MSNoiseResult:
         est = pd.DataFrame(rows)
         if est.empty:
             raise ValueError(f"no {h1}Z/{h2}Z/ZZ stacks found for {station}")
-        res = orient_station(est, min_rrz=min_rrz, min_snr=min_snr, nboot=nboot)
+        # windows that share data are resampled together
+        block = max(1, int(np.ceil(pd.to_timedelta(mov_stack[0]) / pd.to_timedelta(mov_stack[1]))))
+        res = orient_station(est, min_rrz=min_rrz, min_snr=min_snr, nboot=nboot, block=block)
         res["estimates"] = est
         res["band"] = (fmin, fmax)
         return res
@@ -1501,7 +1507,10 @@ class MSNoiseResult:
 
     @_lineage_method("amplitude")
     def get_rsam(self, seed_id, band, start=None, end=None, window="10min", agg="mean"):
-        """RSAM: envelope of one band averaged in windows (Endo & Murray 1991).
+        """RSAM: envelope of one band averaged in windows (after Endo & Murray 1991).
+
+        The mean envelope is π/2 (1.57) times the mean absolute amplitude of
+        observatory RSAM, for a sine as for Gaussian noise.
 
         :param band: label (``"1-5"``) or ``(fmin, fmax)`` of ``amp_envelope_bands``.
         :param window: pandas offset (``"1min"``, ``"10min"``, ``"1h"``); None:
@@ -1699,8 +1708,15 @@ class MSNoiseResult:
         if method is None:
             method = "psd" if "psd" in self._present_categories else "ac"
         if method == "ac":
+            from .core.hvsr import ac_amplitude_issues
+            bad = [m for lvl, _c, m in ac_amplitude_issues(self.params) if lvl == "error"]
+            if bad:
+                raise ValueError("The power of the windows is not in these "
+                                 "autocorrelations: " + "; ".join(bad)
+                                 + ". Use method='psd'.")
             cc_lineage, filter_step, comps, days = self._ac_window_source(station)
-            jobs = [(self.output_folder, cc_lineage, filter_step, station, comps, d)
+            win = float(self.params.cc.corr_duration)
+            jobs = [(self.output_folder, cc_lineage, filter_step, station, comps, d, win)
                     for d in days]
             worker = qc.ac_power_day
         elif method == "psd":
@@ -1740,7 +1756,7 @@ class MSNoiseResult:
         and ``msnoise config check`` warns (rule ``hvsr.amplitudes``).
 
         Resolution (AC route): the lags (±``cc.maxlag``) are tapered by a
-        Parzen window, which smooths the spectrum over ≈ 2/maxlag Hz. A
+        Parzen window, which smooths the spectrum over 1.27/maxlag Hz (−3 dB width). A
         peak of quality *Q* at *f0* loses < 5 % of its amplitude when
         maxlag ≥ 3 Q / f0; e.g. f0 = 0.5 Hz, Q = 5 needs maxlag ≥ 30 s.
 
@@ -1800,7 +1816,7 @@ class MSNoiseResult:
         f_lo = fmin if fmin is not None else float(self.params.filter.freqmin)
         f_hi = fmax if fmax is not None else float(self.params.filter.freqmax)
         maxlag = float(self.params.cc.maxlag)
-        attrs.update(maxlag_s=maxlag, resolution_hz=1.0 / maxlag)
+        attrs.update(maxlag_s=maxlag, resolution_hz=1.27 / maxlag)     # Parzen, -3 dB
         if maxlag < 3.0 / f_lo:
             warnings.warn(f"get_hvsr: maxlag {maxlag:g} s smooths the spectrum over "
                           f"~{1 / maxlag:.2g} Hz: peaks below ~{3.2 / maxlag:.2g}·Q Hz "
@@ -1993,7 +2009,7 @@ class MSNoiseResult:
 
         :param path: folder (files ``dvv_<pair_type>_<comp>__<lineage>__m<ms>.nc``)
             or one ``.nc`` path (then exactly one combination).
-        :param components, mov_stack: ``None``: all found.
+        :param pair_type, components, mov_stack: ``None``: all found.
         :returns: paths written.
         """
         import datetime
@@ -2001,29 +2017,10 @@ class MSNoiseResult:
 
         from .core.config import lineage_to_plot_tag
 
-        # Collect datasets via get_dvv (dict keyed by (pt, comp, ms))
-        raw = self.get_dvv(pair_type=pair_type, components=components,
-                           mov_stack=mov_stack)
-
-        # Normalise to {(pt, comp, ms_tuple): ds}
-        datasets = {}
-        if isinstance(raw, dict):
-            for key, ds in raw.items():
-                if len(key) == 3:
-                    datasets[key] = ds
-                elif len(key) == 2:
-                    # get_dvv collapsed one dimension
-                    if mov_stack is not None:
-                        pt, comp_k = key
-                        datasets[(pt, comp_k, mov_stack)] = ds
-                    else:
-                        pt, ms_k = key
-                        datasets[(pt, pair_type, ms_k)] = ds
-        elif hasattr(raw, "times"):
-            # Single xr.Dataset returned when both components and mov_stack given
-            datasets[(pair_type,
-                      components or "unknown",
-                      mov_stack or ("?", "?"))] = raw
+        # {(pair type, components, mov_stack): ds}
+        wanted = (pair_type, components, tuple(mov_stack) if mov_stack else None)
+        datasets = {key: ds for key, ds in self.get_dvv().items()
+                    if all(w is None or w == k for w, k in zip(wanted, key))}
 
         if not datasets:
             raise FileNotFoundError(
@@ -2034,7 +2031,7 @@ class MSNoiseResult:
         lin_str     = "/".join(self.lineage_names)
         lin_tag     = lineage_to_plot_tag(self.lineage_names)
         params_yaml = self.params.to_yaml_string()
-        generated   = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds") + "Z"
+        generated   = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
 
         # Collect station IDs from all pairs active in this project.
         # We use all station pairs rather than trying to parse pair names
