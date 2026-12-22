@@ -363,6 +363,9 @@ or the share of 95 % intervals containing the truth (nominal 95 %).
    and 0 % (100 series; breaks 40, with ``min_size=3, deseason=None``).
    To see whether your series is concerned, compare its autocorrelation at 1
    and 10 days: about 0.5 and 0.3 is this case; 0.5 and 0 is AR(1).
+   ``trend``, ``robust_trend``, ``compare_periods`` and ``change_points`` make
+   this comparison from 150 values and warn (69 / 81 / 97 % of such series of
+   1 / 2 / 4 years, 0–3 % of AR(1) series); no warning is not a proof.
 
 .. list-table:: Calibration on AR(1) noise (φ = 0 / 0.5 / 0.8 unless stated)
    :header-rows: 1
