@@ -125,6 +125,15 @@ standard deviation of the estimates:
 - band mean: 0.95–1.16; band median (error divided by the same
   :math:`\sqrt{N_f}`): 1.0–1.35, on the conservative side.
 
+With one side of the CCF (autocorrelations) a frequency holds one or two
+independent delays, and its error scatters by a factor 2 around the right
+value. The frequencies with a small residual by chance then took the weight:
+band errors of 0.55–0.87 of the scatter at SNR 1–3. In the dv/v step each
+error is therefore averaged (geometric mean) with the level expected from the
+other times and frequencies of the pair (level per time × level per
+frequency). Band error / scatter over 0.1–1 and 0.5–2 Hz, one side: 0.84–1.2 at
+SNR 1, 1.0–1.6 at SNR 3–5; two sides: 1.1–1.7. The dv/v scatters 5–20 % less.
+
 .. _methods_errors_reference:
 
 Noise in the reference

@@ -233,3 +233,15 @@ def test_no_frequency_message_lists_grid():
     ds = _ds(np.full(NT, 0.01), np.full(NT, 0.01))
     with pytest.raises(ValueError, match="Available: 2.000"):
         io._wct_octave_series(ds, 10.0, 20.0, 0.0)
+
+
+def test_band_errors_use_all_the_times(monkeypatch):
+    """The errors of a pair are steadied (_wct_shared_errors) before the band value."""
+    ds = _ds(np.full(NT, 0.01), np.full(NT, 0.01), noise=1.0)
+    chi = np.random.default_rng(3).chisquare(2, ds["ERR"].shape) / 2
+    ds["ERR"] = ds["ERR"] * np.sqrt(chi)
+    out, dp = _run(monkeypatch, ds, agg="wmean")
+    raw = io._freq_average_wct(ds, 2, 8, 0.0, "wmean", ns=0.6)[1]
+    new = io._freq_average_wct(io._wct_shared_errors(ds), 2, 8, 0.0, "wmean", ns=0.6)[1]
+    np.testing.assert_allclose(dp["err"].values[0], 100 * new)
+    assert np.std(new) < 0.8 * np.std(raw)

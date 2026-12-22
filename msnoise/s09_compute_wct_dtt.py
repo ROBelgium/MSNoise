@@ -241,13 +241,18 @@ Monte Carlo agree within 0.01–0.04). The maximum :math:`u` of
 :math:`Z/\sigma_Z` over :math:`\epsilon` is tested with the Rice formula,
 :math:`p = Q(u) + \frac{2\epsilon_{max}}{2\pi}\frac{\sigma_{Z'}}{\sigma_Z}
 e^{-u^2/2}`. Above :confval:`wavelet_dtt.wct_pmax` (0.05), dt/t and its
-error are NaN at every frequency.
+error are NaN at every frequency. One coherent part (the microseism) is
+enough to pass, so each octave of a trace that passes is then tested on its
+own, and is NaN if it fails. With no coherent signal in the upper part of
+0.1–1 Hz, 29 % of the values there were kept, now 3 % (two sides; one side:
+44 %, now 9 %).
 
 Tests. Pure noise, :math:`p \le 0.05`: 3.5–7.0 % of the traces (mean
 5.9 %) over 0.1–1, 0.5–2, 2–8 Hz, :math:`n_s` 0.3–1, :math:`n_t` 0.1–1, ``wct_vpo`` 4–12, window
 10–60 s (200–600 traces each). Synthetics (30-s window, dv/v 0.1 %):
 SNR ≥ 0.5 kept 100 % at 0.1–8 Hz, SNR 0.3 60–100 %; noise-free and kept
-values unchanged. Ridgecrest 2019
+values unchanged. The test per octave removes 0–2 % of the values at SNR 1
+and above; at SNR 0.5, 3–9 % with two sides and 13–17 % with one. Ridgecrest 2019
 (0.5–2 Hz; after the M7.1 the daily stacks are decorrelated from the
 reference, stretching and MWCS give NaN): 1-day stacks, 94.6 % of the
 pre-event days kept (all 38 on which stretching gives a value; the 7

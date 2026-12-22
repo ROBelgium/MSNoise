@@ -407,7 +407,7 @@ def test_wct_phase_test_calibration_independent_coda():
         _wct_run(g, curs, t, fs, band, pmax=1.0)
     finally:
         S._wct_phase_pvalue = orig
-    P = np.array(P)
-    assert P.size == 120
-    assert np.mean(P <= 0.05) <= 0.11
-    assert 0.08 <= np.mean(P <= 0.2) <= 0.33
+    P = np.array(P).reshape(120, 3)               # the band, then its two octaves
+    print("p <= 0.05:", np.mean(P <= 0.05, axis=0), "p <= 0.2:", np.mean(P <= 0.2, axis=0))
+    assert (np.mean(P <= 0.05, axis=0) <= 0.11).all()
+    assert (np.mean(P <= 0.2, axis=0) >= 0.08).all() and (np.mean(P <= 0.2, axis=0) <= 0.33).all()

@@ -1313,6 +1313,34 @@ def _weighted_median(d, w):
     return np.where(c[:, -1] > 0, out, np.nan)
 
 
+def _wct_shared_errors(ds, min_times=10):
+    """``ERR`` steadied by the other times and frequencies of the pair.
+
+    The lag window holds a few independent delays per frequency: ``ERR`` is
+    right on average but scatters by a factor 2, and the frequencies with a
+    small residual by chance take the weight of the band value and shrink its
+    error. ``ERR²`` is close to a level per time times a level per frequency;
+    each error is replaced by the geometric mean of itself and of that
+    product. With fewer than *min_times* times the errors are left as they are,
+    too small (by 1.3 to 4 in synthetics).
+    """
+    err = ds["ERR"].transpose("times", "frequency")
+    v = np.where(np.isfinite(err.values) & (err.values > 0), err.values ** 2, np.nan)
+    ok = np.isfinite(v)
+    if ok.any(axis=1).sum() < min_times or ok.sum() < 2 * sum(v.shape):
+        return ds
+    vz = np.where(ok, v, 0.0)
+    level_t, level_f = np.ones(v.shape[0]), np.ones(v.shape[1])
+    with np.errstate(invalid="ignore", divide="ignore"):
+        for _ in range(20):
+            level_f = (vz / level_t[:, None]).sum(axis=0) / ok.sum(axis=0)
+            level_f = np.where(level_f > 0, level_f, 1.0)
+            level_t = (vz / level_f).sum(axis=1) / ok.sum(axis=1)
+            level_t = np.where(level_t > 0, level_t, 1.0)
+        new = np.where(ok, (v * level_t[:, None] * level_f) ** 0.25, err.values)
+    return ds.assign(ERR=err.copy(data=new))
+
+
 def _freq_average_wct(ds, freqmin: float, freqmax: float,
                        quality_min: float, freq_agg: str = "mean", ns: float = 0.0):
     """Collapse WCT dt/t ``(times, frequency)`` to time series.
@@ -1884,7 +1912,7 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
                     da_dv, da_err = da_dv.load(), da_err.load()
             elif parent_category == "wavelet_dtt":
                 with xr_get_wct_dtt(root, dtt_lineage, sta1, sta2, comp, mov_stack) as ds:
-                    ds = ds.load()
+                    ds = _wct_shared_errors(ds.load())
                     # per-octave dv/v (1/ERR² mean within each octave)
                     oct_bands, ob_dv, ob_err = _wct_octave_series(
                         ds, wct_freqmin, wct_freqmax, quality_min,
