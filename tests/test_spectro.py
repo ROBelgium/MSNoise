@@ -173,3 +173,38 @@ def test_fluctuations_eqs_12_13():
 def test_default_band_inset():
     assert S.default_band((0.0, 0.0), (1.0, 6.0)) == (1.2, 5.0)
     assert S.default_band((0.9, 0.0), (1.0, 6.0)) == (0.9, 5.0)
+
+
+def test_error_is_calibrated_for_a_peaked_spectrum():
+    """The weights follow the spectrum: a peak uses fewer independent
+    frequencies than the width of the band, and the error must say so."""
+    fs, n = 20.0, 4801
+    t = (np.arange(n) - n // 2) / fs
+    f0 = np.fft.rfftfreq(2 ** 13, 1 / fs)
+    spec = ((f0 > 0.7) & (f0 < 3)) * (np.exp(-0.5 * ((f0 - 1.2) / 0.25) ** 2) + 0.05)
+    rng = np.random.default_rng(5)
+
+    def noise(k):
+        z = rng.standard_normal((k, f0.size)) + 1j * rng.standard_normal((k, f0.size))
+        x = np.fft.irfft(z * np.sqrt(spec), 2 ** 13)[:, 900:900 + n]
+        return x / x.std()
+
+    pulse = np.roll(np.fft.irfft(spec, 2 ** 13), n // 2)[:n]
+    ratios = []
+    for _ in range(8):
+        base = pulse / pulse.max() + 0.25 * noise(1)[0] * np.exp(-np.abs(t) / 8)
+        f, a = S.amp_spectrum(base + 0.01 * noise(30), fs)
+        ref = S.amp_spectrum(base, fs)[1]
+        delta, _, err = S.spectro_measure(a, ref, f, (0.84, 2.5), (1.0, 12.0))
+        ratios.append(np.sqrt(np.mean(err ** 2)) / np.std(delta))
+    assert 0.9 < np.median(ratios) < 1.3
+
+
+def test_rows_do_not_depend_on_the_blocks():
+    """The blocks shrink with the band (memory): same result row by row."""
+    ref = _source(F) * _path(F)
+    a = np.array([_source(F) * _path(F / (1 + e)) for e in (0.002, -0.004, 0.006)])
+    all_rows = S.spectro_measure(a, ref, F, BAND, QB)
+    for i in range(3):
+        one = S.spectro_measure(a[i:i + 1], ref, F, BAND, QB)
+        assert [x[0] for x in one] == pytest.approx([x[i] for x in all_rows], rel=1e-9)
