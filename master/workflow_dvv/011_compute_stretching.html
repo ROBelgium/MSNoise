@@ -306,7 +306,7 @@ Truth +0.2 %; measured +0.190 ± 0.030 %, <code class="docutils literal notransl
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id9">
-<div class="graphviz"><object data="../_images/graphviz-200d20fc644fe573a5ff25fc4014ea021ca51828.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-03c61991b6fd9c8a6764d8abda6eeef5705b4033.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s10_stretching.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Lag window: stretching_minlag (or after the direct wave), stretching_width; fixed reference?; Read the REF; Whiten it (stretching_whiten); stretch it within ±stretching_max; lag window; each moving stack; Read the batch's stacks; keep the lag window (stretching_whiten); rolling reference?; Reference of each stack: mean of earlier stacks (stacks without one are dropped); Stretch each stack's own reference, correlate (stretching_measure); Correlate each stack with the stretched REF: best stretch, coefficient, error; Write Delta, Coeff, Error; fixed REF missing?; Mark the batch Failed; Mark Done, create the dv/v aggregate jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -337,27 +337,31 @@ warning. Large changes need a larger
 <a class="reference internal" href="../config_reference.html#confval-stretching.stretching_max"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stretching.stretching_max</span></code></a>: at Axial Seamount (2015 eruption,
 1–2 Hz) dv/v reached +6 %, all NaN with the default 2 %.</p>
 <p><strong>Error.</strong> <code class="docutils literal notranslate"><span class="pre">Error</span></code> is the standard error of <span class="math notranslate nohighlight">\(\varepsilon\)</span> (dv/v
-units, fraction), from the correlation coefficient <span class="math notranslate nohighlight">\(X\)</span> (<code class="docutils literal notranslate"><span class="pre">Coeff</span></code>),
-the band of the CCFs (<a class="reference internal" href="../config_reference.html#confval-filter.freqmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">filter.freqmin</span></code></a>–<a class="reference internal" href="../config_reference.html#confval-filter.freqmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">filter.freqmax</span></code></a>)
-and the lag window (Weaver <em>et al.</em><a class="footnote-reference brackets" href="#footcite-weaver2011" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>, eq. 20):</p>
+units, fraction). A small noise <span class="math notranslate nohighlight">\(n(t)\)</span> on the stack moves the best
+stretch by</p>
 <div class="math notranslate nohighlight">
-\[\sigma_\varepsilon = \frac{\sqrt{1 - X^2}}{2X}
-    \sqrt{\frac{6\sqrt{\pi/2}\; T}{\omega_c^2\, I}}, \qquad
-I = 3 \int_\text{window} t^2\, \frac{e(t)}{\bar e}\, dt,\]</div>
-<p>with <span class="math notranslate nohighlight">\(\omega_c\)</span> the central angular frequency, <span class="math notranslate nohighlight">\(T\)</span> the inverse
-of the bandwidth and <span class="math notranslate nohighlight">\(e(t)\)</span> the energy envelope of the reference
-(<span class="math notranslate nohighlight">\(\bar e\)</span> its mean in the window). For a single window
-<span class="math notranslate nohighlight">\([t_1, t_2]\)</span> of constant energy <span class="math notranslate nohighlight">\(I = t_2^3 - t_1^3\)</span>, Weaver’s
-formula; the envelope weighting accounts for a decaying coda and the sum for
-the two sides (<code class="xref py py-func docutils literal notranslate"><span class="pre">weaver_error()</span></code>). The error
-falls with a later, longer window, a higher frequency and a higher
-correlation. On synthetic coda the rms of the reported errors is about 1.4
-times the actual scatter from SNR 1 to 5: slightly conservative
-(<a class="reference internal" href="../methods_errors.html#methods-errors"><span class="std std-ref">Error bars</span></a>). It is the weight of each
-pair in <a class="reference internal" href="../config_reference.html#confval-stretching_dvv.dvv_weighted_mean"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stretching_dvv.dvv_weighted_mean</span></code></a>. Weaver’s formula is a
-small-perturbation result: at low <code class="docutils literal notranslate"><span class="pre">Coeff</span></code> (below about 0.5) the
-<span class="math notranslate nohighlight">\(CC(\varepsilon)\)</span> peak is broad and noisy and the error is a lower
-bound; <a class="reference internal" href="../config_reference.html#confval-stretching_dvv.dvv_quality_min"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stretching_dvv.dvv_quality_min</span></code></a> leaves those days out.</p>
+\[\delta\varepsilon = \frac{\sum h\,n}{X \sum h^2}, \qquad
+\sigma_\varepsilon^2 = \frac{\sum_f |H(f)|^2\, S_n(f)}{X^2 \left(\sum h^2\right)^2},\]</div>
+<p>with <span class="math notranslate nohighlight">\(h(t) = \partial\,\mathrm{ref}/\partial\varepsilon\)</span> in the lag
+window (its part along the reference removed: an amplitude change is not a
+stretch), <span class="math notranslate nohighlight">\(X\)</span> the <code class="docutils literal notranslate"><span class="pre">Coeff</span></code>, reference and stack normalised.
+<span class="math notranslate nohighlight">\(S_n\)</span> is the power spectrum of what the best stretch leaves,
+<span class="math notranslate nohighlight">\(\mathrm{cur} - X\,\mathrm{ref}\)</span>: the noise needs no assumed spectrum
+(<code class="xref py py-func docutils literal notranslate"><span class="pre">stretching_error()</span></code>). The error falls with a
+later, longer window, a higher frequency and a higher correlation, as in
+Weaver <em>et al.</em><a class="footnote-reference brackets" href="#footcite-weaver2011" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>, whose eq. 20 supposes a flat spectrum over the
+filter band: with a peaked one it gave 0.1–0.4 of the scatter. On synthetic
+coda (0.1–1, 0.5–2 and 2–8 Hz, flat and peaked spectra of the coda and of the
+noise, SNR 1 and 4, one side or both) the rms error is 0.76–1.35 of the
+scatter at 0.1–1 Hz, 0.89–1.09 above (<a class="reference internal" href="../methods_errors.html#methods-errors"><span class="std std-ref">Error bars</span></a>). The step of the
+grid of <span class="math notranslate nohighlight">\(\varepsilon\)</span> is included (step/√12: 0.0012 % with the
+defaults); it is the floor of the error at high SNR. The noise is
+taken as constant over the lag window: if it decays like the coda, with a decay
+time half the window or less, the error is 0.55–0.8 of the scatter. It fails,
+0.3 of the scatter, when the window holds a few periods and the SNR is 1: the
+best stretch then skips cycles; <a class="reference internal" href="../config_reference.html#confval-stretching_dvv.dvv_quality_min"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stretching_dvv.dvv_quality_min</span></code></a>
+leaves out the low <code class="docutils literal notranslate"><span class="pre">Coeff</span></code>. It is the weight of each pair in
+<a class="reference internal" href="../config_reference.html#confval-stretching_dvv.dvv_weighted_mean"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stretching_dvv.dvv_weighted_mean</span></code></a>.</p>
 <p><code class="docutils literal notranslate"><span class="pre">Delta</span> <span class="pre">−</span> <span class="pre">1</span></code> is dv/v to first order, like <span class="math notranslate nohighlight">\(-dt/t\)</span> of MWCS and WCT:
 for a true change <span class="math notranslate nohighlight">\(x\)</span> it is <span class="math notranslate nohighlight">\(x/(1+x)\)</span>, so
 <span class="math notranslate nohighlight">\(dv/v = \varepsilon/(1-\varepsilon)\)</span> with
@@ -432,11 +436,10 @@ are 0; <code class="docutils literal notranslate"><span class="pre">None</span><
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.s10_stretching.stretching_measure">
-<span class="sig-prename descclassname"><span class="pre">msnoise.s10_stretching.</span></span><span class="sig-name descname"><span class="pre">stretching_measure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ref_stretched</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deltas</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">current</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">str_range</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nstr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">band</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sampling_rate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.s10_stretching.stretching_measure" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.s10_stretching.</span></span><span class="sig-name descname"><span class="pre">stretching_measure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ref_stretched</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deltas</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">current</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.s10_stretching.stretching_measure" title="Link to this definition"></a></dt>
 <dd><p>dv/v of each current trace against the stretched references: normalise,
-correlate, keep the best stretch, and its error (<code class="xref py py-func docutils literal notranslate"><span class="pre">weaver_error()</span></code> with
-<em>band</em> and <em>sampling_rate</em>, else the half width of the peak). Inputs masked
-to the coda window (<code class="xref py py-func docutils literal notranslate"><span class="pre">apply_coda_mask()</span></code>).</p>
+correlate, keep the best stretch, and its error (<code class="xref py py-func docutils literal notranslate"><span class="pre">stretching_error()</span></code>).
+Inputs masked to the coda window (<code class="xref py py-func docutils literal notranslate"><span class="pre">apply_coda_mask()</span></code>).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -466,7 +469,7 @@ the search gives NaN delta and error.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-22 11:22.
+      <span class="lastupdated">Last updated on 2026-12-22 11:39.
       </span></p>
   </div>
 

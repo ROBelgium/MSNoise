@@ -1164,7 +1164,7 @@ window, rejects by dtt_maxerr_cycles and dtt_maxdtt (1.x
 dtt_maxdt was never applied) and fits robustly (Huber). On synthetics
 1.x dt/t was biased low at low SNR and its errors 1.3–1.7× too small.
 
-Stretching errors are in dv/v (Weaver); 1.x wrote the half width of
+Stretching errors are in dv/v; 1.x wrote the half width of
 the correlation peak in stretch steps. 1.x did not mask the current trace’s
 negative lags beyond the window.
 
@@ -1410,6 +1410,10 @@ mwcs_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs who
 
 mwcs_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+mwcs_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+mwcs_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 mwcs_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 mwcs_dtt_dvv.dvv_output_percent — Output dv/v in percent (multiply slope by 100). If N output as fraction. (default=Y)
@@ -1520,6 +1524,10 @@ spectro_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whos
 
 spectro_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+spectro_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+spectro_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 spectro_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 spectro_dvv.dvv_output_percent — Output dv/v in percent: dv/v(%) = (Delta-1)*100. If N output as raw Delta-1 fraction. (default=Y)
@@ -1580,11 +1588,15 @@ stretching_dvv.dvv_split_components — Split dv/v by component pair (ZZ/RR/TT/e
 
 stretching_dvv.dvv_quality_min — Minimum cross-correlation coefficient (Coeff) between stretched reference and data. Pairs below this threshold at a given time step are excluded. (0–1, default=0.65)
 
-stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v (Weaver et al. 2011). (default=Y)
+stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v. (default=Y)
 
 stretching_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 stretching_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+stretching_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+stretching_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 stretching_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -1663,6 +1675,10 @@ wavelet_dtt_dvv.dvv_weighted_mean — Compute 1/err^2 weighted mean across pairs
 wavelet_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 wavelet_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+wavelet_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+wavelet_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 wavelet_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -1983,6 +1999,10 @@ mwcs_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs who
 
 mwcs_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+mwcs_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+mwcs_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 mwcs_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 mwcs_dtt_dvv.dvv_output_percent — Output dv/v in percent (multiply slope by 100). If N output as fraction. (default=Y)
@@ -2093,6 +2113,10 @@ spectro_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whos
 
 spectro_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+spectro_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+spectro_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 spectro_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 spectro_dvv.dvv_output_percent — Output dv/v in percent: dv/v(%) = (Delta-1)*100. If N output as raw Delta-1 fraction. (default=Y)
@@ -2153,11 +2177,15 @@ stretching_dvv.dvv_split_components — Split dv/v by component pair (ZZ/RR/TT/e
 
 stretching_dvv.dvv_quality_min — Minimum cross-correlation coefficient (Coeff) between stretched reference and data. Pairs below this threshold at a given time step are excluded. (0–1, default=0.65)
 
-stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v (Weaver et al. 2011). (default=Y)
+stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v. (default=Y)
 
 stretching_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 stretching_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+stretching_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+stretching_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 stretching_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -2236,6 +2264,10 @@ wavelet_dtt_dvv.dvv_weighted_mean — Compute 1/err^2 weighted mean across pairs
 wavelet_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 wavelet_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+wavelet_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+wavelet_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 wavelet_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -2516,6 +2548,10 @@ mwcs_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs who
 
 mwcs_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+mwcs_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+mwcs_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 mwcs_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 mwcs_dtt_dvv.dvv_output_percent — Output dv/v in percent (multiply slope by 100). If N output as fraction. (default=Y)
@@ -2626,6 +2662,10 @@ spectro_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whos
 
 spectro_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+spectro_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+spectro_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 spectro_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 spectro_dvv.dvv_output_percent — Output dv/v in percent: dv/v(%) = (Delta-1)*100. If N output as raw Delta-1 fraction. (default=Y)
@@ -2686,11 +2726,15 @@ stretching_dvv.dvv_split_components — Split dv/v by component pair (ZZ/RR/TT/e
 
 stretching_dvv.dvv_quality_min — Minimum cross-correlation coefficient (Coeff) between stretched reference and data. Pairs below this threshold at a given time step are excluded. (0–1, default=0.65)
 
-stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v (Weaver et al. 2011). (default=Y)
+stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v. (default=Y)
 
 stretching_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 stretching_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+stretching_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+stretching_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 stretching_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -2769,6 +2813,10 @@ wavelet_dtt_dvv.dvv_weighted_mean — Compute 1/err^2 weighted mean across pairs
 wavelet_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 wavelet_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+wavelet_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+wavelet_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 wavelet_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -3281,6 +3329,10 @@ mwcs_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs who
 
 mwcs_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+mwcs_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+mwcs_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 mwcs_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 mwcs_dtt_dvv.dvv_output_percent — Output dv/v in percent (multiply slope by 100). If N output as fraction. (default=Y)
@@ -3391,6 +3443,10 @@ spectro_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whos
 
 spectro_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+spectro_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+spectro_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 spectro_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 spectro_dvv.dvv_output_percent — Output dv/v in percent: dv/v(%) = (Delta-1)*100. If N output as raw Delta-1 fraction. (default=Y)
@@ -3451,11 +3507,15 @@ stretching_dvv.dvv_split_components — Split dv/v by component pair (ZZ/RR/TT/e
 
 stretching_dvv.dvv_quality_min — Minimum cross-correlation coefficient (Coeff) between stretched reference and data. Pairs below this threshold at a given time step are excluded. (0–1, default=0.65)
 
-stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v (Weaver et al. 2011). (default=Y)
+stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v. (default=Y)
 
 stretching_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 stretching_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+stretching_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+stretching_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 stretching_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -3534,6 +3594,10 @@ wavelet_dtt_dvv.dvv_weighted_mean — Compute 1/err^2 weighted mean across pairs
 wavelet_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 wavelet_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+wavelet_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+wavelet_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 wavelet_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -3856,6 +3920,10 @@ mwcs_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs who
 
 mwcs_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+mwcs_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+mwcs_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 mwcs_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 mwcs_dtt_dvv.dvv_output_percent — Output dv/v in percent (multiply slope by 100). If N output as fraction. (default=Y)
@@ -3966,6 +4034,10 @@ spectro_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whos
 
 spectro_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+spectro_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+spectro_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 spectro_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 spectro_dvv.dvv_output_percent — Output dv/v in percent: dv/v(%) = (Delta-1)*100. If N output as raw Delta-1 fraction. (default=Y)
@@ -4026,11 +4098,15 @@ stretching_dvv.dvv_split_components — Split dv/v by component pair (ZZ/RR/TT/e
 
 stretching_dvv.dvv_quality_min — Minimum cross-correlation coefficient (Coeff) between stretched reference and data. Pairs below this threshold at a given time step are excluded. (0–1, default=0.65)
 
-stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v (Weaver et al. 2011). (default=Y)
+stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v. (default=Y)
 
 stretching_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 stretching_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+stretching_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+stretching_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 stretching_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -4109,6 +4185,10 @@ wavelet_dtt_dvv.dvv_weighted_mean — Compute 1/err^2 weighted mean across pairs
 wavelet_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 wavelet_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+wavelet_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+wavelet_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 wavelet_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -7289,28 +7369,32 @@ stretching.stretching_max: at Axial Seamount (2015 eruption,
 1–2 Hz) dv/v reached +6 %, all NaN with the default 2 %.
 
 Error. Error is the standard error of \varepsilon (dv/v
-units, fraction), from the correlation coefficient X (Coeff),
-the band of the CCFs (filter.freqmin–filter.freqmax)
-and the lag window (Weaver et al.5, eq. 20):
+units, fraction). A small noise n(t) on the stack moves the best
+stretch by
 
-\sigma_\varepsilon = \frac{\sqrt{1 - X^2}}{2X}
-    \sqrt{\frac{6\sqrt{\pi/2}\; T}{\omega_c^2\, I}}, \qquad
-I = 3 \int_\text{window} t^2\, \frac{e(t)}{\bar e}\, dt,
+\delta\varepsilon = \frac{\sum h\,n}{X \sum h^2}, \qquad
+\sigma_\varepsilon^2 = \frac{\sum_f |H(f)|^2\, S_n(f)}{X^2 \left(\sum h^2\right)^2},
 
-with \omega_c the central angular frequency, T the inverse
-of the bandwidth and e(t) the energy envelope of the reference
-(\bar e its mean in the window). For a single window
-[t_1, t_2] of constant energy I = t_2^3 - t_1^3, Weaver’s
-formula; the envelope weighting accounts for a decaying coda and the sum for
-the two sides (weaver_error()). The error
-falls with a later, longer window, a higher frequency and a higher
-correlation. On synthetic coda the rms of the reported errors is about 1.4
-times the actual scatter from SNR 1 to 5: slightly conservative
-(methods_errors). It is the weight of each
-pair in stretching_dvv.dvv_weighted_mean. Weaver’s formula is a
-small-perturbation result: at low Coeff (below about 0.5) the
-CC(\varepsilon) peak is broad and noisy and the error is a lower
-bound; stretching_dvv.dvv_quality_min leaves those days out.
+with h(t) = \partial\,\mathrm{ref}/\partial\varepsilon in the lag
+window (its part along the reference removed: an amplitude change is not a
+stretch), X the Coeff, reference and stack normalised.
+S_n is the power spectrum of what the best stretch leaves,
+\mathrm{cur} - X\,\mathrm{ref}: the noise needs no assumed spectrum
+(stretching_error()). The error falls with a
+later, longer window, a higher frequency and a higher correlation, as in
+Weaver et al.5, whose eq. 20 supposes a flat spectrum over the
+filter band: with a peaked one it gave 0.1–0.4 of the scatter. On synthetic
+coda (0.1–1, 0.5–2 and 2–8 Hz, flat and peaked spectra of the coda and of the
+noise, SNR 1 and 4, one side or both) the rms error is 0.76–1.35 of the
+scatter at 0.1–1 Hz, 0.89–1.09 above (methods_errors). The step of the
+grid of \varepsilon is included (step/√12: 0.0012 % with the
+defaults); it is the floor of the error at high SNR. The noise is
+taken as constant over the lag window: if it decays like the coda, with a decay
+time half the window or less, the error is 0.55–0.8 of the scatter. It fails,
+0.3 of the scatter, when the window holds a few periods and the SNR is 1: the
+best stretch then skips cycles; stretching_dvv.dvv_quality_min
+leaves out the low Coeff. It is the weight of each pair in
+stretching_dvv.dvv_weighted_mean.
 
 Delta − 1 is dv/v to first order, like -dt/t of MWCS and WCT:
 for a true change x it is x/(1+x), so
@@ -7391,12 +7475,11 @@ strvec[k] - 1 is the signed dv/v of row k.
 
 
 
-msnoise.s10_stretching.stretching_measure(ref_stretched, deltas, current, str_range, nstr, band=None, sampling_rate=None)
+msnoise.s10_stretching.stretching_measure(ref_stretched, deltas, current)
 
 dv/v of each current trace against the stretched references: normalise,
-correlate, keep the best stretch, and its error (weaver_error() with
-band and sampling_rate, else the half width of the peak). Inputs masked
-to the coda window (apply_coda_mask()).
+correlate, keep the best stretch, and its error (stretching_error()).
+Inputs masked to the coda window (apply_coda_mask()).
 
 Parameters
 
@@ -8743,6 +8826,18 @@ dvv_trim_limit
 
 Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean.
 
+dvv_weights
+
+error
+
+Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone.
+
+dvv_align_pairs
+
+Y
+
+One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10).
+
 dvv_percentiles
 
 5,25,75,95 %
@@ -8880,12 +8975,12 @@ are left out.
 
 Errors. \sigma_i is, per method: the standard error of the
 dt/t fit (MWCS, em/em0, msnoise.s06_compute_mwcs_dtt); the
-standard error of Weaver et al. (stretching Error,
+standard error of the stretch (stretching Error,
 msnoise.s10_stretching); the per-frequency WCT error corrected for
 correlated samples, over \sqrt{N_f} independent frequencies
 (msnoise.s09_compute_wct_dtt). All three are standard deviations of
 dv/v calibrated on synthetic Monte Carlo tests (reported / actual scatter
-0.8–1.5), so weights and error bars are comparable within a method.
+0.8–1.4), so weights and error bars are comparable within a method.
 
 Statistics. At each time, over the n pairs with a value
 x_i (dv/v) and an error \sigma_i:
@@ -8908,6 +9003,15 @@ weighted_mean_err is the error of \bar{x}_w,
 \max(1, \sqrt{\chi^2/(n-1)}) when the pairs scatter more than
 their errors say.
 
+When pairs differ in reality, the pair with the smallest error decides
+almost alone and this error is still too small: 0.5–0.7 of the scatter
+with 6–15 pairs. mwcs_dtt_dvv.dvv_weights = random uses
+w_i = 1/(\sigma_i^2 + \tau^2), \tau^2 the variance of the
+pairs beyond their errors at that time (random effects,
+DerSimonian and Laird1): the mean scatters up to 2 times less
+and its error is 0.96–1.2 of the scatter. When the errors explain the
+scatter, error (default) is slightly better.
+
 Both errors of the mean assume independent pairs. Pairs that share a
 station share its noise, clock and instrument, and the components of one
 pair share everything: the true error is larger. Read them as lower
@@ -8920,8 +9024,8 @@ mwcs_dtt_dvv.dvv_trim_limit, \tilde{x} the median and
 \hat\sigma = b_n \cdot 1.4826 \cdot \operatorname{median}_i |x_i - \tilde{x}|,
 
 the median absolute deviation scaled to a standard deviation for Gaussian
-data (Rousseeuw and Croux1), b_n its small-sample
-correction (Croux and Rousseeuw2). With fewer than 5 pairs
+data (Rousseeuw and Croux2), b_n its small-sample
+correction (Croux and Rousseeuw3). With fewer than 5 pairs
 nothing is rejected. A mean ± k·std clip could never reject a pair in a
 small network (n \le k^2 + 1); the median-based one can.
 
@@ -8930,6 +9034,18 @@ mwcs_dtt_dvv.dvv_split_pair_type and by component with
 mwcs_dtt_dvv.dvv_split_components; N pools them in ALL.
 Pooled components are the Z/E/N ones only: rotated components (R/T) are
 combinations of the same data.
+
+Stations that start later. The dv/v of a pair is zero on average over the
+stacks of its reference. A station installed after a change has its zero
+after it, which makes a false step in the network mean on the day it starts
+(+0.044 % for a change of −0.2 %, 3 of 6 pairs late). With
+mwcs_dtt_dvv.dvv_align_pairs (default) the pairs with less than
+90 % of the values of the best covered pair, in the reference period, are
+shifted by their median difference with the other pairs over the times they
+share. The shift is in the per-pair file (zero_shift) and in the log;
+pairs with fewer than 10 common times keep their zero, with a warning. The
+error of the shift is not in the errors, and pairs that each miss a different
+part of the period, all by the same amount, are not shifted.
 
 Rolling reference. With refstack.ref_begin < 0 each per-pair
 value is a change relative to the mean of previous stacks, not dv/v(t): a
@@ -8946,9 +9062,13 @@ rolling_reference.
 
 1
 
-Peter J. Rousseeuw and Christophe Croux. Alternatives to the median absolute deviation. Journal of the American Statistical Association, 88(424):1273–1283, 1993. doi:10.1080/01621459.1993.10476408.
+R. DerSimonian and N. Laird. Meta-analysis in clinical trials. Controlled Clinical Trials, 7(3):177–188, 1986. doi:10.1016/0197-2456(86)90046-2.
 
 2
+
+Peter J. Rousseeuw and Christophe Croux. Alternatives to the median absolute deviation. Journal of the American Statistical Association, 88(424):1273–1283, 1993. doi:10.1080/01621459.1993.10476408.
+
+3
 
 Christophe Croux and Peter J. Rousseeuw. Time-efficient algorithms for two highly robust estimators of scale. In Computational Statistics (COMPSTAT 1992), pages 411–428. Physica, Heidelberg, 1992. doi:10.1007/978-3-662-26811-7_58.
 
@@ -9660,6 +9780,10 @@ mwcs_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs who
 
 mwcs_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+mwcs_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+mwcs_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 mwcs_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 mwcs_dtt_dvv.dvv_output_percent — Output dv/v in percent (multiply slope by 100). If N output as fraction. (default=Y)
@@ -9770,6 +9894,10 @@ spectro_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whos
 
 spectro_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+spectro_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+spectro_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 spectro_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 spectro_dvv.dvv_output_percent — Output dv/v in percent: dv/v(%) = (Delta-1)*100. If N output as raw Delta-1 fraction. (default=Y)
@@ -9830,11 +9958,15 @@ stretching_dvv.dvv_split_components — Split dv/v by component pair (ZZ/RR/TT/e
 
 stretching_dvv.dvv_quality_min — Minimum cross-correlation coefficient (Coeff) between stretched reference and data. Pairs below this threshold at a given time step are excluded. (0–1, default=0.65)
 
-stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v (Weaver et al. 2011). (default=Y)
+stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v. (default=Y)
 
 stretching_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 stretching_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+stretching_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+stretching_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 stretching_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -9913,6 +10045,10 @@ wavelet_dtt_dvv.dvv_weighted_mean — Compute 1/err^2 weighted mean across pairs
 wavelet_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 wavelet_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+wavelet_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+wavelet_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 wavelet_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -11962,6 +12098,10 @@ mwcs_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs who
 
 mwcs_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+mwcs_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+mwcs_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 mwcs_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 mwcs_dtt_dvv.dvv_output_percent — Output dv/v in percent (multiply slope by 100). If N output as fraction. (default=Y)
@@ -12072,6 +12212,10 @@ spectro_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whos
 
 spectro_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+spectro_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+spectro_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 spectro_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 spectro_dvv.dvv_output_percent — Output dv/v in percent: dv/v(%) = (Delta-1)*100. If N output as raw Delta-1 fraction. (default=Y)
@@ -12132,11 +12276,15 @@ stretching_dvv.dvv_split_components — Split dv/v by component pair (ZZ/RR/TT/e
 
 stretching_dvv.dvv_quality_min — Minimum cross-correlation coefficient (Coeff) between stretched reference and data. Pairs below this threshold at a given time step are excluded. (0–1, default=0.65)
 
-stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v (Weaver et al. 2011). (default=Y)
+stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v. (default=Y)
 
 stretching_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 stretching_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+stretching_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+stretching_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 stretching_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -12215,6 +12363,10 @@ wavelet_dtt_dvv.dvv_weighted_mean — Compute 1/err^2 weighted mean across pairs
 wavelet_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 wavelet_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+wavelet_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+wavelet_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 wavelet_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -13021,6 +13173,10 @@ mwcs_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs who
 
 mwcs_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+mwcs_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+mwcs_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 mwcs_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 mwcs_dtt_dvv.dvv_output_percent — Output dv/v in percent (multiply slope by 100). If N output as fraction. (default=Y)
@@ -13131,6 +13287,10 @@ spectro_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whos
 
 spectro_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+spectro_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+spectro_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 spectro_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 spectro_dvv.dvv_output_percent — Output dv/v in percent: dv/v(%) = (Delta-1)*100. If N output as raw Delta-1 fraction. (default=Y)
@@ -13191,11 +13351,15 @@ stretching_dvv.dvv_split_components — Split dv/v by component pair (ZZ/RR/TT/e
 
 stretching_dvv.dvv_quality_min — Minimum cross-correlation coefficient (Coeff) between stretched reference and data. Pairs below this threshold at a given time step are excluded. (0–1, default=0.65)
 
-stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v (Weaver et al. 2011). (default=Y)
+stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v. (default=Y)
 
 stretching_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 stretching_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+stretching_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+stretching_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 stretching_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -13274,6 +13438,10 @@ wavelet_dtt_dvv.dvv_weighted_mean — Compute 1/err^2 weighted mean across pairs
 wavelet_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 wavelet_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+wavelet_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+wavelet_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 wavelet_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -17157,6 +17325,10 @@ mwcs_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs who
 
 mwcs_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+mwcs_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+mwcs_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 mwcs_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 mwcs_dtt_dvv.dvv_output_percent — Output dv/v in percent (multiply slope by 100). If N output as fraction. (default=Y)
@@ -17267,6 +17439,10 @@ spectro_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whos
 
 spectro_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+spectro_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+spectro_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 spectro_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 spectro_dvv.dvv_output_percent — Output dv/v in percent: dv/v(%) = (Delta-1)*100. If N output as raw Delta-1 fraction. (default=Y)
@@ -17327,11 +17503,15 @@ stretching_dvv.dvv_split_components — Split dv/v by component pair (ZZ/RR/TT/e
 
 stretching_dvv.dvv_quality_min — Minimum cross-correlation coefficient (Coeff) between stretched reference and data. Pairs below this threshold at a given time step are excluded. (0–1, default=0.65)
 
-stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v (Weaver et al. 2011). (default=Y)
+stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v. (default=Y)
 
 stretching_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 stretching_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+stretching_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+stretching_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 stretching_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -17410,6 +17590,10 @@ wavelet_dtt_dvv.dvv_weighted_mean — Compute 1/err^2 weighted mean across pairs
 wavelet_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 wavelet_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+wavelet_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+wavelet_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 wavelet_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -18016,6 +18200,10 @@ mwcs_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs who
 
 mwcs_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+mwcs_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+mwcs_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 mwcs_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 mwcs_dtt_dvv.dvv_output_percent — Output dv/v in percent (multiply slope by 100). If N output as fraction. (default=Y)
@@ -18126,6 +18314,10 @@ spectro_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whos
 
 spectro_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+spectro_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+spectro_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 spectro_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 spectro_dvv.dvv_output_percent — Output dv/v in percent: dv/v(%) = (Delta-1)*100. If N output as raw Delta-1 fraction. (default=Y)
@@ -18186,11 +18378,15 @@ stretching_dvv.dvv_split_components — Split dv/v by component pair (ZZ/RR/TT/e
 
 stretching_dvv.dvv_quality_min — Minimum cross-correlation coefficient (Coeff) between stretched reference and data. Pairs below this threshold at a given time step are excluded. (0–1, default=0.65)
 
-stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v (Weaver et al. 2011). (default=Y)
+stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v. (default=Y)
 
 stretching_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 stretching_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+stretching_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+stretching_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 stretching_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -18269,6 +18465,10 @@ wavelet_dtt_dvv.dvv_weighted_mean — Compute 1/err^2 weighted mean across pairs
 wavelet_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 wavelet_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+wavelet_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+wavelet_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 wavelet_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -19371,17 +19571,34 @@ msnoise config check reports it as an error (a warning below 5).
 
 Stretching
 
-The error of the stretching factor follows from the correlation
-coefficient X between the stretched reference and the current CCF
-(Weaver et al.1, eq. 20):
+The noise is what the best stretch leaves, \mathrm{cur} - X\,\mathrm{ref}
+(X the correlation coefficient). Its power spectrum S_n is
+propagated through the least-squares estimate of the stretch:
 
-\sigma_\varepsilon = \frac{\sqrt{1 - X^2}}{2X}
-    \sqrt{\frac{6\sqrt{\pi/2}\; T}{\omega_c^2\, I}}, \qquad
-I = 3 \int_\text{window} t^2\, \frac{e(t)}{\bar e}\, dt,
+\sigma_\varepsilon^2 = \frac{\sum_f |H(f)|^2\, S_n(f)}{X^2 \left(\sum h^2\right)^2},
+\qquad h(t) = \frac{\partial\,\mathrm{ref}}{\partial\varepsilon},
 
-\omega_c the central angular frequency, T the inverse of the
-bandwidth, e(t) the energy envelope of the reference in the lag
-window. Before 2.0 the error was the half-width of the correlation peak: a
+in the lag window (msnoise.s10_stretching). 8 references × 60 noise
+realisations per case, rms error over standard deviation:
+
+0.1–1 Hz 0.76–1.35, 0.5–2 Hz 0.89–1.09, 2–8 Hz 0.92–1.09, for flat and
+peaked spectra of the coda and of the noise, SNR 1 and 4, one side or both;
+
+noise that decays with lag like a fast coda (decay time from two thirds to a
+quarter of the window): 0.94 down to 0.56; the noise is taken as constant
+over the window;
+
+a 2-s window at 2–8 Hz on one side: 0.8–1.1, but 0.3 for a peaked coda at
+SNR 1, where the best stretch skips cycles.
+
+With one side and a narrow spectrum the window holds few independent values:
+10–25 % of the dv/v are beyond 1.96 errors, not 5 %.
+
+The best stretch is a value of the grid: step²/12 is added to the variance.
+Without it the error was 0.26 of the scatter at SNR 50, and 0 for a stack equal
+to its reference, which then took all the weight of a network mean.
+
+Before 2.0 the error was the half-width of the correlation peak: a
 resolution of the grid search, 10–300 times the scatter.
 
 WCT
@@ -19491,16 +19708,15 @@ becomes a scatter correlated over the reference window.
 Checks
 
 Reported over actual error against SNR for MWCS, stretching and the
-WCT at 0.5 Hz: solid lines (rms of the errors) between 1.1 and 1.4;
+WCT at 0.5 Hz: solid lines (rms of the errors) between 1.0 and 1.35;
 dashed lines (median error) lower for MWCS at SNR 1.
 
 Reported over actual error of the dv/v: solid, the rms of the reported
 errors (100 synthetic realisations per SNR, 40 for the WCT); dashed, the
 median error. Grey band: 0.8–1.25.
 
-All three methods are slightly conservative: rms error / scatter
-1.1–1.3 (MWCS), about 1.4 (stretching), about 1.3 (WCT at 0.5 Hz) from
-SNR 1 to 5. A larger error than the scatter is the safe side: it does not
+rms error / scatter: 1.1–1.3 (MWCS), 1.06 (stretching), about 1.3 (WCT
+at 0.5 Hz) from SNR 1 to 5. A larger error than the scatter is the safe side: it does not
 make a change look significant when it is not.
 
 Median or rms. An error bar is a standard deviation: what it predicts
@@ -19517,10 +19733,6 @@ changes (so it is an upper bound on the noise). On Ridgecrest 2019, 1-day
 stacks before the earthquakes, reported error / scatter is 0.86 (WCT), 0.90
 (stretching) and 1.59 (MWCS: conservative); in MSNoise 1.x stretching it was
 12 (comparison).
-
-1
-
-Richard L. Weaver, Céline Hadziioannou, Eric Larose, and Michel Campillo. On the precision of noise correlation interferometry. Geophysical Journal International, 185(3):1384–1392, 2011. doi:10.1111/j.1365-246X.2011.05015.x.
 
 !! processed by numpydoc !!
 
@@ -19832,6 +20044,10 @@ mwcs_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs who
 
 mwcs_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+mwcs_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+mwcs_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 mwcs_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 mwcs_dtt_dvv.dvv_output_percent — Output dv/v in percent (multiply slope by 100). If N output as fraction. (default=Y)
@@ -19942,6 +20158,10 @@ spectro_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whos
 
 spectro_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+spectro_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+spectro_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 spectro_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 spectro_dvv.dvv_output_percent — Output dv/v in percent: dv/v(%) = (Delta-1)*100. If N output as raw Delta-1 fraction. (default=Y)
@@ -20002,11 +20222,15 @@ stretching_dvv.dvv_split_components — Split dv/v by component pair (ZZ/RR/TT/e
 
 stretching_dvv.dvv_quality_min — Minimum cross-correlation coefficient (Coeff) between stretched reference and data. Pairs below this threshold at a given time step are excluded. (0–1, default=0.65)
 
-stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v (Weaver et al. 2011). (default=Y)
+stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v. (default=Y)
 
 stretching_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 stretching_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+stretching_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+stretching_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 stretching_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -20085,6 +20309,10 @@ wavelet_dtt_dvv.dvv_weighted_mean — Compute 1/err^2 weighted mean across pairs
 wavelet_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 wavelet_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+wavelet_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+wavelet_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 wavelet_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -20347,6 +20575,10 @@ mwcs_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs who
 
 mwcs_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+mwcs_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+mwcs_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 mwcs_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 mwcs_dtt_dvv.dvv_output_percent — Output dv/v in percent (multiply slope by 100). If N output as fraction. (default=Y)
@@ -20457,6 +20689,10 @@ spectro_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whos
 
 spectro_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+spectro_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+spectro_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 spectro_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 spectro_dvv.dvv_output_percent — Output dv/v in percent: dv/v(%) = (Delta-1)*100. If N output as raw Delta-1 fraction. (default=Y)
@@ -20517,11 +20753,15 @@ stretching_dvv.dvv_split_components — Split dv/v by component pair (ZZ/RR/TT/e
 
 stretching_dvv.dvv_quality_min — Minimum cross-correlation coefficient (Coeff) between stretched reference and data. Pairs below this threshold at a given time step are excluded. (0–1, default=0.65)
 
-stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v (Weaver et al. 2011). (default=Y)
+stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v. (default=Y)
 
 stretching_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 stretching_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+stretching_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+stretching_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 stretching_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -20600,6 +20840,10 @@ wavelet_dtt_dvv.dvv_weighted_mean — Compute 1/err^2 weighted mean across pairs
 wavelet_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 wavelet_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+wavelet_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+wavelet_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 wavelet_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -22890,6 +23134,28 @@ Used when dvv_trimmed_mean = Y.
 
 
 
+mwcs_dtt_dvv.dvv_weights
+
+str · default error · one of error/random
+
+Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone.
+
+Used when dvv_weighted_mean = Y.
+
+
+
+
+
+mwcs_dtt_dvv.dvv_align_pairs
+
+bool · default Y · one of Y/N
+
+One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10).
+
+
+
+
+
 mwcs_dtt_dvv.dvv_percentiles
 
 % · str · default 5,25,75,95
@@ -23106,7 +23372,7 @@ stretching_dvv.dvv_weighted_mean
 
 bool · default Y · one of Y/N · essential
 
-Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v (Weaver et al. 2011).
+Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v.
 
 
 
@@ -23129,6 +23395,28 @@ stretching_dvv.dvv_trim_limit
 Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean.
 
 Used when dvv_trimmed_mean = Y.
+
+
+
+
+
+stretching_dvv.dvv_weights
+
+str · default error · one of error/random
+
+Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone.
+
+Used when dvv_weighted_mean = Y.
+
+
+
+
+
+stretching_dvv.dvv_align_pairs
+
+bool · default Y · one of Y/N
+
+One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10).
 
 
 
@@ -23339,6 +23627,28 @@ spectro_dvv.dvv_trim_limit
 Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean.
 
 Used when dvv_trimmed_mean = Y.
+
+
+
+
+
+spectro_dvv.dvv_weights
+
+str · default error · one of error/random
+
+Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone.
+
+Used when dvv_weighted_mean = Y.
+
+
+
+
+
+spectro_dvv.dvv_align_pairs
+
+bool · default Y · one of Y/N
+
+One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10).
 
 
 
@@ -23759,6 +24069,28 @@ wavelet_dtt_dvv.dvv_trim_limit
 Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean.
 
 Used when dvv_trimmed_mean = Y.
+
+
+
+
+
+wavelet_dtt_dvv.dvv_weights
+
+str · default error · one of error/random
+
+Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone.
+
+Used when dvv_weighted_mean = Y.
+
+
+
+
+
+wavelet_dtt_dvv.dvv_align_pairs
+
+bool · default Y · one of Y/N
+
+One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10).
 
 
 
@@ -24441,6 +24773,10 @@ mwcs_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs who
 
 mwcs_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+mwcs_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+mwcs_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 mwcs_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 mwcs_dtt_dvv.dvv_output_percent — Output dv/v in percent (multiply slope by 100). If N output as fraction. (default=Y)
@@ -24551,6 +24887,10 @@ spectro_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whos
 
 spectro_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+spectro_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+spectro_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 spectro_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 spectro_dvv.dvv_output_percent — Output dv/v in percent: dv/v(%) = (Delta-1)*100. If N output as raw Delta-1 fraction. (default=Y)
@@ -24611,11 +24951,15 @@ stretching_dvv.dvv_split_components — Split dv/v by component pair (ZZ/RR/TT/e
 
 stretching_dvv.dvv_quality_min — Minimum cross-correlation coefficient (Coeff) between stretched reference and data. Pairs below this threshold at a given time step are excluded. (0–1, default=0.65)
 
-stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v (Weaver et al. 2011). (default=Y)
+stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v. (default=Y)
 
 stretching_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 stretching_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+stretching_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+stretching_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 stretching_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -24694,6 +25038,10 @@ wavelet_dtt_dvv.dvv_weighted_mean — Compute 1/err^2 weighted mean across pairs
 wavelet_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 wavelet_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+wavelet_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+wavelet_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 wavelet_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -24969,6 +25317,10 @@ mwcs_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs who
 
 mwcs_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+mwcs_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+mwcs_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 mwcs_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 mwcs_dtt_dvv.dvv_output_percent — Output dv/v in percent (multiply slope by 100). If N output as fraction. (default=Y)
@@ -25079,6 +25431,10 @@ spectro_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whos
 
 spectro_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+spectro_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+spectro_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 spectro_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 spectro_dvv.dvv_output_percent — Output dv/v in percent: dv/v(%) = (Delta-1)*100. If N output as raw Delta-1 fraction. (default=Y)
@@ -25139,11 +25495,15 @@ stretching_dvv.dvv_split_components — Split dv/v by component pair (ZZ/RR/TT/e
 
 stretching_dvv.dvv_quality_min — Minimum cross-correlation coefficient (Coeff) between stretched reference and data. Pairs below this threshold at a given time step are excluded. (0–1, default=0.65)
 
-stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v (Weaver et al. 2011). (default=Y)
+stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v. (default=Y)
 
 stretching_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 stretching_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+stretching_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+stretching_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 stretching_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -25222,6 +25582,10 @@ wavelet_dtt_dvv.dvv_weighted_mean — Compute 1/err^2 weighted mean across pairs
 wavelet_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 wavelet_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+wavelet_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+wavelet_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 wavelet_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -25844,6 +26208,10 @@ mwcs_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs who
 
 mwcs_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+mwcs_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+mwcs_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 mwcs_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 mwcs_dtt_dvv.dvv_output_percent — Output dv/v in percent (multiply slope by 100). If N output as fraction. (default=Y)
@@ -25954,6 +26322,10 @@ spectro_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whos
 
 spectro_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+spectro_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+spectro_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 spectro_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 spectro_dvv.dvv_output_percent — Output dv/v in percent: dv/v(%) = (Delta-1)*100. If N output as raw Delta-1 fraction. (default=Y)
@@ -26014,11 +26386,15 @@ stretching_dvv.dvv_split_components — Split dv/v by component pair (ZZ/RR/TT/e
 
 stretching_dvv.dvv_quality_min — Minimum cross-correlation coefficient (Coeff) between stretched reference and data. Pairs below this threshold at a given time step are excluded. (0–1, default=0.65)
 
-stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v (Weaver et al. 2011). (default=Y)
+stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v. (default=Y)
 
 stretching_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 stretching_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+stretching_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+stretching_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 stretching_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -26097,6 +26473,10 @@ wavelet_dtt_dvv.dvv_weighted_mean — Compute 1/err^2 weighted mean across pairs
 wavelet_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 wavelet_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+wavelet_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+wavelet_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 wavelet_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -26690,6 +27070,10 @@ mwcs_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs who
 
 mwcs_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+mwcs_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+mwcs_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 mwcs_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 mwcs_dtt_dvv.dvv_output_percent — Output dv/v in percent (multiply slope by 100). If N output as fraction. (default=Y)
@@ -26800,6 +27184,10 @@ spectro_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whos
 
 spectro_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+spectro_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+spectro_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 spectro_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 spectro_dvv.dvv_output_percent — Output dv/v in percent: dv/v(%) = (Delta-1)*100. If N output as raw Delta-1 fraction. (default=Y)
@@ -26860,11 +27248,15 @@ stretching_dvv.dvv_split_components — Split dv/v by component pair (ZZ/RR/TT/e
 
 stretching_dvv.dvv_quality_min — Minimum cross-correlation coefficient (Coeff) between stretched reference and data. Pairs below this threshold at a given time step are excluded. (0–1, default=0.65)
 
-stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v (Weaver et al. 2011). (default=Y)
+stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v. (default=Y)
 
 stretching_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 stretching_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+stretching_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+stretching_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 stretching_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -26943,6 +27335,10 @@ wavelet_dtt_dvv.dvv_weighted_mean — Compute 1/err^2 weighted mean across pairs
 wavelet_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 wavelet_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+wavelet_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+wavelet_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 wavelet_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -27722,6 +28118,10 @@ mwcs_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs who
 
 mwcs_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+mwcs_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+mwcs_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 mwcs_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 mwcs_dtt_dvv.dvv_output_percent — Output dv/v in percent (multiply slope by 100). If N output as fraction. (default=Y)
@@ -27832,6 +28232,10 @@ spectro_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whos
 
 spectro_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+spectro_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+spectro_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 spectro_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 spectro_dvv.dvv_output_percent — Output dv/v in percent: dv/v(%) = (Delta-1)*100. If N output as raw Delta-1 fraction. (default=Y)
@@ -27892,11 +28296,15 @@ stretching_dvv.dvv_split_components — Split dv/v by component pair (ZZ/RR/TT/e
 
 stretching_dvv.dvv_quality_min — Minimum cross-correlation coefficient (Coeff) between stretched reference and data. Pairs below this threshold at a given time step are excluded. (0–1, default=0.65)
 
-stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v (Weaver et al. 2011). (default=Y)
+stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v. (default=Y)
 
 stretching_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 stretching_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+stretching_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+stretching_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 stretching_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -27975,6 +28383,10 @@ wavelet_dtt_dvv.dvv_weighted_mean — Compute 1/err^2 weighted mean across pairs
 wavelet_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 wavelet_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+wavelet_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+wavelet_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 wavelet_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -29537,6 +29949,10 @@ mwcs_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs who
 
 mwcs_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+mwcs_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+mwcs_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 mwcs_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 mwcs_dtt_dvv.dvv_output_percent — Output dv/v in percent (multiply slope by 100). If N output as fraction. (default=Y)
@@ -29647,6 +30063,10 @@ spectro_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whos
 
 spectro_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
 
+spectro_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+spectro_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
+
 spectro_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
 spectro_dvv.dvv_output_percent — Output dv/v in percent: dv/v(%) = (Delta-1)*100. If N output as raw Delta-1 fraction. (default=Y)
@@ -29707,11 +30127,15 @@ stretching_dvv.dvv_split_components — Split dv/v by component pair (ZZ/RR/TT/e
 
 stretching_dvv.dvv_quality_min — Minimum cross-correlation coefficient (Coeff) between stretched reference and data. Pairs below this threshold at a given time step are excluded. (0–1, default=0.65)
 
-stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v (Weaver et al. 2011). (default=Y)
+stretching_dvv.dvv_weighted_mean — Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v. (default=Y)
 
 stretching_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 stretching_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+stretching_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+stretching_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 stretching_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 
@@ -29790,6 +30214,10 @@ wavelet_dtt_dvv.dvv_weighted_mean — Compute 1/err^2 weighted mean across pairs
 wavelet_dtt_dvv.dvv_trimmed_mean — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default=Y)
 
 wavelet_dtt_dvv.dvv_trim_limit — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (σ, default=3.0)
+
+wavelet_dtt_dvv.dvv_weights — Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone. (default=error)
+
+wavelet_dtt_dvv.dvv_align_pairs — One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10). (default=Y)
 
 wavelet_dtt_dvv.dvv_percentiles — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (%, default=5,25,75,95)
 

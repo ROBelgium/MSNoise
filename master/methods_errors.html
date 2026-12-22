@@ -233,16 +233,29 @@ truth on synthetics and the errors are 1.5–20 times too small;
 </section>
 <section id="stretching">
 <h2>Stretching<a class="headerlink" href="#stretching" title="Link to this heading"></a></h2>
-<p>The error of the stretching factor follows from the correlation
-coefficient <span class="math notranslate nohighlight">\(X\)</span> between the stretched reference and the current CCF
-(Weaver <em>et al.</em><a class="footnote-reference brackets" href="#footcite-weaver2011" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>, eq. 20):</p>
+<p>The noise is what the best stretch leaves, <span class="math notranslate nohighlight">\(\mathrm{cur} - X\,\mathrm{ref}\)</span>
+(<span class="math notranslate nohighlight">\(X\)</span> the correlation coefficient). Its power spectrum <span class="math notranslate nohighlight">\(S_n\)</span> is
+propagated through the least-squares estimate of the stretch:</p>
 <div class="math notranslate nohighlight">
-\[\sigma_\varepsilon = \frac{\sqrt{1 - X^2}}{2X}
-    \sqrt{\frac{6\sqrt{\pi/2}\; T}{\omega_c^2\, I}}, \qquad
-I = 3 \int_\text{window} t^2\, \frac{e(t)}{\bar e}\, dt,\]</div>
-<p><span class="math notranslate nohighlight">\(\omega_c\)</span> the central angular frequency, <span class="math notranslate nohighlight">\(T\)</span> the inverse of the
-bandwidth, <span class="math notranslate nohighlight">\(e(t)\)</span> the energy envelope of the reference in the lag
-window. Before 2.0 the error was the half-width of the correlation peak: a
+\[\sigma_\varepsilon^2 = \frac{\sum_f |H(f)|^2\, S_n(f)}{X^2 \left(\sum h^2\right)^2},
+\qquad h(t) = \frac{\partial\,\mathrm{ref}}{\partial\varepsilon},\]</div>
+<p>in the lag window (<a class="reference internal" href="workflow_dvv/011_compute_stretching.html#module-msnoise.s10_stretching" title="msnoise.s10_stretching"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s10_stretching</span></code></a>). 8 references × 60 noise
+realisations per case, rms error over standard deviation:</p>
+<ul class="simple">
+<li><p>0.1–1 Hz 0.76–1.35, 0.5–2 Hz 0.89–1.09, 2–8 Hz 0.92–1.09, for flat and
+peaked spectra of the coda and of the noise, SNR 1 and 4, one side or both;</p></li>
+<li><p>noise that decays with lag like a fast coda (decay time from two thirds to a
+quarter of the window): 0.94 down to 0.56; the noise is taken as constant
+over the window;</p></li>
+<li><p>a 2-s window at 2–8 Hz on one side: 0.8–1.1, but 0.3 for a peaked coda at
+SNR 1, where the best stretch skips cycles.</p></li>
+</ul>
+<p>With one side and a narrow spectrum the window holds few independent values:
+10–25 % of the dv/v are beyond 1.96 errors, not 5 %.</p>
+<p>The best stretch is a value of the grid: step²/12 is added to the variance.
+Without it the error was 0.26 of the scatter at SNR 50, and 0 for a stack equal
+to its reference, which then took all the weight of a network mean.</p>
+<p>Before 2.0 the error was the half-width of the correlation peak: a
 resolution of the grid search, 10–300 times the scatter.</p>
 </section>
 <section id="wct">
@@ -331,19 +344,18 @@ becomes a scatter correlated over the reference window.</p>
 </section>
 <section id="checks">
 <h2>Checks<a class="headerlink" href="#checks" title="Link to this heading"></a></h2>
-<figure class="align-default" id="id3">
-<a class="reference internal image-reference" href="_images/errors.png"><img alt="Reported over actual error against SNR for MWCS, stretching and the WCT at 0.5 Hz: solid lines (rms of the errors) between 1.1 and 1.4; dashed lines (median error) lower for MWCS at SNR 1." src="_images/errors.png" style="width: 70%;" />
+<figure class="align-default" id="id1">
+<a class="reference internal image-reference" href="_images/errors.png"><img alt="Reported over actual error against SNR for MWCS, stretching and the WCT at 0.5 Hz: solid lines (rms of the errors) between 1.0 and 1.35; dashed lines (median error) lower for MWCS at SNR 1." src="_images/errors.png" style="width: 70%;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Reported over actual error of the dv/v: solid, the rms of the reported
 errors (100 synthetic realisations per SNR, 40 for the WCT); dashed, the
-median error. Grey band: 0.8–1.25.</span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
+median error. Grey band: 0.8–1.25.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <ul class="simple">
-<li><p>All three methods are slightly conservative: rms error / scatter
-1.1–1.3 (MWCS), about 1.4 (stretching), about 1.3 (WCT at 0.5 Hz) from
-SNR 1 to 5. A larger error than the scatter is the safe side: it does not
+<li><p>rms error / scatter: 1.1–1.3 (MWCS), 1.06 (stretching), about 1.3 (WCT
+at 0.5 Hz) from SNR 1 to 5. A larger error than the scatter is the safe side: it does not
 make a change look significant when it is not.</p></li>
 <li><p>Median or rms. An error bar is a standard deviation: what it predicts
 is the <em>variance</em> of the values, so it is checked with the rms of the
@@ -359,14 +371,6 @@ changes (so it is an upper bound on the noise). On Ridgecrest 2019, 1-day
 stacks before the earthquakes, reported error / scatter is 0.86 (WCT), 0.90
 (stretching) and 1.59 (MWCS: conservative); in MSNoise 1.x stretching it was
 12 (<a class="reference internal" href="comparison.html#comparison"><span class="std std-ref">Comparison with MSNoise 1.x</span></a>).</p>
-<div class="docutils container" id="id2">
-<aside class="footnote-list brackets">
-<aside class="footnote brackets" id="footcite-weaver2011" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
-<p>Richard L. Weaver, Céline Hadziioannou, Eric Larose, and Michel Campillo. On the precision of noise correlation interferometry. <em>Geophysical Journal International</em>, 185(3):1384–1392, 2011. <a class="reference external" href="https://doi.org/10.1111/j.1365-246X.2011.05015.x">doi:10.1111/j.1365-246X.2011.05015.x</a>.</p>
-</aside>
-</aside>
-</div>
 </section>
 </section>
 
@@ -382,7 +386,7 @@ stacks before the earthquakes, reported error / scatter is 0.86 (WCT), 0.90
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-22 11:22.
+      <span class="lastupdated">Last updated on 2026-12-22 11:39.
       </span></p>
   </div>
 

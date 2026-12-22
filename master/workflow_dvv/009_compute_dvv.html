@@ -236,8 +236,8 @@ frequency band.</p>
 </tr>
 </tbody>
 </table>
-<table class="msnoise-params docutils align-default" id="id4">
-<caption><span class="caption-text">Advanced</span><a class="headerlink" href="#id4" title="Link to this table"></a></caption>
+<table class="msnoise-params docutils align-default" id="id5">
+<caption><span class="caption-text">Advanced</span><a class="headerlink" href="#id5" title="Link to this table"></a></caption>
 <colgroup>
 <col style="width: 24.0%" />
 <col style="width: 18.0%" />
@@ -265,6 +265,14 @@ frequency band.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_trim_limit"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv_trim_limit</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">3.0</span></code> σ</p></td>
 <td><p>Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_weights"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv_weights</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">error</span></code></p></td>
+<td><p>Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_align_pairs"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv_align_pairs</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Y</span></code></p></td>
+<td><p>One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_percentiles"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv_percentiles</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">5,25,75,95</span></code> %</p></td>
@@ -362,7 +370,7 @@ pairs) are attributes of the aggregate (<code class="docutils literal notranslat
 <li><p>Benchmark: <a class="reference internal" href="../notebooks/nb_unit_08_dvv_methods.html"><span class="doc">Benchmark 08: three dv/v methods on the same input</span></a> (three methods on one
 synthetic change), <a class="reference internal" href="../notebooks/nb_unit_09_rolling_reference.html"><span class="doc">Benchmark 09: rolling references, what they measure</span></a>.</p></li>
 </ul>
-<figure class="align-default" id="id5">
+<figure class="align-default" id="id6">
 <a class="reference internal image-reference" href="../_images/unit_99_end_to_end.png"><img alt="Four panels of network dv/v from MWCS, stretching and WCT against the expected curve: fixed (top) and rolling (bottom) reference, 1-day (left) and 5-day (right) stacks." src="../_images/unit_99_end_to_end.png" style="width: 100%;" />
 </a>
 <figcaption>
@@ -371,18 +379,18 @@ synthetic archive (3 stations, 20 days, a drop of 0.3 % recovering over 4
 days), with a fixed (top) and a rolling <code class="docutils literal notranslate"><span class="pre">-10</span></code>, <code class="docutils literal notranslate"><span class="pre">-6</span></code> reference (bottom),
 for 1-day and 5-day stacks. With the fixed reference and 5-day stacks the
 slopes are 0.871 (MWCS), 0.985 (stretching) and 1.048 (WCT). With the
-rolling reference the first 6 days have no measurement.</span><a class="headerlink" href="#id5" title="Link to this image"></a></p>
+rolling reference the first 6 days have no measurement.</span><a class="headerlink" href="#id6" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 </section>
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
-<figure class="align-center" id="id6">
-<div class="graphviz"><object data="../_images/graphviz-9871a278605ec9cdf1e254b51e46f9fcc3d7b0bf.svg" type="image/svg+xml" class="graphviz">
+<figure class="align-center" id="id7">
+<div class="graphviz"><object data="../_images/graphviz-09d365f90127a164401f88ff6849c138938ca1b1.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s07_compute_dvv.main: next job To do (one per moving stack set); Claim the job; List the station pairs and components; Group by pair type (dvv_split_pair_type) and component (dvv_split_components); each moving stack, pair type, component group; msnoise.core.io.aggregate_dvv_pairs; Write the statistics and the per-pair series; Mark Done (Failed if a file could not be written)</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
-(<a class="reference internal" href="../writing_docs.html#flow-charts"><span class="std std-ref">Flow charts</span></a>).</span><a class="headerlink" href="#id6" title="Link to this image"></a></p>
+(<a class="reference internal" href="../writing_docs.html#flow-charts"><span class="std std-ref">Flow charts</span></a>).</span><a class="headerlink" href="#id7" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p><strong>Per-pair values.</strong> MWCS: <code class="docutils literal notranslate"><span class="pre">-m</span></code> or <code class="docutils literal notranslate"><span class="pre">-m0</span></code> per pair type
@@ -396,12 +404,12 @@ WCT dt/t step). Values with quality below
 are left out.</p>
 <p><strong>Errors.</strong> <span class="math notranslate nohighlight">\(\sigma_i\)</span> is, per method: the standard error of the
 dt/t fit (MWCS, <code class="docutils literal notranslate"><span class="pre">em</span></code>/<code class="docutils literal notranslate"><span class="pre">em0</span></code>, <a class="reference internal" href="008_compute_dtt.html#module-msnoise.s06_compute_mwcs_dtt" title="msnoise.s06_compute_mwcs_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s06_compute_mwcs_dtt</span></code></a>); the
-standard error of Weaver et al. (stretching <code class="docutils literal notranslate"><span class="pre">Error</span></code>,
+standard error of the stretch (stretching <code class="docutils literal notranslate"><span class="pre">Error</span></code>,
 <a class="reference internal" href="011_compute_stretching.html#module-msnoise.s10_stretching" title="msnoise.s10_stretching"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s10_stretching</span></code></a>); the per-frequency WCT error corrected for
 correlated samples, over <span class="math notranslate nohighlight">\(\sqrt{N_f}\)</span> independent frequencies
 (<a class="reference internal" href="010b_compute_wct_dtt.html#module-msnoise.s09_compute_wct_dtt" title="msnoise.s09_compute_wct_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s09_compute_wct_dtt</span></code></a>). All three are standard deviations of
 dv/v calibrated on synthetic Monte Carlo tests (reported / actual scatter
-0.8–1.5), so weights and error bars are comparable within a method.</p>
+0.8–1.4), so weights and error bars are comparable within a method.</p>
 <p><strong>Statistics.</strong> At each time, over the <span class="math notranslate nohighlight">\(n\)</span> pairs with a value
 <span class="math notranslate nohighlight">\(x_i\)</span> (dv/v) and an error <span class="math notranslate nohighlight">\(\sigma_i\)</span>:</p>
 <ul>
@@ -419,6 +427,14 @@ w_i = \frac{1}{\sigma_i^2}.\]</div>
 <span class="math notranslate nohighlight">\((\sum_i w_i)^{-1/2}\)</span> multiplied by the Birge ratio
 <span class="math notranslate nohighlight">\(\max(1, \sqrt{\chi^2/(n-1)})\)</span> when the pairs scatter more than
 their errors say.</p>
+<p>When pairs differ in reality, the pair with the smallest error decides
+almost alone and this error is still too small: 0.5–0.7 of the scatter
+with 6–15 pairs. <a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_weights"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_weights</span></code></a> = <code class="docutils literal notranslate"><span class="pre">random</span></code> uses
+<span class="math notranslate nohighlight">\(w_i = 1/(\sigma_i^2 + \tau^2)\)</span>, <span class="math notranslate nohighlight">\(\tau^2\)</span> the variance of the
+pairs beyond their errors at that time (random effects,
+DerSimonian and Laird<a class="footnote-reference brackets" href="#footcite-dersimonianlaird1986" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>): the mean scatters up to 2 times less
+and its error is 0.96–1.2 of the scatter. When the errors explain the
+scatter, <code class="docutils literal notranslate"><span class="pre">error</span></code> (default) is slightly better.</p>
 <p>Both errors of the mean assume independent pairs. Pairs that share a
 station share its noise, clock and instrument, and the components of one
 pair share everything: the true error is larger. Read them as lower
@@ -430,8 +446,8 @@ pairs with <span class="math notranslate nohighlight">\(|x_i - \tilde{x}| \le k\
 <div class="math notranslate nohighlight">
 \[\hat\sigma = b_n \cdot 1.4826 \cdot \operatorname{median}_i |x_i - \tilde{x}|,\]</div>
 <p>the median absolute deviation scaled to a standard deviation for Gaussian
-data (Rousseeuw and Croux<a class="footnote-reference brackets" href="#footcite-rousseeuwcroux1993" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>), <span class="math notranslate nohighlight">\(b_n\)</span> its small-sample
-correction (Croux and Rousseeuw<a class="footnote-reference brackets" href="#footcite-crouxrousseeuw1992" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>). With fewer than 5 pairs
+data (Rousseeuw and Croux<a class="footnote-reference brackets" href="#footcite-rousseeuwcroux1993" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>), <span class="math notranslate nohighlight">\(b_n\)</span> its small-sample
+correction (Croux and Rousseeuw<a class="footnote-reference brackets" href="#footcite-crouxrousseeuw1992" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>). With fewer than 5 pairs
 nothing is rejected. A mean ± k·std clip could never reject a pair in a
 small network (<span class="math notranslate nohighlight">\(n \le k^2 + 1\)</span>); the median-based one can.</p>
 </li>
@@ -441,6 +457,17 @@ small network (<span class="math notranslate nohighlight">\(n \le k^2 + 1\)</spa
 <a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_split_components"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_split_components</span></code></a>; <code class="docutils literal notranslate"><span class="pre">N</span></code> pools them in <code class="docutils literal notranslate"><span class="pre">ALL</span></code>.
 Pooled components are the Z/E/N ones only: rotated components (R/T) are
 combinations of the same data.</p>
+<p><strong>Stations that start later.</strong> The dv/v of a pair is zero on average over the
+stacks of its reference. A station installed after a change has its zero
+after it, which makes a false step in the network mean on the day it starts
+(+0.044 % for a change of −0.2 %, 3 of 6 pairs late). With
+<a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_align_pairs"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_align_pairs</span></code></a> (default) the pairs with less than
+90 % of the values of the best covered pair, in the reference period, are
+shifted by their median difference with the other pairs over the times they
+share. The shift is in the per-pair file (<code class="docutils literal notranslate"><span class="pre">zero_shift</span></code>) and in the log;
+pairs with fewer than 10 common times keep their zero, with a warning. The
+error of the shift is not in the errors, and pairs that each miss a different
+part of the period, all by the same amount, are not shifted.</p>
 <p><strong>Rolling reference.</strong> With <a class="reference internal" href="../config_reference.html#confval-refstack.ref_begin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.ref_begin</span></code></a> &lt; 0 each per-pair
 value is a change relative to the mean of previous stacks, not dv/v(t): a
 constant is invisible and a step shows as a pulse. With
@@ -453,14 +480,18 @@ anchor period, all pairs are anchored on the period they all measured, so
 the network mean does not add a different constant per pair; a pair without
 data there is anchored on its own series (warning). See
 <a class="reference internal" href="012_rolling_reference.html#rolling-reference"><span class="std std-ref">Rolling references: from relative measurements to dv/v</span></a>.</p>
-<div class="docutils container" id="id3">
+<div class="docutils container" id="id4">
 <aside class="footnote-list brackets">
-<aside class="footnote brackets" id="footcite-rousseeuwcroux1993" role="doc-footnote">
+<aside class="footnote brackets" id="footcite-dersimonianlaird1986" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
+<p>R. DerSimonian and N. Laird. Meta-analysis in clinical trials. <em>Controlled Clinical Trials</em>, 7(3):177–188, 1986. <a class="reference external" href="https://doi.org/10.1016/0197-2456(86)90046-2">doi:10.1016/0197-2456(86)90046-2</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-rousseeuwcroux1993" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">2</a><span class="fn-bracket">]</span></span>
 <p>Peter J. Rousseeuw and Christophe Croux. Alternatives to the median absolute deviation. <em>Journal of the American Statistical Association</em>, 88(424):1273–1283, 1993. <a class="reference external" href="https://doi.org/10.1080/01621459.1993.10476408">doi:10.1080/01621459.1993.10476408</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-crouxrousseeuw1992" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">2</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id3">3</a><span class="fn-bracket">]</span></span>
 <p>Christophe Croux and Peter J. Rousseeuw. Time-efficient algorithms for two highly robust estimators of scale. In <em>Computational Statistics (COMPSTAT 1992)</em>, pages 411–428. Physica, Heidelberg, 1992. <a class="reference external" href="https://doi.org/10.1007/978-3-662-26811-7_58">doi:10.1007/978-3-662-26811-7_58</a>.</p>
 </aside>
 </aside>
@@ -480,7 +511,7 @@ data there is anchored on its own series (warning). See
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-22 11:22.
+      <span class="lastupdated">Last updated on 2026-12-22 11:39.
       </span></p>
   </div>
 

@@ -1073,6 +1073,24 @@ Configuration set category: ``mwcs_dtt_dvv``
 
    *Used when dvv_trimmed_mean = Y.*
 
+.. _param-mwcs_dtt_dvv-dvv_weights:
+
+.. confval:: mwcs_dtt_dvv.dvv_weights
+
+   str · default ``error`` · one of ``error/random``
+
+   Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone.
+
+   *Used when dvv_weighted_mean = Y.*
+
+.. _param-mwcs_dtt_dvv-dvv_align_pairs:
+
+.. confval:: mwcs_dtt_dvv.dvv_align_pairs
+
+   bool · default ``Y`` · one of ``Y/N``
+
+   One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10).
+
 .. _param-mwcs_dtt_dvv-dvv_percentiles:
 
 .. confval:: mwcs_dtt_dvv.dvv_percentiles
@@ -1257,7 +1275,7 @@ Configuration set category: ``stretching_dvv``
 
    bool · default ``Y`` · one of ``Y/N`` · essential
 
-   Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v (Weaver et al. 2011).
+   Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v.
 
 .. _param-stretching_dvv-dvv_trimmed_mean:
 
@@ -1276,6 +1294,24 @@ Configuration set category: ``stretching_dvv``
    Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean.
 
    *Used when dvv_trimmed_mean = Y.*
+
+.. _param-stretching_dvv-dvv_weights:
+
+.. confval:: stretching_dvv.dvv_weights
+
+   str · default ``error`` · one of ``error/random``
+
+   Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone.
+
+   *Used when dvv_weighted_mean = Y.*
+
+.. _param-stretching_dvv-dvv_align_pairs:
+
+.. confval:: stretching_dvv.dvv_align_pairs
+
+   bool · default ``Y`` · one of ``Y/N``
+
+   One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10).
 
 .. _param-stretching_dvv-dvv_percentiles:
 
@@ -1452,6 +1488,24 @@ Configuration set category: ``spectro_dvv``
    Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean.
 
    *Used when dvv_trimmed_mean = Y.*
+
+.. _param-spectro_dvv-dvv_weights:
+
+.. confval:: spectro_dvv.dvv_weights
+
+   str · default ``error`` · one of ``error/random``
+
+   Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone.
+
+   *Used when dvv_weighted_mean = Y.*
+
+.. _param-spectro_dvv-dvv_align_pairs:
+
+.. confval:: spectro_dvv.dvv_align_pairs
+
+   bool · default ``Y`` · one of ``Y/N``
+
+   One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10).
 
 .. _param-spectro_dvv-dvv_percentiles:
 
@@ -1800,6 +1854,24 @@ Configuration set category: ``wavelet_dtt_dvv``
    Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean.
 
    *Used when dvv_trimmed_mean = Y.*
+
+.. _param-wavelet_dtt_dvv-dvv_weights:
+
+.. confval:: wavelet_dtt_dvv.dvv_weights
+
+   str · default ``error`` · one of ``error/random``
+
+   Weights of the weighted mean. error = 1/error^2: the smallest error of the mean when the errors explain the scatter of the pairs. random = 1/(error^2 + s^2) with s the scatter of the pairs beyond their errors (random effects): when the pairs differ in reality, a pair with a very small error no longer decides alone.
+
+   *Used when dvv_weighted_mean = Y.*
+
+.. _param-wavelet_dtt_dvv-dvv_align_pairs:
+
+.. confval:: wavelet_dtt_dvv.dvv_align_pairs
+
+   bool · default ``Y`` · one of ``Y/N``
+
+   One zero for all pairs. The dv/v of a pair is zero on average over its own reference; a station installed after a change of dv/v makes a false step in the network mean on the day it starts. Y = shift the pairs that have less than 90 % of the values of the best covered pair in the reference period to the level of the others, over the times they share (at least 10).
 
 .. _param-wavelet_dtt_dvv-dvv_percentiles:
 

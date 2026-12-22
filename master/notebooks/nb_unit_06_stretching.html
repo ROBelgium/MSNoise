@@ -220,8 +220,7 @@ notebook.</p></div><section id="Benchmark-06:-stretching-on-a-known-dilation">
         <span class="n">_cache</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">apply_coda_mask</span><span class="p">(</span><span class="n">rs</span><span class="p">,</span> <span class="n">mid</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">stop</span><span class="p">,</span> <span class="n">fs</span><span class="p">,</span> <span class="n">sides</span><span class="o">=</span><span class="n">sides</span><span class="p">),</span> <span class="n">deltas</span><span class="p">)</span>
     <span class="n">rs</span><span class="p">,</span> <span class="n">deltas</span> <span class="o">=</span> <span class="n">_cache</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
     <span class="n">c</span> <span class="o">=</span> <span class="n">apply_coda_mask</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">cur</span><span class="p">,</span> <span class="nb">float</span><span class="p">),</span> <span class="n">mid</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">stop</span><span class="p">,</span> <span class="n">fs</span><span class="p">,</span> <span class="n">sides</span><span class="o">=</span><span class="n">sides</span><span class="p">)</span>
-    <span class="n">d</span><span class="p">,</span> <span class="n">coef</span><span class="p">,</span> <span class="n">err</span><span class="p">,</span> <span class="n">corr</span> <span class="o">=</span> <span class="n">stretching_measure</span><span class="p">(</span><span class="n">rs</span><span class="p">,</span> <span class="n">deltas</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">smax</span><span class="p">,</span> <span class="n">nsteps</span><span class="p">,</span>
-                                            <span class="n">band</span><span class="o">=</span><span class="n">BAND</span><span class="p">,</span> <span class="n">sampling_rate</span><span class="o">=</span><span class="n">fs</span><span class="p">)</span>
+    <span class="n">d</span><span class="p">,</span> <span class="n">coef</span><span class="p">,</span> <span class="n">err</span><span class="p">,</span> <span class="n">corr</span> <span class="o">=</span> <span class="n">stretching_measure</span><span class="p">(</span><span class="n">rs</span><span class="p">,</span> <span class="n">deltas</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span>
     <span class="k">return</span> <span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="n">coef</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">err</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="n">deltas</span><span class="p">,</span> <span class="n">corr</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span>
 </pre></div>
 </div>
@@ -268,7 +267,7 @@ coda window 10–40 s
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-dv/v = +0.1902 ± 0.0295 %  (truth +0.2000 %), Coeff = 0.972
+dv/v = +0.1902 ± 0.0221 %  (truth +0.2000 %), Coeff = 0.972
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -278,7 +277,7 @@ dv/v = +0.1902 ± 0.0295 %  (truth +0.2000 %), Coeff = 0.972
 <img alt="../_images/notebooks_nb_unit_06_stretching_3_1.png" src="../_images/notebooks_nb_unit_06_stretching_3_1.png" />
 </div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">Error</span></code> is the standard error of dv/v caused by the noise (Weaver et al. 2011): it grows as <code class="docutils literal notranslate"><span class="pre">Coeff</span></code> drops. The width of the correlation peak (about 1 % here) is a resolution of the grid search, not an uncertainty: it was the <code class="docutils literal notranslate"><span class="pre">Error</span></code> before MSNoise 2.0. The sweep below checks <code class="docutils literal notranslate"><span class="pre">Error</span></code> against the actual scatter.</p>
+<p><code class="docutils literal notranslate"><span class="pre">Error</span></code> is the standard error of dv/v caused by the noise: it grows as <code class="docutils literal notranslate"><span class="pre">Coeff</span></code> drops. The width of the correlation peak (about 1 % here) is a resolution of the grid search, not an uncertainty: it was the <code class="docutils literal notranslate"><span class="pre">Error</span></code> before MSNoise 2.0. The sweep below checks <code class="docutils literal notranslate"><span class="pre">Error</span></code> against the actual scatter.</p>
 </section>
 <section id="Parameter-sweep-1:-noise:-no-attenuation">
 <h2>Parameter sweep 1: noise: no attenuation<a class="headerlink" href="#Parameter-sweep-1:-noise:-no-attenuation" title="Link to this heading"></a></h2>
@@ -304,11 +303,11 @@ dv/v = +0.1902 ± 0.0295 %  (truth +0.2000 %), Coeff = 0.972
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-SNR  inf: slope 1.00   RMS 0.002 %   median Error 0.000 %
-SNR    4: slope 1.03   RMS 0.016 %   median Error 0.031 %
-SNR    2: slope 0.94   RMS 0.050 %   median Error 0.062 %
-SNR    1: slope 0.94   RMS 0.072 %   median Error 0.121 %
-SNR  0.7: slope 0.98   RMS 0.115 %   median Error 0.184 %
+SNR  inf: slope 1.00   RMS 0.002 %   median Error 0.001 %
+SNR    4: slope 1.03   RMS 0.016 %   median Error 0.022 %
+SNR    2: slope 0.94   RMS 0.050 %   median Error 0.045 %
+SNR    1: slope 0.94   RMS 0.072 %   median Error 0.089 %
+SNR  0.7: slope 0.98   RMS 0.115 %   median Error 0.131 %
 </pre></div></div>
 </div>
 <p>The scatter grows as the SNR drops, but the slope only fluctuates around 1: stretching correlates whole waveforms, and noise does not pull the estimate towards zero (compare MWCS, Benchmark 05). The median <code class="docutils literal notranslate"><span class="pre">Error</span></code> follows the RMS (it is larger, 1.2–1.7× on synthetic coda: conservative).</p>
@@ -425,7 +424,7 @@ window 15–35 s: slope 1.01  RMS 0.019 %
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-22 11:22.
+      <span class="lastupdated">Last updated on 2026-12-22 11:39.
       </span></p>
   </div>
 
