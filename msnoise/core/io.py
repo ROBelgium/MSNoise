@@ -281,9 +281,48 @@ def _xr_insert_or_update(dataset, new):
 
 
 
+# What the variables of the CC to dv/v files hold, written in their attributes
+_WINDOW_END = {"long_name": "end of the time window", "time_label": "window_end"}
+_LAG = {"units": "s", "long_name": "lag time; positive: propagation from the "
+                                   "first to the second station"}
+_FRACTION = "1 (fraction)"
+_VAR_ATTRS = {
+    "CCF": {"long_name": "correlation function; amplitude set by "
+                         "cc.cc_normalisation and the whitening"},
+    "REF": {"long_name": "reference correlation function"},
+    "MWCS": {"long_name": "delay of each lag window, current minus reference",
+             "units_by_key": "M: s, EM: s, MCOH: 1"},
+    "TEFF": {"long_name": "effective lag of each window", "units": "s"},
+    "DTT": {"long_name": "dt/t against the reference; dv/v = -dt/t", "units": _FRACTION},
+    "ERR": {"long_name": "standard error of dt/t", "units": _FRACTION},
+    "COH": {"long_name": "mean coherence", "units": "1"},
+    "STR": {"long_name": "stretching or spectroscopy; dv/v = Delta - 1",
+            "units_by_key": "Delta: 1, Coeff: 1, Error: fraction of dv/v"},
+    "WXamp": {"long_name": "log amplitude of the cross-wavelet spectrum"},
+    "Wcoh": {"long_name": "wavelet coherence", "units": "1"},
+    "WXdt": {"long_name": "delay, current minus reference", "units": "s"},
+}
+_MWCS_DTT_KEYS = {"long_name": "fit of dt = m t + a; dv/v = -m",
+                  "units_by_key": "m, em, m0, em0: fraction; a, ea: s"}
+
+
+def _describe(dataset):
+    """Units and conventions of *dataset*, in its attributes (kept if set)."""
+    known = [v for v in dataset.data_vars if v in _VAR_ATTRS]
+    for v in known:
+        att = _MWCS_DTT_KEYS if v == "DTT" and "keys" in dataset[v].dims else _VAR_ATTRS[v]
+        dataset[v].attrs = {**att, **dataset[v].attrs}
+    if known:
+        for c, att in (("taxis", _LAG), ("times", _WINDOW_END),
+                       ("frequency", {"units": "Hz"}), ("freqs", {"units": "Hz"})):
+            if c in dataset.coords:
+                dataset[c].attrs = {**att, **dataset[c].attrs}
+
+
 def _xr_save_and_close(dataset, fn, encoding=None):
     """Write *dataset* to *fn* with :func:`_f32_encoding` by default."""
     import time
+    _describe(dataset)
     os.makedirs(os.path.dirname(fn), exist_ok=True)
     enc = encoding if encoding is not None else _f32_encoding(dataset)
     # On GPFS, creating a new file in a directory whose write token is held
@@ -2081,9 +2120,11 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
         data_vars["trimmed_std"]  = ("times", tstd)
 
     # 4. Build output Dataset
+    unit = "percent" if out_percent else "fraction"
     ds_out = xr.Dataset(
         {k: xr.DataArray(v[1], dims=["times"],
-                          coords={"times": all_times_sorted})
+                          coords={"times": all_times_sorted},
+                          attrs={"units": "1" if k == "n_pairs" else unit})
          for k, v in data_vars.items()},
         attrs={
             "parent_category": parent_category,
@@ -2112,7 +2153,7 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
             "err": xr.DataArray(
                 err_mat, dims=["pair", "times"],
                 coords={"pair": pair_coords, "times": all_times_sorted},
-                attrs={"long_name": "dv/v error per pair"},
+                attrs={"long_name": "dv/v error per pair", "units": unit},
             ),
         },
         attrs={
@@ -2138,10 +2179,12 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
             rel_mat, dims=["pair", "times"],
             coords={"pair": pair_coords, "times": all_times_sorted},
             attrs={"long_name": "dv/v per pair, measured against the rolling "
-                                "reference (before reconstruction)"})
+                                "reference (before reconstruction)",
+                   "units": unit})
         ds_pairs["err_relative"] = xr.DataArray(
             rel_err, dims=["pair", "times"],
-            coords={"pair": pair_coords, "times": all_times_sorted})
+            coords={"pair": pair_coords, "times": all_times_sorted},
+            attrs={"long_name": "error of dvv_relative", "units": unit})
     return ds_out, ds_pairs
 
 
