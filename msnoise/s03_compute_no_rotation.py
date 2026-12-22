@@ -252,8 +252,8 @@ transients than CC, not insensitive: during an earthquake, its phase still
 enters the correlation. We use the FFT formulation PCC2 of
 :footcite:t:`Ventosa2019` and :footcite:t:`Ventosa2023` (FastPCC),
 implemented in :func:`~msnoise.core.compute.pcc_xcorr`; FastPCC does not
-need to be installed. Our lag convention is that of CC (conjugate on the
-first trace), the mirror of FastPCC's.
+need to be installed. The lag convention is that of CC (conjugate on the
+first trace), as in FastPCC's ``pcc2_set``.
 
 1. The band-passed trace is optionally whitened (:confval:`cc.whitening`),
    so that the phase reflects the whole band, not its most energetic part.
@@ -333,7 +333,7 @@ Stacking the windows of a day
 
 With :confval:`cc.keep_all` = ``Y`` each window's correlation is written.
 With :confval:`cc.keep_days` = ``Y`` the windows of a day are also stacked,
-with :confval:`stack.stack_method`: ``linear``, ``pws``
+with :confval:`cc.stack_method`: ``linear``, ``pws``
 (:footcite:t:`Schimmel1997`) or ``tfpws`` (:footcite:t:`Schimmel2007`).
 PWS and tf-PWS have not been validated for daily stacks: use them with care.
 
@@ -466,8 +466,8 @@ def _pair_indexes(names, pairs, params, filt):
         for sta1, sta2 in itertools.combinations_with_replacement(names, 2):
             n1, s1, l1, c1 = sta1
             n2, s2, l2, c2 = sta2
-            if n1 != n2 or s1 != s2:
-                continue
+            if n1 != n2 or s1 != s2 or l1 != l2:
+                continue        # two location codes: two sensors, CC above
             if "%s.%s.%s:%s.%s.%s" % (n1, s1, l1, n2, s2, l2) not in pairs:
                 continue
             comp = "%s%s" % (c1[-1], c2[-1])
@@ -693,10 +693,15 @@ def main(loglevel="INFO", chunk_size=0):
                               " +-maxlag")
                 continue
 
-            for tr in tmp:
-                if tr.stats.npts != base:
+            # the correlation is sample by sample: same length AND same start
+            _start = {id(tr): round((tr.stats.starttime - win_t0) * tr.stats.sampling_rate)
+                      for tr in tmp}
+            _first = [_start[id(tr)] for tr in tmp if tr.stats.npts == base]
+            _first = max(set(_first), key=_first.count)
+            for tr in list(tmp):
+                if tr.stats.npts != base or _start[id(tr)] != _first:
                     tmp.remove(tr)
-                    logger.debug("%s trace is too short, removing it" % tr.id)
+                    logger.debug("%s is too short or not aligned, removing it" % tr.id)
 
             if len(tmp) == 0:
                 logger.debug("No traces left in slice")
