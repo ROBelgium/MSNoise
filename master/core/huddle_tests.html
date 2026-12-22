@@ -228,8 +228,11 @@ microseism band) is flipped before the estimates and reported in
 both horizontals reversed show as an azimuth near 180°.</p></li>
 <li><p>Sub-sample start offsets between digitizers are corrected by a fractional
 shift (<code class="docutils literal notranslate"><span class="pre">start_offset</span></code>); gaps are NaN before any rotation.</p></li>
-<li><p>Two sensors only: Holcomb’s estimate assumes equal responses (a warning
-says when the gains differ).</p></li>
+<li><p>Two sensors only: the self-noise comes from their coherence, the mean noise
+of the two (a warning says so). A constant gain between them has no effect;
+different corner periods or a delay of tens of ms still leave some ground
+motion in it, where the ground is 40 dB or more above the noise. Few windows
+bias it low (1.4 dB for 10 averages at low coherence).</p></li>
 <li><p>Acceleration PSDs (dB re 1 (m/s²)²/Hz) and NLNM/NHNM when an inventory is
 given; counts otherwise.</p></li>
 <li><p>Coherent noise (tilt, temperature, pressure) is not self-noise but cannot
@@ -306,8 +309,8 @@ With the cross-spectra <span class="math notranslate nohighlight">\(P_{ij} = \la
 (<em>j</em>, <em>k</em>) gives an estimate: <a class="reference internal" href="#msnoise.core.huddle.selfnoise" title="msnoise.core.huddle.selfnoise"><code class="xref py py-func docutils literal notranslate"><span class="pre">selfnoise()</span></code></a> returns their median
 (<code class="docutils literal notranslate"><span class="pre">&quot;triplets&quot;</span></code>) or fits all sensors at once with a one-factor model
 <span class="math notranslate nohighlight">\(P = g g^H + \mathrm{diag}(n)\)</span> (<code class="docutils literal notranslate"><span class="pre">&quot;factor&quot;</span></code>, experimental: a few
-% low in tests, and slower).  <code class="docutils literal notranslate"><span class="pre">&quot;holcomb&quot;</span></code>
-(Holcomb 1989, two sensors, equal responses) is a cross-check: a band
+% low in tests, and slower).  <code class="docutils literal notranslate"><span class="pre">&quot;coherence&quot;</span></code>
+(two sensors) is a cross-check: a band
 where two- and three-sensor estimates disagree points at a problem in the
 test (Tasič 2020).</p></li>
 <li><p><strong>relative response</strong>: <span class="math notranslate nohighlight">\(H_i / H_j = P_{ki} / P_{kj}\)</span> (any <em>k</em> ≠ <em>i</em>,
@@ -399,9 +402,14 @@ averages are biased low (a ratio of noisy spectra).</p>
 <li><p><strong>method</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;sleeman&quot;</span></code> (Sleeman et al. 2006: exact three-channel
 estimate for n = 3, median over all triplets containing the sensor
 for n &gt; 3; alias <code class="docutils literal notranslate"><span class="pre">&quot;triplets&quot;</span></code>), <code class="docutils literal notranslate"><span class="pre">&quot;factor&quot;</span></code> (one-factor model,
-all sensors at once; n ≥ 3) or <code class="docutils literal notranslate"><span class="pre">&quot;holcomb&quot;</span></code> (Holcomb 1989,
-<span class="math notranslate nohighlight">\(P_{ii} - \mathrm{Re}(P_{ij})\)</span>, median over the other sensors;
-equal responses assumed: biased otherwise).</p></li>
+all sensors at once; n ≥ 3) or <code class="docutils literal notranslate"><span class="pre">&quot;coherence&quot;</span></code> (two sensors:
+<span class="math notranslate nohighlight">\(P_{ii}\,(1 - |P_{ij}| / \sqrt{P_{ii} P_{jj}})\)</span>, median over
+the other sensors; the mean noise of the two, in units of sensor <em>i</em>,
+where it is well below the signal, each one’s own where it is far
+above). At one frequency any gain and phase between the sensors
+cancel, unlike in
+<span class="math notranslate nohighlight">\(P_{ii} - \mathrm{Re}\,P_{ij}\)</span> (Holcomb 1989), where a gain
+difference of 1 % leaves 1 % of the ground motion in the noise.</p></li>
 <li><p><strong>mask</strong> – non-physical (≤ 0) values → NaN.  Use False before taking
 quantiles over windows (masking first biases them high).</p></li>
 </ul>
@@ -520,8 +528,7 @@ are oriented against it; relative responses and gains are against it
 gain.</p></li>
 <li><p><strong>method</strong> – self-noise and relative-response method
 (<a class="reference internal" href="#msnoise.core.huddle.selfnoise" title="msnoise.core.huddle.selfnoise"><code class="xref py py-func docutils literal notranslate"><span class="pre">selfnoise()</span></code></a>).  Components recorded by only two sensors use
-Holcomb (equal responses assumed: a warning is logged when the gains
-differ).</p></li>
+the coherence, their mean noise (a warning is logged).</p></li>
 <li><p><strong>smooth</strong> – fractional-octave averaging of the cross-spectra before
 the estimates (adds degrees of freedom; per-window estimates from few
 averages are biased low).</p></li>
@@ -573,7 +580,7 @@ estimates when -1) and <code class="docutils literal notranslate"><span class="p
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-22 09:46.
+      <span class="lastupdated">Last updated on 2026-12-22 11:22.
       </span></p>
   </div>
 

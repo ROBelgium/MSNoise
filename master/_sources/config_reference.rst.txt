@@ -973,7 +973,7 @@ Configuration set category: ``mwcs_dtt``
 
    fraction · float · default ``0.02`` · essential
 
-   MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range).
+   MWCS windows with abs(dt/t) above this, after removing a clock error for station pairs, are left out of the fit (fraction; 0.02 = 2 %, the default stretching range).
 
 .. _param-mwcs_dtt-dtt_fit:
 
@@ -1717,7 +1717,7 @@ Configuration set category: ``wavelet_dtt``
 
    0–1 · float · default ``0.05``
 
-   Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test.
+   Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). Then the same per octave, for a band with one coherent part. 0: no test.
 
 
 .. _wavelet_dtt_dvv_params:

@@ -994,7 +994,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-mwcs_dtt.dtt_maxdtt">
 <span class="sig-name descname"><span class="pre">mwcs_dtt.dtt_maxdtt</span></span><a class="headerlink" href="#confval-mwcs_dtt.dtt_maxdtt" title="Link to this definition"></a></dt>
 <dd><p>fraction · float · default <code class="docutils literal notranslate"><span class="pre">0.02</span></code> · essential</p>
-<p>MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range).</p>
+<p>MWCS windows with abs(dt/t) above this, after removing a clock error for station pairs, are left out of the fit (fraction; 0.02 = 2 %, the default stretching range).</p>
 </dd></dl>
 
 <dl class="std confval" id="param-mwcs-dtt-dtt-fit">
@@ -1612,7 +1612,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-wavelet_dtt.wct_pmax">
 <span class="sig-name descname"><span class="pre">wavelet_dtt.wct_pmax</span></span><a class="headerlink" href="#confval-wavelet_dtt.wct_pmax" title="Link to this definition"></a></dt>
 <dd><p>0–1 · float · default <code class="docutils literal notranslate"><span class="pre">0.05</span></code></p>
-<p>Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test.</p>
+<p>Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). Then the same per octave, for a band with one coherent part. 0: no test.</p>
 </dd></dl>
 
 </section>
@@ -1924,7 +1924,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-22 09:46.
+      <span class="lastupdated">Last updated on 2026-12-22 11:22.
       </span></p>
   </div>
 

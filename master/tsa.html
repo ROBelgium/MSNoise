@@ -456,7 +456,11 @@ gave a false trend in 53 % of the series, a false break in all of them and a
 false difference between two half-years in 49 %; <code class="docutils literal notranslate"><span class="pre">freq=&quot;10D&quot;</span></code> gave 5, 5
 and 0 % (100 series; breaks 40, with <code class="docutils literal notranslate"><span class="pre">min_size=3,</span> <span class="pre">deseason=None</span></code>).
 To see whether your series is concerned, compare its autocorrelation at 1
-and 10 days: about 0.5 and 0.3 is this case; 0.5 and 0 is AR(1).</p>
+and 10 days: about 0.5 and 0.3 is this case; 0.5 and 0 is AR(1).
+<code class="docutils literal notranslate"><span class="pre">trend</span></code>, <code class="docutils literal notranslate"><span class="pre">robust_trend</span></code>, <code class="docutils literal notranslate"><span class="pre">compare_periods</span></code> and <code class="docutils literal notranslate"><span class="pre">change_points</span></code> make
+this comparison from 150 values and warn: 64–69 / 81–83 / 94–97 % of such
+series of 1 / 2 / 4 years, 0–4 % of AR(1) series. A season or several real
+steps give the warning too. No warning is not a proof.</p>
 </div>
 <table class="docutils align-default" id="id38">
 <caption><span class="caption-text">Calibration on AR(1) noise (φ = 0 / 0.5 / 0.8 unless stated)</span><a class="headerlink" href="#id38" title="Link to this table"></a></caption>
@@ -826,7 +830,7 @@ its 7-day trend takes every slower change with it.</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-22 09:46.
+      <span class="lastupdated">Last updated on 2026-12-22 11:22.
       </span></p>
   </div>
 

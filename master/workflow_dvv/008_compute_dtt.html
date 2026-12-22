@@ -238,7 +238,7 @@ ambient noise by Brenguier <em>et al.</em><a class="footnote-reference brackets"
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_maxdtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dtt_maxdtt</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0.02</span></code> fraction</p></td>
-<td><p>MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range).</p></td>
+<td><p>MWCS windows with abs(dt/t) above this, after removing a clock error for station pairs, are left out of the fit (fraction; 0.02 = 2 %, the default stretching range).</p></td>
 </tr>
 </tbody>
 </table>
@@ -318,7 +318,7 @@ the coherence threshold and pull the fit towards zero.</span><a class="headerlin
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id12">
-<div class="graphviz"><object data="../_images/graphviz-db4a143210c2b3d03d9fead235fc673f720b408b.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-b41ceb10b257495b6174b9458b999ea02ae0abb0.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s06_compute_mwcs_dtt.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; each moving stack; Read the MWCS delays (M, EM, MCOH); Lag window: dtt_minlag (or after the direct wave if dynamic), dtt_width; Keep coherent windows within limits; robust fits with and without intercept; Write m, em, a, ea, m0, em0, mcoh; Mark Done, create the dv/v aggregate jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -412,8 +412,15 @@ or, by default, distance / <a class="reference internal" href="../config_referen
 <a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_maxerr_cycles"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_maxerr_cycles</span></code></a> / <span class="math notranslate nohighlight">\(f_c\)</span> (a phase error in
 cycles at the band centre <span class="math notranslate nohighlight">\(f_c = (f_{min} + f_{max})/2\)</span>: the same
 value suits any band),
-<span class="math notranslate nohighlight">\(|\delta t/t|\)</span> ≤
-<a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_maxdtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_maxdtt</span></code></a>.</p></li>
+<span class="math notranslate nohighlight">\(|\delta t/t|\)</span> ≤ <a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_maxdtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_maxdtt</span></code></a>. For <code class="docutils literal notranslate"><span class="pre">m</span></code> of a
+station pair the limit is on <span class="math notranslate nohighlight">\(|(\delta t - a_0)/t|\)</span>: a clock error
+<span class="math notranslate nohighlight">\(a_0\)</span> above 3 times its error (robust line through the windows, before
+this limit) is removed first, else it takes out the early windows (all of
+them for 0.3 s at 0.5–2 Hz with a lag window from 5 s). That error takes the
+overlapping windows as independent, so a constant is also removed in 6–18 %
+of the rows without a clock error; <code class="docutils literal notranslate"><span class="pre">m</span></code> stays unbiased. Beyond about 7 % of
+<a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_wlen"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_wlen</span></code></a> a clock error lowers the coherence itself below
+<code class="docutils literal notranslate"><span class="pre">dtt_mincoh</span></code>: correct the clocks first.</p></li>
 </ul>
 <p><strong>Decorrelated time steps</strong> (<a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_pmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_pmax</span></code></a>, 0.05; 0: off).
 A current CCF that no longer resembles the reference (after a large
@@ -438,9 +445,10 @@ Rice formula. Above <code class="docutils literal notranslate"><span class="pre"
 <code class="docutils literal notranslate"><span class="pre">em0</span></code> are NaN.</p>
 <p>Calibration on noise, synthetics and real data: <a class="reference internal" href="../methods_tests.html#methods-tests"><span class="std std-ref">Significance tests</span></a>
 (cost: about 1 ms per row at 0.5–2 Hz, 7 % of the MWCS step).</p>
-<p>The test assumes no clock error: a constant delay <span class="math notranslate nohighlight">\(a\)</span> turns the phases
-by <span class="math notranslate nohighlight">\(2\pi f a\)</span>, so a clock error of a sizeable fraction of a period can
-make a valid day fail.</p>
+<p>A constant delay <span class="math notranslate nohighlight">\(a\)</span> turns the phases by <span class="math notranslate nohighlight">\(2\pi f a\)</span>. A row of a
+station pair that fails is tested again without <span class="math notranslate nohighlight">\(a_0\)</span>; as <span class="math notranslate nohighlight">\(a_0\)</span>
+comes from the same data, its p-value is multiplied by the number of
+different constants possible (5 (1 + <code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code> × <code class="docutils literal notranslate"><span class="pre">freqmax</span></code>)).</p>
 <p>Kernel: <a class="reference internal" href="../core/computation.html#msnoise.core.compute.mwcs_dtt_fit" title="msnoise.core.compute.mwcs_dtt_fit"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.compute.mwcs_dtt_fit()</span></code></a> (per lag axis: <a class="reference internal" href="../core/computation.html#msnoise.core.compute.mwcs_dtt_fit_rows" title="msnoise.core.compute.mwcs_dtt_fit_rows"><code class="xref py py-func docutils literal notranslate"><span class="pre">mwcs_dtt_fit_rows()</span></code></a>).</p>
 <div class="docutils container" id="id8">
 <aside class="footnote-list brackets">
@@ -489,7 +497,7 @@ make a valid day fail.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-22 09:46.
+      <span class="lastupdated">Last updated on 2026-12-22 11:22.
       </span></p>
   </div>
 

@@ -1386,7 +1386,7 @@ mwcs_dtt.dtt_mincoh — MWCS windows with a lower coherence are left out of the 
 
 mwcs_dtt.dtt_maxerr_cycles — MWCS windows whose delay error EM exceeds this fraction of a period at the centre of the MWCS band, (freqmin + freqmax) / 2, are left out of the dt/t fit: a phase error, so the same value works in any band (0.2 cycles = 72°; 0.36 s at 0.55 Hz). 0: no limit. (cycles, default=0.2)
 
-mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
+mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this, after removing a clock error for station pairs, are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
 
 mwcs_dtt.dtt_fit — Fit of the delays against lag: huber (robust weighted fit: windows far from the line, e.g. late windows near the noise level, lose weight) or ls (weighted least squares, MSNoise < 2.0). (default=huber)
 
@@ -1644,7 +1644,7 @@ wavelet_dtt.wct_min_nonzero — Minimum fraction of the coda samples with a non-
 
 wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor (default: on the phase circle, so a delay beyond half a period and noise that wraps the phases do not bias dv/v), auto (phasor only where a delay within wct_maxdtt can wrap), huber (robust line) or ls (least squares). (default=phasor)
 
-wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
+wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). Then the same per octave, for a band with one coherent part. 0: no test. (0–1, default=0.05)
 
 wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
@@ -1959,7 +1959,7 @@ mwcs_dtt.dtt_mincoh — MWCS windows with a lower coherence are left out of the 
 
 mwcs_dtt.dtt_maxerr_cycles — MWCS windows whose delay error EM exceeds this fraction of a period at the centre of the MWCS band, (freqmin + freqmax) / 2, are left out of the dt/t fit: a phase error, so the same value works in any band (0.2 cycles = 72°; 0.36 s at 0.55 Hz). 0: no limit. (cycles, default=0.2)
 
-mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
+mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this, after removing a clock error for station pairs, are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
 
 mwcs_dtt.dtt_fit — Fit of the delays against lag: huber (robust weighted fit: windows far from the line, e.g. late windows near the noise level, lose weight) or ls (weighted least squares, MSNoise < 2.0). (default=huber)
 
@@ -2217,7 +2217,7 @@ wavelet_dtt.wct_min_nonzero — Minimum fraction of the coda samples with a non-
 
 wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor (default: on the phase circle, so a delay beyond half a period and noise that wraps the phases do not bias dv/v), auto (phasor only where a delay within wct_maxdtt can wrap), huber (robust line) or ls (least squares). (default=phasor)
 
-wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
+wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). Then the same per octave, for a band with one coherent part. 0: no test. (0–1, default=0.05)
 
 wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
@@ -2492,7 +2492,7 @@ mwcs_dtt.dtt_mincoh — MWCS windows with a lower coherence are left out of the 
 
 mwcs_dtt.dtt_maxerr_cycles — MWCS windows whose delay error EM exceeds this fraction of a period at the centre of the MWCS band, (freqmin + freqmax) / 2, are left out of the dt/t fit: a phase error, so the same value works in any band (0.2 cycles = 72°; 0.36 s at 0.55 Hz). 0: no limit. (cycles, default=0.2)
 
-mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
+mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this, after removing a clock error for station pairs, are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
 
 mwcs_dtt.dtt_fit — Fit of the delays against lag: huber (robust weighted fit: windows far from the line, e.g. late windows near the noise level, lose weight) or ls (weighted least squares, MSNoise < 2.0). (default=huber)
 
@@ -2750,7 +2750,7 @@ wavelet_dtt.wct_min_nonzero — Minimum fraction of the coda samples with a non-
 
 wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor (default: on the phase circle, so a delay beyond half a period and noise that wraps the phases do not bias dv/v), auto (phasor only where a delay within wct_maxdtt can wrap), huber (robust line) or ls (least squares). (default=phasor)
 
-wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
+wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). Then the same per octave, for a band with one coherent part. 0: no test. (0–1, default=0.05)
 
 wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
@@ -3257,7 +3257,7 @@ mwcs_dtt.dtt_mincoh — MWCS windows with a lower coherence are left out of the 
 
 mwcs_dtt.dtt_maxerr_cycles — MWCS windows whose delay error EM exceeds this fraction of a period at the centre of the MWCS band, (freqmin + freqmax) / 2, are left out of the dt/t fit: a phase error, so the same value works in any band (0.2 cycles = 72°; 0.36 s at 0.55 Hz). 0: no limit. (cycles, default=0.2)
 
-mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
+mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this, after removing a clock error for station pairs, are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
 
 mwcs_dtt.dtt_fit — Fit of the delays against lag: huber (robust weighted fit: windows far from the line, e.g. late windows near the noise level, lose weight) or ls (weighted least squares, MSNoise < 2.0). (default=huber)
 
@@ -3515,7 +3515,7 @@ wavelet_dtt.wct_min_nonzero — Minimum fraction of the coda samples with a non-
 
 wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor (default: on the phase circle, so a delay beyond half a period and noise that wraps the phases do not bias dv/v), auto (phasor only where a delay within wct_maxdtt can wrap), huber (robust line) or ls (least squares). (default=phasor)
 
-wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
+wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). Then the same per octave, for a band with one coherent part. 0: no test. (0–1, default=0.05)
 
 wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
@@ -3832,7 +3832,7 @@ mwcs_dtt.dtt_mincoh — MWCS windows with a lower coherence are left out of the 
 
 mwcs_dtt.dtt_maxerr_cycles — MWCS windows whose delay error EM exceeds this fraction of a period at the centre of the MWCS band, (freqmin + freqmax) / 2, are left out of the dt/t fit: a phase error, so the same value works in any band (0.2 cycles = 72°; 0.36 s at 0.55 Hz). 0: no limit. (cycles, default=0.2)
 
-mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
+mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this, after removing a clock error for station pairs, are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
 
 mwcs_dtt.dtt_fit — Fit of the delays against lag: huber (robust weighted fit: windows far from the line, e.g. late windows near the noise level, lose weight) or ls (weighted least squares, MSNoise < 2.0). (default=huber)
 
@@ -4090,7 +4090,7 @@ wavelet_dtt.wct_min_nonzero — Minimum fraction of the coda samples with a non-
 
 wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor (default: on the phase circle, so a delay beyond half a period and noise that wraps the phases do not bias dv/v), auto (phasor only where a delay within wct_maxdtt can wrap), huber (robust line) or ls (least squares). (default=phasor)
 
-wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
+wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). Then the same per octave, for a band with one coherent part. 0: no test. (0–1, default=0.05)
 
 wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
@@ -6757,7 +6757,7 @@ dtt_maxdtt
 
 0.02 fraction
 
-MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range).
+MWCS windows with abs(dt/t) above this, after removing a clock error for station pairs, are left out of the fit (fraction; 0.02 = 2 %, the default stretching range).
 
 Advanced
 
@@ -6936,8 +6936,15 @@ coherence ≥ mwcs_dtt.dtt_mincoh, error EM ≤
 mwcs_dtt.dtt_maxerr_cycles / f_c (a phase error in
 cycles at the band centre f_c = (f_{min} + f_{max})/2: the same
 value suits any band),
-|\delta t/t| ≤
-mwcs_dtt.dtt_maxdtt.
+|\delta t/t| ≤ mwcs_dtt.dtt_maxdtt. For m of a
+station pair the limit is on |(\delta t - a_0)/t|: a clock error
+a_0 above 3 times its error (robust line through the windows, before
+this limit) is removed first, else it takes out the early windows (all of
+them for 0.3 s at 0.5–2 Hz with a lag window from 5 s). That error takes the
+overlapping windows as independent, so a constant is also removed in 6–18 %
+of the rows without a clock error; m stays unbiased. Beyond about 7 % of
+mwcs.mwcs_wlen a clock error lowers the coherence itself below
+dtt_mincoh: correct the clocks first.
 
 Decorrelated time steps (mwcs_dtt.dtt_pmax, 0.05; 0: off).
 A current CCF that no longer resembles the reference (after a large
@@ -6965,9 +6972,10 @@ em0 are NaN.
 Calibration on noise, synthetics and real data: methods_tests
 (cost: about 1 ms per row at 0.5–2 Hz, 7 % of the MWCS step).
 
-The test assumes no clock error: a constant delay a turns the phases
-by 2\pi f a, so a clock error of a sizeable fraction of a period can
-make a valid day fail.
+A constant delay a turns the phases by 2\pi f a. A row of a
+station pair that fails is tested again without a_0; as a_0
+comes from the same data, its p-value is multiplied by the number of
+different constants possible (5 (1 + mwcs_wlen × freqmax)).
 
 Kernel: msnoise.core.compute.mwcs_dtt_fit() (per lag axis: mwcs_dtt_fit_rows()).
 
@@ -7896,7 +7904,7 @@ wct_pmax
 
 0.05 0–1
 
-Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test.
+Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). Then the same per octave, for a band with one coherent part. 0: no test.
 
 Also used: stack.mov_stack, cc.components_to_compute.
 
@@ -8098,13 +8106,18 @@ Monte Carlo agree within 0.01–0.04). The maximum u of
 Z/\sigma_Z over \epsilon is tested with the Rice formula,
 p = Q(u) + \frac{2\epsilon_{max}}{2\pi}\frac{\sigma_{Z'}}{\sigma_Z}
 e^{-u^2/2}. Above wavelet_dtt.wct_pmax (0.05), dt/t and its
-error are NaN at every frequency.
+error are NaN at every frequency. One coherent part (the microseism) is
+enough to pass, so each octave of a trace that passes is then tested on its
+own, and is NaN if it fails. With no coherent signal in the upper part of
+0.1–1 Hz, 29 % of the values there were kept, now 3 % (two sides; one side:
+44 %, now 9 %).
 
 Tests. Pure noise, p \le 0.05: 3.5–7.0 % of the traces (mean
 5.9 %) over 0.1–1, 0.5–2, 2–8 Hz, n_s 0.3–1, n_t 0.1–1, wct_vpo 4–12, window
 10–60 s (200–600 traces each). Synthetics (30-s window, dv/v 0.1 %):
 SNR ≥ 0.5 kept 100 % at 0.1–8 Hz, SNR 0.3 60–100 %; noise-free and kept
-values unchanged. Ridgecrest 2019
+values unchanged. The test per octave removes 0–2 % of the values at SNR 1
+and above; at SNR 0.5, 3–9 % with two sides and 13–17 % with one. Ridgecrest 2019
 (0.5–2 Hz; after the M7.1 the daily stacks are decorrelated from the
 reference, stretching and MWCS give NaN): 1-day stacks, 94.6 % of the
 pre-event days kept (all 38 on which stretching gives a value; the 7
@@ -9623,7 +9636,7 @@ mwcs_dtt.dtt_mincoh — MWCS windows with a lower coherence are left out of the 
 
 mwcs_dtt.dtt_maxerr_cycles — MWCS windows whose delay error EM exceeds this fraction of a period at the centre of the MWCS band, (freqmin + freqmax) / 2, are left out of the dt/t fit: a phase error, so the same value works in any band (0.2 cycles = 72°; 0.36 s at 0.55 Hz). 0: no limit. (cycles, default=0.2)
 
-mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
+mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this, after removing a clock error for station pairs, are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
 
 mwcs_dtt.dtt_fit — Fit of the delays against lag: huber (robust weighted fit: windows far from the line, e.g. late windows near the noise level, lose weight) or ls (weighted least squares, MSNoise < 2.0). (default=huber)
 
@@ -9881,7 +9894,7 @@ wavelet_dtt.wct_min_nonzero — Minimum fraction of the coda samples with a non-
 
 wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor (default: on the phase circle, so a delay beyond half a period and noise that wraps the phases do not bias dv/v), auto (phasor only where a delay within wct_maxdtt can wrap), huber (robust line) or ls (least squares). (default=phasor)
 
-wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
+wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). Then the same per octave, for a band with one coherent part. 0: no test. (0–1, default=0.05)
 
 wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
@@ -11925,7 +11938,7 @@ mwcs_dtt.dtt_mincoh — MWCS windows with a lower coherence are left out of the 
 
 mwcs_dtt.dtt_maxerr_cycles — MWCS windows whose delay error EM exceeds this fraction of a period at the centre of the MWCS band, (freqmin + freqmax) / 2, are left out of the dt/t fit: a phase error, so the same value works in any band (0.2 cycles = 72°; 0.36 s at 0.55 Hz). 0: no limit. (cycles, default=0.2)
 
-mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
+mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this, after removing a clock error for station pairs, are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
 
 mwcs_dtt.dtt_fit — Fit of the delays against lag: huber (robust weighted fit: windows far from the line, e.g. late windows near the noise level, lose weight) or ls (weighted least squares, MSNoise < 2.0). (default=huber)
 
@@ -12183,7 +12196,7 @@ wavelet_dtt.wct_min_nonzero — Minimum fraction of the coda samples with a non-
 
 wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor (default: on the phase circle, so a delay beyond half a period and noise that wraps the phases do not bias dv/v), auto (phasor only where a delay within wct_maxdtt can wrap), huber (robust line) or ls (least squares). (default=phasor)
 
-wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
+wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). Then the same per octave, for a band with one coherent part. 0: no test. (0–1, default=0.05)
 
 wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
@@ -12984,7 +12997,7 @@ mwcs_dtt.dtt_mincoh — MWCS windows with a lower coherence are left out of the 
 
 mwcs_dtt.dtt_maxerr_cycles — MWCS windows whose delay error EM exceeds this fraction of a period at the centre of the MWCS band, (freqmin + freqmax) / 2, are left out of the dt/t fit: a phase error, so the same value works in any band (0.2 cycles = 72°; 0.36 s at 0.55 Hz). 0: no limit. (cycles, default=0.2)
 
-mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
+mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this, after removing a clock error for station pairs, are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
 
 mwcs_dtt.dtt_fit — Fit of the delays against lag: huber (robust weighted fit: windows far from the line, e.g. late windows near the noise level, lose weight) or ls (weighted least squares, MSNoise < 2.0). (default=huber)
 
@@ -13242,7 +13255,7 @@ wavelet_dtt.wct_min_nonzero — Minimum fraction of the coda samples with a non-
 
 wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor (default: on the phase circle, so a delay beyond half a period and noise that wraps the phases do not bias dv/v), auto (phasor only where a delay within wct_maxdtt can wrap), huber (robust line) or ls (least squares). (default=phasor)
 
-wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
+wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). Then the same per octave, for a band with one coherent part. 0: no test. (0–1, default=0.05)
 
 wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
@@ -16045,6 +16058,10 @@ false difference between two half-years in 49 %; freq="10D" gave 5, 5
 and 0 % (100 series; breaks 40, with min_size=3, deseason=None).
 To see whether your series is concerned, compare its autocorrelation at 1
 and 10 days: about 0.5 and 0.3 is this case; 0.5 and 0 is AR(1).
+trend, robust_trend, compare_periods and change_points make
+this comparison from 150 values and warn: 64–69 / 81–83 / 94–97 % of such
+series of 1 / 2 / 4 years, 0–4 % of AR(1) series. A season or several real
+steps give the warning too. No warning is not a proof.
 
 Calibration on AR(1) noise (φ = 0 / 0.5 / 0.8 unless stated)
 
@@ -17116,7 +17133,7 @@ mwcs_dtt.dtt_mincoh — MWCS windows with a lower coherence are left out of the 
 
 mwcs_dtt.dtt_maxerr_cycles — MWCS windows whose delay error EM exceeds this fraction of a period at the centre of the MWCS band, (freqmin + freqmax) / 2, are left out of the dt/t fit: a phase error, so the same value works in any band (0.2 cycles = 72°; 0.36 s at 0.55 Hz). 0: no limit. (cycles, default=0.2)
 
-mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
+mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this, after removing a clock error for station pairs, are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
 
 mwcs_dtt.dtt_fit — Fit of the delays against lag: huber (robust weighted fit: windows far from the line, e.g. late windows near the noise level, lose weight) or ls (weighted least squares, MSNoise < 2.0). (default=huber)
 
@@ -17374,7 +17391,7 @@ wavelet_dtt.wct_min_nonzero — Minimum fraction of the coda samples with a non-
 
 wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor (default: on the phase circle, so a delay beyond half a period and noise that wraps the phases do not bias dv/v), auto (phasor only where a delay within wct_maxdtt can wrap), huber (robust line) or ls (least squares). (default=phasor)
 
-wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
+wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). Then the same per octave, for a band with one coherent part. 0: no test. (0–1, default=0.05)
 
 wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
@@ -17975,7 +17992,7 @@ mwcs_dtt.dtt_mincoh — MWCS windows with a lower coherence are left out of the 
 
 mwcs_dtt.dtt_maxerr_cycles — MWCS windows whose delay error EM exceeds this fraction of a period at the centre of the MWCS band, (freqmin + freqmax) / 2, are left out of the dt/t fit: a phase error, so the same value works in any band (0.2 cycles = 72°; 0.36 s at 0.55 Hz). 0: no limit. (cycles, default=0.2)
 
-mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
+mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this, after removing a clock error for station pairs, are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
 
 mwcs_dtt.dtt_fit — Fit of the delays against lag: huber (robust weighted fit: windows far from the line, e.g. late windows near the noise level, lose weight) or ls (weighted least squares, MSNoise < 2.0). (default=huber)
 
@@ -18233,7 +18250,7 @@ wavelet_dtt.wct_min_nonzero — Minimum fraction of the coda samples with a non-
 
 wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor (default: on the phase circle, so a delay beyond half a period and noise that wraps the phases do not bias dv/v), auto (phasor only where a delay within wct_maxdtt can wrap), huber (robust line) or ls (least squares). (default=phasor)
 
-wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
+wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). Then the same per octave, for a band with one coherent part. 0: no test. (0–1, default=0.05)
 
 wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
@@ -19393,6 +19410,15 @@ error;
 band mean: 0.95–1.16; band median (error divided by the same
 \sqrt{N_f}): 1.0–1.35, on the conservative side.
 
+With one side of the CCF (autocorrelations) a frequency holds one or two
+independent delays, and its error scatters by a factor 2 around the right
+value. The frequencies with a small residual by chance then took the weight:
+band errors of 0.55–0.87 of the scatter at SNR 1–3. In the dv/v step each
+error is therefore averaged (geometric mean) with the level expected from the
+other times and frequencies of the pair (level per time × level per
+frequency). Band error / scatter over 0.1–1 and 0.5–2 Hz, one side: 0.84–1.2 at
+SNR 1, 1.0–1.6 at SNR 3–5; two sides: 1.1–1.7. The dv/v scatters 5–20 % less.
+
 
 
 Noise in the reference
@@ -19782,7 +19808,7 @@ mwcs_dtt.dtt_mincoh — MWCS windows with a lower coherence are left out of the 
 
 mwcs_dtt.dtt_maxerr_cycles — MWCS windows whose delay error EM exceeds this fraction of a period at the centre of the MWCS band, (freqmin + freqmax) / 2, are left out of the dt/t fit: a phase error, so the same value works in any band (0.2 cycles = 72°; 0.36 s at 0.55 Hz). 0: no limit. (cycles, default=0.2)
 
-mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
+mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this, after removing a clock error for station pairs, are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
 
 mwcs_dtt.dtt_fit — Fit of the delays against lag: huber (robust weighted fit: windows far from the line, e.g. late windows near the noise level, lose weight) or ls (weighted least squares, MSNoise < 2.0). (default=huber)
 
@@ -20040,7 +20066,7 @@ wavelet_dtt.wct_min_nonzero — Minimum fraction of the coda samples with a non-
 
 wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor (default: on the phase circle, so a delay beyond half a period and noise that wraps the phases do not bias dv/v), auto (phasor only where a delay within wct_maxdtt can wrap), huber (robust line) or ls (least squares). (default=phasor)
 
-wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
+wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). Then the same per octave, for a band with one coherent part. 0: no test. (0–1, default=0.05)
 
 wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
@@ -20297,7 +20323,7 @@ mwcs_dtt.dtt_mincoh — MWCS windows with a lower coherence are left out of the 
 
 mwcs_dtt.dtt_maxerr_cycles — MWCS windows whose delay error EM exceeds this fraction of a period at the centre of the MWCS band, (freqmin + freqmax) / 2, are left out of the dt/t fit: a phase error, so the same value works in any band (0.2 cycles = 72°; 0.36 s at 0.55 Hz). 0: no limit. (cycles, default=0.2)
 
-mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
+mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this, after removing a clock error for station pairs, are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
 
 mwcs_dtt.dtt_fit — Fit of the delays against lag: huber (robust weighted fit: windows far from the line, e.g. late windows near the noise level, lose weight) or ls (weighted least squares, MSNoise < 2.0). (default=huber)
 
@@ -20555,7 +20581,7 @@ wavelet_dtt.wct_min_nonzero — Minimum fraction of the coda samples with a non-
 
 wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor (default: on the phase circle, so a delay beyond half a period and noise that wraps the phases do not bias dv/v), auto (phasor only where a delay within wct_maxdtt can wrap), huber (robust line) or ls (least squares). (default=phasor)
 
-wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
+wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). Then the same per octave, for a band with one coherent part. 0: no test. (0–1, default=0.05)
 
 wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
@@ -22740,7 +22766,7 @@ mwcs_dtt.dtt_maxdtt
 
 fraction · float · default 0.02 · essential
 
-MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range).
+MWCS windows with abs(dt/t) above this, after removing a clock error for station pairs, are left out of the fit (fraction; 0.02 = 2 %, the default stretching range).
 
 
 
@@ -23634,7 +23660,7 @@ wavelet_dtt.wct_pmax
 
 0–1 · float · default 0.05
 
-Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test.
+Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). Then the same per octave, for a band with one coherent part. 0: no test.
 
 
 
@@ -24391,7 +24417,7 @@ mwcs_dtt.dtt_mincoh — MWCS windows with a lower coherence are left out of the 
 
 mwcs_dtt.dtt_maxerr_cycles — MWCS windows whose delay error EM exceeds this fraction of a period at the centre of the MWCS band, (freqmin + freqmax) / 2, are left out of the dt/t fit: a phase error, so the same value works in any band (0.2 cycles = 72°; 0.36 s at 0.55 Hz). 0: no limit. (cycles, default=0.2)
 
-mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
+mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this, after removing a clock error for station pairs, are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
 
 mwcs_dtt.dtt_fit — Fit of the delays against lag: huber (robust weighted fit: windows far from the line, e.g. late windows near the noise level, lose weight) or ls (weighted least squares, MSNoise < 2.0). (default=huber)
 
@@ -24649,7 +24675,7 @@ wavelet_dtt.wct_min_nonzero — Minimum fraction of the coda samples with a non-
 
 wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor (default: on the phase circle, so a delay beyond half a period and noise that wraps the phases do not bias dv/v), auto (phasor only where a delay within wct_maxdtt can wrap), huber (robust line) or ls (least squares). (default=phasor)
 
-wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
+wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). Then the same per octave, for a band with one coherent part. 0: no test. (0–1, default=0.05)
 
 wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
@@ -24919,7 +24945,7 @@ mwcs_dtt.dtt_mincoh — MWCS windows with a lower coherence are left out of the 
 
 mwcs_dtt.dtt_maxerr_cycles — MWCS windows whose delay error EM exceeds this fraction of a period at the centre of the MWCS band, (freqmin + freqmax) / 2, are left out of the dt/t fit: a phase error, so the same value works in any band (0.2 cycles = 72°; 0.36 s at 0.55 Hz). 0: no limit. (cycles, default=0.2)
 
-mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
+mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this, after removing a clock error for station pairs, are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
 
 mwcs_dtt.dtt_fit — Fit of the delays against lag: huber (robust weighted fit: windows far from the line, e.g. late windows near the noise level, lose weight) or ls (weighted least squares, MSNoise < 2.0). (default=huber)
 
@@ -25177,7 +25203,7 @@ wavelet_dtt.wct_min_nonzero — Minimum fraction of the coda samples with a non-
 
 wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor (default: on the phase circle, so a delay beyond half a period and noise that wraps the phases do not bias dv/v), auto (phasor only where a delay within wct_maxdtt can wrap), huber (robust line) or ls (least squares). (default=phasor)
 
-wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
+wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). Then the same per octave, for a band with one coherent part. 0: no test. (0–1, default=0.05)
 
 wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
@@ -25794,7 +25820,7 @@ mwcs_dtt.dtt_mincoh — MWCS windows with a lower coherence are left out of the 
 
 mwcs_dtt.dtt_maxerr_cycles — MWCS windows whose delay error EM exceeds this fraction of a period at the centre of the MWCS band, (freqmin + freqmax) / 2, are left out of the dt/t fit: a phase error, so the same value works in any band (0.2 cycles = 72°; 0.36 s at 0.55 Hz). 0: no limit. (cycles, default=0.2)
 
-mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
+mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this, after removing a clock error for station pairs, are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
 
 mwcs_dtt.dtt_fit — Fit of the delays against lag: huber (robust weighted fit: windows far from the line, e.g. late windows near the noise level, lose weight) or ls (weighted least squares, MSNoise < 2.0). (default=huber)
 
@@ -26052,7 +26078,7 @@ wavelet_dtt.wct_min_nonzero — Minimum fraction of the coda samples with a non-
 
 wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor (default: on the phase circle, so a delay beyond half a period and noise that wraps the phases do not bias dv/v), auto (phasor only where a delay within wct_maxdtt can wrap), huber (robust line) or ls (least squares). (default=phasor)
 
-wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
+wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). Then the same per octave, for a band with one coherent part. 0: no test. (0–1, default=0.05)
 
 wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
@@ -26640,7 +26666,7 @@ mwcs_dtt.dtt_mincoh — MWCS windows with a lower coherence are left out of the 
 
 mwcs_dtt.dtt_maxerr_cycles — MWCS windows whose delay error EM exceeds this fraction of a period at the centre of the MWCS band, (freqmin + freqmax) / 2, are left out of the dt/t fit: a phase error, so the same value works in any band (0.2 cycles = 72°; 0.36 s at 0.55 Hz). 0: no limit. (cycles, default=0.2)
 
-mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
+mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this, after removing a clock error for station pairs, are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
 
 mwcs_dtt.dtt_fit — Fit of the delays against lag: huber (robust weighted fit: windows far from the line, e.g. late windows near the noise level, lose weight) or ls (weighted least squares, MSNoise < 2.0). (default=huber)
 
@@ -26898,7 +26924,7 @@ wavelet_dtt.wct_min_nonzero — Minimum fraction of the coda samples with a non-
 
 wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor (default: on the phase circle, so a delay beyond half a period and noise that wraps the phases do not bias dv/v), auto (phasor only where a delay within wct_maxdtt can wrap), huber (robust line) or ls (least squares). (default=phasor)
 
-wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
+wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). Then the same per octave, for a band with one coherent part. 0: no test. (0–1, default=0.05)
 
 wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
@@ -27672,7 +27698,7 @@ mwcs_dtt.dtt_mincoh — MWCS windows with a lower coherence are left out of the 
 
 mwcs_dtt.dtt_maxerr_cycles — MWCS windows whose delay error EM exceeds this fraction of a period at the centre of the MWCS band, (freqmin + freqmax) / 2, are left out of the dt/t fit: a phase error, so the same value works in any band (0.2 cycles = 72°; 0.36 s at 0.55 Hz). 0: no limit. (cycles, default=0.2)
 
-mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
+mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this, after removing a clock error for station pairs, are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
 
 mwcs_dtt.dtt_fit — Fit of the delays against lag: huber (robust weighted fit: windows far from the line, e.g. late windows near the noise level, lose weight) or ls (weighted least squares, MSNoise < 2.0). (default=huber)
 
@@ -27930,7 +27956,7 @@ wavelet_dtt.wct_min_nonzero — Minimum fraction of the coda samples with a non-
 
 wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor (default: on the phase circle, so a delay beyond half a period and noise that wraps the phases do not bias dv/v), auto (phasor only where a delay within wct_maxdtt can wrap), huber (robust line) or ls (least squares). (default=phasor)
 
-wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
+wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). Then the same per octave, for a band with one coherent part. 0: no test. (0–1, default=0.05)
 
 wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 
@@ -29487,7 +29513,7 @@ mwcs_dtt.dtt_mincoh — MWCS windows with a lower coherence are left out of the 
 
 mwcs_dtt.dtt_maxerr_cycles — MWCS windows whose delay error EM exceeds this fraction of a period at the centre of the MWCS band, (freqmin + freqmax) / 2, are left out of the dt/t fit: a phase error, so the same value works in any band (0.2 cycles = 72°; 0.36 s at 0.55 Hz). 0: no limit. (cycles, default=0.2)
 
-mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
+mwcs_dtt.dtt_maxdtt — MWCS windows with abs(dt/t) above this, after removing a clock error for station pairs, are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (fraction, default=0.02)
 
 mwcs_dtt.dtt_fit — Fit of the delays against lag: huber (robust weighted fit: windows far from the line, e.g. late windows near the noise level, lose weight) or ls (weighted least squares, MSNoise < 2.0). (default=huber)
 
@@ -29745,7 +29771,7 @@ wavelet_dtt.wct_min_nonzero — Minimum fraction of the coda samples with a non-
 
 wavelet_dtt.wct_fit — Fit of the delays against lag at each frequency: phasor (default: on the phase circle, so a delay beyond half a period and noise that wraps the phases do not bias dv/v), auto (phasor only where a delay within wct_maxdtt can wrap), huber (robust line) or ls (least squares). (default=phasor)
 
-wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (0–1, default=0.05)
+wavelet_dtt.wct_pmax — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). Then the same per octave, for a band with one coherent part. 0: no test. (0–1, default=0.05)
 
 wavelet_dtt_dvv.dvv_freqmin — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt band: several bands from one broadband WCT run. (Hz)
 

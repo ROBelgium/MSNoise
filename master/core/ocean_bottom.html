@@ -327,6 +327,12 @@ random phases that add to the denominator of the slope but not to its
 numerator (40 % low on 10-day stacks of a 0.7-coherence pair).  The
 estimate is therefore iterated: <em>cur</em> is shifted back by the current
 delay and the residual slope added, which converges geometrically.</p>
+<p>The error is the scatter of the phases about the line, propagated with the
+correlation of neighbouring frequency bins. NaN when [fmin, fmax] holds
+less than one independent value (band narrower than 2 to 3 / window
+length): nothing to measure the scatter with. The noise is taken as
+constant over the window; if it decays like the coda, the error is 0.7–0.85
+of the scatter.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>iterations</strong> – number of demodulation steps (1: single fit).</p>
@@ -887,7 +893,7 @@ ocean bottom seismometers using ambient noise correlation. GRL 40.</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-22 09:46.
+      <span class="lastupdated">Last updated on 2026-12-22 11:22.
       </span></p>
   </div>
 
