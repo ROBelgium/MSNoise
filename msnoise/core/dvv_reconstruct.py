@@ -225,7 +225,9 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
         # compute_rolling_ref (a gap holds no row, so it is not averaged)
         b = np.timedelta64(b.value, "ns")
         e = np.timedelta64(e.value, "ns")
-        lead = int(np.ceil(-b / step))
+        # earlier rows that no measurement shows: only those the first reference
+        # needed (its window was partial, as in compute_rolling_ref)
+        lead = max(1, int(np.ceil(-e / step)))
         row_times = np.arange(times[0] - step * lead, times[-1] + step // 2, step)
         meas_rows = np.clip(np.searchsorted(row_times, times - step // 2), 0, len(row_times) - 1)
         present = np.zeros(len(row_times), dtype=bool)
