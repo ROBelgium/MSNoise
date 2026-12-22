@@ -1484,7 +1484,8 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
             row = {int(i): k for k, i in enumerate(inx[0])}
             for part in _wct_octave_groups([f[3] for f in fits], freqs):
                 sub = [f for f in fits if f[3] in part]
-                if len(part) < len(fits) and not _wct_phase_pvalue(
+                # part empty: nothing was fitted there (wct_mincoh), already NaN
+                if part and len(part) < len(fits) and not _wct_phase_pvalue(
                         sub, maxdtt, freqs, ns, nt, fs_t) <= pmax:
                     out = [row[int(i)] for i in part]
                     logger.debug(f"WCT: no coherent dt/t at {fr[out].min():.2f}-"

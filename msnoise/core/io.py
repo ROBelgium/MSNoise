@@ -1282,7 +1282,8 @@ def _wct_shared_errors(ds, min_times=10):
     small residual by chance take the weight of the band value and shrink its
     error. ``ERR²`` is close to a level per time times a level per frequency;
     each error is replaced by the geometric mean of itself and of that
-    product. Unchanged with fewer than *min_times* times.
+    product. With fewer than *min_times* times the errors are left as they are,
+    too small (by 1.3 to 4 in synthetics).
     """
     err = ds["ERR"].transpose("times", "frequency")
     v = np.where(np.isfinite(err.values) & (err.values > 0), err.values ** 2, np.nan)

@@ -44,6 +44,22 @@ def test_dead_part_of_the_band_gives_no_dvv():
     assert np.mean(kept["dead"]) < 0.08
 
 
+def test_octave_without_any_fit():
+    """High wct_mincoh: no frequency of an octave is fitted. It crashed."""
+    fitted = []
+    for seed in range(12):
+        ref, _ = _coda(np.random.default_rng(seed))
+        other, _ = _coda(np.random.default_rng(100 + seed))
+        cur = _band(ref, 0, 0.24) + _band(other, 0.24, 0.44) + _band(ref, 0.44, 9)
+        A, _, _, C, D, freqs, _, kappa = xwt(ref, cur, FS, 0.6, 0.25, 8, 0.1, 1.0,
+                                             ("Morlet", 6.0), return_kappa=True)
+        dtt, _, _ = compute_wct_dtt(freqs, T, A, C, D, lag_min=5, coda_cycles=5, width=30,
+                                    mincoh=0.9, min_nonzero=0.1,
+                                    freqmin=0.1, freqmax=1.0, kappa=kappa)
+        fitted.append(np.isfinite(dtt).any())
+    assert np.mean(fitted) > 0.5
+
+
 def test_octave_groups():
     freqs = np.geomspace(1.0, 0.1, 28)
     g = _wct_octave_groups(range(28), freqs)
@@ -72,3 +88,8 @@ def test_errors_from_few_samples():
     assert raw < 0.6 and new > 1.4 * raw and sd1 < sd0
     few = ds.isel(times=slice(0, 5))
     assert _wct_shared_errors(few) is few
+    # one bad value stays marked: the product alone would hide it
+    bad = ds.copy(deep=True)
+    bad["ERR"][50, 10] = 100 * ds["ERR"][50, 10]
+    r = _wct_shared_errors(bad)["ERR"][50, 10] / _wct_shared_errors(ds)["ERR"][50, 10]
+    assert r > 8
