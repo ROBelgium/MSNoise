@@ -261,10 +261,24 @@ def test_wct_phase_wrap(project):
     _set(project, "wavelet_dtt.wct_dtt_freqmax", "8")
     _set(project, "wavelet_dtt.wct_lag", "static")
     _set(project, "wavelet_dtt.wct_minlag", "40")
-    # auto (default) uses the phasor fit where delays can wrap
-    assert "wavelet_dtt.wrap" not in _codes(project, "warning")
+    # a window shorter than its middle lag: the phasor fit wraps too
+    _set(project, "wavelet_dtt.wct_width", "10")
+    assert "wavelet_dtt.wrap" in _codes(project, "warning")
+    # as long as its middle lag: the phasor fit finds the right branch
+    _set(project, "wavelet_dtt.wct_minlag", "5")
+    _set(project, "wavelet_dtt.wct_width", "30")
+    assert "wavelet_dtt.wrap" not in _codes(project)
     _set(project, "wavelet_dtt.wct_fit", "huber")
     assert "wavelet_dtt.wrap" in _codes(project, "warning")
+
+
+def test_real_wavelet_is_an_error(project):
+    # a real wavelet has no phase: dv/v = 0 whatever the change
+    for name in ("('DOG', 2)", "('MexicanHat',)"):
+        _set(project, "wavelet.wavelet_type", name)
+        assert "wavelet.wavelet_type" in _codes(project, "error")
+    _set(project, "wavelet.wavelet_type", "('Paul', 4)")
+    assert "wavelet.wavelet_type" not in _codes(project)
 
 
 def test_stretching_resolution(project):

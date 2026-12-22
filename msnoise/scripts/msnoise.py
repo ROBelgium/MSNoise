@@ -2611,7 +2611,7 @@ def dtt_dvv_plot_stretching(ctx, mov_stack, comp, filterid, refstackid, stretchi
 @click.pass_context
 def dtt_dvv_plot_wct(ctx, filterid, refstackid, comp, mov_stack, wctid, wctdttid, dvvid,
                      pair_type, visualize, show, outfile):
-    """Plot dv/v from WCT-DTT aggregate. Use -v heatmap for per-pair frequency view."""
+    """Plot dv/v from WCT-DTT aggregate. Use -v heatmap for the dt/t (= −dv/v) of one pair against frequency."""
     loglevel = ctx.obj['MSNOISE_verbosity']
     from ..plots.wavelet_dtt_dvv import main
     from ..plots import NothingToPlot
