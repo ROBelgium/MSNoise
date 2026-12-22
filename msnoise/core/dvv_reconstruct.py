@@ -208,7 +208,22 @@ def _mad(v):
     return 1.4826 * np.median(np.abs(v - np.median(v))) if len(v) else 0.0
 
 
-def _read_anomalies(A, d, w, D, lam, links, rough, rows, k, outs=True):
+def _change_shapes(n):
+    """Second differences, from row q - 2 on, that see a change at row q.
+
+    ``step`` and ``pulse``: a change of the stacks themselves. ``ramp`` and
+    ``box``: a step and a one-row change of dv/v, through stacks of *n* rows.
+    """
+    shape = {"step": np.array([1.0, -1.0]), "pulse": np.array([1.0, -2.0, 1.0])}
+    if n > 1:
+        ramp, box = np.zeros(n + 1), np.zeros(n + 2)
+        ramp[[0, n]] = 1.0, -1.0
+        np.add.at(box, [0, 1, n, n + 1], [1.0, -1.0, -1.0, 1.0])
+        shape.update(ramp=ramp, box=box)
+    return shape
+
+
+def _read_anomalies(A, d, w, D, lam, links, rough, rows, k, outs=True, n_stack=1):
     """Bad measurements, real steps and real one-row changes of a reconstruction.
 
     The least squares minimise ``|W^1/2 (d - A x)|^2 + lam |D x|^2``: the misfit
@@ -217,7 +232,8 @@ def _read_anomalies(A, d, w, D, lam, links, rough, rows, k, outs=True):
 
     - ``out``: measurement *i* is wrong by any amount;
     - ``step``: dv/v changes by any amount from row *q* on;
-    - ``pulse``: dv/v differs at row *q* only (a longer transient: two steps).
+    - ``pulse``: dv/v differs at row *q* only (a longer transient: two steps);
+    - ``ramp``, ``box``: the same two through a moving stack of *n_stack* rows.
 
     A reading is worth ``k^2`` of the cost, a bad measurement twice that: the data
     are kept unless the other measurements contradict them. The best one, or pair
@@ -233,6 +249,7 @@ def _read_anomalies(A, d, w, D, lam, links, rough, rows, k, outs=True):
     :param rows: unknown at the date of each measurement.
     :param outs: look for bad measurements. Where more than a quarter of 20 rows
         hold an anomaly they cannot be told from real changes: kept there.
+    :param n_stack: length of the moving stack, in rows.
     :returns: ``(outliers, changes)``: measurements, ``(kind, row)``.
     """
     import scipy.sparse as sp
@@ -254,8 +271,7 @@ def _read_anomalies(A, d, w, D, lam, links, rough, rows, k, outs=True):
         return [], []
     r_all = residual(y)
     meas_of = {int(q): i for i, q in enumerate(rows)}
-    # second differences, from row q - 2 on, that see a change at row q
-    shape = {"step": np.array([1.0, -1.0]), "pulse": np.array([1.0, -2.0, 1.0])}
+    shape = _change_shapes(n_stack)
     columns = {}
 
     def column(kind, q):
@@ -294,7 +310,10 @@ def _read_anomalies(A, d, w, D, lam, links, rough, rows, k, outs=True):
         return (one[i], [names[i]]) if one[i] >= two[a, b] else (two[a, b], [names[a], names[b]])
 
     def around(q0, kinds, found):
-        return [(kind, q) for kind in kinds for q in range(max(1, q0 - 5), min(nu, q0 + 6))
+        # a ramp or a box starts up to a stack before the kink that shows it
+        before = {"ramp": n_stack + 4, "box": n_stack + 4}
+        return [(kind, q) for kind in kinds
+                for q in range(max(1, q0 - before.get(kind, 5)), min(nu, q0 + 6))
                 if (kind, q) not in found and (kind != "out" or q in meas_of)]
 
     def explain(kinds):
@@ -329,7 +348,7 @@ def _read_anomalies(A, d, w, D, lam, links, rough, rows, k, outs=True):
                 found.append(a)
                 r = r - v * (v @ r)
         return found, r @ r, need
-    runs = [explain(("step", "pulse", "out") if outs else ("step", "pulse"))]
+    runs = [explain(tuple(shape) + (("out",) if outs else ()))]
     if outs and runs[0][0]:
         runs.append(explain(("out",)))
     need = min(run[2] for run in runs)
@@ -345,7 +364,7 @@ def _read_anomalies(A, d, w, D, lam, links, rough, rows, k, outs=True):
         def off(v):
             return v - X @ (X.T @ v)
         r = off(r_all)
-        gain, new = best(around(a[1], ("step", "pulse"), others), off, r, need)
+        gain, new = best(around(a[1], tuple(shape), others), off, r, need)
         if gain >= best([a], off, r, need)[0]:
             found = others + new
     return (sorted(meas_of[q] for kind, q in found if kind == "out"),
@@ -526,7 +545,7 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
         if mov_stack is not None and not deconvolve:
             n_stack = max(1, int(round(pd.to_timedelta(mov_stack[0]) / pd.to_timedelta(step))))
         out, changes = _read_anomalies(A, d, w, D, smooth * wbar, np.sqrt(wbar) * L,
-                                       rough, unk, outlier_k, lead >= n_stack)
+                                       rough, unk, outlier_k, lead >= n_stack, n_stack)
         if out:
             logger.warning("dv/v reconstruction: %d of %d measurements left out, they "
                            "contradict the others: %s." % (
@@ -537,7 +556,8 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
                         % ", ".join(str(unk_times[q])[:16] for _, q in changes[:20]))
         w[out] = 0.0
         for kind, q in changes:                     # almost no penalty there
-            pen[max(0, q - 2):q + (kind == "pulse")] = 1e-3 * smooth * wbar
+            j = q - 2 + np.flatnonzero(_change_shapes(n_stack)[kind])
+            pen[j[(j >= 0) & (j < len(pen))]] = 1e-3 * smooth * wbar
     DtD = D.T @ sp.diags(pen) @ D + wbar * (L.T @ L)
     M = (A.T @ sp.diags(w) @ A).tocsr()             # A^T W A
     N, rhs = M + DtD, A.T @ (w * d)

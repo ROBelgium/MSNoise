@@ -176,7 +176,7 @@ def test_aggregation_passes_the_coeff(monkeypatch):
     assert half[5] > 1.5 * half[-5]                 # zero on average over the series
 
 
-def series(truth, b, e, seed=0, stack=1, err=1.0, noise=0.01):
+def series(truth, b, e, seed=0, stack=1, err=1.0, noise=0.01, missing=(), robust=True):
     """``(x, truth, errors)`` of daily *truth* (%) seen through *stack*-day stacks."""
     n = len(truth)
     t = T[0] + np.arange(n) * np.timedelta64(1, "D")
@@ -184,7 +184,9 @@ def series(truth, b, e, seed=0, stack=1, err=1.0, noise=0.01):
     lead = n_rows_without_ref(e)
     sig = np.sqrt((H @ K) ** 2 @ (noise ** 2 * np.ones(n)))
     m = H @ K @ (truth + noise * np.random.default_rng(seed).normal(size=n))
-    x, xe = reconstruct(t[lead:], m[lead:], err * sig[lead:], b, e, mov_stack=(f"{stack}D", "1D"))
+    m[list(missing)] = np.nan
+    x, xe = reconstruct(t[lead:], m[lead:], err * sig[lead:], b, e, mov_stack=(f"{stack}D", "1D"),
+                        robust=robust)
     return x, (K @ truth)[lead:], xe
 
 
@@ -286,3 +288,20 @@ def test_reference_inside_the_stack_contradicts_nothing(caplog, b, e):
             truth = np.isin(np.arange(250), rng.choice(np.arange(20, 240), 4, replace=False))
             series(1.0 * truth, b, e, seed, stack=10)
     assert "left out" not in caplog.text
+
+
+@pytest.mark.parametrize("stack,b,e", [(5, -10, -6), (5, -5, -1), (10, -20, -10)])
+def test_step_beside_a_gap_through_long_stacks(stack, b, e):
+    """A step is a ramp in 5-day stacks: beside a gap it was read as a jump, up to 20
+    times worse than the plain least squares (5-27 % of the series)."""
+    day, worse = np.arange(160), []
+    for off in range(-3, stack + 4, 2):
+        for size in (0.3, 3.0):
+            err = []
+            for robust in (True, False):
+                x, truth, _ = series(-size * (day >= 80), b, e, 1, stack=stack, robust=robust,
+                                     missing=(80 + off, 81 + off))
+                ok = np.isfinite(x)
+                err.append(rms(x[ok], truth[ok]))
+            worse.append(err[0] / err[1])
+    assert max(worse) < 1.5
