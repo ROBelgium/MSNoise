@@ -188,8 +188,11 @@ Windows used:
   :confval:`mwcs_dtt.dtt_maxerr_cycles` / :math:`f_c` (a phase error in
   cycles at the band centre :math:`f_c = (f_{min} + f_{max})/2`: the same
   value suits any band),
-  :math:`|\delta t/t|` ≤
-  :confval:`mwcs_dtt.dtt_maxdtt`.
+  :math:`|\delta t/t|` ≤ :confval:`mwcs_dtt.dtt_maxdtt`. For ``m`` of a
+  station pair the limit is on :math:`|(\delta t - a_0)/t|`: a clock error
+  :math:`a_0` above 3 times its error (robust line through the windows, before
+  this limit) is removed first, else it takes out the early windows (all of
+  them for 0.3 s at 0.5–2 Hz with a lag window from 5 s).
 
 **Decorrelated time steps** (:confval:`mwcs_dtt.dtt_pmax`, 0.05; 0: off).
 A current CCF that no longer resembles the reference (after a large
@@ -219,9 +222,10 @@ Rice formula. Above ``dtt_pmax``, ``m``, ``em``, ``a``, ``ea``, ``m0``,
 Calibration on noise, synthetics and real data: :ref:`methods_tests`
 (cost: about 1 ms per row at 0.5–2 Hz, 7 % of the MWCS step).
 
-The test assumes no clock error: a constant delay :math:`a` turns the phases
-by :math:`2\pi f a`, so a clock error of a sizeable fraction of a period can
-make a valid day fail.
+A constant delay :math:`a` turns the phases by :math:`2\pi f a`. A row of a
+station pair that fails is tested again without :math:`a_0`; as :math:`a_0`
+comes from the same data, its p-value is multiplied by the number of
+different constants possible (5 (1 + ``mwcs_wlen`` × ``freqmax``)).
 
 Kernel: :func:`msnoise.core.compute.mwcs_dtt_fit` (per lag axis: :func:`~msnoise.core.compute.mwcs_dtt_fit_rows`).
 
@@ -339,7 +343,8 @@ def main(loglevel="INFO"):
                     maxerr=maxerr_s,
                     maxdtt=params.mwcs_dtt.dtt_maxdtt,
                     fit=params.mwcs_dtt.dtt_fit,
-                    pmax=params.mwcs_dtt.dtt_pmax)
+                    pmax=params.mwcs_dtt.dtt_pmax,
+                    offset=station1 != station2)       # two clocks
                 fit = mwcs_dtt_fit_rows(M, EM, MCOH, tArray, teff, phase, **fit_kw)
                 good = fit["good"]
                 m_all, em_all = fit["m"], fit["em"]

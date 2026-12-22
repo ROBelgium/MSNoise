@@ -39,7 +39,7 @@ def mwcs(ref, cur, taxis, distance=0.0, whiten=False, mwcs_params=None,
                      sides=pd_.dtt_sides, mincoh=pd_.dtt_mincoh,
                      maxerr=pd_.dtt_maxerr_cycles * 2 / (pm.freqmin + pm.freqmax),
                      maxdtt=pd_.dtt_maxdtt,
-                     fit=pd_.dtt_fit)
+                     fit=pd_.dtt_fit, offset=bool(distance))
     return -f[column][0] * 100
 
 
