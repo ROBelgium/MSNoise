@@ -91,9 +91,8 @@ that of MWCS on the same data, and the errors 0.5–0.8 of the scatter. With
 30 s the scatter is that of MWCS (1.2 times at 0.5–2 Hz) and the errors
 0.8–1.2 of the scatter. A long window at high frequency means larger
 delays in periods: the phase-circle fit (``wct_fit = phasor``) handles them
-up to about one period. The empty ``wct_width`` is 3 / ``wct_dtt_freqmin``:
-30 s at 0.1–1 Hz, but 6 s at 0.5–2 Hz and 1.5 s at 2–8 Hz; set it to 30 s
-there when the coda lasts that long. The fit uses the effective lags :math:`t/\kappa`
+up to about one period. The empty ``wct_width`` is
+30 s at 0.1–1 and 0.5–2 Hz, 15 s at 2–8 Hz (:ref:`recipe_band`). The fit uses the effective lags :math:`t/\kappa`
 (``KAPPA``, :mod:`msnoise.s08_compute_wct`): ``WXdt`` keeps its
 :math:`1/f` wrap period.
 

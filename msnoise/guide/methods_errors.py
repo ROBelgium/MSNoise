@@ -114,7 +114,7 @@ average, the errors of the frequencies combine as :math:`N_f` independent
 values (:ref:`methods_phasor`).
 
 Monte Carlo (``wct_codacycles`` 5, ``wct_width`` 30 s in the three bands,
-which is its default at 0.1 Hz only; phasor fit, :math:`n_s` 0.6, :math:`n_t` 0.25, 8 voices per octave), dv/v
+which is its default up to 0.5 Hz; phasor fit, :math:`n_s` 0.6, :math:`n_t` 0.25, 8 voices per octave), dv/v
 0.05 %, 3 references × 80 noise realisations, rms of the errors over the
 standard deviation of the estimates:
 
