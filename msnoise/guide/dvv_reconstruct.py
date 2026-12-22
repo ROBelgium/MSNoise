@@ -182,7 +182,8 @@ cumulative sum) it shifts every later value. With
 
 - the measurement is wrong: it is left out;
 - dv/v has a real step there: it is not smoothed;
-- dv/v has a real short change there (a longer one is two steps): idem.
+- dv/v has a real short change there (a longer one is two steps): idem. Through
+  long moving stacks a step is a ramp and a short change a box.
 
 Each reading adds one unknown to the least squares and must lower misfit +
 roughness by 9 (3 robust standard deviations, never below the stated errors),
@@ -191,8 +192,10 @@ contradict them (:func:`~msnoise.core.dvv_reconstruct._read_anomalies`). The
 worker logs the dates of all.
 
 - Real changes are kept: steps, steps with recovery, transients of 1–5 days,
-  drops of 6–40 days, bad daily stacks. In 1500 random series (10–300 times the
+  drops of 6–40 days, bad daily stacks. In 900 random series (10–300 times the
   error; -1/-1 to -30/-6; 1-, 5- and 10-day stacks) no real data were left out.
+  With a gap less than 8 days from the change, 4 of 500 series came out more
+  than twice worse than with ``N``: the change can be on either side.
 - One bad measurement is left out from about 50 times the error with ``-3``/``-1``,
   ``-5``/``-1`` and ``-10``/``-6``, 100 times with ``-20``/``-10``, 200 times with
   ``-30``/``-6``: the longer the reference, the smaller its trace in the later
