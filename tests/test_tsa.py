@@ -613,3 +613,33 @@ def test_robust_trend_monthly_values_on_a_short_record():
     x = pd.Series(np.random.default_rng(2).normal(size=730), index=t)
     r = tsa.robust_trend(x, freq="30D", harmonics=())
     assert r["n"] >= 24 and np.isfinite(r["slope_per_day"])
+
+
+def test_slow_variation_under_noise_is_detected():
+    import warnings
+    rng = np.random.default_rng(11)
+    n, t = 1000, pd.date_range("2018-01-01", periods=1000, freq="1D")
+
+    def ar(phi):
+        e = rng.normal(size=n + 300) * np.sqrt(1 - phi ** 2)
+        y = np.zeros(n + 300)
+        for i in range(1, n + 300):
+            y[i] = phi * y[i - 1] + e[i]
+        return y[300:]
+    hit = [tsa._slow_under_noise(ar(0.95) + rng.normal(size=n)) for _ in range(40)]
+    assert np.mean(hit) > 0.7
+    stack30 = lambda: np.convolve(rng.normal(size=n + 29), np.ones(30), "valid")   # noqa: E731
+    for other in (lambda: ar(0.5), lambda: ar(0.95), stack30):
+        assert np.mean([tsa._slow_under_noise(other()) for _ in range(40)]) < 0.1
+    y = pd.Series(ar(0.97) + 0.7 * rng.normal(size=n), index=t)
+    with pytest.warns(UserWarning, match="slow variation"):
+        tsa.trend(y)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        tsa.trend(y, freq="10D")
+    # every function that corrects for the lag-1 correlation warns
+    for call in (lambda: tsa.robust_trend(y, harmonics=()), lambda: tsa.change_points(y),
+                 lambda: tsa.compare_periods(y, ("2018-01-01", "2019-05-01"),
+                                             ("2019-05-02", "2020-09-20"))):
+        with pytest.warns(UserWarning, match="slow variation"):
+            call()

@@ -627,6 +627,8 @@ def compare_periods(s, a, b, freq="1D", n_boot=2000, block="auto", seed=0):
         boot = _block_medians(xb, n_boot, block, rng) - _block_medians(xa, n_boot, block, rng)
         blo, bhi = np.percentile(boot, [2.5, 97.5])
         lo, hi = min(lo, blo), max(hi, bhi)
+    if _slow_under_noise(np.r_[xa - xa.mean(), xb - xb.mean()]):
+        _warn_slow("compare_periods", freq)
     u = stats.mannwhitneyu(xb, xa, alternative="two-sided").statistic
     na, nb = len(xa), len(xb)
     var = na * nb * (na + nb + 1) / 12.0 * _inflation(max(_r1_adj(xa), _r1_adj(xb)))
@@ -677,6 +679,8 @@ def trend(s, freq="1D", method="theilsen", **kw):
     S = tau_b * np.sqrt(n0 * (n0 - n2)) if np.isfinite(tau_b) else 0.0
     var = (n * (n - 1) * (2 * n + 5) - (t * (t - 1) * (2 * t + 5)).sum()) / 18.0
     r1 = _r1_adj(y - (icpt + slope * x))
+    if _slow_under_noise(y):
+        _warn_slow("trend", freq)
     f = _inflation(r1)
     var *= f
     lo, hi = slope - (slope - lo) * np.sqrt(f), slope + (hi - slope) * np.sqrt(f)
@@ -774,6 +778,43 @@ def _ma_length(y, max_lag=90, thr=-0.3):
     ac = np.array([d[k:] @ d[:-k] / den for k in range(2, max_lag + 1)])
     k = int(np.argmin(ac))
     return k + 2 if ac[k] <= thr else None
+
+
+def _slow_under_noise(y, near=10, far=40):
+    """True if *y* holds a slow variation hidden by noise of its own size.
+
+    The lag-1 correlation r then says little about the slow part, and the
+    corrections made from it are too small. Compared: the correlation at
+    *near* samples, from the mean squared differences (trimmed 5 %, over those
+    at *far* samples, straight line removed), and r^near, its value for AR(1).
+    Simulated at 1, 2 and 4 years of daily values: AR(1), white noise and moving
+    stacks flagged in 0–4 % (up to 7 % with 150 values), slow variation + noise
+    1:1 in 64–69, 81–83 and 94–97 %. A season or several real steps are
+    flagged too.
+    """
+    y = np.asarray(y, float)
+    n = len(y)
+    if n < 150 or not np.isfinite(y).all():
+        return False
+    t = np.arange(n) - (n - 1) / 2
+    y = y - y.mean() - t * (t @ y) / (t @ t)
+
+    def diff2(k):
+        d = (y[k:] - y[:-k]) ** 2
+        return d[d <= np.quantile(d, 0.95)].mean()
+    sill = diff2(far)
+    if not sill > 0:
+        return False
+    r1 = max(0.0, 1 - diff2(1) / sill)
+    return bool(1 - diff2(near) / sill - r1 ** near > 0.1 + 1.6 / np.sqrt(n))
+
+
+def _warn_slow(name, freq):
+    warnings.warn(f"{name}: these {freq} values hold a slow variation under noise of its "
+                  "size (or a season, or steps). If it is not in the model, the correction for "
+                  "their correlation is too small, and trends, breaks or differences can be "
+                  "significant by chance. Use a longer freq (\"10D\" for daily dv/v), and "
+                  "robust_trend if there is a season.", stacklevel=3)
 
 
 def _grid_r1(v, has):
@@ -1461,6 +1502,8 @@ def robust_trend(s, freq="1D", harmonics=("365.25D",), steps=(), log=False, c=1.
         warnings.warn(f"robust_trend: persistent residuals (lag-1 autocorrelation {rho:.2f}): "
                       f"intervals too narrow; on two years of such noise 15–25 % of the "
                       f"slopes and seasonal terms have p < 0.05 by chance", stacklevel=2)
+    if _slow_under_noise(r):
+        _warn_slow("robust_trend", freq)
     if free:       # τ searched: intervals and p over the τ set, no single se
         ci95, p_out, se_out = (float(b["ci_lo_tau"]), float(b["ci_hi_tau"])), float(b["p_tau"]), np.nan
     else:
@@ -1599,6 +1642,8 @@ def change_points(s, freq="1D", log=False, penalty="bic", min_size=7, method="pe
         warnings.warn(f"change_points: about {n_eff0:.0f} independent values: up to ~20 % of "
                       f"such series show a false break; treat breaks as candidates",
                       stacklevel=2)
+    if len(bk) > 1 and _slow_under_noise(y):         # one break: a step looks the same
+        _warn_slow("change_points", freq)
     k = _ma_length(y)
     if k:
         warnings.warn(f"change_points: the series looks like a {k}-sample moving stack: break "
