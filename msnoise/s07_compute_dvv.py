@@ -182,10 +182,12 @@ stacks of its reference. A station installed after a change has its zero
 after it, which makes a false step in the network mean on the day it starts
 (+0.044 % for a change of −0.2 %, 3 of 6 pairs late). With
 :confval:`mwcs_dtt_dvv.dvv_align_pairs` (default) the pairs with less than
-90 % of the reference period are shifted by their median difference with the
-other pairs over the times they share. The shift is in the per-pair file
-(``zero_shift``) and in the log; pairs without common time keep their zero,
-with a warning.
+90 % of the values of the best covered pair, in the reference period, are
+shifted by their median difference with the other pairs over the times they
+share. The shift is in the per-pair file (``zero_shift``) and in the log;
+pairs with fewer than 10 common times keep their zero, with a warning. The
+error of the shift is not in the errors, and pairs that each miss a different
+part of the period, all by the same amount, are not shifted.
 
 **Rolling reference.** With :confval:`refstack.ref_begin` < 0 each per-pair
 value is a change relative to the mean of previous stacks, not dv/v(t): a

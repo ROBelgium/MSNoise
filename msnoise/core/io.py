@@ -1772,17 +1772,18 @@ def _covered(series, begin=None, end=None):
     return n / n.max() if len(n) and n.max() > 0 else np.zeros(len(n))
 
 
-def _align_late_pairs(series, covered, labels=None, unit="", min_rows=3):
+def _align_late_pairs(series, covered, labels=None, unit="", min_rows=10):
     """Put the pairs that miss a part of the reference period at the level of the others.
 
     A dv/v curve is zero on average over the stacks its reference was made of. A
     station installed after a change has its zero after it: in the network
     mean that is a step on the day it starts. Each pair with *covered* < 0.9
     is shifted by its median difference with the mean of the other pairs, over
-    the times they share.
+    the times they share (the error of the shift is not added to *err*).
 
     :param series: list of ``(times, dv, err)``.
-    :returns: ``(series, shifts)``; NaN shift: no common time, pair unchanged.
+    :returns: ``(series, shifts)``; NaN shift: fewer than *min_rows* common
+        times, pair unchanged.
     """
     full = np.asarray(covered) >= 0.9
     shifts = np.zeros(len(series))
@@ -1797,25 +1798,27 @@ def _align_late_pairs(series, covered, labels=None, unit="", min_rows=3):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)         # no pair at that time
         level = np.nanmean(level, axis=0)
-    out = list(series)
+    out, common = list(series), {}
     for p in np.flatnonzero(~full):
         times, dv, err = series[p]
         diff = level[np.searchsorted(grid, np.asarray(times, dtype="datetime64[ns]"))] - dv
         diff = diff[np.isfinite(diff)]
+        common[p] = len(diff)
         shifts[p] = np.median(diff) if len(diff) >= min_rows else np.nan
         if np.isfinite(shifts[p]):
             out[p] = (times, dv + shifts[p], err)
     if labels is not None:
         log = logging.getLogger("msnoise")
-        moved = [f"{labels[p]} {shifts[p]:+.3g}{unit}" for p in np.flatnonzero(~full)
+        moved = [f"{labels[p]} {shifts[p]:+.3g}{unit} ({common[p]} times)" for p in np.flatnonzero(~full)
                  if np.isfinite(shifts[p])]
         lost = [labels[p] for p in np.flatnonzero(np.isnan(shifts))]
         if moved:
             log.info("dv/v: %d pair(s) without data in a part of the reference period, "
                      "shifted to the level of the others: %s." % (len(moved), ", ".join(moved[:10])))
         if lost:
-            log.warning("dv/v: %d pair(s) share no period with the others, their zero is "
-                        "their own: %s." % (len(lost), ", ".join(lost[:10])))
+            log.warning("dv/v: %d pair(s) share no period with the others (fewer than %d times), "
+                        "their zero is their own: %s." % (len(lost), min_rows,
+                                                          ", ".join(lost[:10])))
     return out, shifts
 
 
@@ -2053,6 +2056,8 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
         # flow: Late pairs: to the level of the others (dvv_align_pairs)
         if recon_mode:
             covered = np.where(_covered(pair_dvv) >= 0.5, 1.0, 0.0)
+            if anchor is not None:      # no value there: zero on its own mean
+                covered[_covered(pair_dvv, *anchor) == 0] = 0.0
         else:
             covered = _covered(pair_dvv, np.datetime64(pd.Timestamp(params.refstack.ref_begin), "ns"),
                                np.datetime64(pd.Timestamp(params.refstack.ref_end)

@@ -74,3 +74,50 @@ def test_random_effects_weights(extra, better):
     w0[:, 0] = 0.0
     w0[3, 0] = 1.0                                        # one pair only
     assert io._random_effects_weights(x, w0)[3, 0] == 1.0
+
+
+def test_pairs_without_the_anchor_period_are_aligned(monkeypatch):
+    """Rolling reference with a user anchor: a pair with most of the values but
+    none in the anchor period kept its own zero."""
+    p = _params(dvv_reconstruct="Y", dvv_reconstruct_smooth=1e-4, dvv_reconstruct_robust="N",
+                dvv_reconstruct_anchor="2020-01-03,2020-01-20")
+    p.refstack = NS(ref_begin="-5", ref_end="-1")
+
+    def str_ds(root, lineage, sta1, *a, **k):
+        first = {"A0": 0, "A1": 0, "A2": 0, "A3": 30, "A4": 30}[sta1[:2]]
+        x = np.where(DAY >= 25, -0.002, 0.0)[first:]
+        m = np.array([x[i] - x[max(0, i - 5):i].mean() for i in range(1, x.size)])
+        v = np.stack([1 + m, np.full(m.size, 0.9), np.full(m.size, 1e-5)], axis=1)
+        return xr.Dataset({"STR": (("times", "keys"), v)},
+                          coords={"times": T[first + 1:], "keys": ["Delta", "Coeff", "Error"]})
+    monkeypatch.setattr(io, "_xr_get_stretching", str_ds)
+    ds, dp = io.aggregate_dvv_pairs("/x", ["a"], "a", "stretching", ("1D", "1D"), "ZZ", "CC",
+                                    [(f"A{k}.X.00", "B.Y.00") for k in range(5)], p)
+    np.testing.assert_allclose(ds["mean"].values, np.where(DAY >= 25, -0.2, 0.0)[1:], atol=5e-3)
+    np.testing.assert_allclose(dp["zero_shift"].values, [0, 0, 0, -0.2, -0.2], atol=5e-3)
+
+
+def test_dvv_weights_random_is_used(monkeypatch):
+    """One pair with a tiny error and another dv/v: it no longer decides alone."""
+    def str_ds(root, lineage, sta1, *a, **k):
+        i = int(sta1[1])
+        v = np.stack([np.full(100, 1 + 1e-3 * i), np.full(100, 0.9),
+                      np.full(100, 1e-6 if i == 0 else 1e-4)], axis=1)
+        return xr.Dataset({"STR": (("times", "keys"), v)},
+                          coords={"times": T, "keys": ["Delta", "Coeff", "Error"]})
+    monkeypatch.setattr(io, "_xr_get_stretching", str_ds)
+    mean = [float(io.aggregate_dvv_pairs(
+        "/x", ["a"], "a", "stretching", ("1D", "1D"), "ZZ", "CC",
+        [(f"A{k}.X.00", "B.Y.00") for k in range(5)], _params(dvv_weights=w))[0]["weighted_mean"][5])
+        for w in ("error", "random")]
+    assert mean[0] < 0.01 and 0.15 < mean[1] < 0.25
+
+
+def test_level_is_the_median_difference():
+    """A few wild values of a late pair do not move its level."""
+    x = np.zeros(40)
+    x[:5] = 100.0
+    s = [(T.values, np.zeros(100), None), (T[60:].values, x - 1.0, None)]
+    out, shift = io._align_late_pairs(s, [1.0, 0.4])
+    assert shift[1] == 1.0 and io._align_late_pairs(
+        [s[0], (T[95:].values, np.zeros(5), None)], [1.0, 0.05])[1][1] != 0
