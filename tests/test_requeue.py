@@ -154,9 +154,11 @@ def test_fixed_ref_backfill_requeues_only_its_day(project):
 def test_padded_days():
     import datetime as dt
     from msnoise.s04_stack_mov import _padded_days
-    d = lambda k: dt.datetime(2020, 1, k)
-    days, all_days, excess = _padded_days(["2020-01-05", "2020-01-06", "2020-01-10"],
-                                          [("3D", "1D"), ("1D", "1D")], False, "1D")
-    assert days == [d(5), d(6), d(10)]
-    assert all_days == [d(k) for k in (2, 3, 4, 5, 6, 7, 8, 9, 10)]
-    assert excess == [d(k) for k in (2, 3, 4, 7, 8, 9)]
+    d = lambda k: dt.date(2020, 1, k)
+    all_days, own = _padded_days(["2020-01-05", "2020-01-06", "2020-01-10"],
+                                 [("3D", "1D"), ("1D", "1D")], False, "1D")
+    assert list(own.astype(object)) == [d(5), d(6), d(10)]
+    assert list(all_days.astype(object)) == [d(k) for k in range(2, 11)]
+    # a 5-day step: up to the end of the step (grid from the epoch)
+    all_days, own = _padded_days(["2020-01-04"], [("5D", "5D")], False, "1D")
+    assert list(own.astype(object)) == [d(4)] and all_days[-1].astype(object) == d(8)
