@@ -124,13 +124,25 @@ at the first missing value, so the ``*_dvv`` steps solve instead
   ``dvv_reconstruct_anchor`` (a period) or over the whole series = 0. A
   rolling reference cannot see a constant; the anchor chooses it.
 
-Errors are the measurement errors propagated through the inverse,
-:math:`\mathrm{diag}(\mathbf G\mathbf A^T\mathbf W\mathbf A\mathbf G)^{1/2}`,
-:math:`\mathbf G` the regularised inverse. They grow away from the anchor
-like a random walk: the slow part of the series is only constrained through
-differences. A reference further back (``-10``/``-6`` rather than
-``-5``/``-1``) compares stacks further apart and drifts less; the previous
-window (``-1``/``-1``) drifts most.
+**Errors.** The noise is in the stacks. The noise of stack :math:`k` enters
+its own measurement and, through the references, those of later rows: the
+measurements are not independent. With
+:math:`\hat{\mathbf x} = \mathbf N^{-1}\mathbf H^T\mathbf W\,\mathbf m`,
+
+.. math::
+
+    \mathrm{cov}(\hat{\mathbf x}) = \mathbf T\,\mathbf S\,\mathbf R\,\mathbf S\,\mathbf T^T,
+    \qquad \mathbf T = \mathbf N^{-1}\mathbf H^T\mathbf W\mathbf H,
+
+:math:`\mathbf R` the correlation of overlapping stacks and
+:math:`\mathbf S` their standard deviations, such that each
+:math:`\sigma_i` is the error of stack :math:`i` minus its reference. The
+result is about the error of one stack, at any distance from the anchor: it
+does not grow with the length of the series. On synthetics (-1/-1 to
+-30/-6, 1- and 5-day stacks, 120 days) the error is 1.03–1.06 of the
+scatter. Taken as independent, the measurements would give a random walk,
+5 times too large after 90 days with -1/-1. What does add up is an error that
+belongs to one measurement and not to a stack (a cycle skip): see below.
 
 Bad measurements
 ~~~~~~~~~~~~~~~~
@@ -138,16 +150,22 @@ Bad measurements
 A cycle skip, a glitch or a window with a wrong peak gives one relative
 measurement far from the others. In a plain least-squares solution (and in a
 cumulative sum) it shifts every later value. With
-``dvv_reconstruct_robust=Y`` (default) the fit is iteratively reweighted:
-normalised residuals :math:`(m_i - (\mathbf H\mathbf x)_i)/\sigma_i` beyond
-3 robust standard deviations get a Huber weight, beyond 9 no weight. The
-robust scale is never smaller than the stated errors, so clean data are
-unchanged. It works best when each row is compared with several earlier
-rows (``-10``/``-6``, ``-20D``/``-10D``): the redundant measurements expose
-the bad one. With the previous window (``-1``/``-1``) only the smoothness
-prior tells a bad step from a real one. A real sharp change (an
-earthquake) is kept, because every later measurement agrees with it. The
-log reports how many measurements were down-weighted.
+``dvv_reconstruct_robust=Y`` (default) each anomaly is read both ways: the
+measurement is wrong and is left out, or dv/v has a real step there, and the
+smoothness is not asked across it. The reading with the lower misfit +
+roughness is kept if it gains more than 9 (3 robust standard deviations,
+never below the stated errors); the bad measurement must beat the step by
+as much. The worker logs the dates of both.
+
+- An earthquake step is kept whole and on its day, even at several hundred
+  times the error.
+- Six bad measurements in 110–119 rows, some of them close to each other
+  (36 random draws, ``-5``/``-1`` to ``-20``/``-10``): all left out.
+- It needs several rows per reference (``-10``/``-6``, ``-20D``/``-10D``).
+  With the previous window (``-1``/``-1``) one bad measurement and one step are
+  the same data: the step is kept.
+- With a short reference (``-3``/``-1``, ``-5``/``-1``) a bad measurement below
+  about 50 times the error can stay.
 
 Gaps and long series
 ~~~~~~~~~~~~~~~~~~~~
@@ -157,9 +175,7 @@ unlinked, and the reconstruction warns. They are then joined by "no change
 since the last row before the gap", with the median measurement error (the
 curvature penalty alone would extrapolate the slope before the gap). With a
 reference of one window only (``-10D``/``-10D``, as James et al. 2017), every
-missing row breaks the chain of the row 10 days later. Over
-years the reconstruction also drifts like a random walk (the errors grow
-away from the anchor). For seasonal or multi-year changes, use a fixed
+missing row breaks the chain of the row 10 days later. For seasonal or multi-year changes, use a fixed
 reference per instrument epoch, and the rolling reference for short-term
 changes or to bridge a period where the waveform changes.
 

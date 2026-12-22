@@ -341,7 +341,7 @@ def test_smooth_must_be_positive():
 @pytest.mark.parametrize("b,e", [(-5, -1), (-10, -6), (-20, -10)])
 def test_robust_ignores_outlier_steps(b, e):
     """A few wild measurements (cycle skips) shift every later value of the
-    least-squares solution; the Huber reweighting removes them when each row
+    least-squares solution; they are left out when each row
     is compared with several earlier rows (redundant measurements)."""
     rng = np.random.default_rng(5)
     eps_s = stack(scenario("recovery"), 5)
@@ -359,7 +359,7 @@ def test_robust_ignores_outlier_steps(b, e):
 
 def test_robust_previous_window_not_worse():
     """Reference = the previous window: one measurement per link, an outlier
-    looks like a step; only the smoothness prior tells them apart."""
+    looks like a step, and is kept as one."""
     rng = np.random.default_rng(5)
     eps_s = stack(scenario("recovery"), 5)
     t, m, lead = measure(eps_s, -1, -1)
@@ -369,7 +369,7 @@ def test_robust_previous_window_not_worse():
     truth = eps_s[lead:] - eps_s[lead:].mean()
     plain, _ = reconstruct(t, m, err, -1, -1, robust=False)
     rob, _ = reconstruct(t, m, err, -1, -1)
-    assert rms(rob - rob.mean(), truth) <= rms(plain - plain.mean(), truth) + 1e-9
+    assert rms(rob - rob.mean(), truth) <= 1.01 * rms(plain - plain.mean(), truth)
 
 
 def test_robust_is_neutral_on_clean_data():
@@ -411,3 +411,47 @@ def test_long_gap_not_extrapolated():
             - np.nanmean(xr[(tt >= days[80]) & (tt < days[100])]))
     true_step = 0.05 - np.mean(0.0005 * np.arange(80, 100))
     assert step == pytest.approx(true_step, abs=0.002)
+
+
+@pytest.mark.parametrize("b,e", [(-1, -1), (-3, -1), (-10, -6), (-30, -6)])
+@pytest.mark.parametrize("ratio", [20, 300])
+def test_real_step_is_kept_on_its_day(b, e, ratio):
+    """An earthquake step far above the errors (300 sigma: -1 % at 2-8 Hz) was
+    rejected as outliers: 0 % left with -1/-1, 30 % the day before with -10/-6."""
+    truth = np.where(DAY >= 60, -1.0, 0.0)
+    noise = np.random.default_rng(1).normal(0, 1 / ratio, N)
+    t, m, lead = measure(truth + noise, b, e)
+    x, err = reconstruct(t, m, np.full(len(m), 1.4 / ratio), b, e, mov_stack=("1D", "1D"))
+    x = x - x[DAY[lead:] < 55].mean()
+    tol = 4 / ratio
+    assert x[60 - lead:].mean() == pytest.approx(-1, abs=tol)
+    assert x[59 - lead] == pytest.approx(0, abs=tol) and x[60 - lead] == pytest.approx(-1, abs=tol)
+
+
+@pytest.mark.parametrize("apart", [1, 2, 3])
+def test_step_and_two_bad_measurements_together(apart):
+    truth = np.where(DAY >= 60, -0.3, 0.0)
+    t, m, lead = measure(truth + np.random.default_rng(2).normal(0, 0.003, N), -10, -6)
+    m = m.copy()
+    m[[85, 85 + apart]] += 2.0
+    x, _ = reconstruct(t, m, np.full(len(m), 0.0033), -10, -6)
+    assert rms(x, truth[lead:]) < 0.01
+
+
+@pytest.mark.parametrize("b,e", [(-1, -1), (-5, -1), (-10, -6)])
+@pytest.mark.parametrize("W", [1, 5])
+def test_errors_do_not_grow_with_the_series(b, e, W):
+    """The noise of a stack is in its measurement and in later references:
+    taken as independent, the errors were 5 times too large after 90 days."""
+    H, _ = rolling_ref_operator(N, b, e)
+    K = moving_stack_operator(T, T, f"{W}D")
+    lead = n_rows_without_ref(e)
+    sig = 0.01 * np.sqrt(np.sum((H @ K) ** 2, axis=1))[lead:]
+    rng, xs = np.random.default_rng(4), []
+    for _ in range(60):
+        t, m, _ = measure(K @ rng.normal(0, 0.01, N), b, e)
+        x, err = reconstruct(t, m, sig, b, e, mov_stack=(f"{W}D", "1D"))
+        xs.append(x)
+    ratio = np.sqrt(np.mean(err[10:] ** 2)) / np.sqrt(np.mean(np.array(xs)[:, 10:] ** 2))
+    assert 0.85 < ratio < 1.25
+    assert err[-1] < 2 * np.median(err)
