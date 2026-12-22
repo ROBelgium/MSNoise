@@ -73,9 +73,23 @@ def test_bulk_station_day_once_and_midnight(monkeypatch):
     st = c.get_waveforms_bulk([("IU", "KBS", "00", ch, t1, t2) for ch in ("BHZ", "BHN")])
     assert sorted(calls) == ["miniseed/IU/2016/160/KBS.IU.2016.160",
                              "miniseed/IU/2016/161/KBS.IU.2016.161"]
+    st.merge()        # one trace per day file, contiguous across midnight
     assert sorted(tr.stats.channel for tr in st) == ["BHN", "BHZ"]
-    for tr in st:     # merged across midnight
+    for tr in st:
         assert tr.stats.starttime == t1 and tr.stats.endtime == t2
+
+
+def test_bulk_jittered_rates_no_merge(monkeypatch):
+    """Records with jittered sampling rates must not raise (no merge)."""
+    c = S3Client("s3://earthscope")
+    t0 = UTCDateTime("2021-01-01")
+    files = {1: _mseed("AK", "C26K", "", ["BHE"], t0, sr=50.0),
+             2: _mseed("AK", "C26K", "", ["BHE"], t0 + 86400, sr=49.9999885559082)}
+    monkeypatch.setattr(c, "get", lambda key: files[int(key.rsplit(".", 1)[1])])
+    t1, t2 = t0 + 86400 - 3600, t0 + 86400 + 3600     # across midnight
+    st = c.get_waveforms_bulk([("AK", "C26K", "", "BHE", t1, t2),
+                               ("AK", "C26K", "", "BH?", t1, t2)])
+    assert len(st) == 2       # one segment per day file; BH? duplicates dropped
 
 
 def test_no_data(monkeypatch):
