@@ -214,7 +214,8 @@ local time first with <a class="reference internal" href="#msnoise.core.tsa.to_l
 <p><code class="docutils literal notranslate"><span class="pre">freq=&quot;auto&quot;</span></code>: the median sample spacing (a finer bin would leave every
 other bin empty). Daylight-saving changes: hours are wall-clock hours; the
 repeated autumn hour is aggregated into the same bins, the missing spring
-hour is empty.</p>
+hour is empty. Daily values keep their (UTC) day: convert before averaging
+by day.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -452,15 +453,18 @@ change), <code class="docutils literal notranslate"><span class="pre">ci95</span
 <code class="docutils literal notranslate"><span class="pre">drop</span></code>, <code class="docutils literal notranslate"><span class="pre">drop_lo</span></code>, <code class="docutils literal notranslate"><span class="pre">drop_hi</span></code>: step + amplitude, when the
 date is also a step; <code class="docutils literal notranslate"><span class="pre">identified</span></code>: τ interval closed;
 <code class="docutils literal notranslate"><span class="pre">p_present</span></code>, <code class="docutils literal notranslate"><span class="pre">sup_score</span></code>: test of a recovery at all (sup-score
-over the τ grid, Davies 1987 bound; use this, not the amplitude p,
-to decide whether there is a recovery); warnings at
+over the τ grid, Davies 1987 bound): a small p shows a recovery, a
+large one does not exclude it on a moving stack (a clear healing is
+found in 100 % of 1-day series, 0 % of 10- and 30-day stacks: test
+the 1-day stack); warnings at
 the grid edge, <code class="docutils literal notranslate"><span class="pre">|corr|</span> <span class="pre">&gt;</span> <span class="pre">0.9</span></code>, log τmax ≥ record),
 <code class="docutils literal notranslate"><span class="pre">tau_sensitivity</span></code> (DataFrame indexed by recovery and τ: <code class="docutils literal notranslate"><span class="pre">step</span></code>,
 <code class="docutils literal notranslate"><span class="pre">amplitude</span></code>, <code class="docutils literal notranslate"><span class="pre">drop</span></code>), <code class="docutils literal notranslate"><span class="pre">harmonics</span></code> (DataFrame per period:
 <code class="docutils literal notranslate"><span class="pre">amplitude</span></code> with <code class="docutils literal notranslate"><span class="pre">amp_lo</span></code>/<code class="docutils literal notranslate"><span class="pre">amp_hi</span></code>, <code class="docutils literal notranslate"><span class="pre">phase_deg</span></code> and
 <code class="docutils literal notranslate"><span class="pre">phase_se_deg</span></code>, <code class="docutils literal notranslate"><span class="pre">first_peak</span></code> (date of the first maximum),
-<code class="docutils literal notranslate"><span class="pre">peak_days_se</span></code>, <code class="docutils literal notranslate"><span class="pre">peak_day_of_year</span></code> for the annual term; delta
-method on the HAC covariance; the amplitude is biased up when it is
+<code class="docutils literal notranslate"><span class="pre">peak_days_se</span></code>, <code class="docutils literal notranslate"><span class="pre">peak_day_of_year</span></code> for the annual term; from the
+HAC covariance, amplitude interval by profile likelihood, phase
+interval by test inversion (Fieller type); the amplitude is biased up when it is
 close to its standard error),
 <code class="docutils literal notranslate"><span class="pre">fit</span></code> (DataFrame: <code class="docutils literal notranslate"><span class="pre">observed</span></code>, <code class="docutils literal notranslate"><span class="pre">trend</span></code> (a + b·t + slope changes),
 <code class="docutils literal notranslate"><span class="pre">seasonal</span></code>, <code class="docutils literal notranslate"><span class="pre">steps</span></code>, <code class="docutils literal notranslate"><span class="pre">recoveries</span></code>, <code class="docutils literal notranslate"><span class="pre">fitted</span></code>, <code class="docutils literal notranslate"><span class="pre">resid</span></code>,
@@ -490,7 +494,7 @@ stack) of the series; a 3σ step is found within ±30 days in 93–100 %.
 Limits: one year of φ ≥ 0.95 or of a 30-day moving stack gives 14–20 %
 false-break series (warning when fewer than 15 independent values);
 near a random walk (φ ≥ 0.97) breaks are unreliable (warning). A moving
-stack is detected and reported (break dates uncertain by its length).
+stack is detected and reported (break dates late by up to its length).
 Breaks remain candidates: check them.
 <em>min_size</em>: shortest segment (in <em>freq</em> steps). <em>deseason</em>: remove the
 median profile of that group first (<code class="docutils literal notranslate"><span class="pre">&quot;weekday&quot;</span></code>: the weekly cycle of
@@ -567,7 +571,10 @@ n/10)) or a number.</p>
 values share data and the test rejects too often (10–18 % at 5 % for
 independent 30-day stacks; also with BIC lags or HAC). <em>step</em>:
 <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> detects a moving average (k samples, from the differences)
-and tests every k-th sample (warning); a number: test every <em>step</em>-th
+and tests every k-th sample (warning). The detection takes a strong daily
+or weekly cycle for a stack, and misses a stack under a strong season:
+give the number when you know it. Average <em>x</em> over the stack length
+first, or most of it is not used. A number: test every <em>step</em>-th
 sample (give the stack length in <em>freq</em> steps); 1: all. Lags shorter
 than the stack cannot be tested. Ljung–Box p of the residuals
 (<code class="docutils literal notranslate"><span class="pre">lb_p</span></code>): below 0.01 (warning) the p is unreliable.</p>
@@ -588,8 +595,12 @@ the rows as they are (lags are rows: regular series without gaps).</p>
 <dd><p>Mean cycle of <em>x</em> and <em>y</em> per <em>by</em> group, its loop area and lag.</p>
 <p><em>by</em>: <code class="docutils literal notranslate"><span class="pre">month</span></code> or <code class="docutils literal notranslate"><span class="pre">week</span></code> (annual, ISO week 53 is a partial group) or
 <code class="docutils literal notranslate"><span class="pre">hour</span></code> (daily). Loop area: shoelace, in units of x·y (sign: +
-anticlockwise); lag of <em>y</em> behind <em>x</em> on that cycle: cross-correlation, in
-groups.</p>
+anticlockwise). Lag of <em>y</em> behind <em>x</em> on that cycle, in groups: the
+largest cross-correlation in absolute value, so that a <em>y</em> that falls
+when <em>x</em> rises (dv/v against groundwater) gets its own delay. The
+correlation there is in <code class="docutils literal notranslate"><span class="pre">cycle.attrs[&quot;r&quot;]</span></code>. On a pure sinusoid −r at
+lag L and +r at L plus half a cycle are the same thing: the shorter lag
+is given.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(cycle</span> <span class="pre">DataFrame</span> <span class="pre">[x,</span> <span class="pre">y],</span> <span class="pre">area,</span> <span class="pre">lag)</span></code>.</p>
@@ -1027,8 +1038,8 @@ outages, campaigns stand out).</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.plots.tsa.breaks">
-<span class="sig-prename descclassname"><span class="pre">msnoise.plots.tsa.</span></span><span class="sig-name descname"><span class="pre">breaks</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">segments</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'1D'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">show</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outfile</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kw</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.plots.tsa.breaks" title="Link to this definition"></a></dt>
-<dd><p>Daily medians with the segments of <a class="reference internal" href="#msnoise.core.tsa.change_points" title="msnoise.core.tsa.change_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.tsa.change_points()</span></code></a>.</p>
+<span class="sig-prename descclassname"><span class="pre">msnoise.plots.tsa.</span></span><span class="sig-name descname"><span class="pre">breaks</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">segments</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'1D'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">show</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outfile</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_zone</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'UTC'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kw</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.plots.tsa.breaks" title="Link to this definition"></a></dt>
+<dd><p>Daily medians (days of <em>time_zone</em>) with the segments of <a class="reference internal" href="#msnoise.core.tsa.change_points" title="msnoise.core.tsa.change_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.tsa.change_points()</span></code></a>.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -1158,7 +1169,7 @@ breaks, grid map.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-22 09:22.
+      <span class="lastupdated">Last updated on 2026-12-22 09:46.
       </span></p>
   </div>
 

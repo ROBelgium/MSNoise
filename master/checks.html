@@ -288,6 +288,10 @@ at run time.</p>
 <li><p><strong>info</strong> — PCC without whitening (…) on …–… Hz: the phase follows the microseism almost everywhere; the upper part of the band loses signal-to-noise ratio. <em>Fix:</em> Use two filters, one around the microseism and one above it (or whitening for inter-station PCC).</p></li>
 </ul>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">cc.pcc_whitening</span></code></dt><dd><ul class="simple">
+<li><p><strong>warning</strong> — PCC (…) after whitening_type = …: an earthquake is spread over the whole window before the phase is taken, and PCC loses most of its robustness to it. <em>Fix:</em> Set cc.whitening_type = PSD (smoothed spectrum), or cc.whitening = N in a narrow band.</p></li>
+</ul>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">cc.ramn_window</span></code></dt><dd><ul class="simple">
 <li><p><strong>info</strong> — ramn_window … s (half-length) is short for the longest period of the filter band (… s): the running mean follows the signal itself there. <em>Fix:</em> Use ramn_window ≈ …–… s (Bensen et al. 2007: window ≈ half the longest period).</p></li>
 </ul>
@@ -301,7 +305,7 @@ at run time.</p>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">cc.rotation_run</span></code></dt><dd><ul class="simple">
-<li><p><strong>info</strong> — Rotated components (…) are made by ‘msnoise cc rotate’, which run_workflow does not run: run it after the stacks, before MWCS/stretching/WCT. <em>Fix:</em> msnoise utils run-workflow –until refstack; msnoise cc rotate; msnoise utils run-workflow –from mwcs</p></li>
+<li><p><strong>info</strong> — Rotated components (…) are made by ‘msnoise cc rotate’, after the stacks and before MWCS/stretching/WCT. <em>Fix:</em> msnoise utils run-workflow runs it at the right place. Step by step: msnoise cc rotate after msnoise cc refstack.</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">cc.sampling_rate</span></code></dt><dd><ul class="simple">
@@ -483,8 +487,8 @@ at run time.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">psd_rms.band</span></code></dt><dd><ul class="simple">
 <li><p><strong>error</strong> — RMS band (…, …) Hz is inverted. <em>Fix:</em> Use (fmin, fmax).</p></li>
-<li><p><strong>warning</strong> — RMS band… … Hz … above the Nyquist frequency of the raw data (… Hz): no RMS. <em>Fix:</em> Remove … or use bands below … Hz.</p></li>
-<li><p><strong>info</strong> — RMS band… … Hz … integrated up to the Nyquist frequency of the raw data (… Hz) only; the band labels are kept. <em>Fix:</em> For exact bands, keep fmax ≤ … Hz.</p></li>
+<li><p><strong>warning</strong> — RMS band… … Hz … above … Hz (0.8 × Nyquist of the … Hz raw data): no RMS. <em>Fix:</em> Remove … or use bands below … Hz.</p></li>
+<li><p><strong>warning</strong> — RMS band… … Hz … integrated up to … Hz only (0.8 × Nyquist of the … Hz raw data: above, the anti-alias filter leaves digitizer noise); the band labels are kept. <em>Fix:</em> For exact bands, keep fmax ≤ … Hz.</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">refstack.data</span></code></dt><dd><ul class="simple">
@@ -600,6 +604,7 @@ at run time.</p>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">wavelet.wavelet_type</span></code></dt><dd><ul class="simple">
+<li><p><strong>error</strong> — wavelet_type …: a real wavelet has no phase, so no delay: dv/v would be 0 everywhere. <em>Fix:</em> Use a complex wavelet: (‘Morlet’, 6.) or (‘Paul’, 4).</p></li>
 <li><p><strong>error</strong> — wavelet_type … is not a tuple like (‘Morlet’, 6.). <em>Fix:</em> Set e.g. (‘Morlet’, 6.), or leave it empty (Morlet 6).</p></li>
 </ul>
 </dd>
@@ -610,11 +615,11 @@ at run time.</p>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">wavelet_dtt.lag</span></code></dt><dd><ul class="simple">
-<li><p><strong>warning</strong> — At … Hz the WCT lag window (… s + 1 period + … s, plus one period before the trace edge = … s) exceeds maxlag … s: low frequencies get few samples, or samples distorted by the edge of the trace. <em>Fix:</em> Raise wct_dtt_freqmin, raise maxlag, or lower wct_codacycles / wct_width.</p></li>
+<li><p><strong>warning / info</strong> — At … Hz the WCT lag window (… + 1 period + … s, plus one period before the trace edge = … s) exceeds maxlag … s: low frequencies get few samples, or samples distorted by the edge of the trace. <em>Fix:</em> Raise wct_dtt_freqmin, raise maxlag, or lower wct_codacycles / wct_width.</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">wavelet_dtt.wrap</span></code></dt><dd><ul class="simple">
-<li><p><strong>warning / info</strong> — At … Hz and lag … s (end of its window…), the WCT phase wraps for |dv/v| &gt; … %: larger changes are measured wrong (the delay exceeds half a period). <em>Fix:</em> Set wct_fit = phasor, lower wct_dtt_freqmax or wct_minlag, or set wct_maxdtt ≤ … to reject such points.</p></li>
+<li><p><strong>warning / info</strong> — At … Hz and lag … s (end of its window…), the WCT phase wraps for |dv/v| &gt; … %: larger changes are measured wrong (the delay exceeds half a period). <em>Fix:</em> …, lower wct_dtt_freqmax or wct_minlag, or set wct_maxdtt ≤ … to reject such points.</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.band</span></code></dt><dd><ul class="simple">
@@ -738,7 +743,7 @@ disk space (counts the jobs: not for live checks); a dict from
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-22 09:22.
+      <span class="lastupdated">Last updated on 2026-12-22 09:46.
       </span></p>
   </div>
 

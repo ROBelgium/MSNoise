@@ -393,7 +393,7 @@ with PCC.</span><a class="headerlink" href="#id22" title="Link to this image">�
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id23">
-<div class="graphviz"><object data="../_images/graphviz-801505a4df41b97b6d26f5ae05f872d3043a5bb1.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-b02f16b06339d6bd50262df3672360124aa8851b.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s03_compute_no_rotation.main: next day with jobs To do; Claim the day's jobs (all pairs), mark them In progress; preprocess_store = N?; Preprocess the day in memory (local archive or FDSN), nothing written; Read the preprocessed traces of the day; no data?; Mark the jobs Failed; each corr_duration window (overlap), on a grid from 00:00; Drop traces with gaps, too short or constant; Normalise in time (time_norm_before_whiten), taper, FFT; Spectra for PSD whitening, shared between components (whitening_psd_share); each filter; List the pairs: between stations (CC), cross-component (SC), auto (AC); Band-pass copy of the data; each group of pairs (CC by whitening; AC, never whitened; SC); linear CC with NO/POW normalisation (no keep_all)?; Sum the cross-spectra of the day (one inverse FFT per pair at the end); Correlate: CC (whiten, clip, band-limit, myCorr2) or PCC (pcc_xcorr); keep_all?; Write every window's CCF, one file per tile; Write every window's CCF; keep_days? (linear: running means); Stack the windows of the day (stack_method) and write the daily CCFs; tile layout?; Write the daily CCFs, one file per tile; Mark Done, create the stack jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -553,8 +553,8 @@ transients than CC, not insensitive: during an earthquake, its phase still
 enters the correlation. We use the FFT formulation PCC2 of
 Ventosa <em>et al.</em><a class="footnote-reference brackets" href="#footcite-ventosa2019" id="id12" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a> and Ventosa and Schimmel<a class="footnote-reference brackets" href="#footcite-ventosa2023" id="id13" role="doc-noteref"><span class="fn-bracket">[</span>8<span class="fn-bracket">]</span></a> (FastPCC),
 implemented in <a class="reference internal" href="../core/computation.html#msnoise.core.compute.pcc_xcorr" title="msnoise.core.compute.pcc_xcorr"><code class="xref py py-func docutils literal notranslate"><span class="pre">pcc_xcorr()</span></code></a>; FastPCC does not
-need to be installed. Our lag convention is that of CC (conjugate on the
-first trace), the mirror of FastPCC’s.</p>
+need to be installed. The lag convention is that of CC (conjugate on the
+first trace), as in FastPCC’s <code class="docutils literal notranslate"><span class="pre">pcc2_set</span></code>.</p>
 <ol class="arabic">
 <li><p>The band-passed trace is optionally whitened (<a class="reference internal" href="../config_reference.html#confval-cc.whitening"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.whitening</span></code></a>),
 so that the phase reflects the whole band, not its most energetic part.</p></li>
@@ -571,6 +571,12 @@ so that the phase reflects the whole band, not its most energetic part.</p></li>
 </ol>
 <p><code class="docutils literal notranslate"><span class="pre">MAX</span></code> and <code class="docutils literal notranslate"><span class="pre">ABSMAX</span></code> normalisation work as for CC; <code class="docutils literal notranslate"><span class="pre">POW</span></code> is ignored (the
 amplitudes are gone).</p>
+<p>With PCC use <code class="docutils literal notranslate"><span class="pre">whitening_type</span> <span class="pre">=</span> <span class="pre">PSD</span></code>. The default <code class="docutils literal notranslate"><span class="pre">B</span></code> divides by the
+spectrum of the whole window, which spreads an earthquake over all of it
+before the phase is taken: with 6 earthquakes (100 times the noise) in 48
+synthetic windows, the ambient arrival had a signal-to-noise ratio of 96 and
+the earthquake one of 12, against 115 and 7 with <code class="docutils literal notranslate"><span class="pre">PSD</span></code>, 122 and 7 without
+whitening.</p>
 </section>
 <section id="cross-components-of-one-station-sc">
 <h3>Cross-components of one station (SC)<a class="headerlink" href="#cross-components-of-one-station-sc" title="Link to this heading"></a></h3>
@@ -623,7 +629,7 @@ diffuse-field H/V ratios), use <code class="docutils literal notranslate"><span 
 <h3>Stacking the windows of a day<a class="headerlink" href="#stacking-the-windows-of-a-day" title="Link to this heading"></a></h3>
 <p>With <a class="reference internal" href="../config_reference.html#confval-cc.keep_all"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.keep_all</span></code></a> = <code class="docutils literal notranslate"><span class="pre">Y</span></code> each window’s correlation is written.
 With <a class="reference internal" href="../config_reference.html#confval-cc.keep_days"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.keep_days</span></code></a> = <code class="docutils literal notranslate"><span class="pre">Y</span></code> the windows of a day are also stacked,
-with <a class="reference internal" href="../config_reference.html#confval-stack.stack_method"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.stack_method</span></code></a>: <code class="docutils literal notranslate"><span class="pre">linear</span></code>, <code class="docutils literal notranslate"><span class="pre">pws</span></code>
+with <a class="reference internal" href="../config_reference.html#confval-cc.stack_method"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.stack_method</span></code></a>: <code class="docutils literal notranslate"><span class="pre">linear</span></code>, <code class="docutils literal notranslate"><span class="pre">pws</span></code>
 (Schimmel and Paulssen<a class="footnote-reference brackets" href="#footcite-schimmel1997" id="id18" role="doc-noteref"><span class="fn-bracket">[</span>12<span class="fn-bracket">]</span></a>) or <code class="docutils literal notranslate"><span class="pre">tfpws</span></code> (Schimmel and Gallart<a class="footnote-reference brackets" href="#footcite-schimmel2007" id="id19" role="doc-noteref"><span class="fn-bracket">[</span>13<span class="fn-bracket">]</span></a>).
 PWS and tf-PWS have not been validated for daily stacks: use them with care.</p>
 <div class="docutils container" id="id20">
@@ -701,7 +707,7 @@ PWS and tf-PWS have not been validated for daily stacks: use them with care.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-22 09:22.
+      <span class="lastupdated">Last updated on 2026-12-22 09:46.
       </span></p>
   </div>
 

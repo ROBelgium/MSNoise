@@ -540,10 +540,12 @@ positive when the spectral fluctuations move up (faster medium).</p>
 gives no error estimate):</p>
 <div class="math notranslate nohighlight">
 \[\sigma = \sqrt{\frac{1 - X^2}{N\, X\, |c''|}},
-\qquad N = 2\,(q_{max} - q_{min})\,(f_2 - f_1)\]</div>
-<p><em>N</em>: independent values of the fluctuations in the band. On
-synthetic finite stacks this error is 0.75–1.6 × the actual scatter
-for N ≈ 13 (depending on the medium) and 0.95–1.15 × for N ≳ 80.
+\qquad N = 2\,(q_{max} - q_{min})\,(f_2 - f_1)\,
+\frac{(\sum_f w^2)^2}{n_f \sum_f w^4}\]</div>
+<p><em>N</em>: independent values of the fluctuations in the band, fewer when
+the weights favour a part of it (a peaked spectrum). On synthetic
+finite stacks this error is 0.75–1.6 × the actual scatter for N ≈ 13
+(depending on the medium) and 0.95–1.15 × for N ≳ 80.
 NaN when the peak is on the edge of the search, or when less than
 <em>min_share</em> of the band keeps a weight (smooth parts ≈ 0: filter
 roll-off).</p>
@@ -565,7 +567,7 @@ roll-off).</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-22 09:22.
+      <span class="lastupdated">Last updated on 2026-12-22 09:46.
       </span></p>
   </div>
 

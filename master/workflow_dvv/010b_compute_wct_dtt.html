@@ -218,8 +218,8 @@ arrays.</p>
 <td><p>Start of the lag window (s) for station pairs: with <code class="docutils literal notranslate"><span class="pre">wct_lag</span></code> = dynamic (default), the margin after the direct wave (window starts at distance / <code class="docutils literal notranslate"><span class="pre">wct_v</span></code> + this); with static, the start itself. Single-station pairs use <code class="docutils literal notranslate"><span class="pre">wct_ac_minlag</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_ac_minlag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wct_ac_minlag</span></code></a></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">5.0</span></code> s</p></td>
-<td><p>Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak.</p></td>
+<td><p>s</p></td>
+<td><p>Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak. Empty (default): 5 s at 0.1 Hz, 4 s at 0.5 Hz, 2 s at 1 Hz, 1 s at 2 Hz (<code class="docutils literal notranslate"><span class="pre">wct_dtt_freqmin</span></code>, interpolated).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_lag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wct_lag</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">dynamic</span></code></p></td>
@@ -247,7 +247,7 @@ arrays.</p>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_width"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wct_width</span></code></a></p></td>
 <td><p>s</p></td>
-<td><p>Length of the lag window, in seconds, at every frequency (as mwcs_dtt.dtt_width); at least wct_codacycles periods. The window starts one period after wct_minlag. Empty (default): 30 s × 0.1 Hz / <code class="docutils literal notranslate"><span class="pre">wct_dtt_freqmin</span></code>, so 30 s at 0.1 Hz and 3 s at 1 Hz.</p></td>
+<td><p>Length of the lag window, in seconds, at every frequency (as mwcs_dtt.dtt_width); at least wct_codacycles periods. The window starts one period after wct_minlag. Empty (default): 30 s at 0.1 and 0.5 Hz, 20 s at 1 Hz, 15 s at 2 Hz (<code class="docutils literal notranslate"><span class="pre">wct_dtt_freqmin</span></code>, interpolated).</p></td>
 </tr>
 </tbody>
 </table>
@@ -318,7 +318,7 @@ frequency (0.66 octave).</span><a class="headerlink" href="#id6" title="Link to 
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id7">
-<div class="graphviz"><object data="../_images/graphviz-04bfd3ec982b609569d4237803e7c628ae831e4e.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-95c5cd96197310e68c55a6aa66556a43e7260159.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s09_compute_wct_dtt.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; each moving stack; Read the stored WCT (WXamp, Wcoh, WXdt); each stack of the batch's days; dt/t per frequency: weighted fit of the delays in the lag window; Write DTT, ERR, COH per frequency; Mark Done, create the dv/v aggregate jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -343,7 +343,8 @@ that of MWCS on the same data, and the errors 0.5–0.8 of the scatter. With
 30 s the scatter is that of MWCS (1.2 times at 0.5–2 Hz) and the errors
 0.8–1.2 of the scatter. A long window at high frequency means larger
 delays in periods: the phase-circle fit (<code class="docutils literal notranslate"><span class="pre">wct_fit</span> <span class="pre">=</span> <span class="pre">phasor</span></code>) handles them
-up to about one period. The fit uses the effective lags <span class="math notranslate nohighlight">\(t/\kappa\)</span>
+up to about one period. The empty <code class="docutils literal notranslate"><span class="pre">wct_width</span></code> is
+30 s at 0.1–1 and 0.5–2 Hz, 15 s at 2–8 Hz (<a class="reference internal" href="../choosing_parameters.html#recipe-band"><span class="std std-ref">Parameters in seconds, per band</span></a>). The fit uses the effective lags <span class="math notranslate nohighlight">\(t/\kappa\)</span>
 (<code class="docutils literal notranslate"><span class="pre">KAPPA</span></code>, <a class="reference internal" href="010_compute_wct.html#module-msnoise.s08_compute_wct" title="msnoise.s08_compute_wct"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s08_compute_wct</span></code></a>): <code class="docutils literal notranslate"><span class="pre">WXdt</span></code> keeps its
 <span class="math notranslate nohighlight">\(1/f\)</span> wrap period.</p>
 <p><strong>Weights.</strong> The cross-wavelet amplitude, log-scaled to [0, 1]
@@ -441,7 +442,7 @@ the errors were 5–12 times too small.</p>
 reference (after a large earthquake, a broken sensor) still gives a dt/t
 at every frequency, with an error not much larger: its phases are
 independent of the reference, and smoothed noise has a coherence of about
-0.45, so neither coherence nor error flags it. The time step is kept only
+0.4, so neither coherence nor error flags it. The time step is kept only
 if the phases of all the frequencies fitted agree with one dt/t better
 than independent phases would. Score: the coherency
 <span class="math notranslate nohighlight">\(\gamma = R\,e^{i 2\pi f \delta t}\)</span> projected on the phases of one
@@ -509,7 +510,7 @@ from deeper changes, which is the point of the wavelet method
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-22 09:22.
+      <span class="lastupdated">Last updated on 2026-12-22 09:46.
       </span></p>
   </div>
 

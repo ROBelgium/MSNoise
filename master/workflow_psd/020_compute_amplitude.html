@@ -261,7 +261,7 @@ again for this step: when the PSD runs too, download the data first
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-amplitude.amp_envelope_integrate"><code class="xref std std-confval docutils literal notranslate"><span class="pre">amp_envelope_integrate</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">N</span></code></p></td>
-<td><p>Y: integrate before filtering (velocity to displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data).</p></td>
+<td><p>Y: integrate before filtering (velocity to displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 15–30 % (50 and 40 Hz data).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-amplitude.amp_envelope_agg"><code class="xref std std-confval docutils literal notranslate"><span class="pre">amp_envelope_agg</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">mean</span></code></p></td>
@@ -281,9 +281,9 @@ again for this step: when the PSD runs too, download the data first
 <section id="processing">
 <h2>Processing<a class="headerlink" href="#processing" title="Link to this heading"></a></h2>
 <p>Per channel and segment (gaps split the day; the neighbouring days are read,
-so midnight is not a segment end): linear detrend, cosine taper of
-<code class="docutils literal notranslate"><span class="pre">max(10</span> <span class="pre">s,</span> <span class="pre">2/fmin)</span></code>, response removal if <a class="reference internal" href="../config_reference.html#confval-amplitude.amp_remove_response"><code class="xref std std-confval docutils literal notranslate"><span class="pre">amplitude.amp_remove_response</span></code></a>
-(ground velocity, m/s), optional integration to displacement
+so midnight is not a segment end): response removal if
+<a class="reference internal" href="../config_reference.html#confval-amplitude.amp_remove_response"><code class="xref std std-confval docutils literal notranslate"><span class="pre">amplitude.amp_remove_response</span></code></a> (ground velocity, m/s), linear detrend,
+cosine taper of <code class="docutils literal notranslate"><span class="pre">max(10</span> <span class="pre">s,</span> <span class="pre">2/fmin)</span></code>, optional integration to displacement
 (<a class="reference internal" href="../config_reference.html#confval-amplitude.amp_envelope_integrate"><code class="xref std std-confval docutils literal notranslate"><span class="pre">amplitude.amp_envelope_integrate</span></code></a>), then per band a zero-phase
 Butterworth band-pass of order <a class="reference internal" href="../config_reference.html#confval-amplitude.amp_filter_order"><code class="xref std std-confval docutils literal notranslate"><span class="pre">amplitude.amp_filter_order</span></code></a> (forward
 and backward). Blocks within <code class="docutils literal notranslate"><span class="pre">taper</span> <span class="pre">+</span> <span class="pre">2/fmin</span></code> seconds of a segment end are
@@ -407,7 +407,7 @@ Taisne et al. (2011), SARA of a dike intrusion
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-22 09:22.
+      <span class="lastupdated">Last updated on 2026-12-22 09:46.
       </span></p>
   </div>
 

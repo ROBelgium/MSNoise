@@ -198,8 +198,12 @@ lockdown from 16 March 2020 that lowers the daytime noise, a Monday holiday on
 <a class="reference internal" href="results.html#msnoise.results.MSNoiseResult.get_dvv" title="msnoise.results.MSNoiseResult.get_dvv"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_dvv()</span></code></a> as a pandas Series), <a class="reference internal" href="core/time_series_analysis.html#msnoise.core.tsa.compare_periods" title="msnoise.core.tsa.compare_periods"><code class="xref py py-func docutils literal notranslate"><span class="pre">compare_periods()</span></code></a> gives the change of the
 median between two periods with a 95 % interval that accounts for the
 day-to-day persistence, and <a class="reference internal" href="core/time_series_analysis.html#msnoise.core.tsa.robust_trend" title="msnoise.core.tsa.robust_trend"><code class="xref py py-func docutils literal notranslate"><span class="pre">robust_trend()</span></code></a> fits a
-step or a recovery (<a class="reference internal" href="#tsa-significance"><span class="std std-ref">Statistics: is the difference real?</span></a>, <a class="reference internal" href="#tsa-trends"><span class="std std-ref">Breaks and trends</span></a>). Check the
-curve first: <a class="reference internal" href="result_quality.html"><span class="doc">Is my result good?</span></a>.</p>
+step or a recovery (<a class="reference internal" href="#tsa-significance"><span class="std std-ref">Statistics: is the difference real?</span></a>, <a class="reference internal" href="#tsa-trends"><span class="std std-ref">Breaks and trends</span></a>). If dv/v has
+a season, two periods at different times of the year differ without any
+event: compare the same months, or fit the season with <code class="docutils literal notranslate"><span class="pre">robust_trend</span></code>.
+Use <code class="docutils literal notranslate"><span class="pre">freq=&quot;10D&quot;</span></code> in these functions: on daily values, slow variations
+under the measurement noise pass for changes.
+Check the curve first: <a class="reference internal" href="result_quality.html"><span class="doc">Is my result good?</span></a>.</p>
 </div>
 <nav class="contents local" id="contents">
 <ul class="simple">
@@ -248,6 +252,12 @@ plot functions take <code class="docutils literal notranslate"><span class="pre"
 computations, convert first: <code class="docutils literal notranslate"><span class="pre">s</span> <span class="pre">=</span> <span class="pre">tsa.to_local(s,</span> <span class="pre">&quot;Europe/Brussels&quot;)</span></code>.
 On daylight-saving days the repeated autumn hour is averaged into the same
 bins and the spring hour is empty.</p>
+<p><strong>dv/v is labelled at the end of its stack.</strong> The 1-day stack of Saturday
+carries Sunday 00:00. For weekdays, shift it first:
+<code class="docutils literal notranslate"><span class="pre">tsa.as_series(s).shift(freq=&quot;-1D&quot;)</span></code>. A stack of W days also shows
+everything late: a peak or a lag by about W/2 (30-day stacks: 15 days, more
+than the error given), a sudden change by 0 to W. PSD RMS and RSAM are
+labelled at the start.</p>
 </section>
 <section id="daily-and-weekly-cycles">
 <h2><a class="toc-backref" href="#id40" role="doc-backlink">Daily and weekly cycles</a><a class="headerlink" href="#daily-and-weekly-cycles" title="Link to this heading"></a></h2>
@@ -330,11 +340,11 @@ slow cycles: daily medians of a series with a 12.42-h tide oscillate with a
 14.8-day period (the tide aliased by the daily sampling). Use breaks as
 candidates, then look.</p>
 <p><strong>Series from moving stacks</strong> (dv/v of 10-day stacks, say) are smooth by
-construction: consecutive values share most of their data, the day-to-day
-correlation is close to 1, and daily medians give many spurious breaks (see
-the calibration table: 12 % false breaks already at φ = 0.8). Use
-<code class="docutils literal notranslate"><span class="pre">freq</span></code> about the stack length (<code class="docutils literal notranslate"><span class="pre">freq=&quot;10D&quot;</span></code> for 10-day stacks), so that
-consecutive values are nearly independent, and <code class="docutils literal notranslate"><span class="pre">min_size</span></code> in those units.</p>
+construction: consecutive values share most of their data. The penalty takes
+it into account (calibration table: no false break in 2 years, 19 % in 1 year
+of 30-day stacks), but one sudden change becomes a ramp, which can give two
+breaks; the date is that of the change or later. For dv/v with slow
+variations use <code class="docutils literal notranslate"><span class="pre">freq=&quot;10D&quot;</span></code> (<a class="reference internal" href="#tsa-significance"><span class="std std-ref">Statistics: is the difference real?</span></a>).</p>
 <figure class="align-default">
 <img alt="_images/tsa-9.png" class="plot-directive" src="_images/tsa-9.png" />
 </figure>
@@ -435,6 +445,19 @@ effect sizes. The table below gives their calibration on simulated
 autoregressive noise (AR(1), lag-1 correlation φ of the daily or hourly
 values, no effect): the share of false detections at p &lt; 0.05 (nominal 5 %)
 or the share of 95 % intervals containing the truth (nominal 95 %).</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">freq=&quot;10D&quot;</span></code> on daily dv/v. The tests correct for the lag-1
+correlation of the values. That is right for AR(1) noise, not for a slow
+variation with measurement noise on top, which is what dv/v often is: the
+measurement noise hides the slow part from the lag-1 correlation. With
+equal parts of both (φ = 0.95, 4 years, no trend, no event), daily values
+gave a false trend in 53 % of the series, a false break in all of them and a
+false difference between two half-years in 49 %; <code class="docutils literal notranslate"><span class="pre">freq=&quot;10D&quot;</span></code> gave 5, 5
+and 0 % (100 series; breaks 40, with <code class="docutils literal notranslate"><span class="pre">min_size=3,</span> <span class="pre">deseason=None</span></code>).
+To see whether your series is concerned, compare its autocorrelation at 1
+and 10 days: about 0.5 and 0.3 is this case; 0.5 and 0 is AR(1).</p>
+</div>
 <table class="docutils align-default" id="id38">
 <caption><span class="caption-text">Calibration on AR(1) noise (φ = 0 / 0.5 / 0.8 unless stated)</span><a class="headerlink" href="#id38" title="Link to this table"></a></caption>
 <colgroup>
@@ -473,29 +496,35 @@ or the share of 95 % intervals containing the truth (nominal 95 %).</p>
 <td><p>false 4.5 / 3.0 / 5.0 % (4.5 % at φ = 0.95; 1.5 / 1.0 % with 30 % gaps at φ = 0.5 / 0.8)</p></td>
 <td><p>2 years daily, 200 runs</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">robust_trend</span></code> with an exp recovery searched (3 years daily, step −0.3, φ 0.5)</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">robust_trend</span></code> without the step, φ 0.8 / 0.95 / 0.98</p></td>
+<td><p>slope false 9 / 15 / 25 %, seasonal term 8 / 21 / 21 % (warning from a residual
+lag-1 autocorrelation of 0.92)</p></td>
+<td><p>2 years daily, 200 runs (Dec 2026)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">robust_trend</span></code> with an exp recovery searched (3 years daily, step −0.3, φ 0.5)</p></td>
 <td><p>coverage of <code class="docutils literal notranslate"><span class="pre">ci_*_tau</span></code> (union over the τ set): step / drop / slope 98 / 100 / 97 %
 (true τ 600 d, not identified), 100 / 98 / 100 % (no recovery), 100 % (τ 100 d);
-<code class="docutils literal notranslate"><span class="pre">p_present</span></code> false 1 / 3 / 4 % (φ 0 / 0.5 / 0.8), power 99–100 % (τ 100–300 d)</p></td>
+<code class="docutils literal notranslate"><span class="pre">p_present</span></code> false 1 / 3 / 4 % (φ 0 / 0.5 / 0.8), power 99–100 % (τ 100–300 d);
+on moving stacks of 5 / 10 / 30 days: 31–75 / 0 / 0 %, a large p says nothing there</p></td>
 <td><p>100 runs (Dec 2026)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">change_points</span></code> (≥ 1 false break), φ = 0 / 0.9 / 0.95; 10- and 30-day moving stacks</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">change_points</span></code> (≥ 1 false break), φ = 0 / 0.9 / 0.95; 10- and 30-day moving stacks</p></td>
 <td><p>2 years: 0 / 3 / 6 %; 0 / 0 %. 1 year: 0 / 5 / 20 %; 0 / 19 %. A 3σ step found within ±30 d: 88–100 %</p></td>
 <td><p>daily, 100 runs (Dec 2026)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">circ_group_test</span></code> (block permutation) weekday / month, uniform directions</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">circ_group_test</span></code> (block permutation) weekday / month, uniform directions</p></td>
 <td><p>false 5 / 2 %; power 96 % (weekend +30°, κ = 1)</p></td>
 <td><p>3 years daily, 100 runs (Dec 2026)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">circ_compare_periods</span></code> p, uniform or dispersed (κ 0.7)</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">circ_compare_periods</span></code> p, uniform or dispersed (κ 0.7)</p></td>
 <td><p>false ≤ 10 % of 60 (NaN when a period has no direction)</p></td>
 <td><p>70 + 70 days (Dec 2026)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">circ_trend</span></code> interval</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">circ_trend</span></code> interval</p></td>
 <td><p>covers 100 / 97 / 96 %</p></td>
 <td><p>400 days, spread 30°, no rotation, 100 runs</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">circ_change_points</span></code> (≥ 1 false break), spread 30° φ 0.5 / 0.9, spread 90° φ 0.9</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">circ_change_points</span></code> (≥ 1 false break), spread 30° φ 0.5 / 0.9, spread 90° φ 0.9</p></td>
 <td><p>1 / 2 / 0 %; a 30° step (φ 0.5) found within ±30 d: 96 % (φ 0.9: 17 %)</p></td>
 <td><p>2 years daily, 100 runs (Dec 2026)</p></td>
 </tr>
@@ -531,7 +560,8 @@ only every stack-th value is tested (overlapping stacks made the test
 reject 10–18 % of independent pairs; now about 5 %). Predictive, not
 physical causality: a shared season gives the same answer.</p></li>
 <li><p><a class="reference internal" href="core/time_series_analysis.html#msnoise.plots.tsa.hysteresis" title="msnoise.plots.tsa.hysteresis"><code class="xref py py-func docutils literal notranslate"><span class="pre">hysteresis()</span></code></a>: <em>y</em> against <em>x</em>; a lag makes a loop.
-The mean annual (or daily) cycle is drawn with its area and lag.</p></li>
+The mean annual (or daily) cycle is drawn with its area, lag and the
+correlation at that lag (negative: <em>y</em> falls when <em>x</em> rises).</p></li>
 </ul>
 <figure class="align-default">
 <img alt="_images/tsa-13.png" class="plot-directive" src="_images/tsa-13.png" />
@@ -571,10 +601,9 @@ of samples (<code class="xref py py-func docutils literal notranslate"><span cla
 <code class="docutils literal notranslate"><span class="pre">weights</span></code> (rectilinearity, coherence, H/V ratio): weighted phasor means.
 <code class="xref py py-func docutils literal notranslate"><span class="pre">circ_stats()</span></code> adds the Rayleigh test (is there a
 preferred direction?) <a class="footnote-reference brackets" href="#footcite-zar2010" id="id33" role="doc-noteref"><span class="fn-bracket">[</span>32<span class="fn-bracket">]</span></a>.</p></li>
-<li><p>Tests. <code class="xref py py-func docutils literal notranslate"><span class="pre">circ_group_test()</span></code> (Watson–Williams
-<a class="footnote-reference brackets" href="#footcite-watsonwilliams1956" id="id34" role="doc-noteref"><span class="fn-bracket">[</span>33<span class="fn-bracket">]</span></a> on one mean direction per run of
-consecutive samples in the same group; p is NaN when the runs are too
-dispersed, κ &lt; 2: the test is not valid there),
+<li><p>Tests. <code class="xref py py-func docutils literal notranslate"><span class="pre">circ_group_test()</span></code> (block permutation; it
+replaces the Watson–Williams test <a class="footnote-reference brackets" href="#footcite-watsonwilliams1956" id="id34" role="doc-noteref"><span class="fn-bracket">[</span>33<span class="fn-bracket">]</span></a>, not
+valid for dispersed directions, κ &lt; 2),
 <code class="xref py py-func docutils literal notranslate"><span class="pre">circ_compare_periods()</span></code> (change of the mean
 direction, block-bootstrap interval; NaN when a period has no preferred
 direction).</p></li>
@@ -632,8 +661,10 @@ point; violins of small groups are noisy.</p></li>
 <li><p>Angles need the circular functions (above); tilt or dip angles that
 do not wrap are ordinary values.</p></li>
 <li><p>Correlation is not causation; and a common season correlates
-everything with everything. Remove the seasonal part first
-(<a class="reference internal" href="core/time_series_analysis.html#msnoise.core.tsa.decompose" title="msnoise.core.tsa.decompose"><code class="xref py py-func docutils literal notranslate"><span class="pre">decompose()</span></code></a>), then relate the residuals.</p></li>
+everything with everything. Remove the season first (the seasonal terms of
+<a class="reference internal" href="core/time_series_analysis.html#msnoise.core.tsa.robust_trend" title="msnoise.core.tsa.robust_trend"><code class="xref py py-func docutils literal notranslate"><span class="pre">robust_trend()</span></code></a>), then relate the rest.
+<a class="reference internal" href="core/time_series_analysis.html#msnoise.core.tsa.decompose" title="msnoise.core.tsa.decompose"><code class="xref py py-func docutils literal notranslate"><span class="pre">decompose()</span></code></a> removes daily and weekly cycles, and
+its 7-day trend takes every slower change with it.</p></li>
 </ul>
 <div class="docutils container" id="id37">
 <aside class="footnote-list brackets">
@@ -795,7 +826,7 @@ everything with everything. Remove the seasonal part first
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-22 09:22.
+      <span class="lastupdated">Last updated on 2026-12-22 09:46.
       </span></p>
   </div>
 

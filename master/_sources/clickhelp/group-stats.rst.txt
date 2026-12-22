@@ -163,9 +163,10 @@ msnoise stats plot-psd-rms
       -b, --band TEXT                 Frequency band label, e.g. "1.0-10.0"
                                       (default: first available)
       --scale FLOAT                   Amplitude scale factor applied before
-                                      display  [default: 1000000000.0]
-      -u, --unit TEXT                 Amplitude unit label for axis/colorbar
-                                      [default: nm]
+                                      display. Default: from the unit of the files
+                                      (1e9: m to nm; 1: counts)
+      -u, --unit TEXT                 Amplitude unit label. Default: from the
+                                      files (nm, nm/s, nm/s² or counts)
       -z, --timezone TEXT             Time zone for local-time plots (e.g.
                                       Europe/Brussels)  [default: UTC]
       --day-start FLOAT               Start of daytime in decimal hours (local

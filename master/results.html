@@ -912,7 +912,9 @@ Arguments as <a class="reference internal" href="#msnoise.results.MSNoiseResult.
 <dl class="py method">
 <dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.get_rsam">
 <span class="sig-name descname"><span class="pre">get_rsam</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seed_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">band</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'10min'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">agg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'mean'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.MSNoiseResult.get_rsam" title="Link to this definition"></a></dt>
-<dd><p>RSAM: envelope of one band averaged in windows (Endo &amp; Murray 1991).</p>
+<dd><p>RSAM: envelope of one band averaged in windows (after Endo &amp; Murray 1991).</p>
+<p>The mean envelope is π/2 (1.57) times the mean absolute amplitude of
+observatory RSAM, for a sine as for Gaussian noise.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1033,7 +1035,7 @@ each component is brought to unit power and H/V tends to √2–2
 whatever the site: this method raises (<code class="docutils literal notranslate"><span class="pre">force=True</span></code> to override)
 and <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> warns (rule <code class="docutils literal notranslate"><span class="pre">hvsr.amplitudes</span></code>).</p>
 <p>Resolution (AC route): the lags (±``cc.maxlag``) are tapered by a
-Parzen window, which smooths the spectrum over ≈ 2/maxlag Hz. A
+Parzen window, which smooths the spectrum over 1.27/maxlag Hz (−3 dB width). A
 peak of quality <em>Q</em> at <em>f0</em> loses &lt; 5 % of its amplitude when
 maxlag ≥ 3 Q / f0; e.g. f0 = 0.5 Hz, Q = 5 needs maxlag ≥ 30 s.</p>
 <p>Convention: √((P_E + P_N) / P_Z) is √2 × the “squared average” H/V
@@ -1110,7 +1112,7 @@ attributes <code class="docutils literal notranslate"><span class="pre">lineage<
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>path</strong> – folder (files <code class="docutils literal notranslate"><span class="pre">dvv_&lt;pair_type&gt;_&lt;comp&gt;__&lt;lineage&gt;__m&lt;ms&gt;.nc</span></code>)
 or one <code class="docutils literal notranslate"><span class="pre">.nc</span></code> path (then exactly one combination).</p></li>
-<li><p><strong>components</strong><strong>,</strong><strong>​mov_stack</strong> – <code class="docutils literal notranslate"><span class="pre">None</span></code>: all found.</p></li>
+<li><p><strong>pair_type</strong><strong>,</strong><strong>​components</strong><strong>,</strong><strong>​mov_stack</strong> – <code class="docutils literal notranslate"><span class="pre">None</span></code>: all found.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -1143,7 +1145,7 @@ or one <code class="docutils literal notranslate"><span class="pre">.nc</span></
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-22 09:22.
+      <span class="lastupdated">Last updated on 2026-12-22 09:46.
       </span></p>
   </div>
 

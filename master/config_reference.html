@@ -882,7 +882,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-mwcs.mwcs_wlen">
 <span class="sig-name descname"><span class="pre">mwcs.mwcs_wlen</span></span><a class="headerlink" href="#confval-mwcs.mwcs_wlen" title="Link to this definition"></a></dt>
 <dd><p>s · float · essential</p>
-<p>Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of <code class="docutils literal notranslate"><span class="pre">freqmin</span></code> (12 s for the default 0.1 Hz). Empty (default): 12 s × 0.1 Hz / <code class="docutils literal notranslate"><span class="pre">mwcs.freqmin</span></code>, so 12 s at 0.1 Hz and 1.2 s at 1 Hz, at least 5 / (<code class="docutils literal notranslate"><span class="pre">freqmax</span></code> − <code class="docutils literal notranslate"><span class="pre">freqmin</span></code>).</p>
+<p>Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of <code class="docutils literal notranslate"><span class="pre">freqmin</span></code> (12 s for the default 0.1 Hz). Empty (default): 12 s at 0.1 Hz, 6 s at 0.5 Hz, 4 s at 1 Hz, 3 s at 2 Hz (<code class="docutils literal notranslate"><span class="pre">mwcs.freqmin</span></code>, interpolated), at least 5 / (<code class="docutils literal notranslate"><span class="pre">freqmax</span></code> − <code class="docutils literal notranslate"><span class="pre">freqmin</span></code>).</p>
 </dd></dl>
 
 <dl class="std confval" id="param-mwcs-mwcs-step">
@@ -919,7 +919,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-mwcs.mwcs_coh_smoothing">
 <span class="sig-name descname"><span class="pre">mwcs.mwcs_coh_smoothing</span></span><a class="headerlink" href="#confval-mwcs.mwcs_coh_smoothing" title="Link to this definition"></a></dt>
 <dd><p>× 1/wlen · float · default <code class="docutils literal notranslate"><span class="pre">7.0</span></code></p>
-<p>Half-width of the coherence smoothing, in independent frequencies (1 / mwcs_wlen Hz each). 7: pure noise gives a coherence of about 0.4, below mwcs_dtt.dtt_mincoh. 0: the 5-bin phase smoothing (MSNoise &lt; 2.0).</p>
+<p>Half-width of the coherence smoothing, in independent frequencies (1 / mwcs_wlen Hz each). 7: pure noise gives a coherence of about 0.4 (0.5 in a band of one or two octaves), below mwcs_dtt.dtt_mincoh. 0: the 5-bin phase smoothing (MSNoise &lt; 2.0).</p>
 </dd></dl>
 
 <dl class="std confval" id="param-mwcs-mwcs-delay">
@@ -944,14 +944,14 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-mwcs_dtt.dtt_ac_minlag">
 <span class="sig-name descname"><span class="pre">mwcs_dtt.dtt_ac_minlag</span></span><a class="headerlink" href="#confval-mwcs_dtt.dtt_ac_minlag" title="Link to this definition"></a></dt>
 <dd><p>s · float · essential</p>
-<p>Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak. Empty (default): 5 s × 0.1 Hz / <code class="docutils literal notranslate"><span class="pre">mwcs.freqmin</span></code>, so 5 s at 0.1 Hz and 0.5 s at 1 Hz.</p>
+<p>Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak. Empty (default): 5 s at 0.1 Hz, 4 s at 0.5 Hz, 2 s at 1 Hz, 1 s at 2 Hz (<code class="docutils literal notranslate"><span class="pre">mwcs.freqmin</span></code>, interpolated).</p>
 </dd></dl>
 
 <dl class="std confval" id="param-mwcs-dtt-dtt-width">
 <dt class="sig sig-object std" id="confval-mwcs_dtt.dtt_width">
 <span class="sig-name descname"><span class="pre">mwcs_dtt.dtt_width</span></span><a class="headerlink" href="#confval-mwcs_dtt.dtt_width" title="Link to this definition"></a></dt>
 <dd><p>s · float · essential</p>
-<p>Length of the lag window (s), from its start. Empty (default): 30 s × 0.1 Hz / <code class="docutils literal notranslate"><span class="pre">mwcs.freqmin</span></code>, so 30 s at 0.1 Hz and 3 s at 1 Hz, at least 2.5 × <code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code>.</p>
+<p>Length of the lag window (s), from its start. Empty (default): 30 s at 0.1 and 0.5 Hz, 20 s at 1 Hz, 15 s at 2 Hz (<code class="docutils literal notranslate"><span class="pre">mwcs.freqmin</span></code>, interpolated), at least 2.5 × <code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code>.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-mwcs-dtt-dtt-lag">
@@ -1138,15 +1138,15 @@ Grouped by workflow category in pipeline order.</p>
 <dl class="std confval" id="param-stretching-stretching-ac-minlag">
 <dt class="sig sig-object std" id="confval-stretching.stretching_ac_minlag">
 <span class="sig-name descname"><span class="pre">stretching.stretching_ac_minlag</span></span><a class="headerlink" href="#confval-stretching.stretching_ac_minlag" title="Link to this definition"></a></dt>
-<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">5.0</span></code> · essential</p>
-<p>Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak.</p>
+<dd><p>s · float · essential</p>
+<p>Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak. Empty (default): 5 s at 0.1 Hz, 4 s at 0.5 Hz, 2 s at 1 Hz, 1 s at 2 Hz (<code class="docutils literal notranslate"><span class="pre">filter.freqmin</span></code>, interpolated).</p>
 </dd></dl>
 
 <dl class="std confval" id="param-stretching-stretching-width">
 <dt class="sig sig-object std" id="confval-stretching.stretching_width">
 <span class="sig-name descname"><span class="pre">stretching.stretching_width</span></span><a class="headerlink" href="#confval-stretching.stretching_width" title="Link to this definition"></a></dt>
 <dd><p>s · float · essential</p>
-<p>Length of the lag window (s), from its start. Empty (default): 30 s × 0.1 Hz / <code class="docutils literal notranslate"><span class="pre">filter.freqmin</span></code>, so 30 s at 0.1 Hz and 3 s at 1 Hz.</p>
+<p>Length of the lag window (s), from its start. Empty (default): 30 s at 0.1 and 0.5 Hz, 20 s at 1 Hz, 15 s at 2 Hz (<code class="docutils literal notranslate"><span class="pre">filter.freqmin</span></code>, interpolated).</p>
 </dd></dl>
 
 <dl class="std confval" id="param-stretching-stretching-lag">
@@ -1459,7 +1459,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-wavelet.wct_ns_octaves">
 <span class="sig-name descname"><span class="pre">wavelet.wct_ns_octaves</span></span><a class="headerlink" href="#confval-wavelet.wct_ns_octaves" title="Link to this definition"></a></dt>
 <dd><p>octaves · float · default <code class="docutils literal notranslate"><span class="pre">0.6</span></code> · essential</p>
-<p>Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence &amp; Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f).</p>
+<p>Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence &amp; Webster 1999). Wider: fewer independent frequencies, smoother dv/v(f).</p>
 </dd></dl>
 
 <dl class="std confval" id="param-wavelet-wct-nt">
@@ -1473,7 +1473,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-wavelet.wct_vpo">
 <span class="sig-name descname"><span class="pre">wavelet.wct_vpo</span></span><a class="headerlink" href="#confval-wavelet.wct_vpo" title="Link to this definition"></a></dt>
 <dd><p>int · default <code class="docutils literal notranslate"><span class="pre">8</span></code></p>
-<p>Frequencies per octave of the (log) WCT grid. The grid only samples the transform: a band holds about ln(fmax/fmin)/0.46 independent frequencies whatever vpo (fewer with the scale smoothing); 8 is enough, more costs time and storage.</p>
+<p>Frequencies per octave of the (log) WCT grid. The grid only samples the transform: a band holds about ln(fmax/fmin)/0.62 independent frequencies whatever vpo; 8 is enough, more costs time and storage.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-wavelet-wct-norm">
@@ -1540,8 +1540,8 @@ Grouped by workflow category in pipeline order.</p>
 <dl class="std confval" id="param-wavelet-dtt-wct-ac-minlag">
 <dt class="sig sig-object std" id="confval-wavelet_dtt.wct_ac_minlag">
 <span class="sig-name descname"><span class="pre">wavelet_dtt.wct_ac_minlag</span></span><a class="headerlink" href="#confval-wavelet_dtt.wct_ac_minlag" title="Link to this definition"></a></dt>
-<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">5.0</span></code> · essential</p>
-<p>Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak.</p>
+<dd><p>s · float · essential</p>
+<p>Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak. Empty (default): 5 s at 0.1 Hz, 4 s at 0.5 Hz, 2 s at 1 Hz, 1 s at 2 Hz (<code class="docutils literal notranslate"><span class="pre">wct_dtt_freqmin</span></code>, interpolated).</p>
 </dd></dl>
 
 <dl class="std confval" id="param-wavelet-dtt-wct-lag">
@@ -1591,7 +1591,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-wavelet_dtt.wct_width">
 <span class="sig-name descname"><span class="pre">wavelet_dtt.wct_width</span></span><a class="headerlink" href="#confval-wavelet_dtt.wct_width" title="Link to this definition"></a></dt>
 <dd><p>s · float · essential</p>
-<p>Length of the lag window, in seconds, at every frequency (as mwcs_dtt.dtt_width); at least wct_codacycles periods. The window starts one period after wct_minlag. Empty (default): 30 s × 0.1 Hz / <code class="docutils literal notranslate"><span class="pre">wct_dtt_freqmin</span></code>, so 30 s at 0.1 Hz and 3 s at 1 Hz.</p>
+<p>Length of the lag window, in seconds, at every frequency (as mwcs_dtt.dtt_width); at least wct_codacycles periods. The window starts one period after wct_minlag. Empty (default): 30 s at 0.1 and 0.5 Hz, 20 s at 1 Hz, 15 s at 2 Hz (<code class="docutils literal notranslate"><span class="pre">wct_dtt_freqmin</span></code>, interpolated).</p>
 </dd></dl>
 
 <dl class="std confval" id="param-wavelet-dtt-wct-min-nonzero">
@@ -1743,7 +1743,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-psd.psd_response">
 <span class="sig-name descname"><span class="pre">psd.psd_response</span></span><a class="headerlink" href="#confval-psd.psd_response" title="Link to this definition"></a></dt>
 <dd><p>str · default <code class="docutils literal notranslate"><span class="pre">auto</span></code> · one of <code class="docutils literal notranslate"><span class="pre">remove/counts/auto</span></code> · essential</p>
-<p>Instrument response of the PSDs: remove (acceleration, dB re 1 (m/s²)²/Hz; channels without a usable response are skipped), counts (never removed: PSD of the raw counts, dB re 1 count²/Hz), auto (remove where the response can be evaluated, counts otherwise, with a warning). Counts PSDs compare a station with itself over time, its components with each other (H/V) and stations relative to their own median spectra.</p>
+<p>Instrument response of the PSDs: remove (acceleration, dB re 1 (m/s²)²/Hz; channels without a usable response are skipped), counts (never removed: PSD of the raw counts, dB re 1 count²/Hz), auto (remove where the response can be evaluated, counts otherwise, with a warning). Pressure channels (Pa) are never ground motion: skipped with remove, in counts with auto. Counts PSDs compare a station with itself over time, its components with each other (H/V) and stations relative to their own median spectra.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-psd-psd-ppsd-length">
@@ -1859,7 +1859,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-amplitude.amp_envelope_integrate">
 <span class="sig-name descname"><span class="pre">amplitude.amp_envelope_integrate</span></span><a class="headerlink" href="#confval-amplitude.amp_envelope_integrate" title="Link to this definition"></a></dt>
 <dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">N</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code></p>
-<p>Y: integrate before filtering (velocity to displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data).</p>
+<p>Y: integrate before filtering (velocity to displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 15–30 % (50 and 40 Hz data).</p>
 <p><em>Used when amp_compute_envelope = Y.</em></p>
 </dd></dl>
 
@@ -1924,7 +1924,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-22 09:22.
+      <span class="lastupdated">Last updated on 2026-12-22 09:46.
       </span></p>
   </div>
 

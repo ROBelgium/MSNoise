@@ -355,8 +355,9 @@ part, <span class="math notranslate nohighlight">\(\varepsilon T\)</span> from a
 <p>The causal arrival sits at <span class="math notranslate nohighlight">\(T + \Delta\)</span>, the acausal one at
 <span class="math notranslate nohighlight">\(-T + \Delta\)</span>, so <span class="math notranslate nohighlight">\(\Delta = (t^+ - |t^-|)/2\)</span>.</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">method=&quot;envelope&quot;</span></code> (default; Naranjo et al. 2024): arrival times are
-the energy centroids around the maxima of the smoothed band-passed
+<li><p><code class="docutils literal notranslate"><span class="pre">method=&quot;envelope&quot;</span></code> (default; after Naranjo et al. 2024, who use the
+envelopes to choose the windows, then correlate the waveforms):
+arrival times are the energy centroids around the maxima of the smoothed band-passed
 envelopes on each side.  It does not
 compare waveforms, so it works when the two sides carry different
 signals (one-sided sources, water-coupled modes on OBS pairs).</p></li>
@@ -377,7 +378,8 @@ the smaller side’s envelope peak over its median (a quality measure).</p>
 <dt class="sig sig-object py" id="msnoise.core.clock.invert_network">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.clock.</span></span><span class="sig-name descname"><span class="pre">invert_network</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">obs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stations</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reference</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_coh</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nboot</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.clock.invert_network" title="Link to this definition"></a></dt>
 <dd><p>Linear clock model <span class="math notranslate nohighlight">\(\delta_i(t) = a_i (t - t_0) + b_i\)</span>, all stations at once.</p>
-<p>Naranjo et al. (2024), eq. 5-6; weighted least squares.</p>
+<p>Naranjo et al. (2024), eq. 5-6; weighted least squares. With <em>reference</em>,
+stations that no chain of pairs joins to one are NaN.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -409,8 +411,9 @@ jumps); <em>window</em> is an optional boolean mask applied to both traces.
 <p>Candidate steps are the differences between the medians of <em>min_side</em>
 values after and before each sample; the strongest is accepted if it
 exceeds both <em>threshold</em> (s) and <em>nmad</em> times the robust day-to-day
-scatter, then the search repeats within the segments.  Finally each
-step’s size is re-measured between the segment medians and steps below
+scatter, then the search repeats within the segments.  Finally the sizes
+are measured by one robust fit, an offset per segment and a common drift
+(a drifting clock changed the size of the steps), and steps below
 <em>threshold</em> are dropped.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -446,7 +449,8 @@ agree within 0.02 ms/day.)</p>
 by weighted least squares (weights <span class="math notranslate nohighlight">\(1/\sigma^2\)</span>).  With
 <em>reference</em> stations their <span class="math notranslate nohighlight">\(\delta\)</span> is fixed to 0; without, the
 minimum-norm solution (mean zero) is returned, which synchronises the
-network but not to UTC.</p>
+network but not to UTC. A station that no chain of pairs joins to a
+reference at an epoch is NaN there: its clock is not measured.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -669,7 +673,8 @@ optional, not vendored) on the same stream instead.</p>
 <dt class="sig sig-object py" id="msnoise.core.obs_clean.infragravity_cutoff">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.obs_clean.</span></span><span class="sig-name descname"><span class="pre">infragravity_cutoff</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">depth_m</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.obs_clean.infragravity_cutoff" title="Link to this definition"></a></dt>
 <dd><p>Highest frequency (Hz) of infragravity waves felt at depth <em>depth_m</em>.</p>
-<p><span class="math notranslate nohighlight">\(f_c = \sqrt{g/(2\pi H)}\)</span> (deep-water dispersion, kH ≈ 1).</p>
+<p><span class="math notranslate nohighlight">\(f_c = \sqrt{g/(2\pi H)}\)</span>: the wavelength equals the depth (deep-water
+dispersion, <span class="math notranslate nohighlight">\(kH = 2\pi\)</span>).</p>
 </dd></dl>
 
 <dl class="py function">
@@ -882,7 +887,7 @@ ocean bottom seismometers using ambient noise correlation. GRL 40.</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-22 09:22.
+      <span class="lastupdated">Last updated on 2026-12-22 09:46.
       </span></p>
   </div>
 

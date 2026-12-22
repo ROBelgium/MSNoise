@@ -219,7 +219,7 @@ the dt/t of every downstream <code class="docutils literal notranslate"><span cl
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_ns_octaves"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wct_ns_octaves</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0.6</span></code> octaves</p></td>
-<td><p>Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence &amp; Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f).</p></td>
+<td><p>Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence &amp; Webster 1999). Wider: fewer independent frequencies, smoother dv/v(f).</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_nt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wct_nt</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0.25</span></code></p></td>
@@ -247,7 +247,7 @@ the dt/t of every downstream <code class="docutils literal notranslate"><span cl
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_vpo"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wct_vpo</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">8</span></code></p></td>
-<td><p>Frequencies per octave of the (log) WCT grid. The grid only samples the transform: a band holds about ln(fmax/fmin)/0.46 independent frequencies whatever vpo (fewer with the scale smoothing); 8 is enough, more costs time and storage.</p></td>
+<td><p>Frequencies per octave of the (log) WCT grid. The grid only samples the transform: a band holds about ln(fmax/fmin)/0.62 independent frequencies whatever vpo; 8 is enough, more costs time and storage.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_norm"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wct_norm</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">Y</span></code></p></td>
@@ -388,9 +388,9 @@ frequency;</p></li>
 in periods.</p></li>
 </ul>
 <p>The grid only samples the transform. A band holds about
-<span class="math notranslate nohighlight">\(\ln(f_{max}/f_{min})/0.46\)</span> independent frequencies (3 for 0.5–2 Hz,
-5 for 0.1–1 Hz: the wavelet bandwidth and the scale smoothing set it), the
-same with 8 or 24 frequencies per octave; more frequencies cost time and
+<span class="math notranslate nohighlight">\(\ln(f_{max}/f_{min})/0.62\)</span> independent frequencies (2.2 for
+0.5–2 Hz, 3.7 for 0.1–1 Hz; 0.46 for the wavelet alone, 0.62 with the
+default scale smoothing), the same with 8 or 24 frequencies per octave; more frequencies cost time and
 storage, not information (<a class="reference internal" href="../notebooks/nb_unit_07_wct.html"><span class="doc">Benchmark 07: wavelet coherence (WCT), dv/v per frequency</span></a>).</p>
 <p>The band dv/v (aggregate step) is the weighted median (default), weighted
 mean, median or mean over the grid (<a class="reference internal" href="../config_reference.html#confval-wavelet_dtt_dvv.dvv_freq_agg"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.dvv_freq_agg</span></code></a>),
@@ -416,7 +416,7 @@ weighted mean, at about 2.5 times the noise. Several <code class="docutils liter
 (<a class="reference internal" href="../config_reference.html#confval-wavelet_dtt_dvv.dvv_freqmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.dvv_freqmin</span></code></a>, <a class="reference internal" href="../config_reference.html#confval-wavelet_dtt_dvv.dvv_freqmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.dvv_freqmax</span></code></a>)
 read other bands from one WCT run; the per-frequency DTT is
 <a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult.get_wct_dtt" title="msnoise.results.MSNoiseResult.get_wct_dtt"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_wct_dtt()</span></code></a>. Single-station pairs start their lag window at
-<a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_ac_minlag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_ac_minlag</span></code></a> (5 s by default), not at <code class="docutils literal notranslate"><span class="pre">wct_minlag</span></code>.</p>
+<a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_ac_minlag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_ac_minlag</span></code></a> (by default 5 s at 0.1 Hz, 1 s at 2 Hz), not at <code class="docutils literal notranslate"><span class="pre">wct_minlag</span></code>.</p>
 <p><strong>Phase wrap.</strong> The delay is unambiguous while <span class="math notranslate nohighlight">\(|\delta t| =
 |dv/v|\, t &lt; 1/(2f)\)</span>: at high frequency and late lag a moderate dv/v wraps
 and is measured wrong (0.5 % at 15 s is already too much at 8 Hz). <code class="docutils literal notranslate"><span class="pre">msnoise</span>
@@ -471,7 +471,7 @@ by their smoothed amplitude spectra (<a class="reference internal" href="../meth
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-22 09:22.
+      <span class="lastupdated">Last updated on 2026-12-22 09:46.
       </span></p>
   </div>
 

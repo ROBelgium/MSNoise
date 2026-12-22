@@ -211,12 +211,12 @@ comparison of the three methods in Yuan <em>et al.</em><a class="footnote-refere
 <td><p>Start of the lag window (s) for station pairs: with <code class="docutils literal notranslate"><span class="pre">stretching_lag</span></code> = dynamic (default), the margin after the direct wave (window starts at distance / <code class="docutils literal notranslate"><span class="pre">stretching_v</span></code> + this); with static, the start itself. Single-station pairs use <code class="docutils literal notranslate"><span class="pre">stretching_ac_minlag</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-stretching.stretching_ac_minlag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stretching_ac_minlag</span></code></a></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">5.0</span></code> s</p></td>
-<td><p>Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak.</p></td>
+<td><p>s</p></td>
+<td><p>Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak. Empty (default): 5 s at 0.1 Hz, 4 s at 0.5 Hz, 2 s at 1 Hz, 1 s at 2 Hz (<code class="docutils literal notranslate"><span class="pre">filter.freqmin</span></code>, interpolated).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-stretching.stretching_width"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stretching_width</span></code></a></p></td>
 <td><p>s</p></td>
-<td><p>Length of the lag window (s), from its start. Empty (default): 30 s × 0.1 Hz / <code class="docutils literal notranslate"><span class="pre">filter.freqmin</span></code>, so 30 s at 0.1 Hz and 3 s at 1 Hz.</p></td>
+<td><p>Length of the lag window (s), from its start. Empty (default): 30 s at 0.1 and 0.5 Hz, 20 s at 1 Hz, 15 s at 2 Hz (<code class="docutils literal notranslate"><span class="pre">filter.freqmin</span></code>, interpolated).</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-stretching.stretching_lag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stretching_lag</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">dynamic</span></code></p></td>
@@ -306,7 +306,7 @@ Truth +0.2 %; measured +0.190 ± 0.030 %, <code class="docutils literal notransl
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id9">
-<div class="graphviz"><object data="../_images/graphviz-b915430b0fe9ef6e2695cbab030644d336dca004.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-200d20fc644fe573a5ff25fc4014ea021ca51828.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s10_stretching.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Lag window: stretching_minlag (or after the direct wave), stretching_width; fixed reference?; Read the REF; Whiten it (stretching_whiten); stretch it within ±stretching_max; lag window; each moving stack; Read the batch's stacks; keep the lag window (stretching_whiten); rolling reference?; Reference of each stack: mean of earlier stacks (stacks without one are dropped); Stretch each stack's own reference, correlate (stretching_measure); Correlate each stack with the stretched REF: best stretch, coefficient, error; Write Delta, Coeff, Error; fixed REF missing?; Mark the batch Failed; Mark Done, create the dv/v aggregate jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -358,10 +358,11 @@ pair in <a class="reference internal" href="../config_reference.html#confval-str
 small-perturbation result: at low <code class="docutils literal notranslate"><span class="pre">Coeff</span></code> (below about 0.5) the
 <span class="math notranslate nohighlight">\(CC(\varepsilon)\)</span> peak is broad and noisy and the error is a lower
 bound; <a class="reference internal" href="../config_reference.html#confval-stretching_dvv.dvv_quality_min"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stretching_dvv.dvv_quality_min</span></code></a> leaves those days out.</p>
-<p>The reference is stretched by <span class="math notranslate nohighlight">\(1+\varepsilon\)</span> and <code class="docutils literal notranslate"><span class="pre">Delta</span> <span class="pre">−</span> <span class="pre">1</span></code>
-reads as dv/v. The exact relation is
-<span class="math notranslate nohighlight">\(dv/v = \varepsilon/(1+\varepsilon)\)</span>: the difference is
-<span class="math notranslate nohighlight">\(\varepsilon^2\)</span>, below 0.04 % of dv/v at 2 %: negligible.</p>
+<p><code class="docutils literal notranslate"><span class="pre">Delta</span> <span class="pre">−</span> <span class="pre">1</span></code> is dv/v to first order, like <span class="math notranslate nohighlight">\(-dt/t\)</span> of MWCS and WCT:
+for a true change <span class="math notranslate nohighlight">\(x\)</span> it is <span class="math notranslate nohighlight">\(x/(1+x)\)</span>, so
+<span class="math notranslate nohighlight">\(dv/v = \varepsilon/(1-\varepsilon)\)</span> with
+<span class="math notranslate nohighlight">\(\varepsilon\)</span> = <code class="docutils literal notranslate"><span class="pre">Delta</span> <span class="pre">−</span> <span class="pre">1</span></code>. A true 2 % reads 1.96 %, a true 6 %
+reads 5.66 %.</p>
 <p>On synthetic codas (dv/v 0.1 %, 0.1–8 Hz, SNR 0.5–5, the same noise for
 +dv/v and −dv/v) stretching recovered 1.00 of the dv/v, also with a noisy
 reference (SNR 2–10). The error includes the reference noise, but that
@@ -373,6 +374,11 @@ Stretching assumes the same relative change at every lag of the window; it
 is robust to decorrelation (shape changes) but biased if the frequency
 content of the noise changes between reference and current. Whitening
 (<a class="reference internal" href="../config_reference.html#confval-stretching.stretching_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stretching.stretching_whiten</span></code></a>) reduces that bias.</p>
+<p>A clock error shifts the whole CCF, and stretching has no intercept to
+absorb it: with one side of the CCF (<code class="docutils literal notranslate"><span class="pre">stretching_sides</span></code> = left or right) a
+0.05 s shift gives a false dv/v of 0.24 %, 0.2 s 0.96 % (lags 10–40 s), with
+a <code class="docutils literal notranslate"><span class="pre">Coeff</span></code> still near 1. With both sides the two errors cancel (0.02 % at
+0.2 s) as long as the shift stays below half a period.</p>
 <p>With <a class="reference internal" href="../config_reference.html#confval-stretching.stretching_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stretching.stretching_whiten</span></code></a> the stack and reference are first
 divided by their smoothed amplitude spectra (<a class="reference internal" href="../methods_whitening.html#whitening-dvv"><span class="std std-ref">Whitening before dv/v</span></a>).</p>
 <div class="docutils container" id="id6">
@@ -460,7 +466,7 @@ the search gives NaN delta and error.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-22 09:22.
+      <span class="lastupdated">Last updated on 2026-12-22 09:46.
       </span></p>
   </div>
 

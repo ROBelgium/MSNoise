@@ -428,9 +428,9 @@ dates, poles and zeros) or <code class="docutils literal notranslate"><span clas
 <li><p><strong>d</strong> – <code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.Dataset</span></code> with a <code class="docutils literal notranslate"><span class="pre">PSD</span></code> variable and dims
 <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">periods)</span></code>, as returned by <a class="reference internal" href="io.html#msnoise.core.io.xr_load_psd" title="msnoise.core.io.xr_load_psd"><code class="xref py py-func docutils literal notranslate"><span class="pre">xr_load_psd()</span></code></a>.</p></li>
 <li><p><strong>freqs</strong> – List of <code class="docutils literal notranslate"><span class="pre">(fmin,</span> <span class="pre">fmax)</span></code> tuples defining frequency bands.
-The PSD stops at the Nyquist frequency of the raw data: a band reaching
-above it is integrated up to Nyquist (its label is kept), a band
-entirely above it is left out.</p></li>
+A band is integrated up to <code class="xref py py-data docutils literal notranslate"><span class="pre">PSD_NYQUIST_SHARE</span></code> of the Nyquist
+frequency of the raw data (its label is kept), a band entirely above
+it is left out.</p></li>
 <li><p><strong>output</strong> – Physical unit - <code class="docutils literal notranslate"><span class="pre">&quot;VEL&quot;</span></code> (default), <code class="docutils literal notranslate"><span class="pre">&quot;ACC&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;DISP&quot;</span></code>.</p></li>
 </ul>
 </dd>
@@ -439,6 +439,12 @@ entirely above it is left out.</p></li>
 <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">bands)</span></code>, ready for <a class="reference internal" href="io.html#msnoise.core.io.xr_save_rms" title="msnoise.core.io.xr_save_rms"><code class="xref py py-func docutils literal notranslate"><span class="pre">xr_save_rms()</span></code></a>.</p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.psd_top_frequency">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">psd_top_frequency</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">d</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.psd_top_frequency" title="Link to this definition"></a></dt>
+<dd><p>Highest frequency (Hz) of the PSD Dataset <em>d</em> to integrate.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -705,7 +711,7 @@ Bensen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-ben
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-22 09:22.
+      <span class="lastupdated">Last updated on 2026-12-22 09:46.
       </span></p>
   </div>
 

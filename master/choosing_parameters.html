@@ -219,26 +219,33 @@ the web admin) empties them again. Check the noise content first:
 bands: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">add-band</span></code> (<a class="reference internal" href="workflow_000/005_configsets.html"><span class="doc">Setting up a multi-branch project</span></a>).</p>
 <section id="parameters-in-seconds-per-band">
 <span id="recipe-band"></span><h3><a class="toc-backref" href="#id6" role="doc-backlink">Parameters in seconds, per band</a><a class="headerlink" href="#parameters-in-seconds-per-band" title="Link to this heading"></a></h3>
-<p>The parameters in seconds of the dv/v steps are empty by default and scale
-with the band: their value at 0.1 Hz × 0.1 / <code class="docutils literal notranslate"><span class="pre">freqmin</span></code> (<code class="docutils literal notranslate"><span class="pre">mwcs.freqmin</span></code>
-for MWCS, <code class="docutils literal notranslate"><span class="pre">filter.freqmin</span></code> for stretching, <code class="docutils literal notranslate"><span class="pre">wct_dtt_freqmin</span></code> for the
-wavelet), with two floors from <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code>: <code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code> ≥ 5 /
-(<code class="docutils literal notranslate"><span class="pre">freqmax</span></code> − <code class="docutils literal notranslate"><span class="pre">freqmin</span></code>) and <code class="docutils literal notranslate"><span class="pre">dtt_width</span></code> ≥ 2.5 × <code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code>;
-<code class="docutils literal notranslate"><span class="pre">mwcs_step</span></code> = <code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code> / 6. Scaled: <code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code> (12 s at 0.1 Hz),
-<code class="docutils literal notranslate"><span class="pre">mwcs_step</span></code> (2 s), <code class="docutils literal notranslate"><span class="pre">mwcs_whiten_mute</span></code> and <code class="docutils literal notranslate"><span class="pre">dtt_ac_minlag</span></code> (5 s),
-<code class="docutils literal notranslate"><span class="pre">dtt_width</span></code>, <code class="docutils literal notranslate"><span class="pre">stretching_width</span></code> and <code class="docutils literal notranslate"><span class="pre">wct_width</span></code> (30 s). The web admin
-shows the value in the empty field. A value you set is kept as it is.
-The sampling rate, <code class="docutils literal notranslate"><span class="pre">ramn_window</span></code> and the lag starts (<code class="docutils literal notranslate"><span class="pre">dtt_minlag</span></code> …) do
-not scale this way.</p>
-<p>The table gives starting points per band (check them on your CCFs and
-with the benchmark notebooks); the scaled values are close to it:</p>
+<p>The parameters in seconds of the dv/v steps are empty by default and follow
+the lower band limit (<code class="docutils literal notranslate"><span class="pre">mwcs.freqmin</span></code> for MWCS, <code class="docutils literal notranslate"><span class="pre">filter.freqmin</span></code> for
+stretching, <code class="docutils literal notranslate"><span class="pre">wct_dtt_freqmin</span></code> for the wavelet): <code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code>, the widths
+(<code class="docutils literal notranslate"><span class="pre">dtt_width</span></code>, <code class="docutils literal notranslate"><span class="pre">stretching_width</span></code>, <code class="docutils literal notranslate"><span class="pre">wct_width</span></code>) and the starts for single
+stations (<code class="docutils literal notranslate"><span class="pre">dtt_ac_minlag</span></code>, <code class="docutils literal notranslate"><span class="pre">stretching_ac_minlag</span></code>, <code class="docutils literal notranslate"><span class="pre">wct_ac_minlag</span></code>) take
+the values of the table below, interpolated between its bands; below 0.1 Hz
+and above 2 Hz they keep the same number of periods. <code class="docutils literal notranslate"><span class="pre">mwcs_step</span></code> =
+<code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code> / 6; <code class="docutils literal notranslate"><span class="pre">mwcs_whiten_mute</span></code> is half a period. Two floors:
+<code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code> ≥ 5 / (<code class="docutils literal notranslate"><span class="pre">freqmax</span></code> − <code class="docutils literal notranslate"><span class="pre">freqmin</span></code>) and <code class="docutils literal notranslate"><span class="pre">dtt_width</span></code> ≥ 2.5 ×
+<code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code>. The web admin shows the value in the empty field. A value you
+set is kept as it is. The sampling rate, <code class="docutils literal notranslate"><span class="pre">ramn_window</span></code> and the starts for
+station pairs (<code class="docutils literal notranslate"><span class="pre">dtt_minlag</span></code> …) do not follow the band.</p>
+<p>A long window is worth it when the coda lasts: with a coda that decays by e
+in half the width or more, MWCS and stretching scatter 3–8 times less than
+with windows of the same number of periods as at 0.1 Hz, the WCT 1–3 times
+less (synthetics, 0.5–2, 1–4 and 2–8 Hz). With a coda much shorter than the
+window (decay in a tenth of it) MWCS scatters up to 2–3 times more: look at
+the CCFs (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">plot</span> <span class="pre">interferogram</span></code>) and set a shorter width then.</p>
+<p>The table gives the starting points per band (check them on your CCFs and
+with the benchmark notebooks):</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>band (Hz)</p></th>
 <th class="head"><p><code class="docutils literal notranslate"><span class="pre">cc_sampling_rate</span></code> / <code class="docutils literal notranslate"><span class="pre">preprocess_lowpass</span></code> (Hz)</p></th>
 <th class="head"><p><code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code> / <code class="docutils literal notranslate"><span class="pre">mwcs_step</span></code> (s)</p></th>
-<th class="head"><p><code class="docutils literal notranslate"><span class="pre">dtt_ac_minlag</span></code> (s)</p></th>
-<th class="head"><p><code class="docutils literal notranslate"><span class="pre">dtt_width</span></code>, <code class="docutils literal notranslate"><span class="pre">stretching_width</span></code> (s)</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">dtt_</span></code>, <code class="docutils literal notranslate"><span class="pre">stretching_</span></code>, <code class="docutils literal notranslate"><span class="pre">wct_ac_minlag</span></code> (s)</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">dtt_</span></code>, <code class="docutils literal notranslate"><span class="pre">stretching_</span></code>, <code class="docutils literal notranslate"><span class="pre">wct_width</span></code> (s)</p></th>
 <th class="head"><p><code class="docutils literal notranslate"><span class="pre">ramn_window</span></code> (s)</p></th>
 </tr>
 </thead>
@@ -247,7 +254,7 @@ with the benchmark notebooks); the scaled values are close to it:</p>
 <td><p>5 / 1.5</p></td>
 <td><p>60 / 10</p></td>
 <td><p>25</p></td>
-<td><p>200</p></td>
+<td><p>150</p></td>
 <td><p>12–25</p></td>
 </tr>
 <tr class="row-odd"><td><p>0.1–1 (defaults)</p></td>
@@ -369,9 +376,11 @@ image before stacking (<a class="reference internal" href="workflow_ccf/006_stac
 <li><p><strong>a quiet period</strong> (absolute dates) when you look for changes after it,
 e.g. a year before an eruption;</p></li>
 <li><p><strong>a rolling reference</strong> (negative values, e.g. <code class="docutils literal notranslate"><span class="pre">ref_begin</span> <span class="pre">-30D</span></code>,
-<code class="docutils literal notranslate"><span class="pre">ref_end</span> <span class="pre">-1D</span></code>) to follow short-term changes without long-term drift;
-dv/v is then a change against the previous days, not an absolute curve
-(<a class="reference internal" href="workflow_dvv/012_rolling_reference.html"><span class="doc">Rolling references: from relative measurements to dv/v</span></a>);</p></li>
+<code class="docutils literal notranslate"><span class="pre">ref_end</span> <span class="pre">-5D</span></code>; <code class="docutils literal notranslate"><span class="pre">ref_end</span></code> at least one stack window back) when the CCFs
+change too much for one reference. Each measurement is a change against
+the previous days; the curve is rebuilt from them
+(<code class="docutils literal notranslate"><span class="pre">dvv_reconstruct</span> <span class="pre">=</span> <span class="pre">Y</span></code>, the default;
+<a class="reference internal" href="workflow_dvv/012_rolling_reference.html"><span class="doc">Rolling references: from relative measurements to dv/v</span></a>);</p></li>
 <li><p><strong>a second reference</strong> after a large event: a second <code class="docutils literal notranslate"><span class="pre">refstack</span></code> set
 (<a class="reference internal" href="how_tos.html#recipe-large-earthquake"><span class="std std-ref">dv/v across a large earthquake</span></a>).</p></li>
 </ul>
@@ -420,7 +429,7 @@ window (<code class="docutils literal notranslate"><span class="pre">*_lag</span
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-22 09:22.
+      <span class="lastupdated">Last updated on 2026-12-22 09:46.
       </span></p>
   </div>
 

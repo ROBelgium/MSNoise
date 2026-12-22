@@ -220,6 +220,9 @@ behaves like a derivative at low frequency (gain <span class="math notranslate n
 with <span class="math notranslate nohighlight">\(c = -(b+e)/2\)</span> the delay, in rows, between the current stack and
 the centre of its reference):</p>
 <ul class="simple">
+<li><p>a reference of <strong>one window</strong> (<span class="math notranslate nohighlight">\(b = e = -L\)</span>) also has zero gain at the
+periods <span class="math notranslate nohighlight">\(L, L/2, L/3\dots\)</span>: with <code class="docutils literal notranslate"><span class="pre">-7D</span></code>/<code class="docutils literal notranslate"><span class="pre">-7D</span></code> a weekly cycle is lost
+and the reconstruction cannot bring it back;</p></li>
 <li><p>a <strong>trend</strong> <span class="math notranslate nohighlight">\(a\)</span> per row gives a constant <span class="math notranslate nohighlight">\(m = a\,c\)</span>;</p></li>
 <li><p>a <strong>drop between two flat epochs</strong> gives a pulse lasting
 <span class="math notranslate nohighlight">\(R/s + |b|\)</span> rows, then <span class="math notranslate nohighlight">\(m = 0\)</span>: the new level is invisible;</p></li>
@@ -526,7 +529,7 @@ day included in full.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-22 09:22.
+      <span class="lastupdated">Last updated on 2026-12-22 09:46.
       </span></p>
   </div>
 

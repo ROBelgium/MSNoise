@@ -300,8 +300,8 @@ label is the end of the window: the 1-day stack labelled 2024-01-03 holds
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id11">
-<div class="graphviz"><object data="../_images/graphviz-c68e44d5abf6ef8d17e79869f180b52d49a362c7.svg" type="image/svg+xml" class="graphviz">
-<p class="warning">Flow chart of msnoise.s04_stack_mov.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; Add the earlier days the longest window needs (and Wiener filter margins); each component; Read the daily (or per-window, keep_all) CCFs; wienerfilt?; Wiener filter on the CCFs (lag × day); each moving stack (window, step); window = step?; Mean over consecutive windows; Rolling stack over the window (stack_method), sampled every step; Drop the labels of the added days; Write the stacks; Mark Done, create the reference and dv/v jobs</p></object></div>
+<div class="graphviz"><object data="../_images/graphviz-a2509c96aa3eb397817365b799d2b5a9887f7517.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">Flow chart of msnoise.s04_stack_mov.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; Add the days that complete the windows (and Wiener filter margins); each component; Read the daily (or per-window, keep_all) CCFs; wienerfilt?; Wiener filter on the CCFs (lag × day); each moving stack (window, step); window = step?; Stack consecutive windows (stack_method); Rolling stack over the window (stack_method), sampled every step; Drop the labels of the added days; Write the stacks; Mark Done, create the reference and dv/v jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
 (<a class="reference internal" href="../writing_docs.html#flow-charts"><span class="std std-ref">Flow charts</span></a>).</span><a class="headerlink" href="#id11" title="Link to this image"></a></p>
@@ -315,7 +315,9 @@ label <span class="math notranslate nohighlight">\(t\)</span> is</p>
 \[s_t(\tau) = \operatorname{stack}\{\, d_j(\tau) : t - W &lt; t_j \le t \,\},\]</div>
 <p>so a label is the end of its window (<a class="reference internal" href="../workflow_concepts.html#concepts-time-labels"><span class="std std-ref">Time labels and lag windows</span></a>); one stack
 every step. By default a stack needs one CCF only: a <code class="docutils literal notranslate"><span class="pre">30D</span></code> stack after a
-long gap may rest on a single day, with the noise of one day.
+long gap may rest on a single day, with the noise of one day. With
+<a class="reference internal" href="../config_reference.html#confval-cc.keep_all"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.keep_all</span></code></a> = N the rows are the daily CCFs: a day with one window
+weighs as much as a full day.
 <a class="reference internal" href="../config_reference.html#confval-stack.mov_min_coverage"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.mov_min_coverage</span></code></a> sets the fraction of the windows (or days)
 a stack needs to be kept, e.g. 0.5.
 Stacks are labelled on days with CCFs only: a window that ends on a day
@@ -377,7 +379,8 @@ window of <code class="docutils literal notranslate"><span class="pre">pws_timeg
 <div class="math notranslate nohighlight">
 \[s(t) = \frac{1}{N} \sum_{j=1}^{N} d_j(t) \cdot c(t)^v\]</div>
 <p>Incoherent transients produce random instantaneous phases across traces, so
-<span class="math notranslate nohighlight">\(c(t) \approx 0\)</span> at those times. Coherent arrivals give
+<span class="math notranslate nohighlight">\(c(t) \approx \sqrt{\pi/(4N)}\)</span> at those times (0.34 for 7 traces, 0.13
+for 48): the more traces, the stronger the reduction. Coherent arrivals give
 <span class="math notranslate nohighlight">\(c(t) \approx 1\)</span> and are kept.</p>
 <p>Practical notes:</p>
 <ul class="simple">
@@ -427,8 +430,8 @@ autocorrelations at 3–18 Hz.</p>
 <p>Practical notes:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">tfpws_nscales</span></code> (default 20): more scales give a finer frequency
-sampling, with memory and computing time in proportion. The memory is
-<span class="math notranslate nohighlight">\(O(N \times A \times T)\)</span> complex128 values.</p></li>
+sampling, with memory (<span class="math notranslate nohighlight">\(A \times T\)</span> complex values) and computing
+time in proportion.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">pws_power</span></code> is shared with the <code class="docutils literal notranslate"><span class="pre">pws</span></code> method (default 2).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">freqmin</span></code> and <code class="docutils literal notranslate"><span class="pre">freqmax</span></code> come from the filter set above this stack.</p></li>
 </ul>
@@ -513,7 +516,7 @@ sampling, with memory and computing time in proportion. The memory is
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-22 09:22.
+      <span class="lastupdated">Last updated on 2026-12-22 09:46.
       </span></p>
   </div>
 

@@ -839,7 +839,7 @@ Configuration set category: ``mwcs``
 
    s · float · essential
 
-   Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of ``freqmin`` (12 s for the default 0.1 Hz). Empty (default): 12 s × 0.1 Hz / ``mwcs.freqmin``, so 12 s at 0.1 Hz and 1.2 s at 1 Hz, at least 5 / (``freqmax`` − ``freqmin``).
+   Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of ``freqmin`` (12 s for the default 0.1 Hz). Empty (default): 12 s at 0.1 Hz, 6 s at 0.5 Hz, 4 s at 1 Hz, 3 s at 2 Hz (``mwcs.freqmin``, interpolated), at least 5 / (``freqmax`` − ``freqmin``).
 
 .. _param-mwcs-mwcs_step:
 
@@ -883,7 +883,7 @@ Configuration set category: ``mwcs``
 
    × 1/wlen · float · default ``7.0``
 
-   Half-width of the coherence smoothing, in independent frequencies (1 / mwcs_wlen Hz each). 7: pure noise gives a coherence of about 0.4, below mwcs_dtt.dtt_mincoh. 0: the 5-bin phase smoothing (MSNoise < 2.0).
+   Half-width of the coherence smoothing, in independent frequencies (1 / mwcs_wlen Hz each). 7: pure noise gives a coherence of about 0.4 (0.5 in a band of one or two octaves), below mwcs_dtt.dtt_mincoh. 0: the 5-bin phase smoothing (MSNoise < 2.0).
 
 .. _param-mwcs-mwcs_delay:
 
@@ -915,7 +915,7 @@ Configuration set category: ``mwcs_dtt``
 
    s · float · essential
 
-   Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak. Empty (default): 5 s × 0.1 Hz / ``mwcs.freqmin``, so 5 s at 0.1 Hz and 0.5 s at 1 Hz.
+   Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak. Empty (default): 5 s at 0.1 Hz, 4 s at 0.5 Hz, 2 s at 1 Hz, 1 s at 2 Hz (``mwcs.freqmin``, interpolated).
 
 .. _param-mwcs_dtt-dtt_width:
 
@@ -923,7 +923,7 @@ Configuration set category: ``mwcs_dtt``
 
    s · float · essential
 
-   Length of the lag window (s), from its start. Empty (default): 30 s × 0.1 Hz / ``mwcs.freqmin``, so 30 s at 0.1 Hz and 3 s at 1 Hz, at least 2.5 × ``mwcs_wlen``.
+   Length of the lag window (s), from its start. Empty (default): 30 s at 0.1 and 0.5 Hz, 20 s at 1 Hz, 15 s at 2 Hz (``mwcs.freqmin``, interpolated), at least 2.5 × ``mwcs_wlen``.
 
 .. _param-mwcs_dtt-dtt_lag:
 
@@ -1147,9 +1147,9 @@ Configuration set category: ``stretching``
 
 .. confval:: stretching.stretching_ac_minlag
 
-   s · float · default ``5.0`` · essential
+   s · float · essential
 
-   Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak.
+   Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak. Empty (default): 5 s at 0.1 Hz, 4 s at 0.5 Hz, 2 s at 1 Hz, 1 s at 2 Hz (``filter.freqmin``, interpolated).
 
 .. _param-stretching-stretching_width:
 
@@ -1157,7 +1157,7 @@ Configuration set category: ``stretching``
 
    s · float · essential
 
-   Length of the lag window (s), from its start. Empty (default): 30 s × 0.1 Hz / ``filter.freqmin``, so 30 s at 0.1 Hz and 3 s at 1 Hz.
+   Length of the lag window (s), from its start. Empty (default): 30 s at 0.1 and 0.5 Hz, 20 s at 1 Hz, 15 s at 2 Hz (``filter.freqmin``, interpolated).
 
 .. _param-stretching-stretching_lag:
 
@@ -1537,7 +1537,7 @@ Configuration set category: ``wavelet``
 
    octaves · float · default ``0.6`` · essential
 
-   Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence & Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f).
+   Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence & Webster 1999). Wider: fewer independent frequencies, smoother dv/v(f).
 
 .. _param-wavelet-wct_nt:
 
@@ -1553,7 +1553,7 @@ Configuration set category: ``wavelet``
 
    int · default ``8``
 
-   Frequencies per octave of the (log) WCT grid. The grid only samples the transform: a band holds about ln(fmax/fmin)/0.46 independent frequencies whatever vpo (fewer with the scale smoothing); 8 is enough, more costs time and storage.
+   Frequencies per octave of the (log) WCT grid. The grid only samples the transform: a band holds about ln(fmax/fmin)/0.62 independent frequencies whatever vpo; 8 is enough, more costs time and storage.
 
 .. _param-wavelet-wct_norm:
 
@@ -1633,9 +1633,9 @@ Configuration set category: ``wavelet_dtt``
 
 .. confval:: wavelet_dtt.wct_ac_minlag
 
-   s · float · default ``5.0`` · essential
+   s · float · essential
 
-   Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak.
+   Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak. Empty (default): 5 s at 0.1 Hz, 4 s at 0.5 Hz, 2 s at 1 Hz, 1 s at 2 Hz (``wct_dtt_freqmin``, interpolated).
 
 .. _param-wavelet_dtt-wct_lag:
 
@@ -1693,7 +1693,7 @@ Configuration set category: ``wavelet_dtt``
 
    s · float · essential
 
-   Length of the lag window, in seconds, at every frequency (as mwcs_dtt.dtt_width); at least wct_codacycles periods. The window starts one period after wct_minlag. Empty (default): 30 s × 0.1 Hz / ``wct_dtt_freqmin``, so 30 s at 0.1 Hz and 3 s at 1 Hz.
+   Length of the lag window, in seconds, at every frequency (as mwcs_dtt.dtt_width); at least wct_codacycles periods. The window starts one period after wct_minlag. Empty (default): 30 s at 0.1 and 0.5 Hz, 20 s at 1 Hz, 15 s at 2 Hz (``wct_dtt_freqmin``, interpolated).
 
 .. _param-wavelet_dtt-wct_min_nonzero:
 
@@ -1877,7 +1877,7 @@ Configuration set category: ``psd``
 
    str · default ``auto`` · one of ``remove/counts/auto`` · essential
 
-   Instrument response of the PSDs: remove (acceleration, dB re 1 (m/s²)²/Hz; channels without a usable response are skipped), counts (never removed: PSD of the raw counts, dB re 1 count²/Hz), auto (remove where the response can be evaluated, counts otherwise, with a warning). Counts PSDs compare a station with itself over time, its components with each other (H/V) and stations relative to their own median spectra.
+   Instrument response of the PSDs: remove (acceleration, dB re 1 (m/s²)²/Hz; channels without a usable response are skipped), counts (never removed: PSD of the raw counts, dB re 1 count²/Hz), auto (remove where the response can be evaluated, counts otherwise, with a warning). Pressure channels (Pa) are never ground motion: skipped with remove, in counts with auto. Counts PSDs compare a station with itself over time, its components with each other (H/V) and stations relative to their own median spectra.
 
 .. _param-psd-psd_ppsd_length:
 
@@ -2019,7 +2019,7 @@ Configuration set category: ``amplitude``
 
    bool · default ``N`` · one of ``Y/N``
 
-   Y: integrate before filtering (velocity to displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 20 % (40–50 Hz data).
+   Y: integrate before filtering (velocity to displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019). Exact (frequency domain); published DSAR codes use the trapezoid rule, which lowers the high band by θ·cot θ (θ = π f / fs): absolute DSAR can differ from theirs by a few % (100 Hz data) to 15–30 % (50 and 40 Hz data).
 
    *Used when amp_compute_envelope = Y.*
 

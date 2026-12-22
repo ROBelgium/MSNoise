@@ -253,8 +253,8 @@ msnoise cc dtt dvv plot wavelet-dvv
 
     Usage: msnoise cc dtt dvv plot wavelet-dvv [OPTIONS]
     
-      Plot dv/v from WCT-DTT aggregate. Use -v heatmap for per-pair frequency
-      view.
+      Plot dv/v from WCT-DTT aggregate. Use -v heatmap for the dt/t (= −dv/v) of
+      one pair against frequency.
     
     Options:
       -f, --filterid INTEGER          Filter ID
