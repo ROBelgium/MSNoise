@@ -251,8 +251,9 @@ the computations, and its data source (<code class="docutils literal notranslate
 <dt class="sig sig-object py" id="msnoise.msnoise_table_def.DataSource">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.msnoise_table_def.</span></span><span class="sig-name descname"><span class="pre">DataSource</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">uri</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_structure</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'SDS'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">auth_env</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'MSNOISE'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">archive_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">network_code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'*'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">channels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'*'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.msnoise_table_def.DataSource" title="Link to this definition"></a></dt>
 <dd><p>Where raw waveforms come from.</p>
-<p><code class="docutils literal notranslate"><span class="pre">uri</span></code> is a local path (or <code class="docutils literal notranslate"><span class="pre">sds:///path</span></code>), <code class="docutils literal notranslate"><span class="pre">fdsn://http://...</span></code> or
-<code class="docutils literal notranslate"><span class="pre">eida://http://...</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">uri</span></code> is a local path (or <code class="docutils literal notranslate"><span class="pre">sds:///path</span></code>), <code class="docutils literal notranslate"><span class="pre">fdsn://http://...</span></code>,
+<code class="docutils literal notranslate"><span class="pre">eida://http://...</span></code> or <code class="docutils literal notranslate"><span class="pre">s3://earthscope</span></code> (public S3 archive,
+<code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.s3</span></code>).</p>
 <p><code class="docutils literal notranslate"><span class="pre">data_structure</span></code>: SDS sub-path format of a local source (ignored for
 FDSN/EIDA); <code class="docutils literal notranslate"><span class="pre">auth_env</span></code>: prefix of the credential variables
 (<code class="docutils literal notranslate"><span class="pre">{auth_env}_FDSN_USER</span></code>, <code class="docutils literal notranslate"><span class="pre">_PASSWORD</span></code>, <code class="docutils literal notranslate"><span class="pre">_TOKEN</span></code>; default <code class="docutils literal notranslate"><span class="pre">MSNOISE</span></code>).</p>
@@ -313,7 +314,7 @@ potentially millions of rows (~20× storage saving for the column).</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-22 13:04.
+      <span class="lastupdated">Last updated on 2026-12-22 13:41.
       </span></p>
   </div>
 

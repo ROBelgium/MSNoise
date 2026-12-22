@@ -18,7 +18,7 @@
 - [MSNoise admin (web interface)](workflow_000/001_msnoise_admin.html)
 - [Managing stations](workflow_000/002_populate.html)
 - [Plot: station map](workflow_000/002b_plot_station_map.html)
-- [Bulk waveform download (FDSN/EIDA)](workflow_000/002c_fdsn_download.html)
+- [Bulk waveform download (FDSN/EIDA/S3)](workflow_000/002c_fdsn_download.html)
 - [Scan the archive](workflow_000/003_scan_archive.html)
 - [Plot: data availability](workflow_000/003b_plot_data_availability.html)
 - [New jobs](workflow_000/004_new_jobs.html)
