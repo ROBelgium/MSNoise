@@ -772,7 +772,7 @@ def db_init(tech, auto_workflow, from_yaml, yes, prefix, host, database, db_user
         remote_ds = [d for d in all_ds if is_remote_source(d.uri or "")]
         if remote_ds:
             ds_names = ", ".join(d.name for d in remote_ds)
-            click.echo(f"\nDataSource(s) '{ds_names}' use remote FDSN/EIDA.")
+            click.echo(f"\nDataSource(s) '{ds_names}' use a remote source (FDSN/EIDA/S3).")
             if startdate == _DEFAULT_START or enddate == _DEFAULT_END:
                 click.echo(
                     "  ⚠  startdate/enddate are still at default values "

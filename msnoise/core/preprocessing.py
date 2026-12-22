@@ -513,7 +513,7 @@ def preprocess_day(db, jobs, goal_day, params, responses=None, client_cache=None
     from obspy import Stream as _Stream
     from .stations import resolve_data_source, get_station
     from .fdsn import (is_remote_source, fetch_and_preprocess, build_client,
-                       FDSNConnectionError)
+                       FDSNConnectionError, parse_datasource_scheme)
     if logger is None:
         logger = _logging.getLogger("msnoise.preprocess")
     if client_cache is None:
@@ -535,7 +535,7 @@ def preprocess_day(db, jobs, goal_day, params, responses=None, client_cache=None
         if remote:
             # flow: Fetch and preprocess with get_waveforms_bulk (one retry on connection loss)
             logger.info(f"DataSource {ds.name!r} is remote ({ds.uri}) — "
-                        f"fetching {len(ds_jobs)} station(s) via FDSN/EIDA")
+                        f"fetching {len(ds_jobs)} station(s) ({parse_datasource_scheme(ds.uri)})")
             if ds.ref not in client_cache:
                 client_cache[ds.ref] = build_client(ds)
             for attempt in range(2):

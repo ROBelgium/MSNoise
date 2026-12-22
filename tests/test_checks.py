@@ -66,6 +66,15 @@ def test_components_not_preprocessed(project):
     assert "cc.components" in _codes(project, "error")
 
 
+def test_components_1_2_rotated(project):
+    """Channels 1, 2 with rotate_to_zne become N, E: EE/NN are fine."""
+    _set(project, "preprocess.preprocess_components", "Z,1,2")
+    _set(project, "cc.components_to_compute", "ZZ,EE,NN")
+    assert "cc.components" in _codes(project, "error")
+    _set(project, "preprocess.rotate_to_zne", "Y")
+    assert "cc.components" not in _codes(project, "error")
+
+
 def test_ac_without_single_station_components(project):
     _set(project, "filter.AC", "Y")
     assert "filter.AC" in _codes(project, "error")

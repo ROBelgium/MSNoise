@@ -58,7 +58,7 @@ def parse_datasource_scheme(uri: str) -> str:
     """Return the scheme of a DataSource URI.
 
     :param uri: DataSource.uri string.
-    :returns: One of ``"local"``, ``"sds"``, ``"fdsn"``, ``"eida"``.
+    :returns: One of ``"local"``, ``"sds"``, ``"fdsn"``, ``"eida"``, ``"s3"``.
     """
     if not uri:
         return "local"
@@ -70,12 +70,14 @@ def parse_datasource_scheme(uri: str) -> str:
         return "fdsn"
     if scheme == "eida":
         return "eida"
+    if scheme == "s3":
+        return "s3"
     return "local"
 
 
 def is_remote_source(uri: str) -> bool:
     """Return True if the DataSource URI points to a remote service."""
-    return parse_datasource_scheme(uri) in ("fdsn", "eida")
+    return parse_datasource_scheme(uri) in ("fdsn", "eida", "s3")
 
 
 # Auth resolution
@@ -131,6 +133,10 @@ def build_client(ds):
         if auth["token"]:
             kwargs["eida_token"] = auth["token"]
         return RoutingClient(base_url, **kwargs)
+
+    if scheme == "s3":
+        from .s3 import S3Client
+        return S3Client(ds.uri)
 
     raise ValueError(f"build_client called for non-remote DataSource: {ds.uri!r}")
 
@@ -599,8 +605,9 @@ def mass_download(session, schema, sds_root=None,
     remote_sources = [ds for ds in all_sources if is_remote_source(ds.uri)]
     if not remote_sources:
         raise ValueError(
-            "No remote (FDSN/EIDA) DataSource found.  "
-            "`msnoise utils download` requires at least one fdsn:// or eida:// source."
+            "No remote (FDSN/EIDA/S3) DataSource found.  "
+            "`msnoise utils download` requires at least one fdsn://, eida:// "
+            "or s3:// source."
         )
 
     # SDS + StationXML paths
@@ -669,6 +676,13 @@ def mass_download(session, schema, sds_root=None,
         minimum_length=0.0,
         sanitize=False,
     )
+    s3_sources = [ds for ds in remote_sources if parse_datasource_scheme(ds.uri) == "s3"]
+    remote_sources = [ds for ds in remote_sources if ds not in s3_sources]
+    for ds in s3_sources:
+        _s3_download(session, schema, ds, stations, chan_set, t_start, t_end, sds_root)
+    if not remote_sources:
+        logger.info("Download complete (S3).")
+        return sds_root
     mdl = MassDownloader(providers=[build_client(ds) for ds in remote_sources])
     logger.info("Starting MassDownload: %s → %s, %d source(s), %d connection(s) "
                 "each, SDS: %s", startdate, enddate, len(remote_sources),
@@ -681,3 +695,43 @@ def mass_download(session, schema, sds_root=None,
     )
     logger.info("MassDownload complete.")
     return sds_root
+
+
+def _s3_download(session, schema, ds, stations, chan_set, t_start, t_end, sds_root):
+    """Copy the S3 station-days of *ds* into the SDS archive.
+
+    One bulk request per station-day; existing SDS files are kept. Station
+    metadata (StationXML) is not on S3: use the FDSN station service.
+    """
+    from obspy import UTCDateTime
+    from obspy.clients.fdsn.header import FDSNNoDataException
+    from .stations import resolve_data_source
+
+    client = build_client(ds)
+    store = _sds_mseed_storage(sds_root)
+    mine = [s for s in stations if resolve_data_source(session, s).ref == ds.ref]
+    day = UTCDateTime(t_start.date)
+    n_files = 0
+    while day < t_end:
+        for sta in mine:
+            loc = [lo for lo in (sta.locs() or [""])][0]
+            loc = "" if loc == "--" else loc
+            chans = [c for c in sta.chans() if c in chan_set] or ["*"]
+            todo = chans if chans == ["*"] else [
+                c for c in chans
+                if store(sta.net, sta.sta, loc, c, day, day + 86400) is not True]
+            if not todo:
+                continue
+            try:
+                st = client.get_waveforms_bulk(
+                    [(sta.net, sta.sta, loc, c, day, day + 86400) for c in todo])
+            except FDSNNoDataException:
+                continue
+            for cha in sorted({tr.stats.channel for tr in st}):
+                dest = store(sta.net, sta.sta, loc, cha, day, day + 86400)
+                if dest is True:
+                    continue
+                st.select(channel=cha).write(dest, format="MSEED")
+                n_files += 1
+        day += 86400
+    logger.info("S3 %r: %d SDS file(s) written to %s", ds.name, n_files, sds_root)

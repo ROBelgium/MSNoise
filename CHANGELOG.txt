@@ -34,8 +34,9 @@ documentation, "Migrating from 1.x", for the command map and pitfalls).
 * Location codes are supported everywhere (NET.STA.LOC, per-station used
   location codes and channels).
 * Data sources: local archives (SDS and other structures) and FDSN/EIDA
-  web services (with authentication), per station; utils download and
-  on-the-fly fetching.
+  web services (with authentication), per station; public S3 archives
+  (s3://earthscope, scedc, ncedc, geonet, gfz-ge, or any bucket in SDS or a
+  key template; anonymous HTTPS); utils download and on-the-fly fetching.
 * Databases: SQLite, MySQL/MariaDB, PostgreSQL; MSNoiseDB (a user-run
   PostgreSQL) for parallel processing.
 * One command runs the whole workflow in order: msnoise utils run_workflow
