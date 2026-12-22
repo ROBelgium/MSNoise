@@ -6,6 +6,7 @@ See :mod:`msnoise.s02_preprocessing` for what it does and its parameters.
 __all__ = [
     "apply_preprocessing_to_stream",
     "apply_station_steps",
+    "needs_inventory",
     "preprocess",
 ]
 
@@ -239,6 +240,16 @@ def _finalise(stream):
     return stream
 
 
+def needs_inventory(params):
+    """True when a preprocessing option reads the StationXML.
+
+    ``obs_clean`` takes the water depth from it.
+    """
+    pp = params.preprocess
+    return any(str(getattr(pp, k, False)).upper() in ("Y", "TRUE")
+               for k in ("remove_response", "rotate_to_zne", "obs_clean"))
+
+
 def apply_station_steps(stream, params, responses=None, logger=None):
     """Preprocessing steps that need all components of one station.
 
@@ -290,7 +301,9 @@ def _obs_clean_stream(stream, pp, responses, logger):
         try:
             tr0 = stream[0]
             coo = responses.get_coordinates(tr0.id, tr0.stats.starttime)
-            depth = -float(coo.get("elevation", 0.0)) + float(coo.get("local_depth", 0.0) or 0.0)
+            # water depth: the sensor's elevation. Not its local depth, the
+            # burial below the sea floor (StationXML)
+            depth = -float(coo.get("elevation", 0.0))
             depth = depth if depth > 10 else None
         except Exception:  # noqa: BLE001
             depth = None
@@ -303,7 +316,8 @@ def _obs_clean_stream(stream, pp, responses, logger):
                 for tr in stream:
                     if tr.stats.channel[-1] == L and tr.stats.starttime <= t0 + 1 \
                             and tr.stats.endtime >= t1 - 1:
-                        return tr.slice(t0, t1)
+                        # samples missing at an end: zeros, like the tapered data
+                        return tr.slice(t0, t1).trim(t0, t1, pad=True, fill_value=0)
             return None
         h1, h2, p = _pick("1N"), _pick("2E"), _pick("HGF")
         if h1 is None and h2 is None and p is None:
@@ -311,6 +325,7 @@ def _obs_clean_stream(stream, pp, responses, logger):
         n = z.stats.npts
         arrs = [None if c is None else c.data[:n] for c in (h1, h2, p)]
         if any(a is not None and len(a) < n for a in arrs):
+            logger.warning(f"obs_clean: {z.id} {t0} not cleaned, channels of different lengths")
             continue
         try:
             z.data = clean_vertical(z.data, *arrs, fs=z.stats.sampling_rate,
