@@ -61,7 +61,7 @@ def test_stacks_and_stretching_of_zeros():
     for m in ("linear", "pws", "tfpws"):
         stack(z, stack_method=m, goal_sampling_rate=FS, freqmin=0.1, freqmax=1.0)
     rs, d = stretch_mat_creation(REF, 0.02, 101)
-    stretching_measure(rs, d, z, 0.02, 101)
+    stretching_measure(rs, d, z)
 
 
 def test_ppsd_max_period_no_empty_bins():

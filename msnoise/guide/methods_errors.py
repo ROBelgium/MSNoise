@@ -82,19 +82,34 @@ truth on synthetics and the errors are 1.5–20 times too small;
 Stretching
 ----------
 
-The error of the stretching factor follows from the correlation
-coefficient :math:`X` between the stretched reference and the current CCF
-(:footcite:t:`Weaver2011`, eq. 20):
+The noise is what the best stretch leaves, :math:`\mathrm{cur} - X\,\mathrm{ref}`
+(:math:`X` the correlation coefficient). Its power spectrum :math:`S_n` is
+propagated through the least-squares estimate of the stretch:
 
 .. math::
 
-    \sigma_\varepsilon = \frac{\sqrt{1 - X^2}}{2X}
-        \sqrt{\frac{6\sqrt{\pi/2}\; T}{\omega_c^2\, I}}, \qquad
-    I = 3 \int_\text{window} t^2\, \frac{e(t)}{\bar e}\, dt,
+    \sigma_\varepsilon^2 = \frac{\sum_f |H(f)|^2\, S_n(f)}{X^2 \left(\sum h^2\right)^2},
+    \qquad h(t) = \frac{\partial\,\mathrm{ref}}{\partial\varepsilon},
 
-:math:`\omega_c` the central angular frequency, :math:`T` the inverse of the
-bandwidth, :math:`e(t)` the energy envelope of the reference in the lag
-window. Before 2.0 the error was the half-width of the correlation peak: a
+in the lag window (:mod:`msnoise.s10_stretching`). 8 references × 60 noise
+realisations per case, rms error over standard deviation:
+
+- 0.1–1 Hz 0.76–1.35, 0.5–2 Hz 0.89–1.09, 2–8 Hz 0.92–1.09, for flat and
+  peaked spectra of the coda and of the noise, SNR 1 and 4, one side or both;
+- noise that decays with lag like a fast coda (decay time from two thirds to a
+  quarter of the window): 0.94 down to 0.56; the noise is taken as constant
+  over the window;
+- a 2-s window at 2–8 Hz on one side: 0.8–1.1, but 0.3 for a peaked coda at
+  SNR 1, where the best stretch skips cycles.
+
+With one side and a narrow spectrum the window holds few independent values:
+10–25 % of the dv/v are beyond 1.96 errors, not 5 %.
+
+The best stretch is a value of the grid: step²/12 is added to the variance.
+Without it the error was 0.26 of the scatter at SNR 50, and 0 for a stack equal
+to its reference, which then took all the weight of a network mean.
+
+Before 2.0 the error was the half-width of the correlation peak: a
 resolution of the grid search, 10–300 times the scatter.
 
 WCT
@@ -178,16 +193,15 @@ Checks
 .. figure:: /.static/methods/errors.png
    :width: 70%
    :alt: Reported over actual error against SNR for MWCS, stretching and the
-         WCT at 0.5 Hz: solid lines (rms of the errors) between 1.1 and 1.4;
+         WCT at 0.5 Hz: solid lines (rms of the errors) between 1.0 and 1.35;
          dashed lines (median error) lower for MWCS at SNR 1.
 
    Reported over actual error of the dv/v: solid, the rms of the reported
    errors (100 synthetic realisations per SNR, 40 for the WCT); dashed, the
    median error. Grey band: 0.8–1.25.
 
-- All three methods are slightly conservative: rms error / scatter
-  1.1–1.3 (MWCS), about 1.4 (stretching), about 1.3 (WCT at 0.5 Hz) from
-  SNR 1 to 5. A larger error than the scatter is the safe side: it does not
+- rms error / scatter: 1.1–1.3 (MWCS), 1.06 (stretching), about 1.3 (WCT
+  at 0.5 Hz) from SNR 1 to 5. A larger error than the scatter is the safe side: it does not
   make a change look significant when it is not.
 - Median or rms. An error bar is a standard deviation: what it predicts
   is the *variance* of the values, so it is checked with the rms of the

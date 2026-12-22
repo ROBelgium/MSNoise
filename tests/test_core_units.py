@@ -907,7 +907,7 @@ class TestStretching:
         return ref, taxis, n, mid, fs
 
     def _measure(self, dvv_true, str_range=0.02, nstr=1001):
-        from msnoise.s10_stretching import _hwhm_errors, stretch_mat_creation
+        from msnoise.s10_stretching import stretch_mat_creation
         ref, taxis, n, _, _ = self._ccf()
         # dv/v < 0 (slower medium) => arrivals later => cur(t) = ref(t/(1+dt/t))
         cur = np.interp(taxis / (1 - dvv_true), taxis, ref)
@@ -916,50 +916,14 @@ class TestStretching:
         cn = (cur - cur.mean()) / cur.std()
         cc = Mn @ cn / n
         k = int(np.argmax(cc))
-        err = _hwhm_errors(cc.reshape(nstr, 1))[0]
-        return strvec[k], cc[k], err
+        return strvec[k], cc[k]
 
     @pytest.mark.parametrize("dvv_true", [-0.01, 0.003])
     def test_delta_minus_one_is_signed_dvv(self, dvv_true):
         """aggregate_dvv_pairs uses ``Delta - 1`` directly as dv/v."""
-        delta, coeff, _ = self._measure(dvv_true)
+        delta, coeff = self._measure(dvv_true)
         assert delta - 1.0 == pytest.approx(dvv_true, abs=1e-4)
         assert coeff > 0.99
-
-    def test_error_converts_to_dvv_units(self):
-        """The stored Error must share units with Delta - 1, not be an index."""
-        from msnoise.s10_stretching import hwhm_to_dvv
-        str_range, nstr = 0.02, 1001
-        _, _, raw_hwhm = self._measure(-0.01, str_range, nstr)
-        converted = hwhm_to_dvv(raw_hwhm, str_range, nstr)
-        assert raw_hwhm > 1.0                 # index units: tens
-        assert converted < 0.01               # dv/v units: sub-percent
-        assert converted == pytest.approx(raw_hwhm * 4e-5, rel=1e-9)
-
-    def test_hwhm_to_dvv_is_the_stretch_step(self):
-        from msnoise.s10_stretching import hwhm_to_dvv, stretch_mat_creation
-        ref, _, _, _, _ = self._ccf()
-        str_range, nstr = 0.02, 101
-        _, strvec = stretch_mat_creation(ref, str_range=str_range, nstr=nstr)
-        # one index == one step of strvec
-        assert hwhm_to_dvv(1.0, str_range, nstr) == pytest.approx(
-            strvec[1] - strvec[0])
-
-    def test_hwhm_returns_nan_when_curve_never_drops_to_half(self):
-        from msnoise.s10_stretching import _hwhm_errors
-        n = 101
-        c = np.linspace(0.0, 1.0, n)
-        c[-1] = 0.5                            # peak at n-2, no left crossing
-        assert np.isnan(_hwhm_errors(c.reshape(n, 1))[0])
-
-    def test_hwhm_matches_analytic_gaussian(self):
-        from msnoise.s10_stretching import _hwhm_errors
-        n = 101
-        x = np.arange(n)
-        c = np.exp(-0.5 * ((x - 50) / 5.0) ** 2)
-        expected = 5.0 * np.sqrt(2 * np.log(2))
-        assert _hwhm_errors(c.reshape(n, 1))[0] == pytest.approx(expected,
-                                                                 rel=1e-3)
 
     def test_stretch_matrix_shape_and_symmetry(self):
         from msnoise.s10_stretching import stretch_mat_creation

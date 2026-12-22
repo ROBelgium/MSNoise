@@ -81,9 +81,7 @@ apply_coda_mask(_rs[0], taxis.size // 2, START, START + ps.stretching_width, fs,
 def stretching_one(cur):
     c = apply_coda_mask(np.array(cur, float), taxis.size // 2, START,
                         START + ps.stretching_width, fs, sides=ps.stretching_sides)
-    d, coeff, err, _ = stretching_measure(_rs[0], _rs[1], c, ps.stretching_max,
-                                          ps.stretching_nsteps, band=BAND,
-                                          sampling_rate=fs)
+    d, coeff, err, _ = stretching_measure(_rs[0], _rs[1], c)
     return d[0] - 1, err[0]
 
 

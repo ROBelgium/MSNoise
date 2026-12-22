@@ -250,8 +250,7 @@ def test_stretching_edge_is_nan():
     rs, dl = stretch_mat_creation(g, 0.01, 1001)
     apply_coda_mask(rs, mid, 15, 45, fs)
     apply_coda_mask(cur, mid, 15, 45, fs)
-    d, c, e, _ = stretching_measure(rs, dl, cur, 0.01, 1001, band=(0.5, 2.0),
-                                    sampling_rate=fs)
+    d, c, e, _ = stretching_measure(rs, dl, cur)
     assert np.isfinite(d[0]) and np.isnan(d[1]) and np.isnan(e[1])
 
 
@@ -268,3 +267,13 @@ def test_mwcs_delay_beyond_half_period():
     t, M, E, C = mwcs_windows(cur[None, :], g, 2.0, 8.0, fs, tax[0], 4.0, 1.0)
     sel = (np.abs(t) > 6) & (np.abs(t) < 20)
     assert np.nanmedian(M[0, sel]) == pytest.approx(0.3, abs=0.02)
+
+
+def test_stretching_error_includes_the_grid():
+    """A stack equal to its reference had an error of 0: all the weight of a mean."""
+    from msnoise.s10_stretching import stretch_mat_creation, stretching_measure
+    x = np.random.default_rng(1).normal(size=2001)
+    rs, dl = stretch_mat_creation(x, 0.02, 1001)
+    d, _, e, _ = stretching_measure(rs, dl, x)
+    assert d[0] == 1.0
+    assert e[0] == pytest.approx(0.04 / 1000 / np.sqrt(12))

@@ -116,12 +116,12 @@ are left out.
 
 **Errors.** :math:`\sigma_i` is, per method: the standard error of the
 dt/t fit (MWCS, ``em``/``em0``, :mod:`msnoise.s06_compute_mwcs_dtt`); the
-standard error of Weaver et al. (stretching ``Error``,
+standard error of the stretch (stretching ``Error``,
 :mod:`msnoise.s10_stretching`); the per-frequency WCT error corrected for
 correlated samples, over :math:`\sqrt{N_f}` independent frequencies
 (:mod:`msnoise.s09_compute_wct_dtt`). All three are standard deviations of
 dv/v calibrated on synthetic Monte Carlo tests (reported / actual scatter
-0.8–1.5), so weights and error bars are comparable within a method.
+0.8–1.4), so weights and error bars are comparable within a method.
 
 **Statistics.** At each time, over the :math:`n` pairs with a value
 :math:`x_i` (dv/v) and an error :math:`\sigma_i`:
