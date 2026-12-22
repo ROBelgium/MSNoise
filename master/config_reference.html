@@ -1135,7 +1135,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-mwcs_dtt_dvv.dvv_reconstruct_robust">
 <span class="sig-name descname"><span class="pre">mwcs_dtt_dvv.dvv_reconstruct_robust</span></span><a class="headerlink" href="#confval-mwcs_dtt_dvv.dvv_reconstruct_robust" title="Link to this definition"></a></dt>
 <dd><p>str · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code></p>
-<p>Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares.</p>
+<p>Robust reconstruction: Y = leave out single measurements that contradict the others (a cycle skip, a bad window), which shift every later value, and keep real steps and short changes sharp (evidence of 3 robust sigma); N = plain weighted least squares.</p>
 <p><em>Used when dvv_reconstruct = Y or deconvolve.</em></p>
 </dd></dl>
 
@@ -1318,7 +1318,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-stretching_dvv.dvv_reconstruct_robust">
 <span class="sig-name descname"><span class="pre">stretching_dvv.dvv_reconstruct_robust</span></span><a class="headerlink" href="#confval-stretching_dvv.dvv_reconstruct_robust" title="Link to this definition"></a></dt>
 <dd><p>str · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code></p>
-<p>Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares.</p>
+<p>Robust reconstruction: Y = leave out single measurements that contradict the others (a cycle skip, a bad window), which shift every later value, and keep real steps and short changes sharp (evidence of 3 robust sigma); N = plain weighted least squares.</p>
 <p><em>Used when dvv_reconstruct = Y or deconvolve.</em></p>
 </dd></dl>
 
@@ -1478,7 +1478,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-spectro_dvv.dvv_reconstruct_robust">
 <span class="sig-name descname"><span class="pre">spectro_dvv.dvv_reconstruct_robust</span></span><a class="headerlink" href="#confval-spectro_dvv.dvv_reconstruct_robust" title="Link to this definition"></a></dt>
 <dd><p>str · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code></p>
-<p>Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares.</p>
+<p>Robust reconstruction: Y = leave out single measurements that contradict the others (a cycle skip, a bad window), which shift every later value, and keep real steps and short changes sharp (evidence of 3 robust sigma); N = plain weighted least squares.</p>
 <p><em>Used when dvv_reconstruct = Y or deconvolve.</em></p>
 </dd></dl>
 
@@ -1784,7 +1784,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-wavelet_dtt_dvv.dvv_reconstruct_robust">
 <span class="sig-name descname"><span class="pre">wavelet_dtt_dvv.dvv_reconstruct_robust</span></span><a class="headerlink" href="#confval-wavelet_dtt_dvv.dvv_reconstruct_robust" title="Link to this definition"></a></dt>
 <dd><p>str · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code></p>
-<p>Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares.</p>
+<p>Robust reconstruction: Y = leave out single measurements that contradict the others (a cycle skip, a bad window), which shift every later value, and keep real steps and short changes sharp (evidence of 3 robust sigma); N = plain weighted least squares.</p>
 <p><em>Used when dvv_reconstruct = Y or deconvolve.</em></p>
 </dd></dl>
 
@@ -1984,7 +1984,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-22 11:39.
+      <span class="lastupdated">Last updated on 2026-12-22 13:04.
       </span></p>
   </div>
 

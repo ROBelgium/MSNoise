@@ -1141,7 +1141,7 @@ Configuration set category: ``mwcs_dtt_dvv``
 
    str · default ``Y`` · one of ``Y/N``
 
-   Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares.
+   Robust reconstruction: Y = leave out single measurements that contradict the others (a cycle skip, a bad window), which shift every later value, and keep real steps and short changes sharp (evidence of 3 robust sigma); N = plain weighted least squares.
 
    *Used when dvv_reconstruct = Y or deconvolve.*
 
@@ -1363,7 +1363,7 @@ Configuration set category: ``stretching_dvv``
 
    str · default ``Y`` · one of ``Y/N``
 
-   Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares.
+   Robust reconstruction: Y = leave out single measurements that contradict the others (a cycle skip, a bad window), which shift every later value, and keep real steps and short changes sharp (evidence of 3 robust sigma); N = plain weighted least squares.
 
    *Used when dvv_reconstruct = Y or deconvolve.*
 
@@ -1557,7 +1557,7 @@ Configuration set category: ``spectro_dvv``
 
    str · default ``Y`` · one of ``Y/N``
 
-   Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares.
+   Robust reconstruction: Y = leave out single measurements that contradict the others (a cycle skip, a bad window), which shift every later value, and keep real steps and short changes sharp (evidence of 3 robust sigma); N = plain weighted least squares.
 
    *Used when dvv_reconstruct = Y or deconvolve.*
 
@@ -1923,7 +1923,7 @@ Configuration set category: ``wavelet_dtt_dvv``
 
    str · default ``Y`` · one of ``Y/N``
 
-   Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares.
+   Robust reconstruction: Y = leave out single measurements that contradict the others (a cycle skip, a bad window), which shift every later value, and keep real steps and short changes sharp (evidence of 3 robust sigma); N = plain weighted least squares.
 
    *Used when dvv_reconstruct = Y or deconvolve.*
 

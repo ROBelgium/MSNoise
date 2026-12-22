@@ -284,29 +284,80 @@ NaN);</p></li>
 <code class="docutils literal notranslate"><span class="pre">dvv_reconstruct_anchor</span></code> (a period) or over the whole series = 0. A
 rolling reference cannot see a constant; the anchor chooses it.</p></li>
 </ul>
-<p>Errors are the measurement errors propagated through the inverse,
-<span class="math notranslate nohighlight">\(\mathrm{diag}(\mathbf G\mathbf A^T\mathbf W\mathbf A\mathbf G)^{1/2}\)</span>,
-<span class="math notranslate nohighlight">\(\mathbf G\)</span> the regularised inverse. They grow away from the anchor
-like a random walk: the slow part of the series is only constrained through
-differences. A reference further back (<code class="docutils literal notranslate"><span class="pre">-10</span></code>/<code class="docutils literal notranslate"><span class="pre">-6</span></code> rather than
-<code class="docutils literal notranslate"><span class="pre">-5</span></code>/<code class="docutils literal notranslate"><span class="pre">-1</span></code>) compares stacks further apart and drifts less; the previous
-window (<code class="docutils literal notranslate"><span class="pre">-1</span></code>/<code class="docutils literal notranslate"><span class="pre">-1</span></code>) drifts most.</p>
+<p><strong>Errors.</strong> The noise is in the stacks. The noise of stack <span class="math notranslate nohighlight">\(k\)</span> enters
+its own measurement and, through the references, those of later rows: the
+measurements are not independent. With
+<span class="math notranslate nohighlight">\(\hat{\mathbf x} = \mathbf N^{-1}\mathbf H^T\mathbf W\,\mathbf m\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[\mathrm{cov}(\hat{\mathbf x}) = \mathbf T\,\mathbf S\,\mathbf R\,\mathbf S\,\mathbf T^T,
+\qquad \mathbf T = \mathbf N^{-1}\mathbf H^T\mathbf W\mathbf H,\]</div>
+<p><span class="math notranslate nohighlight">\(\mathbf R\)</span> the correlation of overlapping stacks and
+<span class="math notranslate nohighlight">\(\mathbf S\)</span> their standard deviations, such that each
+<span class="math notranslate nohighlight">\(\sigma_i\)</span> is the error of stack <span class="math notranslate nohighlight">\(i\)</span> minus its reference. This
+part is about the error of one stack at any distance from the anchor.
+Taken as independent, the measurements would give a random walk, 5 times too
+large after 90 days with -1/-1.</p>
+<p>One part does add up along the series: the product of the noise of the stack
+and that of its reference belongs to one measurement alone. With noise of
+relative power <span class="math notranslate nohighlight">\(a\)</span> in a stack, <span class="math notranslate nohighlight">\(av\)</span> in its reference and
+<span class="math notranslate nohighlight">\(ar\)</span> common to both, a measurement has the variance</p>
+<div class="math notranslate nohighlight">
+\[\sigma_i^2 \propto a\,(1 + v - 2r) + a^2\,(v - r^2),
+\qquad \frac{1}{X^2} = \frac{(1+a)(1+av)}{(1+ar)^2},\]</div>
+<p><span class="math notranslate nohighlight">\(X\)</span> the correlation coefficient of the measurement, which gives
+<span class="math notranslate nohighlight">\(a\)</span>. The second term is added as independent noise
+(<code class="xref py py-func docutils literal notranslate"><span class="pre">_noise_product()</span></code>). It matters for
+noisy stacks and short references. Stretching of synthetic CCFs at 0.5–2 Hz,
+180 days, error / scatter:</p>
+<ul class="simple">
+<li><p>SNR 2: -1/-1 0.8–1.1 (0.3–0.4 without the second term), -5/-1 0.9, -10/-6 0.95;</p></li>
+<li><p>SNR 1: -1/-1 0.94 (0.20), -5/-1 0.83 (0.65);</p></li>
+<li><p>SNR 2, 540 days: -5/-1 0.85, -10/-10 0.82;</p></li>
+<li><p>5-day stacks every day, SNR 1.5: -5/-5 1.02, -10/-6 1.04, -1/-1 0.8–1.0.</p></li>
+</ul>
+<p>The noise and the coda are supposed to have the same spectrum: with a peaked coda
+and flat noise the error of -1/-1 was 0.4 of the scatter. The rounding of the
+stretching grid adds up too and is not counted (0.4 with -1/-1 at SNR 20). Only
+stretching stores <span class="math notranslate nohighlight">\(X\)</span>. For MWCS and WCT the second term is left out:
+their errors are too small with noisy stacks and a short reference (-1/-1
+above all). The errors do not include the smoothing, nor a change during a gap.</p>
 </section>
 <section id="bad-measurements">
 <h2>Bad measurements<a class="headerlink" href="#bad-measurements" title="Link to this heading"></a></h2>
 <p>A cycle skip, a glitch or a window with a wrong peak gives one relative
 measurement far from the others. In a plain least-squares solution (and in a
 cumulative sum) it shifts every later value. With
-<code class="docutils literal notranslate"><span class="pre">dvv_reconstruct_robust=Y</span></code> (default) the fit is iteratively reweighted:
-normalised residuals <span class="math notranslate nohighlight">\((m_i - (\mathbf H\mathbf x)_i)/\sigma_i\)</span> beyond
-3 robust standard deviations get a Huber weight, beyond 9 no weight. The
-robust scale is never smaller than the stated errors, so clean data are
-unchanged. It works best when each row is compared with several earlier
-rows (<code class="docutils literal notranslate"><span class="pre">-10</span></code>/<code class="docutils literal notranslate"><span class="pre">-6</span></code>, <code class="docutils literal notranslate"><span class="pre">-20D</span></code>/<code class="docutils literal notranslate"><span class="pre">-10D</span></code>): the redundant measurements expose
-the bad one. With the previous window (<code class="docutils literal notranslate"><span class="pre">-1</span></code>/<code class="docutils literal notranslate"><span class="pre">-1</span></code>) only the smoothness
-prior tells a bad step from a real one. A real sharp change (an
-earthquake) is kept, because every later measurement agrees with it. The
-log reports how many measurements were down-weighted.</p>
+<code class="docutils literal notranslate"><span class="pre">dvv_reconstruct_robust=Y</span></code> (default) each anomaly has three readings:</p>
+<ul class="simple">
+<li><p>the measurement is wrong: it is left out;</p></li>
+<li><p>dv/v has a real step there: it is not smoothed;</p></li>
+<li><p>dv/v has a real short change there (a longer one is two steps): idem. Through
+long moving stacks a step is a ramp and a short change a box.</p></li>
+</ul>
+<p>Each reading adds one unknown to the least squares and must lower misfit +
+roughness by 9 (3 robust standard deviations, never below the stated errors),
+a bad measurement by 18: the data are kept unless the other measurements
+contradict them (<code class="xref py py-func docutils literal notranslate"><span class="pre">_read_anomalies()</span></code>). The
+worker logs the dates of all.</p>
+<ul class="simple">
+<li><p>Real changes are kept: steps, steps with recovery, transients of 1–5 days,
+drops of 6–40 days, bad daily stacks. In 900 random series (10–300 times the
+error; -1/-1 to -30/-6; 1-, 5- and 10-day stacks) no real data were left out.
+With a gap less than 8 days from the change, 4 of 500 series came out more
+than twice worse than with <code class="docutils literal notranslate"><span class="pre">N</span></code>: the change can be on either side.</p></li>
+<li><p>One bad measurement is left out from about 50 times the error with <code class="docutils literal notranslate"><span class="pre">-3</span></code>/<code class="docutils literal notranslate"><span class="pre">-1</span></code>,
+<code class="docutils literal notranslate"><span class="pre">-5</span></code>/<code class="docutils literal notranslate"><span class="pre">-1</span></code> and <code class="docutils literal notranslate"><span class="pre">-10</span></code>/<code class="docutils literal notranslate"><span class="pre">-6</span></code>, 100 times with <code class="docutils literal notranslate"><span class="pre">-20</span></code>/<code class="docutils literal notranslate"><span class="pre">-10</span></code>, 200 times with
+<code class="docutils literal notranslate"><span class="pre">-30</span></code>/<code class="docutils literal notranslate"><span class="pre">-6</span></code>: the longer the reference, the smaller its trace in the later
+measurements. Below, it is kept and the result is the plain least squares.
+With six in 200 rows, 200 times the error, 80 % of the series were repaired
+in full.</p></li>
+<li><p>Where more than a quarter of 20 rows hold an anomaly (a noisy period, a source
+that changes from day to day), bad measurements cannot be told from real
+changes: all are kept, and the errors are too small there.</p></li>
+<li><p>With the previous window (<code class="docutils literal notranslate"><span class="pre">-1</span></code>/<code class="docutils literal notranslate"><span class="pre">-1</span></code>) one bad measurement and one step are the
+same data; a reference inside the moving stack contradicts nothing; and in
+the last rows nothing comes after: it is kept.</p></li>
+</ul>
 </section>
 <section id="gaps-and-long-series">
 <h2>Gaps and long series<a class="headerlink" href="#gaps-and-long-series" title="Link to this heading"></a></h2>
@@ -315,9 +366,7 @@ unlinked, and the reconstruction warns. They are then joined by “no change
 since the last row before the gap”, with the median measurement error (the
 curvature penalty alone would extrapolate the slope before the gap). With a
 reference of one window only (<code class="docutils literal notranslate"><span class="pre">-10D</span></code>/<code class="docutils literal notranslate"><span class="pre">-10D</span></code>, as James et al. 2017), every
-missing row breaks the chain of the row 10 days later. Over
-years the reconstruction also drifts like a random walk (the errors grow
-away from the anchor). For seasonal or multi-year changes, use a fixed
+missing row breaks the chain of the row 10 days later. For seasonal or multi-year changes, use a fixed
 reference per instrument epoch, and the rolling reference for short-term
 changes or to bridge a period where the waveform changes.</p>
 <figure class="align-default" id="id3">
@@ -336,7 +385,8 @@ Grey: ±1 error for <span class="math notranslate nohighlight">\(\lambda\)</span
 <span class="math notranslate nohighlight">\(\mathbf H = (\mathbf I - \mathbf K_{ref})\,\mathbf K_R\)</span>. The boxcar
 <span class="math notranslate nohighlight">\(\mathbf K_R\)</span> has spectral zeros at periods <span class="math notranslate nohighlight">\(R/k\)</span>, so this
 relies on the regularisation: sharp changes are recovered better than by the
-moving stack, but rounded. With a fixed reference nothing is reconstructed.</p>
+moving stack, but rounded, unless they are far above the errors (a step is
+then recognised, see above). With a fixed reference nothing is reconstructed.</p>
 </section>
 <section id="choosing-the-reference">
 <h2>Choosing the reference<a class="headerlink" href="#choosing-the-reference" title="Link to this heading"></a></h2>
@@ -447,7 +497,7 @@ windows, also end-labelled) with <code class="docutils literal notranslate"><spa
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.dvv_reconstruct.reconstruct">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.dvv_reconstruct.</span></span><span class="sig-name descname"><span class="pre">reconstruct</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">m</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">err</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_begin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_end</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smooth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.01</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">anchor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deconvolve</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">robust</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">huber_k</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.dvv_reconstruct.reconstruct" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.dvv_reconstruct.</span></span><span class="sig-name descname"><span class="pre">reconstruct</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">m</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">err</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_begin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_end</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smooth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.01</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">anchor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deconvolve</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">robust</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outlier_k</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coeff</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.dvv_reconstruct.reconstruct" title="Link to this definition"></a></dt>
 <dd><p>dv/v series from measurements against a rolling reference.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -464,12 +514,14 @@ or time spans (<code class="docutils literal notranslate"><span class="pre">&quo
 or <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end)</span></code>: mean over that period = 0.</p></li>
 <li><p><strong>mov_stack</strong> – <code class="docutils literal notranslate"><span class="pre">(window,</span> <span class="pre">step)</span></code>; needed for <em>deconvolve</em>.</p></li>
 <li><p><strong>deconvolve</strong> – Also remove the moving stack.</p></li>
-<li><p><strong>robust</strong> – Down-weight measurements that disagree with the others
-(Huber weights, iteratively reweighted least squares). A cycle skip
-or a bad window then no longer shifts every later value, as it does
-in a plain least-squares (or cumulative) solution.</p></li>
-<li><p><strong>huber_k</strong> – Huber threshold, in robust standard deviations of the
-normalised residuals <code class="docutils literal notranslate"><span class="pre">(m</span> <span class="pre">-</span> <span class="pre">H</span> <span class="pre">x)</span> <span class="pre">/</span> <span class="pre">err</span></code>.</p></li>
+<li><p><strong>robust</strong> – Leave out single bad measurements (a cycle skip, a bad
+window), which shift every later value. Each anomaly is read as a bad
+measurement, a real step or a real short change of dv/v, and a measurement
+is left out only when the others contradict it (<code class="xref py py-func docutils literal notranslate"><span class="pre">_read_anomalies()</span></code>).</p></li>
+<li><p><strong>outlier_k</strong> – evidence needed, in robust standard deviations.</p></li>
+<li><p><strong>coeff</strong> – correlation coefficient of each measurement (stretching),
+for the part of the errors that belongs to one measurement alone
+(<code class="xref py py-func docutils literal notranslate"><span class="pre">_noise_product()</span></code>); <code class="docutils literal notranslate"><span class="pre">None</span></code>: that part is left out.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -529,7 +581,7 @@ day included in full.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-22 11:39.
+      <span class="lastupdated">Last updated on 2026-12-22 13:04.
       </span></p>
   </div>
 

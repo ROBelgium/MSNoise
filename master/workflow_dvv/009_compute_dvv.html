@@ -288,7 +288,7 @@ frequency band.</p>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_reconstruct_robust"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv_reconstruct_robust</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">Y</span></code></p></td>
-<td><p>Robust reconstruction: Y = down-weight measurements that disagree with the others (Huber weights, threshold 3 robust sigma), so a cycle skip or a bad window does not shift every later value; N = plain weighted least squares.</p></td>
+<td><p>Robust reconstruction: Y = leave out single measurements that contradict the others (a cycle skip, a bad window), which shift every later value, and keep real steps and short changes sharp (evidence of 3 robust sigma); N = plain weighted least squares.</p></td>
 </tr>
 </tbody>
 </table>
@@ -386,7 +386,7 @@ rolling reference the first 6 days have no measurement.</span><a class="headerli
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id7">
-<div class="graphviz"><object data="../_images/graphviz-09d365f90127a164401f88ff6849c138938ca1b1.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-b980f39adcfa233d88fef24ff1d2adbeefb7c03f.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s07_compute_dvv.main: next job To do (one per moving stack set); Claim the job; List the station pairs and components; Group by pair type (dvv_split_pair_type) and component (dvv_split_components); each moving stack, pair type, component group; msnoise.core.io.aggregate_dvv_pairs; Write the statistics and the per-pair series; Mark Done (Failed if a file could not be written)</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -511,7 +511,7 @@ data there is anchored on its own series (warning). See
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-22 11:39.
+      <span class="lastupdated">Last updated on 2026-12-22 13:04.
       </span></p>
   </div>
 
