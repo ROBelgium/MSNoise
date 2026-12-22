@@ -346,6 +346,18 @@ def test_pcc_wide_band(project):
     assert "cc.pcc_band" not in _codes(project)
 
 
+def test_pcc_after_brutal_whitening(project):
+    # an earthquake is spread over the window before the phase is taken
+    assert "cc.pcc_whitening" not in _codes(project)
+    _set(project, "cc.cc_type", "PCC")
+    assert "cc.pcc_whitening" in _codes(project, "warning")
+    _set(project, "cc.whitening_type", "PSD")
+    assert "cc.pcc_whitening" not in _codes(project)
+    _set(project, "cc.whitening_type", "B")
+    _set(project, "cc.whitening", "N")
+    assert "cc.pcc_whitening" not in _codes(project)
+
+
 def test_dtt_window_count(project):
     assert "mwcs_dtt.width" not in _codes(project)          # 30 s, 12 s every 2 s
     _set(project, "mwcs_dtt.dtt_width", "18")

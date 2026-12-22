@@ -57,6 +57,21 @@ def test_auto_uses_the_response_when_usable():
     assert make_ppsd(tr.stats, "counts", inv, **KW)[1] == "counts"
 
 
+def test_pressure_channel_is_not_ground_motion():
+    """A hydrophone PSD was multiplied by (2 pi f)^2 and called acceleration."""
+    from msnoise.s20_psd_compute import is_pressure, make_ppsd
+    inv = read_inventory()
+    cha = inv[0][0][0]
+    tr = _trace(net=inv[0].code, sta=inv[0][0].code, cha=cha.code, fs=cha.sample_rate or 20.0)
+    tr.stats.location = cha.location_code
+    tr.stats.starttime = cha.start_date + 86400
+    assert not is_pressure(inv, tr.stats)
+    cha.response.instrument_sensitivity.input_units = "PA"
+    assert is_pressure(inv, tr.stats)
+    assert make_ppsd(tr.stats, "auto", inv, **KW)[1] == "counts"
+    assert make_ppsd(tr.stats, "remove", inv, **KW) == (None, None)
+
+
 def test_counts_hv_independent_of_a_common_response():
     """H/V of counts PSDs = H/V of response-removed PSDs when the three
     components share one response (the response cancels in the ratio)."""
