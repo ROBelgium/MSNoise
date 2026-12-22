@@ -82,6 +82,9 @@ def phase_delay(cur, ref, fs, fmin, fmax, smooth=5, iterations=30):
     estimate is therefore iterated: *cur* is shifted back by the current
     delay and the residual slope added, which converges geometrically.
 
+    The error is the scatter of the phases about the line, propagated with the
+    correlation of neighbouring frequency bins.
+
     :param iterations: number of demodulation steps (1: single fit).
     :returns: ``(delay, error, mean_coherence)``
     """
@@ -120,8 +123,16 @@ def phase_delay(cur, ref, fs, fmin, fmax, smooth=5, iterations=30):
         if abs(dd) < 1e-5 / fs:
             break
     resid = phi - dd * x
-    dof = max(len(f) - 1, 1)
-    e = np.sqrt(np.sum((wgt * resid) ** 2) / dof / np.sum(wgt * x * x))
+    # neighbouring bins are correlated (zero padding, taper, smoothing): F bins
+    # per independent one, from the spectrum of the squared taper, once for the
+    # noise and once for the reference it multiplies, seen through the smoothing
+    rho = np.abs(np.fft.rfft(w ** 2, nfft)[:4 * smooth + 40]) ** 2
+    rho = np.concatenate([rho[:0:-1], rho])
+    rho = np.convolve(np.convolve(rho, k), k)
+    F = float(rho.sum() / rho.max())
+    N = max(len(f) / F, 1.5)
+    e = (np.sqrt(F * N / (N - 1) * np.sum((wgt * x * resid) ** 2))
+         / np.sum(wgt * x * x))
     return float(d), float(e), float(c.mean())
 
 

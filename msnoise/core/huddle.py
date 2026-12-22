@@ -18,8 +18,8 @@ With the cross-spectra :math:`P_{ij} = \\langle X_i^* X_j \\rangle`:
   (*j*, *k*) gives an estimate: :func:`selfnoise` returns their median
   (``"triplets"``) or fits all sensors at once with a one-factor model
   :math:`P = g g^H + \\mathrm{diag}(n)` (``"factor"``, experimental: a few
-  % low in tests, and slower).  ``"holcomb"``
-  (Holcomb 1989, two sensors, equal responses) is a cross-check: a band
+  % low in tests, and slower).  ``"coherence"``
+  (two sensors) is a cross-check: a band
   where two- and three-sensor estimates disagree points at a problem in the
   test (Tasič 2020).
 - **relative response**: :math:`H_i / H_j = P_{ki} / P_{kj}` (any *k* ≠ *i*,
@@ -130,9 +130,12 @@ def selfnoise(P, method="sleeman", mask=True):
     :param method: ``"sleeman"`` (Sleeman et al. 2006: exact three-channel
         estimate for n = 3, median over all triplets containing the sensor
         for n > 3; alias ``"triplets"``), ``"factor"`` (one-factor model,
-        all sensors at once; n ≥ 3) or ``"holcomb"`` (Holcomb 1989,
-        :math:`P_{ii} - \\mathrm{Re}(P_{ij})`, median over the other sensors;
-        equal responses assumed: biased otherwise).
+        all sensors at once; n ≥ 3) or ``"coherence"`` (two sensors:
+        :math:`P_{ii}\\,(1 - |P_{ij}| / \\sqrt{P_{ii} P_{jj}})`, median over
+        the other sensors; the mean noise of the two, in units of sensor *i*).
+        Any gain and phase between the sensors cancel, unlike in
+        :math:`P_{ii} - \\mathrm{Re}\\,P_{ij}` (Holcomb 1989), where a gain
+        difference of 1 % leaves 1 % of the ground motion in the noise.
     :param mask: non-physical (≤ 0) values → NaN.  Use False before taking
         quantiles over windows (masking first biases them high).
     :returns: (..., n) real.
@@ -157,9 +160,11 @@ def selfnoise(P, method="sleeman", mask=True):
         if n < 3:
             raise ValueError("the factor model needs at least 3 sensors")
         out = _factor(P)[1]
-    elif method == "holcomb":
+    elif method == "coherence":
         for i in range(n):
-            est = [d[..., i] - np.real(P[..., i, j]) for j in range(n) if j != i]
+            with np.errstate(invalid="ignore", divide="ignore"):
+                est = [d[..., i] * (1 - np.abs(P[..., i, j]) / np.sqrt(d[..., i] * d[..., j]))
+                       for j in range(n) if j != i]
             out[..., i] = np.nanmedian(np.stack(est, -1), -1)
     else:
         raise ValueError(f"unknown method {method!r}")
@@ -560,8 +565,7 @@ def huddle(st, inventory=None, ref=None, window=14400.0, overlap=0.5, nperseg=No
         gain.
     :param method: self-noise and relative-response method
         (:func:`selfnoise`).  Components recorded by only two sensors use
-        Holcomb (equal responses assumed: a warning is logged when the gains
-        differ).
+        the coherence, their mean noise (a warning is logged).
     :param smooth: fractional-octave averaging of the cross-spectra before
         the estimates (adds degrees of freedom; per-window estimates from few
         averages are biased low).
@@ -598,11 +602,8 @@ def huddle(st, inventory=None, ref=None, window=14400.0, overlap=0.5, nperseg=No
                         f"responses and gains against {have[0]}")
         if len(have) == 2:
             g = np.nanmedian(out["gain"]["coherent"][:, 1])
-            msg = (f"{c}: only two sensors, self-noise by Holcomb (equal responses "
-                   f"assumed)")
-            if abs(g - 1) > 0.05:
-                msg += f"; their relative gain is {g:.3f}: the estimate is biased"
-            log.warning(msg)
+            log.warning(f"{c}: only two sensors, self-noise from their coherence: the mean "
+                        f"noise of the two, not each one's (relative gain {g:.3f})")
     if f is None:
         raise ValueError("not enough sensors with a common component")
     attrs = dict(reference=sensors[0], method=method, window_s=window,
@@ -730,7 +731,7 @@ def _estimate(x, fs, window, overlap, nperseg, smooth, method, band):
     if not len(P):
         return None
     n = P.shape[-1]
-    m = method if n >= 3 else "holcomb"
+    m = method if n >= 3 else "coherence"
     mr = method if n >= 3 else "sleeman"
     if n >= 3 and smooth:
         noise = _noise_equalised(f, P, smooth, m)

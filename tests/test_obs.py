@@ -459,3 +459,21 @@ def test_compliance_signal_and_fit():
     assert np.all(np.isnan(compliance_fit(ff, raw, c2 * 0, on_fail="nan")[0]))
     with pytest.raises(ValueError):
         compliance_fit(ff, raw, c2 * 0)
+
+
+@pytest.mark.parametrize("n, noise", [(1200, 0.1), (1200, 1.0), (4000, 0.5)])
+def test_phase_delay_error_is_the_scatter(n, noise):
+    """Neighbouring bins are correlated: the error was 2.5-3.3 times too small."""
+    fs = 4.0
+    rng = np.random.default_rng(1)
+    f = np.fft.rfftfreq(3 * n, 1 / fs)
+    band = (f > 0.05) & (f < 0.3)
+
+    def series():
+        X = (rng.normal(size=f.size) + 1j * rng.normal(size=f.size)) * band
+        x = np.fft.irfft(X, 3 * n)[n:2 * n]
+        return x / x.std()
+    ref = series()
+    out = np.array([ck.phase_delay(ref + noise * series(), ref, fs, 0.05, 0.3)[:2]
+                    for _ in range(150)])
+    assert 0.75 < np.sqrt(np.mean(out[:, 1] ** 2)) / np.std(out[:, 0]) < 1.35
