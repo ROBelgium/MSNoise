@@ -144,6 +144,15 @@ dv/v calibrated on synthetic Monte Carlo tests (reported / actual scatter
   :math:`\max(1, \sqrt{\chi^2/(n-1)})` when the pairs scatter more than
   their errors say.
 
+  When pairs differ in reality, the pair with the smallest error decides
+  almost alone and this error is still too small: 0.5–0.7 of the scatter
+  with 6–15 pairs. :confval:`mwcs_dtt_dvv.dvv_weights` = ``random`` uses
+  :math:`w_i = 1/(\sigma_i^2 + \tau^2)`, :math:`\tau^2` the variance of the
+  pairs beyond their errors at that time (random effects,
+  :footcite:t:`DerSimonianLaird1986`): the mean scatters up to 2 times less
+  and its error is 0.96–1.2 of the scatter. When the errors explain the
+  scatter, ``error`` (default) is slightly better.
+
   Both errors of the mean assume independent pairs. Pairs that share a
   station share its noise, clock and instrument, and the components of one
   pair share everything: the true error is larger. Read them as lower
@@ -167,6 +176,18 @@ dv/v calibrated on synthetic Monte Carlo tests (reported / actual scatter
 :confval:`mwcs_dtt_dvv.dvv_split_components`; ``N`` pools them in ``ALL``.
 Pooled components are the Z/E/N ones only: rotated components (R/T) are
 combinations of the same data.
+
+**Stations that start later.** The dv/v of a pair is zero on average over the
+stacks of its reference. A station installed after a change has its zero
+after it, which makes a false step in the network mean on the day it starts
+(+0.044 % for a change of −0.2 %, 3 of 6 pairs late). With
+:confval:`mwcs_dtt_dvv.dvv_align_pairs` (default) the pairs with less than
+90 % of the values of the best covered pair, in the reference period, are
+shifted by their median difference with the other pairs over the times they
+share. The shift is in the per-pair file (``zero_shift``) and in the log;
+pairs with fewer than 10 common times keep their zero, with a warning. The
+error of the shift is not in the errors, and pairs that each miss a different
+part of the period, all by the same amount, are not shifted.
 
 **Rolling reference.** With :confval:`refstack.ref_begin` < 0 each per-pair
 value is a change relative to the mean of previous stacks, not dv/v(t): a

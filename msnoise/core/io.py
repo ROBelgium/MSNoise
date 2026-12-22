@@ -1808,6 +1808,87 @@ class NoDvvData(ValueError):
     """No dt/t result for a dv/v aggregate (nothing to write, not an error)."""
 
 
+def _random_effects_weights(dv, w):
+    """1 / (err² + τ²) weights, columns = times (DerSimonian & Laird 1986).
+
+    τ² is the variance of the pairs beyond their errors at that time, 0 when
+    the errors explain the scatter.
+
+    :param w: 1/err² (0: no value).
+    """
+    x = np.nan_to_num(dv)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        sw = w.sum(axis=0)
+        q = np.sum(w * (x - (w * x).sum(axis=0) / sw) ** 2, axis=0)
+        n = (w > 0).sum(axis=0)
+        tau2 = np.maximum((q - (n - 1)) / (sw - (w ** 2).sum(axis=0) / sw), 0.0)
+        tau2 = np.where((n > 1) & np.isfinite(tau2), tau2, 0.0)
+        return np.where(w > 0, 1.0 / (1.0 / w + tau2), 0.0)
+
+
+def _covered(series, begin=None, end=None):
+    """Values of each pair (between two dates), over those of the best covered pair."""
+    n = []
+    for times, dv, _ in series:
+        t = np.asarray(times, dtype="datetime64[ns]")
+        ok = np.isfinite(dv)
+        if begin is not None:
+            ok &= (t >= begin) & (t <= end)
+        n.append(ok.sum())
+    n = np.array(n, dtype=float)
+    return n / n.max() if len(n) and n.max() > 0 else np.zeros(len(n))
+
+
+def _align_late_pairs(series, covered, labels=None, unit="", min_rows=10):
+    """Put the pairs that miss a part of the reference period at the level of the others.
+
+    A dv/v curve is zero on average over the stacks its reference was made of. A
+    station installed after a change has its zero after it: in the network
+    mean that is a step on the day it starts. Each pair with *covered* < 0.9
+    is shifted by its median difference with the mean of the other pairs, over
+    the times they share (the error of the shift is not added to *err*).
+
+    :param series: list of ``(times, dv, err)``.
+    :returns: ``(series, shifts)``; NaN shift: fewer than *min_rows* common
+        times, pair unchanged.
+    """
+    full = np.asarray(covered) >= 0.9
+    shifts = np.zeros(len(series))
+    if full.all() or not full.any():
+        return series, shifts
+    import warnings
+    grid = np.array(sorted({t for times, _, _ in series for t in times}), dtype="datetime64[ns]")
+    level = np.full((int(full.sum()), len(grid)), np.nan)
+    for k, p in enumerate(np.flatnonzero(full)):
+        times, dv, _ = series[p]
+        level[k, np.searchsorted(grid, np.asarray(times, dtype="datetime64[ns]"))] = dv
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)         # no pair at that time
+        level = np.nanmean(level, axis=0)
+    out, common = list(series), {}
+    for p in np.flatnonzero(~full):
+        times, dv, err = series[p]
+        diff = level[np.searchsorted(grid, np.asarray(times, dtype="datetime64[ns]"))] - dv
+        diff = diff[np.isfinite(diff)]
+        common[p] = len(diff)
+        shifts[p] = np.median(diff) if len(diff) >= min_rows else np.nan
+        if np.isfinite(shifts[p]):
+            out[p] = (times, dv + shifts[p], err)
+    if labels is not None:
+        log = logging.getLogger("msnoise")
+        moved = [f"{labels[p]} {shifts[p]:+.3g}{unit} ({common[p]} times)" for p in np.flatnonzero(~full)
+                 if np.isfinite(shifts[p])]
+        lost = [labels[p] for p in np.flatnonzero(np.isnan(shifts))]
+        if moved:
+            log.info("dv/v: %d pair(s) without data in a part of the reference period, "
+                     "shifted to the level of the others: %s." % (len(moved), ", ".join(moved[:10])))
+        if lost:
+            log.warning("dv/v: %d pair(s) share no period with the others (fewer than %d times), "
+                        "their zero is their own: %s." % (len(lost), min_rows,
+                                                          ", ".join(lost[:10])))
+    return out, shifts
+
+
 def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
                         parent_category: str, mov_stack, component: str,
                         pair_type: str, pairs, params,
@@ -1994,8 +2075,10 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
             # one datum for all pairs: the period they all measured. Each
             # pair anchored on its own coverage adds its own constant to the
             # network mean (12 % of a step for a pair starting later)
+            # (a pair with few values does not choose it: aligned below)
             spans = [(t[np.isfinite(d)].min(), t[np.isfinite(d)].max())
-                     for t, d, _ in pair_dvv if np.isfinite(d).any()]
+                     for (t, d, _), c in zip(pair_dvv, _covered(pair_dvv))
+                     if np.isfinite(d).any() and c >= 0.5]
             if spans:
                 a0 = max(s for s, _ in spans)
                 a1 = min(e for _, e in spans)
@@ -2032,6 +2115,28 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
         pair_dvv = rec
         if pair_oct:
             pair_oct = rec_oct
+
+    # 1c. one zero for all the pairs
+    shifts = np.zeros(len(pair_dvv))
+    fixed = recon_desc.startswith("fixed (")
+    if _is_yes(getattr(params.category_layer, "dvv_align_pairs", "Y")) and (recon_mode or fixed):
+        # flow: Late pairs: to the level of the others (dvv_align_pairs)
+        if recon_mode:
+            covered = np.where(_covered(pair_dvv) >= 0.5, 1.0, 0.0)
+            if anchor is not None:      # no value there: zero on its own mean
+                covered[_covered(pair_dvv, *anchor) == 0] = 0.0
+        else:
+            covered = _covered(pair_dvv, np.datetime64(pd.Timestamp(params.refstack.ref_begin), "ns"),
+                               np.datetime64(pd.Timestamp(params.refstack.ref_end)
+                                             + pd.Timedelta("1D"), "ns"))
+        if pair_oct:
+            for k in range(pair_oct[0][0].shape[1]):
+                band, _ = _align_late_pairs([(t_, ob[:, k], None) for (t_, _, _), (ob, _)
+                                             in zip(pair_dvv, pair_oct)], covered)
+                for p, (_, d_, _) in enumerate(band):
+                    pair_oct[p][0][:, k] = d_
+        pair_dvv, shifts = _align_late_pairs(pair_dvv, covered, pair_labels,
+                                             " %" if out_percent else "")
 
     # 2. Build (pairs × times) arrays on a common time axis
     all_times_sorted = np.array(sorted({t for times, _, _ in pair_dvv
@@ -2095,6 +2200,8 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
         # a pair without a dv/v at that time has no weight (a NaN dv/v with a
         # finite error counted as 0 with full weight before)
         w_mat = np.where((err_mat > 0) & np.isfinite(dv_mat), 1.0 / err_mat**2, 0.0)
+        if str(getattr(params.category_layer, "dvv_weights", "error")).strip().lower() == "random":
+            w_mat = _random_effects_weights(dv_mat, w_mat)
         w_sum = np.nansum(w_mat, axis=0)
         w_sum_safe = np.where(w_sum > 0, w_sum, np.nan)
         wmean = np.nansum(w_mat * np.nan_to_num(dv_mat), axis=0) / w_sum_safe
@@ -2182,6 +2289,10 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
                 err_mat, dims=["pair", "times"],
                 coords={"pair": pair_coords, "times": all_times_sorted},
                 attrs={"long_name": "dv/v error per pair", "units": unit},
+            ),
+            "zero_shift": xr.DataArray(
+                shifts, dims=["pair"], coords={"pair": pair_coords},
+                attrs={"long_name": "added to dvv: level of the other pairs (dvv_align_pairs)"},
             ),
         },
         attrs={
