@@ -53,7 +53,7 @@ and the smoothing:
 - WCT: the smoothed cross-wavelet spectrum is circular Gaussian, with a
   correlation between lags and frequencies that follows from the Morlet
   wavelet and the time and scale smoothing, and an expected coherence
-  :math:`E_0[R^2]` (about 0.45 at the defaults: coherence alone does not
+  :math:`E_0[R^2]` (about 0.4 at the defaults: coherence alone does not
   separate noise from signal).
 
 No constant is fitted to data. The maximum over :math:`m` of a Gaussian

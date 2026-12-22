@@ -733,10 +733,19 @@ def _rule_wavelet(p, names, ctx):
     raw = (_s(w, "wavelet_type", "") or "").strip() if w is not None else ""
     if raw:
         import ast
+        kind = ""
         try:
-            ok = isinstance(ast.literal_eval(raw), tuple)
+            val = ast.literal_eval(raw)
+            ok = isinstance(val, tuple)
+            kind = str(val[0]).lower() if ok and val else ""
         except (ValueError, SyntaxError):
             ok = False
+        if kind in ("dog", "mexicanhat", "mexican_hat"):
+            out.append(Issue("error", "wavelet.wavelet_type",
+                             f"wavelet_type {raw}: a real wavelet has no phase, so no delay: "
+                             f"dv/v would be 0 everywhere.",
+                             "Use a complex wavelet: ('Morlet', 6.) or ('Paul', 4).",
+                             (_step_of(names, "wavelet"),), ("wavelet.wavelet_type",)))
         if not ok:      # every wavelet batch would fail on it
             out.append(Issue("error", "wavelet.wavelet_type",
                              f"wavelet_type {raw!r} is not a tuple like ('Morlet', 6.).",
@@ -763,14 +772,17 @@ def _rule_wavelet(p, names, ctx):
         cyc, minlag = _f(wd, "wct_codacycles"), _f(wd, "wct_minlag")
         wwid = _f(wd, "wct_width") or 0.0
         maxlag = _f(cc, "maxlag") if cc is not None else None
+        v = _f(wd, "wct_v")
+        dynamic = str(_s(wd, "wct_lag", "static")).lower() == "dynamic" and v
+        dmax = max(ctx["distances"]) / v if dynamic and ctx.get("distances") else 0.0
         if fmin and cyc and minlag is not None and maxlag and \
-                str(_s(wd, "wct_lag", "static")).lower() == "static" and \
-                minlag + 2 / fmin + max(cyc / fmin, wwid) > maxlag:
-            out.append(Issue("warning", "wavelet_dtt.lag",
+                dmax + minlag + 2 / fmin + max(cyc / fmin, wwid) > maxlag:
+            start = f"{dmax + minlag:.3g} s{' for the farthest pair' if dmax else ''}"
+            out.append(Issue("warning" if not dmax else "info", "wavelet_dtt.lag",
                              f"At {fmin:g} Hz the WCT lag window "
-                             f"({minlag:g} s + 1 period + {max(cyc / fmin, wwid):g} s, plus one "
+                             f"({start} + 1 period + {max(cyc / fmin, wwid):g} s, plus one "
                              f"period before the trace edge = "
-                             f"{minlag + 2 / fmin + max(cyc / fmin, wwid):g} s) exceeds maxlag "
+                             f"{dmax + minlag + 2 / fmin + max(cyc / fmin, wwid):.3g} s) exceeds maxlag "
                              f"{maxlag:g} s: low frequencies get few samples, "
                              f"or samples distorted by the edge of the trace.",
                              "Raise wct_dtt_freqmin, raise maxlag, or lower "
@@ -780,25 +792,26 @@ def _rule_wavelet(p, names, ctx):
                               "wavelet_dtt.wct_width")))
         # phase wrap: the WCT delay is the phase / (2 pi f), unambiguous while
         # |dt| = |dv/v| t < 1 / (2 f): at the highest frequency and the end of
-        # its lag window, larger dv/v wrap and are measured wrong
-        # (the phasor fit, used by the default auto, handles it)
+        # its lag window, larger dv/v wrap and are measured wrong. The phasor
+        # fit tells the right branch from the next one when the window is at
+        # least as long as its middle lag (their delays then differ by half a
+        # period at its ends)
         fmax = _f(wd, "wct_dtt_freqmax")
         wfit = str(_s(wd, "wct_fit", "phasor")).lower()
-        if fmax and cyc and minlag is not None and wfit not in ("phasor", "auto"):
-            dmax = 0.0
-            v = _f(wd, "wct_v")
-            if str(_s(wd, "wct_lag", "static")).lower() == "dynamic" and v and ctx.get("distances"):
-                dmax = max(ctx["distances"]) / v
+        phasor = wfit in ("phasor", "auto")
+        if fmax and cyc and minlag is not None:
             t_end = dmax + minlag + 1 / fmax + max(cyc / fmax, wwid)
             lim = 1.0 / (2 * fmax * t_end)
             mdt = _f(wd, "wct_maxdtt") or 0.02
-            if lim < mdt:
+            length = max(cyc / fmax, wwid)
+            if lim < mdt and not (phasor and length >= t_end - length / 2):
                 out.append(Issue("warning" if lim < 0.002 else "info", "wavelet_dtt.wrap",
                                  f"At {fmax:g} Hz and lag {t_end:.3g} s (end of its window"
                                  f"{', farthest pair' if dmax else ''}), the WCT phase wraps for "
                                  f"|dv/v| > {100 * lim:.2g} %: larger changes are measured "
                                  f"wrong (the delay exceeds half a period).",
-                                 f"Set wct_fit = phasor, lower wct_dtt_freqmax or wct_minlag, or set wct_maxdtt "
+                                 f"{'Raise wct_width' if phasor else 'Set wct_fit = phasor'}, lower "
+                                 f"wct_dtt_freqmax or wct_minlag, or set wct_maxdtt "
                                  f"≤ {lim:.2g} to reject such points.",
                                  (_step_of(names, "wavelet_dtt"),),
                                  ("wavelet_dtt.wct_fit", "wavelet_dtt.wct_dtt_freqmax",
