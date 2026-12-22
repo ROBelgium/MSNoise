@@ -637,3 +637,9 @@ def test_slow_variation_under_noise_is_detected():
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         tsa.trend(y, freq="10D")
+    # every function that corrects for the lag-1 correlation warns
+    for call in (lambda: tsa.robust_trend(y, harmonics=()), lambda: tsa.change_points(y),
+                 lambda: tsa.compare_periods(y, ("2018-01-01", "2019-05-01"),
+                                             ("2019-05-02", "2020-09-20"))):
+        with pytest.warns(UserWarning, match="slow variation"):
+            call()

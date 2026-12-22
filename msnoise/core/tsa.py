@@ -787,8 +787,10 @@ def _slow_under_noise(y, near=10, far=40):
     corrections made from it are too small. Compared: the correlation at
     *near* samples, from the mean squared differences (trimmed 5 %, over those
     at *far* samples, straight line removed), and r^near, its value for AR(1).
-    Simulated at 1, 2 and 4 years of daily values: AR(1) of any φ, white noise
-    and moving stacks flagged in 0–3 %, slow variation + noise 1:1 in 69, 81 and 97 %.
+    Simulated at 1, 2 and 4 years of daily values: AR(1), white noise and moving
+    stacks flagged in 0–4 % (up to 7 % with 150 values), slow variation + noise
+    1:1 in 64–69, 81–83 and 94–97 %. A season or several real steps are
+    flagged too.
     """
     y = np.asarray(y, float)
     n = len(y)
@@ -809,9 +811,10 @@ def _slow_under_noise(y, near=10, far=40):
 
 def _warn_slow(name, freq):
     warnings.warn(f"{name}: these {freq} values hold a slow variation under noise of its "
-                  "size (or a step): the correction for their correlation is too small, and "
-                  "trends, breaks or differences can be significant by chance. Use a longer "
-                  "freq (\"10D\" for daily dv/v).", stacklevel=3)
+                  "size (or a season, or steps). If it is not in the model, the correction for "
+                  "their correlation is too small, and trends, breaks or differences can be "
+                  "significant by chance. Use a longer freq (\"10D\" for daily dv/v), and "
+                  "robust_trend if there is a season.", stacklevel=3)
 
 
 def _grid_r1(v, has):
