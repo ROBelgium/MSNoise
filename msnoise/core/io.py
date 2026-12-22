@@ -2050,7 +2050,7 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
     shifts = np.zeros(len(pair_dvv))
     fixed = recon_desc.startswith("fixed (")
     if _is_yes(getattr(params.category_layer, "dvv_align_pairs", "Y")) and (recon_mode or fixed):
-        # flow: Pairs that miss a part of the reference period: to the level of the others (dvv_align_pairs)
+        # flow: Late pairs: to the level of the others (dvv_align_pairs)
         if recon_mode:
             covered = np.where(_covered(pair_dvv) >= 0.5, 1.0, 0.0)
         else:
