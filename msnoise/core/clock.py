@@ -82,6 +82,13 @@ def phase_delay(cur, ref, fs, fmin, fmax, smooth=5, iterations=30):
     estimate is therefore iterated: *cur* is shifted back by the current
     delay and the residual slope added, which converges geometrically.
 
+    The error is the scatter of the phases about the line, propagated with the
+    correlation of neighbouring frequency bins. NaN when [fmin, fmax] holds
+    less than one independent value (band narrower than 2 to 3 / window
+    length): nothing to measure the scatter with. The noise is taken as
+    constant over the window; if it decays like the coda, the error is 0.7–0.85
+    of the scatter.
+
     :param iterations: number of demodulation steps (1: single fit).
     :returns: ``(delay, error, mean_coherence)``
     """
@@ -120,8 +127,16 @@ def phase_delay(cur, ref, fs, fmin, fmax, smooth=5, iterations=30):
         if abs(dd) < 1e-5 / fs:
             break
     resid = phi - dd * x
-    dof = max(len(f) - 1, 1)
-    e = np.sqrt(np.sum((wgt * resid) ** 2) / dof / np.sum(wgt * x * x))
+    # neighbouring bins are correlated (zero padding, taper, smoothing): F bins
+    # per independent one, from the spectrum of the squared taper, once for the
+    # noise and once for the reference it multiplies, seen through the smoothing
+    rho = np.abs(np.fft.rfft(w ** 2, nfft)[:4 * smooth + 40]) ** 2
+    rho = np.concatenate([rho[:0:-1], rho])
+    rho = np.convolve(np.convolve(rho, k), k)
+    F = float(rho.sum() / rho.max())
+    N = max(len(f) / F, 1.5)
+    e = (np.sqrt(F * N / (N - 1) * np.sum((wgt * x * resid) ** 2))
+         / np.sum(wgt * x * x)) if len(f) >= F else np.nan
     return float(d), float(e), float(c.mean())
 
 
@@ -376,7 +391,11 @@ def pair_shifts(stacks, ref, taxis, fs, fmin, fmax, tmin, tmax, mode="lapse"):
         else:
             rows.append(symmetry_shift(line, taxis, fs, fmin, fmax, tmin, tmax))
     cols = ["shift", "dvv_term", "err", "coh"] if mode == "lapse" else ["shift", "err", "coh"]
-    return pd.DataFrame(rows, index=idx, columns=cols)
+    out = pd.DataFrame(rows, index=idx, columns=cols)
+    if out["shift"].notna().any() and out["err"].isna().all():
+        logger.warning(f"clock: {fmin}-{fmax} Hz is too narrow for {tmin}-{tmax} s of lag: "
+                       "no error, the shifts are ignored by the network inversion")
+    return out
 
 
 def _linked(sta1, sta2, reference):
