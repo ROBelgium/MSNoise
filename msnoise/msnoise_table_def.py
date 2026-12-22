@@ -205,8 +205,9 @@ def _build_tables(prefix=None):
     class DataSource(PrefixerBase):
         """Where raw waveforms come from.
 
-        ``uri`` is a local path (or ``sds:///path``), ``fdsn://http://...`` or
-        ``eida://http://...``.
+        ``uri`` is a local path (or ``sds:///path``), ``fdsn://http://...``,
+        ``eida://http://...`` or ``s3://earthscope`` (public S3 archive,
+        :mod:`msnoise.core.s3`).
 
         ``data_structure``: SDS sub-path format of a local source (ignored for
         FDSN/EIDA); ``auth_env``: prefix of the credential variables

@@ -364,6 +364,8 @@ def _rule_components(p, names, ctx):
               + _comps(_s(cc, "components_to_compute_single_station"))):
         used |= set(c)
     avail = set(_comps(_s(pp, "preprocess_components", "E,N,Z")))
+    if _yes(_s(pp, "rotate_to_zne", "N")) and {"1", "2"} & avail:
+        avail |= {"E", "N"}          # 1, 2 become N, E after the rotation
     missing = sorted(used - avail - {"R", "T"})
     if missing:
         out.append(Issue("error", "cc.components",
