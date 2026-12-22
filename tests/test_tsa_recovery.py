@@ -188,3 +188,16 @@ def test_recovery_presence_test():
         r = robust_trend(pd.Series(y, index=t), steps=[ev], recoveries=[(ev, "exp")])
     assert fp <= 2
     assert r["recoveries"]["p_present"].iloc[0] < 1e-3
+
+
+def test_two_events_on_one_date_have_their_own_drop():
+    t = pd.date_range("2020-01-01", periods=24 * 60, freq="1h")
+    e1, e2 = pd.Timestamp("2020-01-20 02:00"), pd.Timestamp("2020-01-20 20:00")
+    y = pd.Series(np.random.default_rng(0).normal(0, 0.05, len(t)), index=t)
+    for e, step, amp in ((e1, -1.0, -1.0), (e2, -2.0, -0.5)):
+        dt = (t - e) / pd.Timedelta("1D")
+        y += np.where(dt >= 0, step + amp * np.exp(-np.maximum(dt, 0) / 3), 0)
+    r = robust_trend(y, freq="1h", harmonics=(), steps=[e1, e2],
+                         recoveries=[(e1, "exp", 3.0), (e2, "exp", 3.0)])
+    assert np.allclose(r["recoveries"]["drop"], [-2.0, -2.5], atol=0.1)
+    assert r["recoveries"].index.is_unique

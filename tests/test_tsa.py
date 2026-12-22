@@ -147,6 +147,45 @@ def test_hysteresis_lag_and_area():
     y = pd.Series(np.sin(2 * np.pi * (t.day_of_year - 28) / 365.25), index=t)
     cyc, area, lag = tsa.hysteresis(x, y, by="week")
     assert len(cyc) >= 52 and lag == 4 and area != 0
+    assert cyc.attrs["r"] > 0.95
+    # dv/v falls when the water rises: same delay, negative correlation
+    cyc, area, lag = tsa.hysteresis(x, -y, by="week")
+    assert lag == 4 and cyc.attrs["r"] < -0.95
+
+
+def test_robust_trend_log_axis_in_the_unit_shown():
+    from msnoise.plots import tsa as tp
+    t = pd.date_range("2018-01-01", periods=400, freq="1D")
+    x = pd.Series(3e-9 * 10 ** np.random.default_rng(1).normal(0, 0.01, 400), index=t)
+    fig = tp.robust_trend(x, log=True, scale=1e9, unit="nm")
+    y = fig.axes[0].lines[0].get_ydata()
+    assert np.nanmedian(y) == pytest.approx(np.log10(3), abs=0.01)
+
+
+def test_breaks_and_to_local_days():
+    t = pd.date_range("2018-01-01", periods=60, freq="1D")
+    x = pd.Series(np.arange(60.0), index=t)
+    with pytest.warns(UserWarning, match="daily values"):
+        assert tsa.to_local(x, "America/Los_Angeles").equals(tsa.to_local(x))
+    from msnoise.plots import tsa as tp
+    th = pd.date_range("2018-01-01", periods=60 * 24, freq="1h")
+    local = th.tz_localize("UTC").tz_convert("America/Los_Angeles")
+    s = pd.Series(np.where(local.dayofweek == 6, 2.0, 1.0), index=th)      # Sundays, local
+    fig = tp.breaks(s, time_zone="America/Los_Angeles", deseason=None)
+    y = fig.axes[0].lines[0]
+    days = pd.DatetimeIndex(y.get_xdata())
+    v = np.asarray(y.get_ydata())
+    assert set(days[v == 2.0].dayofweek) == {6} and not np.any((v > 1) & (v < 2))
+
+
+def test_robust_trend_warns_on_persistent_residuals():
+    rng = np.random.default_rng(3)
+    e = np.zeros(900)
+    for i in range(1, 900):
+        e[i] = 0.97 * e[i - 1] + rng.normal()
+    t = pd.date_range("2018-01-01", periods=900, freq="1D")
+    with pytest.warns(UserWarning, match="persistent residuals"):
+        tsa.robust_trend(pd.Series(e, index=t))
 
 
 def test_plots_smoke(tmp_path, s):
@@ -552,3 +591,25 @@ def test_amplitude_ci_high_snr_and_degenerate():
     assert abs((hi - lo) / (2 * 1.959964 * np.sqrt(u @ S @ u)) - 1) < 0.01
     assert all(np.isnan(_amp_ci(np.array([0.3, 0.4]), np.diag([1e-4, 1e-18]))))
     assert all(np.isnan(_amp_ci(np.array([0.3, 0.4]), np.full((2, 2), np.nan))))
+
+
+def test_slow_variation_under_noise_needs_ten_day_values():
+    # AR(1) φ 0.95 + white noise of the same size, no trend: the lag-1
+    # correction misses the slow part on daily values
+    rng = np.random.default_rng(99)
+    n, t = 1460, pd.date_range("2018-01-01", periods=1460, freq="1D")
+    false = 0
+    for _ in range(40):
+        e = rng.normal(size=n + 300) * np.sqrt(1 - 0.95 ** 2)
+        y = np.zeros(n + 300)
+        for i in range(1, n + 300):
+            y[i] = 0.95 * y[i - 1] + e[i]
+        false += tsa.trend(pd.Series(y[300:] + rng.normal(size=n), index=t), freq="10D")["p"] < 0.05
+    assert false <= 7                       # 5 % expected; about 20 of 40 on daily values
+
+
+def test_robust_trend_monthly_values_on_a_short_record():
+    t = pd.date_range("2018-01-01", periods=730, freq="1D")
+    x = pd.Series(np.random.default_rng(2).normal(size=730), index=t)
+    r = tsa.robust_trend(x, freq="30D", harmonics=())
+    assert r["n"] >= 24 and np.isfinite(r["slope_per_day"])
