@@ -193,9 +193,14 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
     if ok.sum() < 2:
         return nan, nan.copy()
 
+    from .workflow import parse_rolling_ref
+    rows = str(ref_begin).strip().lstrip("-").replace(".", "", 1).isdigit()
+    kind, b, e = parse_rolling_ref(
+        ref_begin, "0D" if not rows and str(ref_end).strip() == "0" else ref_end)
     step = _step(times, mov_stack)
     links = []
-    if str(ref_begin).strip().lstrip("-").isdigit():
+    if kind == "rows":
+        ref_begin, ref_end = b, e
         # windows: rows of the stack; the leading rows without a reference
         # are not in the files
         lead = n_rows_without_ref(ref_end)
@@ -218,8 +223,6 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
         # time spans: a regular grid of steps; the reference of a row is the
         # mean of the earlier rows present in its time window, as in
         # compute_rolling_ref (a gap holds no row, so it is not averaged)
-        from .workflow import parse_rolling_ref
-        _, b, e = parse_rolling_ref(ref_begin, "0D" if str(ref_end).strip() == "0" else ref_end)
         b = np.timedelta64(b.value, "ns")
         e = np.timedelta64(e.value, "ns")
         lead = int(np.ceil(-b / step))

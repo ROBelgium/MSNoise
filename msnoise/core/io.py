@@ -2018,7 +2018,7 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
     # Percentiles
     # flow: Across pairs at each time: mean, std, n_pairs, percentiles
     for pct in percentiles:
-        key = f"q{int(pct):02d}"
+        key = f"q{pct:02g}"      # q05, q2.5
         pct_vals = np.nanpercentile(dv_mat, pct, axis=0)
         data_vars[key] = ("times", pct_vals)
 

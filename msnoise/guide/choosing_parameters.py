@@ -192,9 +192,11 @@ By default the reference is the stack of the whole period
 - **a quiet period** (absolute dates) when you look for changes after it,
   e.g. a year before an eruption;
 - **a rolling reference** (negative values, e.g. ``ref_begin -30D``,
-  ``ref_end -1D``) to follow short-term changes without long-term drift;
-  dv/v is then a change against the previous days, not an absolute curve
-  (:doc:`workflow_dvv/012_rolling_reference`);
+  ``ref_end -5D``; ``ref_end`` at least one stack window back) when the CCFs
+  change too much for one reference. Each measurement is a change against
+  the previous days; the curve is rebuilt from them
+  (``dvv_reconstruct = Y``, the default;
+  :doc:`workflow_dvv/012_rolling_reference`);
 - **a second reference** after a large event: a second ``refstack`` set
   (:ref:`recipe_large_earthquake`).
 
