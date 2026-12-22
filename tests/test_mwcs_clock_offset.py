@@ -29,6 +29,25 @@ def test_clock_error_leaves_the_slope(clock):
     assert np.nanmean(f["a"]) == pytest.approx(clock, abs=0.02)
 
 
+def test_m0_does_not_keep_the_clock_error():
+    """Rows saved by the phase test without the constant: m0 was 12 times off."""
+    f, before = _fit(0.3, snr=1.5, rows=60), _fit(0.3, snr=1.5, rows=60, offset=False)
+    saved = np.isfinite(f["m"]) & ~(before["p"] <= 0.05)
+    assert saved.sum() > 5 and np.isnan(f["m0"][saved]).all()
+
+
+def test_decorrelated_rows_do_not_get_a_second_chance():
+    """The constant is chosen on the data tested: p is multiplied for that."""
+    g = synth.greens_function(T, band=BAND, distance=2, velocity=1, decay=30, seed=3)
+    curs = np.array([synth.greens_function(T, band=BAND, distance=2, velocity=1, decay=30,
+                                           seed=100 + k) for k in range(400)])
+    t, M, E, C, ph = mwcs_windows(curs, g, *BAND, FS, T[0], 3.33, 0.555, return_gamma=True)
+    kw = dict(KW, mincoh=0.3)
+    kept = [(mwcs_dtt_fit(M, E, C, t, gamma=ph, offset=o, **kw)["p"] <= 0.05).mean()
+            for o in (False, True)]
+    assert kept[1] < 0.08 and kept[1] - kept[0] < 0.015
+
+
 def test_no_clock_error_no_change():
     a, b = _fit(0.0), _fit(0.0, offset=False)
     for k in ("m0", "em0"):

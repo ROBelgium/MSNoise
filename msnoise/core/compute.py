@@ -1113,7 +1113,7 @@ def mwcs_dtt_fit_rows(M, EM, MCOH, taxis, teff=None, gamma=None, **kw):
 
 def _dtt_offset(M, EM, t, ok, k=3.0):
     """Constant delay (s) of each row, robust line; 0 where below *k* errors
-    or with fewer than 4 windows."""
+    (windows taken as independent) or with fewer than 4 windows."""
     n = ok.sum(axis=1)
     y = np.where(ok, M, 0.0)
     pos = EM[ok & (EM > 0)]
@@ -1151,7 +1151,8 @@ def mwcs_dtt_fit(M, EM, MCOH, taxis, start, width, wlen, sides="both",
     :param offset: a clock error is possible (two stations): *maxdtt* and the
         phase test apply after removing a constant delay, where it is larger
         than 3 times its error (:func:`_dtt_offset`). ``m0`` has no constant:
-        its windows are gated on the delays as measured.
+        its windows are gated on the delays as measured, and it is NaN in the
+        rows that pass the phase test only without the constant.
     :returns: dict of ``(n_times,)`` arrays ``m, em, a, ea, m0, em0, mcoh,
         good, p``, plus ``tindex`` and the ``valid`` mask.
     """
@@ -1264,6 +1265,8 @@ def mwcs_dtt_fit(M, EM, MCOH, taxis, start, width, wlen, sides="both",
             trials = 5 * (1 + float(wlen) * v.max() / (2 * np.pi))
             p2 = np.minimum(1.0, trials * mwcs_phase_pvalue(g2, tArray, tindex, maxdtt))
             p[late] = np.fmin(p[late], p2)
+            # m0 has no constant: the clock error is in it
+            m0[late], em0[late] = np.nan, np.nan
         dec = np.isfinite(p) & (p > pmax)
         for arr in (m0, em0, m, em, a, ea):
             arr[dec] = np.nan

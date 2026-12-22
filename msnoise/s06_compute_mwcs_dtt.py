@@ -192,7 +192,11 @@ Windows used:
   station pair the limit is on :math:`|(\delta t - a_0)/t|`: a clock error
   :math:`a_0` above 3 times its error (robust line through the windows, before
   this limit) is removed first, else it takes out the early windows (all of
-  them for 0.3 s at 0.5–2 Hz with a lag window from 5 s).
+  them for 0.3 s at 0.5–2 Hz with a lag window from 5 s). That error takes the
+  overlapping windows as independent, so a constant is also removed in 6–18 %
+  of the rows without a clock error; ``m`` stays unbiased. Beyond about 7 % of
+  :confval:`mwcs.mwcs_wlen` a clock error lowers the coherence itself below
+  ``dtt_mincoh``: correct the clocks first.
 
 **Decorrelated time steps** (:confval:`mwcs_dtt.dtt_pmax`, 0.05; 0: off).
 A current CCF that no longer resembles the reference (after a large
