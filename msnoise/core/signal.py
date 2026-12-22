@@ -1311,6 +1311,16 @@ def _wct_fit_phasor(t, y, w, f, maxdtt=0.02, m_start=0.0, infl=1.0, z_jump=1.0,
     return float(m), float(em)
 
 
+def _wct_octave_groups(rows, freqs):
+    """Frequency rows of each octave of the fitted band (at least one group;
+    a last part shorter than half an octave joins the one before)."""
+    rows = sorted(rows, key=lambda i: freqs[i])
+    x = np.log2([freqs[i] / freqs[rows[0]] for i in rows])
+    n = max(1, int(np.floor(x[-1] + 0.5)))
+    k = np.minimum((x * n / max(x[-1], 1e-9)).astype(int), n - 1)
+    return [{r for r, j in zip(rows, k) if j == g} for g in range(n)]
+
+
 def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20,
                     mincoh=0.5, maxdtt=0.02, min_nonzero=0.25, freqmin=0.1,
                     freqmax=2.0, sides="both", nt=0.25, fit="phasor", width=0.0,
@@ -1467,6 +1477,20 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
                          f"(p = {p:.2g} > {pmax}): decorrelated, NaN")
             dvv[:] = np.nan
             err[:] = np.nan
+        else:
+            # one coherent part is enough for the whole band to pass: each
+            # octave is tested on its own
+            fr = np.asarray(freqs, float)[inx[0]]
+            row = {int(i): k for k, i in enumerate(inx[0])}
+            for part in _wct_octave_groups([f[3] for f in fits], freqs):
+                sub = [f for f in fits if f[3] in part]
+                if len(part) < len(fits) and not _wct_phase_pvalue(
+                        sub, maxdtt, freqs, ns, nt, fs_t) <= pmax:
+                    out = [row[int(i)] for i in part]
+                    logger.debug(f"WCT: no coherent dt/t at {fr[out].min():.2f}-"
+                                 f"{fr[out].max():.2f} Hz: NaN")
+                    dvv[out] = np.nan
+                    err[out] = np.nan
     return dvv, err, wf
 
 
