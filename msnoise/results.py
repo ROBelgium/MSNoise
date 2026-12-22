@@ -1756,7 +1756,7 @@ class MSNoiseResult:
         and ``msnoise config check`` warns (rule ``hvsr.amplitudes``).
 
         Resolution (AC route): the lags (±``cc.maxlag``) are tapered by a
-        Parzen window, which smooths the spectrum over ≈ 2/maxlag Hz. A
+        Parzen window, which smooths the spectrum over 1.27/maxlag Hz (−3 dB width). A
         peak of quality *Q* at *f0* loses < 5 % of its amplitude when
         maxlag ≥ 3 Q / f0; e.g. f0 = 0.5 Hz, Q = 5 needs maxlag ≥ 30 s.
 
@@ -1816,7 +1816,7 @@ class MSNoiseResult:
         f_lo = fmin if fmin is not None else float(self.params.filter.freqmin)
         f_hi = fmax if fmax is not None else float(self.params.filter.freqmax)
         maxlag = float(self.params.cc.maxlag)
-        attrs.update(maxlag_s=maxlag, resolution_hz=1.0 / maxlag)
+        attrs.update(maxlag_s=maxlag, resolution_hz=1.27 / maxlag)     # Parzen, -3 dB
         if maxlag < 3.0 / f_lo:
             warnings.warn(f"get_hvsr: maxlag {maxlag:g} s smooths the spectrum over "
                           f"~{1 / maxlag:.2g} Hz: peaks below ~{3.2 / maxlag:.2g}·Q Hz "

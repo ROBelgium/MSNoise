@@ -254,3 +254,24 @@ def test_plots_smoke(tmp_path):
     pl.plot_hyperbolas(ds, lags, 2000.0, outfile=tmp_path / "h.png")
     pl.plot_vscan(ds, outfile=tmp_path / "v.png")
     assert len(list(tmp_path.glob("*.png"))) == 6
+
+
+def test_density_map_counts_windows_in_product_mode():
+    # the contrast of product mode is a ratio of probabilities: as a weight,
+    # one window would hold the whole map
+    import matplotlib
+    matplotlib.use("Agg")
+    import xarray as xr
+    from msnoise.plots.location import plot_locate_density
+    x = np.arange(0.0, 1000.0, 100.0)
+    n = 5
+    ds = xr.Dataset(
+        {"peak_x": ("times", np.full(n, 250.0)), "peak_y": ("times", np.full(n, 350.0)),
+         "contrast": ("times", 10.0 ** np.arange(0, 100, 20)), "edge": ("times", np.zeros(n))},
+        coords={"times": np.arange("2020-01-01", "2020-01-06", dtype="datetime64[D]"),
+                "x": x, "y": x, "station": ["A"]},
+        attrs={"mode": "product", "dx_m": 100.0, "coordinates": "UTM"})
+    ds["station_x"] = ("station", [500.0])
+    ds["station_y"] = ("station", [500.0])
+    ax = plot_locate_density(ds)
+    assert np.nanmax(ax.collections[0].get_array()) == n

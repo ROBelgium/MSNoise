@@ -116,7 +116,10 @@ Each window is detrended, tapered (cosine taper, 85 %), zero-padded to
    The coherence is an average over about :math:`K` independent
    frequencies: for pure noise it is about :math:`1/\sqrt{K}` (0.4 for
    :math:`K = 7`), so :confval:`mwcs_dtt.dtt_mincoh` (0.65) rejects the
-   windows where the coda is below the noise. With the 5-point smoothing of
+   windows where the coda is below the noise. A band of one or two octaves
+   holds fewer than :math:`K` independent frequencies: noise then has a
+   coherence of about 0.5 and a quarter of its windows pass; the phase test
+   of the ``mwcs_dtt`` step rejects those. With the 5-point smoothing of
    a 4×-padded spectrum (about one independent frequency), noise has a
    coherence near 0.8: noise windows pass the threshold, add delays of zero
    mean to the fit and pull dv/v towards zero at low SNR (MSNoise < 2.0,
@@ -183,7 +186,9 @@ Each window is detrended, tapered (cosine taper, 85 %), zero-padded to
    lag stored for a window is its effective lag, the delay of the reference
    stretched by 0.01 % divided by 0.01 %. Fitted at the window centres, dt/t
    gave 0.94–0.99 of the dv/v (noise free, 12-s windows, coda decay 5–40 s);
-   at the effective lags, 1.00. A window keeps its centre where the
+   at the effective lags, 1.00 (0.985 at 2–8 Hz; lower, 0.84, for a narrow
+   band whose coda decays within 5 s: the ringing of the band edges is then
+   as long as the coda, and any method sees it). A window keeps its centre where the
    effective lag is outside 0.5–2 × the centre, within one window of zero
    lag, or would make the lags decrease. With a rolling reference the
    reference changes from batch to batch: the file keeps the window centres
