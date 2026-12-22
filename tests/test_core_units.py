@@ -782,19 +782,17 @@ class TestPsdDfRmsUnits:
 
     @pytest.mark.parametrize("output,omega_power", [("ACC", 0), ("VEL", 2),
                                                     ("DISP", 4)])
-    def test_matches_seismorms_reference(self, output, omega_power):
+    def test_matches_the_analytic_integral(self, output, omega_power):
         from msnoise.core.signal import psd_df_rms
-        ds, periods = self._flat_psd()
+        ds, _ = self._flat_psd()
         fmin, fmax = 1.0, 20.0
         got = psd_df_rms(ds, [(fmin, fmax)], output=output)["RMS"].values[0, 0]
 
-        # Reference: integrate over FREQUENCY, omega = 2*pi*f (SeismoRMS)
-        f = np.sort(1.0 / periods)
-        f = f[(f >= fmin) & (f <= fmax)]
-        amp = 10.0 ** (-120.0 / 10.0)
-        integrand = np.full_like(f, amp) / (2 * np.pi * f) ** omega_power
-        ref = np.sqrt(np.trapezoid(integrand, f))
-        assert got == pytest.approx(ref, rel=1e-9)
+        # integral over FREQUENCY of a flat acceleration PSD / (2 pi f)^p
+        k = 1 - omega_power
+        ref = np.sqrt(10.0 ** (-120.0 / 10.0) / (2 * np.pi) ** omega_power
+                      * (fmax ** k - fmin ** k) / k)
+        assert got == pytest.approx(ref, rel=2e-3)
 
     def test_band_labels_are_backward_compatible(self):
         from msnoise.core.signal import psd_df_rms

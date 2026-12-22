@@ -2196,10 +2196,8 @@ def xr_save_psd(root, lineage, step_name, seed_id, day, dataset):
 def xr_load_psd(root, lineage, step_name, seed_id, day):
     """Load a daily PSD NetCDF written by :func:`xr_save_psd`.
 
-    The PSD step reads each day from 1.5 PSD windows before midnight, so a
-    day file also holds the last windows of the previous day (which are in
-    that day's own file too). Only the windows starting in *day* (start
-    rounded to 1 s) are returned: each window comes from one file.
+    Only the windows starting in *day* (start rounded to 1 s) are returned:
+    each window comes from one file.
 
     Returns
     -------
@@ -2221,7 +2219,7 @@ def xr_load_psd(root, lineage, step_name, seed_id, day):
     t = pd.DatetimeIndex(ds["times"].values).round("1s")
     d0 = pd.Timestamp(day_str)
     inside = (t >= d0) & (t < d0 + pd.Timedelta("1D"))
-    if not inside.any():                    # only margin windows (data from 23:45 on)
+    if not inside.any():
         ds.close()
         return None
     return ds if inside.all() else ds.isel(times=np.flatnonzero(inside))

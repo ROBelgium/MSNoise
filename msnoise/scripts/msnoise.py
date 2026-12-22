@@ -2860,10 +2860,12 @@ def stats_plot_sara(ctx, seed_a, seed_b, band, amplitude_id, start, end, window,
               help='Plot type (how to read them: the time-series guide)')
 @click.option('--band', '-b', default=None,
               help='Frequency band label, e.g. "1.0-10.0" (default: first available)')
-@click.option('--scale', default=1e9, show_default=True, type=float,
-              help='Amplitude scale factor applied before display')
-@click.option('--unit', '-u', default='nm', show_default=True,
-              help='Amplitude unit label for axis/colorbar')
+@click.option('--scale', default=None, type=float,
+              help='Amplitude scale factor applied before display. Default: from the '
+                   'unit of the files (1e9: m to nm; 1: counts)')
+@click.option('--unit', '-u', default=None,
+              help='Amplitude unit label. Default: from the files '
+                   '(nm, nm/s, nm/s² or counts)')
 @click.option('--timezone', '-z', default='UTC', show_default=True,
               help='Time zone for local-time plots (e.g. Europe/Brussels)')
 @click.option('--day-start', default=7.0, show_default=True, type=float,
