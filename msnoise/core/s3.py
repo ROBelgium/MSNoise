@@ -175,8 +175,16 @@ class S3Client:
 
         with ThreadPoolExecutor(max_workers=self.threads) as ex:
             parts = list(ex.map(fetch, list(wanted)))
-        st = Stream([tr for p in parts for tr in p])
+        # No merge here (same as the FDSN client): day files can carry
+        # slightly different sampling rates (50.0 vs 49.9999886), which
+        # Stream.merge rejects; MSNoise preprocessing merges with tolerance.
+        # Drop exact duplicates only (a channel selected twice in one bulk).
+        seen, st = set(), Stream()
+        for tr in (tr for p in parts for tr in p):
+            k = (tr.id, tr.stats.starttime.ns, tr.stats.npts)
+            if k not in seen:
+                seen.add(k)
+                st += tr
         if not st:
             raise FDSNNoDataException(f"No data in {self.uri} for the request")
-        st.merge(method=1)        # day boundaries; duplicate selections
-        return st.split()
+        return st
