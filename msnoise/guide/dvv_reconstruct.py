@@ -160,12 +160,15 @@ relative power :math:`a` in a stack, :math:`av` in its reference and
 noisy stacks and short references. Stretching of synthetic CCFs at 0.5–2 Hz,
 180 days, error / scatter:
 
-- SNR 2: -1/-1 1.11 (0.39 without the second term), -5/-1 0.91, -10/-6 0.95;
+- SNR 2: -1/-1 0.8–1.1 (0.3–0.4 without the second term), -5/-1 0.9, -10/-6 0.95;
 - SNR 1: -1/-1 0.94 (0.20), -5/-1 0.83 (0.65);
 - SNR 2, 540 days: -5/-1 0.85, -10/-10 0.82;
-- 5-day stacks every day, SNR 1.5: -5/-5 1.02, -10/-6 1.04, -1/-1 0.76.
+- 5-day stacks every day, SNR 1.5: -5/-5 1.02, -10/-6 1.04, -1/-1 0.8–1.0.
 
-Only stretching stores :math:`X`. For MWCS and WCT the second term is left out:
+The noise and the coda are supposed to have the same spectrum: with a peaked coda
+and flat noise the error of -1/-1 was 0.4 of the scatter. The rounding of the
+stretching grid adds up too and is not counted (0.4 with -1/-1 at SNR 20). Only
+stretching stores :math:`X`. For MWCS and WCT the second term is left out:
 their errors are too small with noisy stacks and a short reference (-1/-1
 above all). The errors do not include the smoothing, nor a change during a gap.
 
@@ -188,16 +191,20 @@ contradict them (:func:`~msnoise.core.dvv_reconstruct._read_anomalies`). The
 worker logs the dates of all.
 
 - Real changes are kept: steps, steps with recovery, transients of 1–5 days,
-  drops of 6–40 days, bad daily stacks. In 1800 random series (10–300 times the
-  error; -1/-1 to -30/-6; 1-, 5- and 10-day stacks) one had real data
-  left out.
+  drops of 6–40 days, bad daily stacks. In 1500 random series (10–300 times the
+  error; -1/-1 to -30/-6; 1-, 5- and 10-day stacks) no real data were left out.
 - One bad measurement is left out from about 50 times the error with ``-3``/``-1``,
   ``-5``/``-1`` and ``-10``/``-6``, 100 times with ``-20``/``-10``, 200 times with
   ``-30``/``-6``: the longer the reference, the smaller its trace in the later
-  measurements. Six in 200 rows: twice that. Below, it is kept and the
-  result is the plain least squares.
+  measurements. Below, it is kept and the result is the plain least squares.
+  With six in 200 rows, 200 times the error, 80 % of the series were repaired
+  in full.
+- Where more than a quarter of 20 rows hold an anomaly (a noisy period, a source
+  that changes from day to day), bad measurements cannot be told from real
+  changes: all are kept, and the errors are too small there.
 - With the previous window (``-1``/``-1``) one bad measurement and one step are the
-  same data, and in the last rows nothing comes after it: it is kept.
+  same data; a reference inside the moving stack contradicts nothing; and in
+  the last rows nothing comes after: it is kept.
 
 Gaps and long series
 ~~~~~~~~~~~~~~~~~~~~

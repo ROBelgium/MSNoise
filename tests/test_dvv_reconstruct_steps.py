@@ -162,12 +162,127 @@ def test_aggregation_passes_the_coeff(monkeypatch):
         dvv_reconstruct_smooth=0.01, dvv_reconstruct_anchor=""))
 
     def err(coeff):
-        v = np.stack([1 + rng.normal(0, 1e-4, N - 1), np.full(N - 1, coeff),
+        v = np.stack([1 + rng.normal(0, 1e-4, N - 1), coeff * np.ones(N - 1),
                       np.full(N - 1, 1e-4)], axis=1)
         ds = xr.Dataset({"STR": (("times", "keys"), v[::-1])},
                         coords={"times": T[:0:-1], "keys": ["Delta", "Coeff", "Error"]})
         monkeypatch.setattr(io, "_xr_get_stretching", lambda *a, **k: ds)
         _, dp = io.aggregate_dvv_pairs("/x", ["a"], "a", "stretching", ("1D", "1D"), "ZZ", "CC",
                                        [("A.B.00", "C.D.00")], params)
-        return np.nanmean(dp["err"].values)
-    assert err(0.7) > 1.8 * err(0.9999)
+        return dp["err"].values[0]
+    good, bad = err(0.9999), err(0.7)
+    assert np.nanmean(bad) > 1.8 * np.nanmean(good)
+    half = err(np.where(np.arange(N - 1) < N // 2, 0.7, 0.9999))       # noisy first
+    assert half[5] > 1.5 * half[-5]                 # zero on average over the series
+
+
+def series(truth, b, e, seed=0, stack=1, err=1.0, noise=0.01):
+    """``(x, truth, errors)`` of daily *truth* (%) seen through *stack*-day stacks."""
+    n = len(truth)
+    t = T[0] + np.arange(n) * np.timedelta64(1, "D")
+    K, (H, _) = moving_stack_operator(t, t, f"{stack}D"), rolling_ref_operator(n, b, e)
+    lead = n_rows_without_ref(e)
+    sig = np.sqrt((H @ K) ** 2 @ (noise ** 2 * np.ones(n)))
+    m = H @ K @ (truth + noise * np.random.default_rng(seed).normal(size=n))
+    x, xe = reconstruct(t[lead:], m[lead:], err * sig[lead:], b, e, mov_stack=(f"{stack}D", "1D"))
+    return x, (K @ truth)[lead:], xe
+
+
+def test_several_bad_stacks_are_kept(caplog):
+    """A bad stack is in its own measurement and in later references: real data."""
+    with caplog.at_level("WARNING", logger="msnoise.dvv_reconstruct"):
+        for seed in range(12):
+            rng = np.random.default_rng(50 + seed)
+            for b, e in ((-5, -1), (-20, -10), (-30, -6)):
+                day = rng.choice(np.arange(20, 380), 4, replace=False)
+                x, truth, _ = series(0.4 * np.isin(np.arange(400), day), b, e, seed)
+                assert rms(x, truth) < 0.02
+    assert "left out" not in caplog.text
+
+
+@pytest.mark.parametrize("seed", [1, 3])
+def test_deletions_are_checked_again(seed):
+    """The first anomaly is read while the others still disturb it."""
+    day = np.sort(np.random.default_rng(50 + seed).choice(np.arange(20, 380), 6, replace=False))
+    x, truth, _ = series(1.0 * np.isin(np.arange(400), day), -30, -6, seed)
+    assert rms(x, truth) < 0.015
+
+
+def test_changes_through_the_stack_with_small_errors():
+    """Errors 3 times too small, a two-week drop in 5-day stacks (ramps): rms 3.5 %."""
+    day = np.arange(400)
+    for seed in range(3):
+        x, truth, _ = series(-0.5 * ((day > 150) & (day < 164)), -5, -1, seed, stack=5, err=1 / 3)
+        assert rms(x, truth) < 0.01
+
+
+@pytest.mark.parametrize("b,e", [(-3, -1), (-5, -1), (-10, -6)])
+def test_a_rough_period_does_not_explode(b, e):
+    """Anomalies on a third of the days: a level was left loose, up to 1800 %."""
+    n, day = 200, np.arange(200)
+    t = T[0] + day * np.timedelta64(1, "D")
+    H, _ = rolling_ref_operator(n, b, e)
+    lead = n_rows_without_ref(e)
+    for seed in range(8):
+        rng = np.random.default_rng(300 + seed)
+        inside = (day >= 70) & (day < 130)
+        # real daily scatter: kept
+        x, truth, _ = series(np.where(inside, rng.normal(0, 0.5, n), 0.0), b, e, seed)
+        assert rms(x, truth) < 0.05
+        # cycle skips: never much worse than the plain least squares
+        m = H @ rng.normal(0, 0.01, n) + 3.0 * rng.choice([-1, 1], n) * (inside & (rng.random(n) < 0.3))
+        out = [np.std(reconstruct(t[lead:], m[lead:], np.full(n - lead, 0.012), b, e,
+                                  mov_stack=("1D", "1D"), robust=r)[0]) for r in (True, False)]
+        assert out[0] < 3 * max(out[1], 0.5)
+
+
+def test_noisy_stacks_have_the_large_errors():
+    noise = np.where((DAY >= 40) & (DAY < 60), 0.05, 0.01)
+    _, _, err = series(np.zeros(N), -10, -6, noise=noise)
+    assert err[42 - 6:58 - 6].mean() > 3 * err[70:].mean()
+
+
+def test_noise_product_of_overlapping_stacks():
+    """5-day stacks every day: the products of neighbours are correlated."""
+    rng, n = np.random.default_rng(1), 300
+    K = moving_stack_operator(np.arange(n).astype("datetime64[D]"),
+                              np.arange(n).astype("datetime64[D]"), "5D") * np.sqrt(5)
+    K = sp.csr_matrix(K)[5:]
+    for lag in (1, 5):
+        cur, ref = K[lag:], K[:-lag]
+        _, factor = _noise_product(np.full(cur.shape[0], 0.8), cur, ref)
+        total, single = [], []
+        w = 2j * np.pi * np.fft.rfftfreq(64)
+        for _ in range(1500):
+            x = rng.normal(size=(n, 64))
+            d = np.fft.irfft(np.fft.rfft(x, axis=1) * w, 64, axis=1)
+            p = np.sum((cur @ x) * (ref @ d), axis=1)
+            total.append(p.sum()), single.append(p @ p)
+        assert factor == pytest.approx(np.var(total) / np.mean(single), rel=0.15)
+
+
+def test_six_bad_measurements_are_left_out():
+    """One bad measurement disturbs the reading of the next: 80 % of the series
+    repaired, 40 % when the readings are tried in one order only."""
+    n, good = 200, []
+    t = T[0] + np.arange(n) * np.timedelta64(1, "D")
+    for b, e in ((-10, -6), (-20, -10)):
+        H, _ = rolling_ref_operator(n, b, e)
+        for seed in range(24):
+            rng = np.random.default_rng(900 + seed)
+            m = H @ rng.normal(0, 0.01, n)
+            m[rng.choice(np.arange(13, 178), 6, replace=False)] += 2.0 * rng.choice([-1, 1], 6)
+            x, _ = reconstruct(t[-e:], m[-e:], np.full(n + e, 0.011), b, e, mov_stack=("1D", "1D"))
+            good.append(np.std(x) < 0.02)
+    assert np.mean(good) > 0.65
+
+
+@pytest.mark.parametrize("b,e", [(-1, -1), (-3, -1)])
+def test_reference_inside_the_stack_contradicts_nothing(caplog, b, e):
+    """10-day stacks every day against the last ones: real changes were left out."""
+    with caplog.at_level("WARNING", logger="msnoise.dvv_reconstruct"):
+        for seed in range(12):
+            rng = np.random.default_rng(seed)
+            truth = np.isin(np.arange(250), rng.choice(np.arange(20, 240), 4, replace=False))
+            series(1.0 * truth, b, e, seed, stack=10)
+    assert "left out" not in caplog.text
