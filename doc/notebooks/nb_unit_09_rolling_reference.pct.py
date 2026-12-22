@@ -155,10 +155,9 @@ rejected by the quality threshold are unknowns without a measurement.
 
 The reconstruction is well posed except for the constant and the slowest
 changes, so the default $\lambda = 0.01$ hardly smooths: the result has the
-time resolution of a fixed-reference measurement. Not its noise: each value
-sums the measurement errors back to the anchor, so the error grows with the
-distance to it (2–4 times the measurement noise over 400 rows with
-`-5/-1`, see the error band below). Larger values of $\lambda$ smooth over
+time resolution of a fixed-reference measurement, and its noise: the noise of
+a stack enters its own measurement and the references of later rows, and the
+inversion undoes both. Larger values of $\lambda$ smooth over
 more rows.
 """
 
@@ -166,16 +165,16 @@ more rows.
 rng = np.random.default_rng(0)
 eps = truth["step + exponential recovery (15 days)"]
 x = K_R @ eps
-m = (H @ x)[lead:]
-sigma = 0.02
-mn = m + sigma * rng.standard_normal(m.size)
+sigma = 0.02                                        # noise of a stack
+mn = (H @ (x + sigma * rng.standard_normal(N)))[lead:]
+sm = sigma * np.sqrt((H ** 2).sum(axis=1))[lead:]   # stack minus its reference
 mn[30:34] = np.nan                                  # rejected rows
 
 fig, ax = plt.subplots(figsize=(10, 4))
 ax.plot(T, demean(x), "C0", lw=3, alpha=.6, label="fixed reference")
-ax.plot(T[lead:], mn, "C1.", ms=3, label=f"measured, σ = {sigma} %")
+ax.plot(T[lead:], mn, "C1.", ms=3, label="measured")
 for lam, c in [(0.01, tok("ink")), (3, "C3"), (100, "C2")]:
-    rec, err = reconstruct(T[lead:], mn, np.full(m.size, sigma), b, e, smooth=lam)
+    rec, err = reconstruct(T[lead:], mn, sm, b, e, smooth=lam)
     ax.plot(T[lead:], demean(rec), c, label=f"reconstruction, λ = {lam}")
     if lam == 0.01:
         ax.fill_between(T[lead:], demean(rec) - err, demean(rec) + err,
@@ -186,10 +185,8 @@ fig.tight_layout()
 
 # %% [markdown]
 r"""
-The error band grows away from the anchor: the slow part of the series is
-only constrained through differences, so its error grows like a random walk.
-A reference further back in time (``-10..-6`` rather than ``-5..-1``) compares
-stacks further apart, and the errors grow more slowly:
+The error is about that of one stack, at any distance from the anchor and
+for any reference:
 """
 
 # %%
@@ -197,14 +194,14 @@ res = {}
 for (bb, ee) in [(-1, -1), (-5, -1), (-10, -6), (-20, -11)]:
     Hb, _ = rolling_ref_operator(N, bb, ee)
     lb = n_rows_without_ref(ee)
-    mb = (Hb @ x)[lb:] + sigma * rng.standard_normal(N - lb)
-    _, err = reconstruct(T[lb:], mb, np.full(N - lb, sigma), bb, ee)
+    mb = (Hb @ (x + sigma * rng.standard_normal(N)))[lb:]
+    _, err = reconstruct(T[lb:], mb, sigma * np.sqrt((Hb ** 2).sum(axis=1))[lb:], bb, ee)
     res[f"ref {bb}..{ee}"] = (T[lb:], err)
 fig, ax = plt.subplots(figsize=(10, 3))
 for k, (t, err) in res.items():
     ax.plot(t, err, label=k)
 ax.set_ylabel("error (%)")
-ax.set_title(f"error of the reconstruction, measurement error {sigma} %", loc="left")
+ax.set_title(f"error of the reconstruction, stack noise {sigma} %", loc="left")
 ax.legend()
 fig.tight_layout()
 

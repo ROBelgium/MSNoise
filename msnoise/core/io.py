@@ -1951,6 +1951,7 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
     # 1. Collect per-pair 1-D time series
     pair_dvv    = []   # list of (times_array, dv_array, err_array)
     pair_labels = []   # list of "sta1:sta2" strings
+    pair_coeff  = []   # stretching: Coeff of each value, else None
     pair_oct    = []   # wavelet: per-octave (dv, err), (times, n_bands)
     oct_bands   = None
     oct_ref     = None   # octave bins of the first pair
@@ -1984,6 +1985,8 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
                                        else (_xr_get_stretching, "STR", 1, -1))
                 with get(root, dtt_lineage, sta1, sta2, comp, mov_stack) as ds:
                     da = ds[var]
+                    coeff = (da.sel(keys="Coeff").values.astype(float)
+                             if parent_category == "stretching" else None)
                     da_dv = sign * da.sel(keys=dv_col) + off
                     da_err = da.sel(keys=err_col)
                     if quality_col in da.coords["keys"].values:
@@ -1992,6 +1995,7 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
                         da_err = da_err.copy(data=np.where(bad, np.nan, da_err.values))
                     da_dv, da_err = da_dv.load(), da_err.load()
             elif parent_category == "wavelet_dtt":
+                coeff = None
                 with xr_get_wct_dtt(root, dtt_lineage, sta1, sta2, comp, mov_stack) as ds:
                     ds = _wct_shared_errors(ds.load())
                     # per-octave dv/v (1/ERR² mean within each octave)
@@ -2031,6 +2035,7 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
         dv    = da_dv.values.astype(float)
         err   = da_err.values.astype(float)
         pair_dvv.append((times, dv, err))
+        pair_coeff.append(coeff)
         pair_labels.append(f"{sta1}:{sta2}" if len(comps) == 1
                            else f"{sta1}:{sta2}:{comp}")
 
@@ -2100,7 +2105,8 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
             o = np.argsort(times)
             times, dv, err = times[o], dv[o], err[o]
             pair_rel.append((times, dv, err))
-            x, xe = reconstruct(times, dv, err, b, e, **_rk)
+            cf = pair_coeff[p]
+            x, xe = reconstruct(times, dv, err, b, e, coeff=None if cf is None else cf[o], **_rk)
             rec.append((times, x, xe))
             if pair_oct:
                 # each octave reconstructed on its own

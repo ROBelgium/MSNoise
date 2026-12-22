@@ -127,13 +127,50 @@ at the first missing value, so the ``*_dvv`` steps solve instead
   ``dvv_reconstruct_anchor`` (a period) or over the whole series = 0. A
   rolling reference cannot see a constant; the anchor chooses it.
 
-Errors are the measurement errors propagated through the inverse,
-:math:`\mathrm{diag}(\mathbf G\mathbf A^T\mathbf W\mathbf A\mathbf G)^{1/2}`,
-:math:`\mathbf G` the regularised inverse. They grow away from the anchor
-like a random walk: the slow part of the series is only constrained through
-differences. A reference further back (``-10``/``-6`` rather than
-``-5``/``-1``) compares stacks further apart and drifts less; the previous
-window (``-1``/``-1``) drifts most.
+**Errors.** The noise is in the stacks. The noise of stack :math:`k` enters
+its own measurement and, through the references, those of later rows: the
+measurements are not independent. With
+:math:`\hat{\mathbf x} = \mathbf N^{-1}\mathbf H^T\mathbf W\,\mathbf m`,
+
+.. math::
+
+    \mathrm{cov}(\hat{\mathbf x}) = \mathbf T\,\mathbf S\,\mathbf R\,\mathbf S\,\mathbf T^T,
+    \qquad \mathbf T = \mathbf N^{-1}\mathbf H^T\mathbf W\mathbf H,
+
+:math:`\mathbf R` the correlation of overlapping stacks and
+:math:`\mathbf S` their standard deviations, such that each
+:math:`\sigma_i` is the error of stack :math:`i` minus its reference. This
+part is about the error of one stack at any distance from the anchor.
+Taken as independent, the measurements would give a random walk, 5 times too
+large after 90 days with -1/-1.
+
+One part does add up along the series: the product of the noise of the stack
+and that of its reference belongs to one measurement alone. With noise of
+relative power :math:`a` in a stack, :math:`av` in its reference and
+:math:`ar` common to both, a measurement has the variance
+
+.. math::
+
+    \sigma_i^2 \propto a\,(1 + v - 2r) + a^2\,(v - r^2),
+    \qquad \frac{1}{X^2} = \frac{(1+a)(1+av)}{(1+ar)^2},
+
+:math:`X` the correlation coefficient of the measurement, which gives
+:math:`a`. The second term is added as independent noise
+(:func:`~msnoise.core.dvv_reconstruct._noise_product`). It matters for
+noisy stacks and short references. Stretching of synthetic CCFs at 0.5–2 Hz,
+180 days, error / scatter:
+
+- SNR 2: -1/-1 0.8–1.1 (0.3–0.4 without the second term), -5/-1 0.9, -10/-6 0.95;
+- SNR 1: -1/-1 0.94 (0.20), -5/-1 0.83 (0.65);
+- SNR 2, 540 days: -5/-1 0.85, -10/-10 0.82;
+- 5-day stacks every day, SNR 1.5: -5/-5 1.02, -10/-6 1.04, -1/-1 0.8–1.0.
+
+The noise and the coda are supposed to have the same spectrum: with a peaked coda
+and flat noise the error of -1/-1 was 0.4 of the scatter. The rounding of the
+stretching grid adds up too and is not counted (0.4 with -1/-1 at SNR 20). Only
+stretching stores :math:`X`. For MWCS and WCT the second term is left out:
+their errors are too small with noisy stacks and a short reference (-1/-1
+above all). The errors do not include the smoothing, nor a change during a gap.
 
 Bad measurements
 ~~~~~~~~~~~~~~~~
@@ -141,16 +178,36 @@ Bad measurements
 A cycle skip, a glitch or a window with a wrong peak gives one relative
 measurement far from the others. In a plain least-squares solution (and in a
 cumulative sum) it shifts every later value. With
-``dvv_reconstruct_robust=Y`` (default) the fit is iteratively reweighted:
-normalised residuals :math:`(m_i - (\mathbf H\mathbf x)_i)/\sigma_i` beyond
-3 robust standard deviations get a Huber weight, beyond 9 no weight. The
-robust scale is never smaller than the stated errors, so clean data are
-unchanged. It works best when each row is compared with several earlier
-rows (``-10``/``-6``, ``-20D``/``-10D``): the redundant measurements expose
-the bad one. With the previous window (``-1``/``-1``) only the smoothness
-prior tells a bad step from a real one. A real sharp change (an
-earthquake) is kept, because every later measurement agrees with it. The
-log reports how many measurements were down-weighted.
+``dvv_reconstruct_robust=Y`` (default) each anomaly has three readings:
+
+- the measurement is wrong: it is left out;
+- dv/v has a real step there: it is not smoothed;
+- dv/v has a real short change there (a longer one is two steps): idem. Through
+  long moving stacks a step is a ramp and a short change a box.
+
+Each reading adds one unknown to the least squares and must lower misfit +
+roughness by 9 (3 robust standard deviations, never below the stated errors),
+a bad measurement by 18: the data are kept unless the other measurements
+contradict them (:func:`~msnoise.core.dvv_reconstruct._read_anomalies`). The
+worker logs the dates of all.
+
+- Real changes are kept: steps, steps with recovery, transients of 1–5 days,
+  drops of 6–40 days, bad daily stacks. In 900 random series (10–300 times the
+  error; -1/-1 to -30/-6; 1-, 5- and 10-day stacks) no real data were left out.
+  With a gap less than 8 days from the change, 4 of 500 series came out more
+  than twice worse than with ``N``: the change can be on either side.
+- One bad measurement is left out from about 50 times the error with ``-3``/``-1``,
+  ``-5``/``-1`` and ``-10``/``-6``, 100 times with ``-20``/``-10``, 200 times with
+  ``-30``/``-6``: the longer the reference, the smaller its trace in the later
+  measurements. Below, it is kept and the result is the plain least squares.
+  With six in 200 rows, 200 times the error, 80 % of the series were repaired
+  in full.
+- Where more than a quarter of 20 rows hold an anomaly (a noisy period, a source
+  that changes from day to day), bad measurements cannot be told from real
+  changes: all are kept, and the errors are too small there.
+- With the previous window (``-1``/``-1``) one bad measurement and one step are the
+  same data; a reference inside the moving stack contradicts nothing; and in
+  the last rows nothing comes after: it is kept.
 
 Gaps and long series
 ~~~~~~~~~~~~~~~~~~~~
@@ -160,9 +217,7 @@ unlinked, and the reconstruction warns. They are then joined by "no change
 since the last row before the gap", with the median measurement error (the
 curvature penalty alone would extrapolate the slope before the gap). With a
 reference of one window only (``-10D``/``-10D``, as James et al. 2017), every
-missing row breaks the chain of the row 10 days later. Over
-years the reconstruction also drifts like a random walk (the errors grow
-away from the anchor). For seasonal or multi-year changes, use a fixed
+missing row breaks the chain of the row 10 days later. For seasonal or multi-year changes, use a fixed
 reference per instrument epoch, and the rolling reference for short-term
 changes or to bridge a period where the waveform changes.
 
@@ -183,7 +238,8 @@ Removing the moving stack
 :math:`\mathbf H = (\mathbf I - \mathbf K_{ref})\,\mathbf K_R`. The boxcar
 :math:`\mathbf K_R` has spectral zeros at periods :math:`R/k`, so this
 relies on the regularisation: sharp changes are recovered better than by the
-moving stack, but rounded. With a fixed reference nothing is reconstructed.
+moving stack, but rounded, unless they are far above the errors (a step is
+then recognised, see above). With a fixed reference nothing is reconstructed.
 
 Choosing the reference
 ~~~~~~~~~~~~~~~~~~~~~~
