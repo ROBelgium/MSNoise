@@ -124,11 +124,15 @@ later, longer window, a higher frequency and a higher correlation, as in
 :footcite:t:`Weaver2011`, whose eq. 20 supposes a flat spectrum over the
 filter band: with a peaked one it gave 0.1–0.4 of the scatter. On synthetic
 coda (0.1–1, 0.5–2 and 2–8 Hz, flat and peaked spectra of the coda and of the
-noise, SNR 1 and 4, one side or both) the rms error is 0.85–1.20 of the
-scatter (:ref:`methods_errors`). It fails, 0.3 of the scatter, when the
-window holds a few periods and the SNR is 1: the best stretch then skips
-cycles; :confval:`stretching_dvv.dvv_quality_min` leaves out the low
-``Coeff``. It is the weight of each pair in
+noise, SNR 1 and 4, one side or both) the rms error is 0.76–1.35 of the
+scatter at 0.1–1 Hz, 0.89–1.09 above (:ref:`methods_errors`). The step of the
+grid of :math:`\varepsilon` is included (step/√12: 0.0012 % with the
+defaults); it is the floor of the error at high SNR. The noise is
+taken as constant over the lag window: if it decays like the coda, with a decay
+time half the window or less, the error is 0.55–0.8 of the scatter. It fails,
+0.3 of the scatter, when the window holds a few periods and the SNR is 1: the
+best stretch then skips cycles; :confval:`stretching_dvv.dvv_quality_min`
+leaves out the low ``Coeff``. It is the weight of each pair in
 :confval:`stretching_dvv.dvv_weighted_mean`.
 
 The reference is stretched by :math:`1+\varepsilon` and ``Delta − 1``
@@ -294,7 +298,9 @@ def stretching_error(ref_n, deltas, cur_n, on, best, coeff):
             dof = 2 * full ** 2 / np.sum(two * P ** 2, axis=1) * n_on / nfft
             dof = np.maximum(np.nan_to_num(dof, nan=np.inf), 3.0)
             out[i] = np.sqrt(var / (1 - 2 / dof)) / (h @ h) / coeff[i]
-    return out
+    # the best stretch is a value of the grid: uniform error over one step
+    step = (deltas[-1] - deltas[0]) / (len(deltas) - 1)
+    return np.sqrt(out ** 2 + step ** 2 / 12)
 
 
 def stretching_measure(ref_stretched, deltas, current):

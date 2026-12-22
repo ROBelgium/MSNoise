@@ -94,13 +94,20 @@ propagated through the least-squares estimate of the stretch:
 in the lag window (:mod:`msnoise.s10_stretching`). 8 references × 60 noise
 realisations per case, rms error over standard deviation:
 
-- 0.1–1 Hz 0.85–1.20, 0.5–2 Hz 0.94–1.09, 2–8 Hz 0.93–1.05, for flat and
+- 0.1–1 Hz 0.76–1.35, 0.5–2 Hz 0.89–1.09, 2–8 Hz 0.92–1.09, for flat and
   peaked spectra of the coda and of the noise, SNR 1 and 4, one side or both;
+- noise that decays with lag like a fast coda (decay time from two thirds to a
+  quarter of the window): 0.94 down to 0.56; the noise is taken as constant
+  over the window;
 - a 2-s window at 2–8 Hz on one side: 0.8–1.1, but 0.3 for a peaked coda at
   SNR 1, where the best stretch skips cycles.
 
 With one side and a narrow spectrum the window holds few independent values:
-10–17 % of the dv/v are beyond 1.96 errors, not 5 %.
+10–25 % of the dv/v are beyond 1.96 errors, not 5 %.
+
+The best stretch is a value of the grid: step²/12 is added to the variance.
+Without it the error was 0.26 of the scatter at SNR 50, and 0 for a stack equal
+to its reference, which then took all the weight of a network mean.
 
 Before 2.0 the error was the half-width of the correlation peak: a
 resolution of the grid search, 10–300 times the scatter.
