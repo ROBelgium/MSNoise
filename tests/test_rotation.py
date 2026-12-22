@@ -217,3 +217,26 @@ def test_rotation_base_comps():
     p.cc.rotation_components = "RR,TT"
     assert rotation_base_comps(p, COMPS) == COMPS
     assert rotation_base_comps(p, ["ZZ", "EE", "NN"]) == []
+
+
+def test_co_located_sensors_have_the_same_radial():
+    """Two sensors at one place: R at both along the same direction (they
+    came out opposite, RR = TT = -1 for identical records)."""
+    from types import SimpleNamespace as NS
+    from msnoise.s04_rotate import _pair_azimuths
+    a = NS(X=5.0, Y=50.0, coordinates="DEG")
+    b = NS(X=5.0, Y=50.0, coordinates="DEG")
+    east = NS(X=5.1, Y=50.0, coordinates="DEG")
+    assert _pair_azimuths(a, b, 30.0) == (30.0, 30.0)
+    az1, az2 = _pair_azimuths(a, east, 30.0)
+    assert az1 == pytest.approx(90, abs=0.1) and az2 == pytest.approx(90, abs=0.1)
+
+
+def test_interferogram_rows_keep_their_date():
+    from msnoise.plots.interferogram import regular_rows
+    t = pd.DatetimeIndex(["2020-01-02", "2020-01-03", "2020-02-02", "2020-02-03"])
+    da = xr.DataArray(np.arange(4.0)[:, None], dims=["times", "taxis"],
+                      coords={"times": t, "taxis": [0.0]})
+    out = regular_rows(da, "1D")
+    assert out.sizes["times"] == 33 and int(out.notnull().sum()) == 4
+    assert float(out.sel(times="2020-02-02").values[0]) == 2.0

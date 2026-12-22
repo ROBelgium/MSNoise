@@ -22,6 +22,7 @@ Options
 """
 # plot interferogram
 import numpy as np
+import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.dates import AutoDateLocator, ConciseDateFormatter, date2num
 from matplotlib.widgets import Cursor
@@ -32,6 +33,14 @@ from ..core.db import connect, get_logger
 from ..core.config import get_config_set_details
 from . import finish, load_pair_ccf
 from .theme import ink, tok
+
+
+def regular_rows(data, step):
+    """*data* with one row every *step*, NaN where there is no stack: an image
+    has equal rows, so a gap must keep its place on the time axis."""
+    t = pd.DatetimeIndex(data.coords["times"].values)
+    return data.reindex(times=pd.date_range(t[0], t[-1], freq=pd.to_timedelta(step)),
+                        method="nearest", tolerance=pd.to_timedelta(step) / 4)
 
 
 def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item=1,
@@ -55,8 +64,11 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item
         freqmin, freqmax = band
     fig = plt.figure(figsize=(12, 9))
     pair = "%s:%s" % (sta1, sta2)
-    _times = data.coords["times"].values.astype("datetime64[ms]").astype(object)
-    xextent = (date2num(_times[0]), date2num(_times[-1]), -params.cc.maxlag, params.cc.maxlag)
+    data = regular_rows(data, mov_stack[1])
+    _t = date2num(data.coords["times"].values)
+    _half = 0.5 * pd.to_timedelta(mov_stack[1]) / pd.Timedelta("1D")
+    # each row centred on its label
+    xextent = (_t[0] - _half, _t[-1] + _half, -params.cc.maxlag, params.cc.maxlag)
     ax = plt.subplot(111)
     if refilter:
         _arr = data.values.copy()

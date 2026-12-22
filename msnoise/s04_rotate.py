@@ -141,6 +141,18 @@ def _align_common_times(ccfs):
     return {k: v.sel(times=common) for k, v in ccfs.items()}
 
 
+def _pair_azimuths(s1, s2, single_az):
+    """Azimuth of R at each station, both along the great circle s1 -> s2.
+
+    Sensors at one place (location codes, co-located stations) have no such
+    direction: *single_az* for both, not opposite radials.
+    """
+    if (s1.X, s1.Y) == (s2.X, s2.Y):
+        return single_az, single_az
+    return (get_azimuth(s1, s2, s1.coordinates),
+            (get_azimuth(s2, s1, s1.coordinates) + 180.0) % 360.0)
+
+
 def main(preprocess=1, cc=1, filter=1, stack=1, loglevel="INFO", force=False):
     """Rotate the ZEN moving stacks and REFs of one filter→stack branch
     into ``cc.rotation_components`` (``msnoise cc rotate``).
@@ -198,12 +210,7 @@ def main(preprocess=1, cc=1, filter=1, stack=1, loglevel="INFO", force=False):
 
     for s1, s2, sta1, sta2 in pairs:
         pair = f"{sta1}:{sta2}"
-        if sta1 == sta2:
-            az1 = az2 = single_az
-        else:
-            # R at both stations along the A->B great circle
-            az1 = get_azimuth(s1, s2, s1.coordinates)
-            az2 = (get_azimuth(s2, s1, s1.coordinates) + 180.0) % 360.0
+        az1, az2 = _pair_azimuths(s1, s2, single_az)
         for mov_stack in mov_stacks:
             ccfs = {}
             missing = []

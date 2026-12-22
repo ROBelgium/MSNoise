@@ -397,10 +397,10 @@ def _rule_components(p, names, ctx):
             pass
         out.append(Issue("info", "cc.rotation_run",
                          f"Rotated components ({', '.join(rot)}) are made by "
-                         f"'msnoise cc rotate', which run_workflow does not run: "
-                         f"run it after the stacks, before MWCS/stretching/WCT.",
-                         "msnoise utils run-workflow --until refstack; msnoise cc "
-                         "rotate; msnoise utils run-workflow --from mwcs",
+                         f"'msnoise cc rotate', after the stacks and before "
+                         f"MWCS/stretching/WCT.",
+                         "msnoise utils run-workflow runs it at the right place. "
+                         "Step by step: msnoise cc rotate after msnoise cc refstack.",
                          (_step_of(names, "cc"),), ("cc.rotation_components",)))
     return out
 
