@@ -136,13 +136,35 @@ measurements are not independent. With
 
 :math:`\mathbf R` the correlation of overlapping stacks and
 :math:`\mathbf S` their standard deviations, such that each
-:math:`\sigma_i` is the error of stack :math:`i` minus its reference. The
-result is about the error of one stack, at any distance from the anchor: it
-does not grow with the length of the series. On synthetics (-1/-1 to
--30/-6, 1- and 5-day stacks, 120 days) the error is 1.03–1.06 of the
-scatter. Taken as independent, the measurements would give a random walk,
-5 times too large after 90 days with -1/-1. What does add up is an error that
-belongs to one measurement and not to a stack (a cycle skip): see below.
+:math:`\sigma_i` is the error of stack :math:`i` minus its reference. This
+part is about the error of one stack at any distance from the anchor.
+Taken as independent, the measurements would give a random walk, 5 times too
+large after 90 days with -1/-1.
+
+One part does add up along the series: the product of the noise of the stack
+and that of its reference belongs to one measurement alone. With noise of
+relative power :math:`a` in a stack, :math:`av` in its reference and
+:math:`ar` common to both, a measurement has the variance
+
+.. math::
+
+    \sigma_i^2 \propto a\,(1 + v - 2r) + a^2\,(v - r^2),
+    \qquad \frac{1}{X^2} = \frac{(1+a)(1+av)}{(1+ar)^2},
+
+:math:`X` the correlation coefficient of the measurement, which gives
+:math:`a`. The second term is added as independent noise
+(:func:`~msnoise.core.dvv_reconstruct._noise_product`). It matters for
+noisy stacks and short references. Stretching of synthetic CCFs at 0.5–2 Hz,
+180 days, error / scatter:
+
+- SNR 2: -1/-1 1.11 (0.39 without the second term), -5/-1 0.91, -10/-6 0.95;
+- SNR 1: -1/-1 0.94 (0.20), -5/-1 0.83 (0.65);
+- SNR 2, 540 days: -5/-1 0.85, -10/-10 0.82;
+- 5-day stacks every day, SNR 1.5: -5/-5 1.02, -10/-6 1.04, -1/-1 0.76.
+
+Only stretching stores :math:`X`. For MWCS and WCT the second term is left out:
+their errors are too small with noisy stacks and a short reference (-1/-1
+above all). The errors do not include the smoothing, nor a change during a gap.
 
 Bad measurements
 ~~~~~~~~~~~~~~~~
@@ -150,22 +172,29 @@ Bad measurements
 A cycle skip, a glitch or a window with a wrong peak gives one relative
 measurement far from the others. In a plain least-squares solution (and in a
 cumulative sum) it shifts every later value. With
-``dvv_reconstruct_robust=Y`` (default) each anomaly is read both ways: the
-measurement is wrong and is left out, or dv/v has a real step there, and the
-smoothness is not asked across it. The reading with the lower misfit +
-roughness is kept if it gains more than 9 (3 robust standard deviations,
-never below the stated errors); the bad measurement must beat the step by
-as much. The worker logs the dates of both.
+``dvv_reconstruct_robust=Y`` (default) each anomaly has three readings:
 
-- An earthquake step is kept whole and on its day, even at several hundred
-  times the error.
-- Six bad measurements in 110–119 rows, some of them close to each other
-  (36 random draws, ``-5``/``-1`` to ``-20``/``-10``): all left out.
-- It needs several rows per reference (``-10``/``-6``, ``-20D``/``-10D``).
-  With the previous window (``-1``/``-1``) one bad measurement and one step are
-  the same data: the step is kept.
-- With a short reference (``-3``/``-1``, ``-5``/``-1``) a bad measurement below
-  about 50 times the error can stay.
+- the measurement is wrong: it is left out;
+- dv/v has a real step there: it is not smoothed;
+- dv/v has a real short change there (a longer one is two steps): idem.
+
+Each reading adds one unknown to the least squares and must lower misfit +
+roughness by 9 (3 robust standard deviations, never below the stated errors),
+a bad measurement by 18: the data are kept unless the other measurements
+contradict them (:func:`~msnoise.core.dvv_reconstruct._read_anomalies`). The
+worker logs the dates of all.
+
+- Real changes are kept: steps, steps with recovery, transients of 1–5 days,
+  drops of 6–40 days, bad daily stacks. In 1800 random series (10–300 times the
+  error; -1/-1 to -30/-6; 1-, 5- and 10-day stacks) one had real data
+  left out.
+- One bad measurement is left out from about 50 times the error with ``-3``/``-1``,
+  ``-5``/``-1`` and ``-10``/``-6``, 100 times with ``-20``/``-10``, 200 times with
+  ``-30``/``-6``: the longer the reference, the smaller its trace in the later
+  measurements. Six in 200 rows: twice that. Below, it is kept and the
+  result is the plain least squares.
+- With the previous window (``-1``/``-1``) one bad measurement and one step are the
+  same data, and in the last rows nothing comes after it: it is kept.
 
 Gaps and long series
 ~~~~~~~~~~~~~~~~~~~~

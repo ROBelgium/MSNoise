@@ -1,9 +1,10 @@
 """Rolling reference: real steps kept, bad measurements left out, errors."""
 import numpy as np
 import pytest
+import scipy.sparse as sp
 
 from msnoise.core.dvv_reconstruct import (
-    moving_stack_operator, n_rows_without_ref, reconstruct, rolling_ref_operator)
+    _noise_product, moving_stack_operator, n_rows_without_ref, reconstruct, rolling_ref_operator)
 
 N = 120
 DAY = np.arange(N)
@@ -73,3 +74,100 @@ def test_deconvolve_keeps_a_real_step(caplog):
                            deconvolve=True)
     assert "left out" not in caplog.text
     assert rms(x, m_true[lead:]) < 0.02
+
+
+@pytest.mark.parametrize("b,e", [(-1, -1), (-5, -1), (-10, -6), (-30, -6)])
+@pytest.mark.parametrize("days,size", [(1, 0.5), (2, 1.0), (3, 1.0), (5, 1.0)])
+def test_real_transient_is_kept(caplog, b, e, days, size):
+    """A few days of real change were left out as bad measurements: the dv/v kept a
+    false level afterwards, down to -1 %."""
+    truth = size * ((DAY >= 70) & (DAY < 70 + days))
+    t, m, lead = measure(truth + np.random.default_rng(3).normal(0, 0.01, N), b, e)
+    with caplog.at_level("WARNING", logger="msnoise.dvv_reconstruct"):
+        x, _ = reconstruct(t, m, np.full(len(m), 0.012), b, e, mov_stack=("1D", "1D"))
+    assert "left out" not in caplog.text
+    assert rms(x, truth[lead:]) < 0.015
+
+
+@pytest.mark.parametrize("b,e", [(-5, -1), (-10, -6)])
+def test_real_change_through_5_day_stacks_is_kept(caplog, b, e):
+    """A step is a 5-day ramp in 5-day stacks, a bad day a 5-day box."""
+    K = moving_stack_operator(T, T, "5D")
+    truth = K @ (-1.0 * (DAY >= 50) + 1.0 * np.isin(DAY, [80, 97]))
+    t, m, lead = measure(truth + K @ np.random.default_rng(3).normal(0, 0.01, N), b, e)
+    with caplog.at_level("WARNING", logger="msnoise.dvv_reconstruct"):
+        x, _ = reconstruct(t, m, np.full(len(m), 0.002), b, e, mov_stack=("5D", "1D"))
+    assert "left out" not in caplog.text
+    assert rms(x, truth[lead:]) < 0.01
+
+
+@pytest.mark.parametrize("b,e", [(-3, -1), (-5, -1), (-10, -6), (-20, -10)])
+def test_one_bad_measurement_is_left_out(b, e):
+    t, m, lead = measure(np.random.default_rng(3).normal(0, 0.01, N), b, e)
+    m = m.copy()
+    m[60] += 1.5
+    err = np.full(len(m), 0.012)
+    x, _ = reconstruct(t, m, err, b, e, mov_stack=("1D", "1D"))
+    plain, _ = reconstruct(t, m, err, b, e, mov_stack=("1D", "1D"), robust=False)
+    assert np.std(x) < 0.015 < 0.06 < np.std(plain)
+
+
+@pytest.mark.parametrize("a,r", [(1.0, 0.0), (0.5, 0.8)])
+def test_noise_product_share(a, r):
+    """Delay error of stack 1 + n1 and reference 1 + n2: part of the product n1 n2."""
+    rng, n = np.random.default_rng(1), 2000
+    w = 2j * np.pi * np.fft.rfftfreq(n)
+    der = lambda x: np.fft.irfft(np.fft.rfft(x) * w, n)                 # noqa: E731
+    s = rng.normal(size=n)
+    lin, tot, X = [], [], []
+    for _ in range(800):
+        n1, n2 = np.sqrt(a) * rng.normal(size=(2, n))
+        n2 = r * n1 + np.sqrt(1 - r ** 2) * n2
+        lin.append(n1 @ der(s) + s @ der(n2))
+        tot.append(lin[-1] + n1 @ der(n2))
+        X.append(np.corrcoef(s + n1, s + n2)[0, 1])
+    share, factor = _noise_product(np.array([np.mean(X)]), sp.csr_matrix([[1.0, 0.0]]),
+                                   sp.csr_matrix([[r, np.sqrt(1 - r ** 2)]]))
+    assert share[0] == pytest.approx(1 - np.var(lin) / np.var(tot), abs=0.05)
+    assert factor == 1.0
+
+
+def test_errors_of_noisy_stacks_add_up():
+    """Reference = previous stack at Coeff 0.8: the error was 0.4 of the scatter."""
+    rng, sig, coeff = np.random.default_rng(5), 0.01, 0.8
+    share = (1 - coeff) / (1 + coeff)                     # of the variance, this case
+    X, E, E0 = [], [], []
+    for _ in range(40):
+        t, m, _ = measure(rng.normal(0, sig, N), -1, -1)
+        err = np.full(len(m), sig * np.sqrt(2 / (1 - share)))
+        m = m + rng.normal(0, err[0] * np.sqrt(share), len(m))
+        c = np.full(len(m), coeff)
+        x, e1 = reconstruct(t, m, err, -1, -1, mov_stack=("1D", "1D"), coeff=c)
+        _, e0 = reconstruct(t, m, err, -1, -1, mov_stack=("1D", "1D"))
+        X.append(x), E.append(e1), E0.append(e0)
+    scatter = np.sqrt(np.mean(np.square(X)))
+    assert 0.8 < np.sqrt(np.mean(np.square(E))) / scatter < 1.25
+    assert np.sqrt(np.mean(np.square(E0))) / scatter < 0.6
+
+
+def test_aggregation_passes_the_coeff(monkeypatch):
+    """Stretching: Coeff in the order of the times, and it enlarges the errors."""
+    from types import SimpleNamespace as NS
+    import xarray as xr
+    import msnoise.core.io as io
+    rng = np.random.default_rng(1)
+    params = NS(refstack=NS(ref_begin="-1", ref_end="-1"), category_layer=NS(
+        dvv_quality_min=0.0, dvv_weighted_mean="Y", dvv_trimmed_mean="N", dvv_trim_limit=3.0,
+        dvv_output_percent="Y", dvv_percentiles="", dvv_reconstruct="Y",
+        dvv_reconstruct_smooth=0.01, dvv_reconstruct_anchor=""))
+
+    def err(coeff):
+        v = np.stack([1 + rng.normal(0, 1e-4, N - 1), np.full(N - 1, coeff),
+                      np.full(N - 1, 1e-4)], axis=1)
+        ds = xr.Dataset({"STR": (("times", "keys"), v[::-1])},
+                        coords={"times": T[:0:-1], "keys": ["Delta", "Coeff", "Error"]})
+        monkeypatch.setattr(io, "_xr_get_stretching", lambda *a, **k: ds)
+        _, dp = io.aggregate_dvv_pairs("/x", ["a"], "a", "stretching", ("1D", "1D"), "ZZ", "CC",
+                                       [("A.B.00", "C.D.00")], params)
+        return np.nanmean(dp["err"].values)
+    assert err(0.7) > 1.8 * err(0.9999)

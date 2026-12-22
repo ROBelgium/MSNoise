@@ -175,89 +175,185 @@ def _overlap_operator(row_times, step, mov_stack):
     return sp.diags(1 / np.where(norm > 0, norm, 1.0)) @ K
 
 
-def _outliers_and_steps(A, d, w, D, lam, link, rows, k):
-    """Measurements to leave out, and real steps, of a reconstruction.
+def _noise_product(coeff, cur, ref):
+    """Share of the variance of a measurement due to noise times noise.
 
-    The cost is misfit + roughness, ``|W^1/2 (A x - d)|^2 + lam |D x|^2``. A
-    large local cost has two readings: measurement *i* is wrong (left out), or
-    dv/v steps at row *i* (no roughness penalty across it). The one with the
-    lower cost is applied if it gains more than ``k^2`` (in robust variances),
-    the bad measurement only if it beats the step by as much: with the previous
-    window as reference (``-1``/``-1``) both fit equally and the data are kept.
-    Repeated until nothing gains.
+    Signal power 1, noise power a in a stack; in units of a, the reference has
+    v and shares r with the stack. The delay error has a part linear in the
+    noises, a (1 + v - 2 r), and one from their product, a² (v - r²). The
+    linear part comes back in later measurements and cancels; the product does
+    not, and adds up along the series. The correlation coefficient gives a:
+    ``1/coeff² = (1 + a) (1 + a v) / (1 + a r)²``.
 
+    :param cur, ref: sparse matrices, noise of the stack and of the reference of
+        each measurement (rows) in the step windows (columns).
+    :returns: ``(share, factor)``; factor: sum of the correlations of the
+        product with those of the other measurements (1 if no overlap).
+    """
+    v = np.asarray(ref.power(2).sum(axis=1)).ravel()
+    r = np.asarray(cur.multiply(ref).sum(axis=1)).ravel()
+    q = 1.0 / np.clip(coeff, 0.05, 1.0) ** 2 - 1.0
+    A, B = v - r ** 2 * (1 + q), 1 + v - 2 * r * (1 + q)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        a = 2 * q / (B + np.sqrt(np.maximum(B ** 2 + 4 * A * q, 0.0)))
+        product = a ** 2 * np.maximum(v - r ** 2, 0.0)
+        share = product / (product + a * (1 + v - 2 * r))
+    cov = (cur @ cur.T).multiply(ref @ ref.T) - (cur @ ref.T).multiply(ref @ cur.T)
+    factor = np.asarray(cov.sum(axis=1)).ravel() / np.maximum(cov.diagonal(), 1e-12)
+    ok = np.isfinite(share) & (a > 0)
+    return np.where(ok, share, 0.0), np.maximum(np.median(factor), 0.0)
+
+
+def _mad(v):
+    return 1.4826 * np.median(np.abs(v - np.median(v))) if len(v) else 0.0
+
+
+def _anomaly_rows(kind, q, n):
+    """Second differences that see a change at row *q* through stacks of *n* rows.
+
+    A step of dv/v is a ramp of *n* rows, a change of one row a box of *n* rows.
+    :returns: ``(indices, values)``, index j: rows j, j+1, j+2.
+    """
+    if kind == "step":
+        return np.array([q - 2, q - 2 + n]), np.array([1.0, -1.0])
+    return np.array([q - 2, q - 1, q - 2 + n, q - 1 + n]), np.array([1.0, -1.0, -1.0, 1.0])
+
+
+def _read_anomalies(A, d, w, D, lam, links, rough, rows, k, n_stack=1):
+    """Bad measurements, real steps and real one-row changes of a reconstruction.
+
+    The least squares minimise ``|W^1/2 (d - A x)|^2 + lam |D x|^2``: the misfit
+    and the roughness. A large residual has three readings, each one more
+    unknown of the same least squares:
+
+    - ``out``: measurement *i* is wrong by any amount;
+    - ``step``: dv/v changes by any amount from row *q* on;
+    - ``pulse``: dv/v differs at row *q* only (a longer transient: two steps),
+
+    the last two as seen through the moving stack (:func:`_anomaly_rows`).
+
+    A reading is worth ``k^2`` of the cost, a bad measurement twice that: the data
+    are kept unless the other measurements contradict them. The best one, or pair
+    of the same kind, around the largest residual is added until none is
+    worth it. This is done twice, with all the readings and with ``out`` alone
+    (one bad measurement disturbs the reading of the next); the lower total wins.
+
+    For this choice *lam* is scaled so that the roughness has a spread of 1, as
+    the misfit has: a weak penalty would let x follow any bad measurement.
+
+    :param links: rows that tie the two sides of a gap.
+    :param rough: spread of ``D x`` that the stated errors give (lower bound).
     :param rows: unknown at the date of each measurement.
-    :returns: ``(outliers, steps, penalty matrix)``, indices of measurements.
+    :param n_stack: length of the moving stack, in rows.
+    :returns: ``(outliers, changes)``: measurements, ``(kind, row)``.
     """
     import scipy.sparse as sp
     import scipy.sparse.linalg as spla
-    wt, pen = w.copy(), np.full(D.shape[0], lam)
-    meas_of = {int(r): i for i, r in enumerate(rows)}
+    nd, nu = A.shape
+    nD = D.shape[0]
+    y = np.r_[np.sqrt(w) * d, np.zeros(nD + links.shape[0])]
+    WA = sp.diags(np.sqrt(w)) @ A
 
-    def solve(wt, pen):
-        """Cost, normalised residuals and curvatures of the best x."""
-        N = (A.T @ sp.diags(wt) @ A + D.T @ sp.diags(pen) @ D + link).tocsc()
-        try:
-            x = np.r_[0.0, spla.spsolve(N[1:, 1:], (A.T @ (wt * d))[1:])]
-        except Exception:
-            return np.inf, None, None
-        z, u = (d - A @ x) * np.sqrt(wt), (D @ x) * np.sqrt(pen)
-        cost = z @ z + u @ u + x @ (link @ x)
-        return (cost if np.isfinite(cost) else np.inf), z, u
+    def solver(lam):
+        # first unknown fixed to 0: a constant is not seen
+        G = sp.vstack([WA, np.sqrt(lam) * D, links]).tocsc()[:, 1:]
+        lu = spla.splu((G.T @ G).tocsc())
+        return lambda v: v - G @ lu.solve(G.T @ v)
+    try:
+        s = max(_mad(solver(lam)(y)[nd:nd + nD]), np.sqrt(lam) * rough)
+        residual = solver(lam / s ** 2)
+    except RuntimeError:                            # singular
+        return [], []
+    r_all = residual(y)
+    meas_of = {int(q): i for i, q in enumerate(rows)}
+    columns = {}
 
-    def spread(v):
-        return 1.4826 * np.median(np.abs(v - np.median(v))) if len(v) else 0.0
+    def column(kind, q):
+        """What the least squares leave of the column of a reading."""
+        if (kind, q) not in columns:
+            c = np.zeros(len(y))
+            if kind == "out":
+                c[meas_of[q]] = 1.0
+            else:
+                j, v = _anomaly_rows(kind, q, n_stack)
+                ok = (j >= 0) & (j < nD)
+                np.add.at(c, nd + j[ok], v[ok])
+            c = residual(c)
+            columns[kind, q] = c / max(np.linalg.norm(c), 1e-9)
+        return columns[kind, q]
 
-    cost, z, u = solve(wt, pen)
-    outliers, steps, tried = [], [], set()
-    for _ in range(max(1, len(d) // 5) * 3):
-        if not np.isfinite(cost):
-            break
-        # never below the stated errors
-        need = (k * max(1.0, spread(z), spread(u))) ** 2
-        local = np.zeros(A.shape[1])
-        np.add.at(local, rows, z ** 2)
-        local[1:-1] += u ** 2
-        for r in tried:
-            local[max(0, r - 1):r + 2] = 0.0
-        r0 = int(np.argmax(local))
-        if local[r0] < need / 10 or len(outliers) + len(steps) > len(d) // 5:
-            break
-        near = [i for i in (meas_of.get(r) for r in range(max(1, r0 - 3), r0 + 5))
-                if i is not None]
-        single = [("step", (i,)) for i in near]
-        single += [("out", (i,)) for i in near if wt[i] > 0]
-        # two bad measurements close to each other, when one is not enough
-        double = [("out", (i, j)) for i in near for j in near
-                  if 0 < rows[j] - rows[i] <= 4 and wt[i] > 0 and wt[j] > 0]
-        best = None
-        for trials in (single, double):
-            for kind, idx in trials:
-                w2, p2 = wt.copy(), pen.copy()
-                if kind == "out":
-                    w2[list(idx)] = 0.0
-                else:                   # second differences across rows r-1 | r
-                    p2[max(0, rows[idx[0]] - 2):rows[idx[0]]] = 0.0
-                res = solve(w2, p2)
-                # a bad measurement must beat the step by the same margin
-                score = res[0] + (need * len(idx) if kind == "out" else 0.0)
-                if best is None or score < best[0]:
-                    best = (score, kind, idx, res, w2, p2)
-            if best is None or best[3][1] is None or \
-                    np.sum(best[3][1][near] ** 2) + np.sum(
-                        best[3][2][max(0, r0 - 5):r0 + 4] ** 2) < need:
+    def best(names, X, r, need):
+        """``(gain, names)`` of the best reading or pair: gain in cost, less its price."""
+        V = np.array([column(*a) for a in names]).T
+        V = V - X @ (X.T @ V)
+        out = np.array([a[0] == "out" for a in names])
+        price = need * (1.0 + out)
+        g, C = V.T @ r, V.T @ V
+        v2 = np.diag(C)
+        ok = v2 > 1e-6                              # else: already explained
+        v2 = np.where(ok, v2, 1.0)
+        one = np.where(ok, g ** 2 / v2, 0.0) - price
+        det = np.outer(v2, v2) - C ** 2             # 2 x 2 normal equations
+        ok2 = np.outer(ok, ok) & (det > 1e-6 * np.outer(v2, v2)) & (out[:, None] == out)
+        two = np.outer(g ** 2, v2) + np.outer(v2, g ** 2) - 2 * np.outer(g, g) * C
+        two = np.where(ok2, two / np.where(ok2, det, 1.0) - np.add.outer(price, price), -np.inf)
+        i, (a, b) = int(np.argmax(one)), np.unravel_index(np.argmax(two), two.shape)
+        return (one[i], [names[i]]) if one[i] >= two[a, b] else (two[a, b], [names[a], names[b]])
+
+    def around(q0, kinds, found):
+        # a change starts up to a stack before the kink that shows it
+        return [(kind, q) for kind in kinds
+                for q in range(max(1, q0 - 5 - (n_stack - 1) * (kind != "out")), min(nu, q0 + 6))
+                if (kind, q) not in found and (kind != "out" or q in meas_of)]
+
+    def explain(kinds):
+        found, r, tried = [], r_all, set()
+        X = np.zeros((len(y), 0))                   # orthonormal, what is found so far
+        while len(found) < max(1, nd // 5):
+            z, u = r[:nd], r[nd:nd + nD]
+            need = (k * max(1.0, _mad(z), _mad(u))) ** 2       # never below the stated errors
+            local = np.zeros(nu)
+            np.add.at(local, rows, z ** 2)
+            local[1:-1] += u ** 2
+            for q in tried:
+                local[max(0, q - 1):q + 2] = 0.0
+            q0 = int(np.argmax(local))
+            if local[q0] < need / 10:
                 break
-        if best is None or cost - best[0] < need:
-            tried.add(r0)
-            continue
-        _, kind, idx, (cost, z, u), wt, pen = best
-        (outliers if kind == "out" else steps).extend(idx)
-    return sorted(outliers), sorted(set(steps)), (D.T @ sp.diags(pen) @ D + link).tocsr()
+            names = around(q0, kinds, found)
+            gain, new = best(names, X, r, need) if names else (0.0, [])
+            if gain <= 0:
+                tried.add(q0)
+                continue
+            for a in new:
+                v = column(*a)
+                for _ in range(2):
+                    v = v - X @ (X.T @ v)
+                v = v / np.linalg.norm(v)
+                X, r = np.c_[X, v], r - v * (v @ r)
+            found += new
+        return found, r @ r, need
+    runs = [explain(("step", "pulse", "out"))]
+    if runs[0][0]:
+        runs.append(explain(("out",)))
+    need = min(run[2] for run in runs)
+    found = min(runs, key=lambda run: run[1] + need * sum(1 + (a[0] == "out") for a in run[0]))[0]
+    # each bad measurement again, now that the other anomalies are known
+    for a in [a for a in found if a[0] == "out"]:
+        others = [b for b in found if b != a]
+        X = np.linalg.qr(np.array([column(*b) for b in others]).T)[0] if others \
+            else np.zeros((len(y), 0))
+        r = r_all - X @ (X.T @ r_all)
+        gain, new = best(around(a[1], ("step", "pulse"), others), X, r, need)
+        if gain >= best([a], X, r, need)[0]:
+            found = others + new
+    return (sorted(meas_of[q] for kind, q in found if kind == "out"),
+            sorted((a for a in found if a[0] != "out"), key=lambda a: a[1]))
 
 
 def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
                 anchor=None, mov_stack=None, deconvolve=False, robust=True,
-                outlier_k=3.0):
+                outlier_k=3.0, coeff=None):
     """dv/v series from measurements against a rolling reference.
 
     :param times: Row labels of the measured series (moving-stack rows in
@@ -273,10 +369,13 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
     :param mov_stack: ``(window, step)``; needed for *deconvolve*.
     :param deconvolve: Also remove the moving stack.
     :param robust: Leave out single bad measurements (a cycle skip, a bad
-        window), which shift every later value. Each anomaly is read both ways,
-        a bad measurement or a real step of dv/v, and a measurement is left out
-        only when that explains the others better (:func:`_outliers_and_steps`).
+        window), which shift every later value. Each anomaly is read as a bad
+        measurement, a real step or a real short change of dv/v, and a measurement
+        is left out only when the others contradict it (:func:`_read_anomalies`).
     :param outlier_k: evidence needed, in robust standard deviations.
+    :param coeff: correlation coefficient of each measurement (stretching),
+        for the part of the errors that belongs to one measurement alone
+        (:func:`_noise_product`); ``None``: that part is left out.
     :returns: ``(x, x_err)`` at *times*; NaN where *m* is NaN.
     """
     if not (np.isfinite(smooth) and smooth > 0):
@@ -381,7 +480,7 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
     nu = A.shape[1]
     A = sp.csr_matrix(A)
     D = sp.diags([1.0, -2.0, 1.0], [0, 1, 2], shape=(max(nu - 2, 0), nu))
-    DtD = smooth * wbar * (D.T @ D)
+    L = sp.csr_matrix((0, nu))
     if links and not deconvolve:
         # across a gap that breaks the chain of references, assume no change
         # since the last row before it, with the median measurement error:
@@ -391,21 +490,49 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
         L = sp.csr_matrix((np.r_[np.ones(len(li)), -np.ones(len(li))],
                            (np.r_[np.arange(len(li)), np.arange(len(li))],
                             np.r_[li[:, 0], li[:, 1]])), shape=(len(li), nu))
-        DtD = DtD + wbar * (L.T @ L)
 
-    link = DtD - smooth * wbar * (D.T @ D)          # the gap links alone
+    # noise lives in the stacks: a stack enters its own measurement and the
+    # references of later ones, so the measurements are not independent.
+    # S: standard deviations of the stacks, K K^T: correlation of overlapping ones
+    if deconvolve:
+        K = sp.identity(nu, format="csr")           # unknowns: independent steps
+    else:
+        K = _overlap_operator(row_times, step, mov_stack)
+    noise = (A @ K).power(2).sum(axis=1)            # variance of m for unit stacks
+    alone = np.zeros(len(rows))                     # variance share of one measurement
+    if coeff is not None and not deconvolve:
+        own = sp.csr_matrix((np.ones(len(rows)), (np.arange(len(rows)), rows)), shape=A.shape)
+        c = np.asarray(coeff, dtype=float)[mi]
+        alone, factor = _noise_product(np.where(np.isfinite(c), c, 1.0),
+                                       (own @ K).tocsr(), ((own - A) @ K).tocsr())
+    sd = e * np.sqrt((1 - alone) / np.maximum(np.asarray(noise).ravel(), 1e-12))
+    sig = np.full(nu, np.median(sd))
+    if not deconvolve:
+        sig[rows] = sd
+    SK = sp.diags(sig) @ K
+
+    pen = np.full(D.shape[0], smooth * wbar)
     if robust and len(d) > 5 and nu > 4:
-        out, new_steps, DtD = _outliers_and_steps(A, d, w, D, smooth * wbar, link,
-                                                  rows + nu - len(row_times), outlier_k)
-        day = lambda k: str(pd.Timestamp(times[mi[k]]))[:16]        # noqa: E731
+        rough = np.sqrt(np.median(np.asarray((D @ SK).power(2).sum(axis=1))))
+        unk = rows + nu - len(row_times)
+        n_stack = 1
+        if mov_stack is not None and not deconvolve:
+            n_stack = max(1, int(round(pd.to_timedelta(mov_stack[0]) / pd.to_timedelta(step))))
+        out, changes = _read_anomalies(A, d, w, D, smooth * wbar, np.sqrt(wbar) * L,
+                                       rough, unk, outlier_k, n_stack)
         if out:
             logger.warning("dv/v reconstruction: %d of %d measurements left out, they "
                            "contradict the others: %s." % (
-                               len(out), len(d), ", ".join(day(k) for k in out[:20])))
-        if new_steps:
-            logger.info("dv/v reconstruction: steps of dv/v kept, not smoothed: %s."
-                        % ", ".join(day(k) for k in new_steps[:20]))
+                               len(out), len(d),
+                               ", ".join(str(times[mi[i]])[:16] for i in out[:20])))
+        if changes:
+            logger.info("dv/v reconstruction: sharp changes of dv/v kept, not smoothed: %s."
+                        % ", ".join(str(unk_times[q])[:16] for _, q in changes[:20]))
         w[out] = 0.0
+        for kind, q in changes:                     # no roughness penalty there
+            j = _anomaly_rows(kind, q, n_stack)[0]
+            pen[j[(j >= 0) & (j < len(pen))]] = 0.0
+    DtD = D.T @ sp.diags(pen) @ D + wbar * (L.T @ L)
     M = (A.T @ sp.diags(w) @ A).tocsr()             # A^T W A
     N, rhs = M + DtD, A.T @ (w * d)
 
@@ -430,20 +557,11 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
     # the banded system by sparse LU, then shift by the constant that puts
     # the anchor mean to 0, x = P x0 with P = I - 1 a^T. (The dense inverse
     # of the bordered system was O(n^3): 14 s for 2000 rows.)
-    # noise lives in the stacks: a stack enters its own measurement and the
-    # references of later ones, so the measurements are not independent.
-    # x_hat = N^-1 A^T W A (x + noise): cov = N^-1 M S R S M N^-1, R = K K^T the
-    # correlation of overlapping stacks, S their standard deviations
-    if deconvolve:
-        K = sp.identity(nu, format="csr")           # unknowns: independent steps
-    else:
-        K = _overlap_operator(row_times, step, mov_stack)
-    noise = (A @ K).power(2).sum(axis=1)            # variance of m for unit stacks
-    sd = e / np.sqrt(np.maximum(np.asarray(noise).ravel(), 1e-12))
-    sig = np.full(nu, np.median(sd))
-    if not deconvolve:
-        sig[rows] = sd
-    B = (M @ sp.diags(sig) @ K).tocsc()
+    # x_hat = N^-1 A^T W A (x + noise): cov = N^-1 M S R S M N^-1, R = K K^T
+    B = M @ SK
+    if alone.any():
+        B = sp.hstack([B, A.T @ sp.diags(w * e * np.sqrt(alone * factor))])
+    B = B.tocsc()
     try:
         lu = spla.splu(N[1:, 1:].tocsc())
     except RuntimeError:
