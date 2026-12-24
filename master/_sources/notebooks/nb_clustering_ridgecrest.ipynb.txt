@@ -2,7 +2,7 @@
  "cells": [
   {
    "cell_type": "markdown",
-   "id": "1d271f31",
+   "id": "92c4bb5b",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -29,13 +29,13 @@
   {
    "cell_type": "code",
    "execution_count": 1,
-   "id": "381dedd1",
+   "id": "7c3ab29b",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-23T09:01:16.887501Z",
-     "iopub.status.busy": "2026-12-23T09:01:16.887328Z",
-     "iopub.status.idle": "2026-12-23T09:01:17.986966Z",
-     "shell.execute_reply": "2026-12-23T09:01:17.985678Z"
+     "iopub.execute_input": "2026-12-24T09:06:06.699814Z",
+     "iopub.status.busy": "2026-12-24T09:06:06.699036Z",
+     "iopub.status.idle": "2026-12-24T09:06:07.802095Z",
+     "shell.execute_reply": "2026-12-24T09:06:07.801271Z"
     }
    },
    "outputs": [],
@@ -64,7 +64,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "8eec4b9d",
+   "id": "c88d93a1",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -74,7 +74,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "7a957f7f",
+   "id": "4ad6281c",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -93,13 +93,13 @@
   {
    "cell_type": "code",
    "execution_count": 2,
-   "id": "f8a496c7",
+   "id": "46a55425",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-23T09:01:17.989361Z",
-     "iopub.status.busy": "2026-12-23T09:01:17.988581Z",
-     "iopub.status.idle": "2026-12-23T09:01:18.392562Z",
-     "shell.execute_reply": "2026-12-23T09:01:18.391434Z"
+     "iopub.execute_input": "2026-12-24T09:06:07.805133Z",
+     "iopub.status.busy": "2026-12-24T09:06:07.804658Z",
+     "iopub.status.idle": "2026-12-24T09:06:08.255353Z",
+     "shell.execute_reply": "2026-12-24T09:06:08.253374Z"
     }
    },
    "outputs": [
@@ -120,7 +120,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "28aef5ef",
+   "id": "414552ac",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -131,20 +131,20 @@
   {
    "cell_type": "code",
    "execution_count": 3,
-   "id": "e816b71c",
+   "id": "36125374",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-23T09:01:18.394164Z",
-     "iopub.status.busy": "2026-12-23T09:01:18.393941Z",
-     "iopub.status.idle": "2026-12-23T09:02:21.275853Z",
-     "shell.execute_reply": "2026-12-23T09:02:21.274516Z"
+     "iopub.execute_input": "2026-12-24T09:06:08.257685Z",
+     "iopub.status.busy": "2026-12-24T09:06:08.257300Z",
+     "iopub.status.idle": "2026-12-24T09:07:07.743124Z",
+     "shell.execute_reply": "2026-12-24T09:07:07.741933Z"
     }
    },
    "outputs": [
     {
      "data": {
       "text/plain": [
-       "'2026-12-23 09:02:10 INFO    [cc 3737] start cc\\n2026-12-23 09:02:10 INFO    [cc 3737] job cc_1: 2019-06-20, 1 job\\n2026-12-23 09:02:11 INFO    [cc 3737] job cc_1: 2019-06-21, 1 job\\n2026-12-23 09:02:11 INFO    [cc 3737] job cc_1: 2019-06-22, 1 job\\n2026-12-23 09:02:11 INFO    [cc 3737] job cc_1: 2019-06-23, 1 job\\n2026-12-23 09:02:12 INFO    [cc 3737] job cc_1: 2019-06-24, 1 job\\n2026-12-23 09:02:12 INFO    [cc 3737] job cc_1: 2019-06-25, 1 job\\n2026-12-23 09:02:12 INFO    [cc 3737] job cc_1: 2019-06-26, 1 job\\n2026-12-23 09:02:13 INFO    [cc 3737] job cc_1: 2019-06-27, 1 job\\n2026-12-23 09:02:13 INFO    [cc 3737] job cc_1: 2019-06-28, 1 job\\n2026-12-23 09:02:13 INFO    [cc 3737] job cc_1: 2019-06-29, 1 job\\n2026-12-23 09:02:14 INFO    [cc 3737] job cc_1: 2019-06-30, 1 job\\n2026-12-23 09:02:14 INFO    [cc 3737] job cc_1: 2019-07-01, 1 job\\n2026-12-23 09:02:14 INFO    [cc 3737] job cc_1: 2019-07-02, 1 job\\n2026-12-23 09:02:15 INFO    [cc 3737] job cc_1: 2019-07-03, 1 job\\n2026-12-23 09:02:15 INFO    [cc 3737] job cc_1: 2019-07-04, 1 job\\n2026-12-23 09:02:15 INFO    [cc 3737] job cc_1: 2019-07-05, 1 job\\n2026-12-23 09:02:16 INFO    [cc 3737] job cc_1: 2019-07-06, 1 job\\n2026-12-23 09:02:16 INFO    [cc 3737] job cc_1: 2019-07-07, 1 job\\n2026-12-23 09:02:16 INFO    [cc 3737] job cc_1: 2019-07-08, 1 job\\n2026-12-23 09:02:17 INFO    [cc 3737] job cc_1: 2019-07-09, 1 job\\n2026-12-23 09:02:17 INFO    [cc 3737] job cc_1: 2019-07-10, 1 job\\n2026-12-23 09:02:17 INFO    [cc 3737] job cc_1: 2019-07-11, 1 job\\n2026-12-23 09:02:17 INFO    [cc 3737] job cc_1: 2019-07-12, 1 job\\n2026-12-23 09:02:18 INFO    [cc 3737] job cc_1: 2019-07-13, 1 job\\n2026-12-23 09:02:18 INFO    [cc 3737] job cc_1: 2019-07-14, 1 job\\n2026-12-23 09:02:18 INFO    [cc 3737] job cc_1: 2019-07-15, 1 job\\n2026-12-23 09:02:19 INFO    [cc 3737] job cc_1: 2019-07-16, 1 job\\n2026-12-23 09:02:19 INFO    [cc 3737] job cc_1: 2019-07-17, 1 job\\n2026-12-23 09:02:19 INFO    [cc 3737] job cc_1: 2019-07-18, 1 job\\n2026-12-23 09:02:20 INFO    [cc 3737] job cc_1: 2019-07-19, 1 job\\n2026-12-23 09:02:20 INFO    [cc 3737] job cc_1: 2019-07-20, 1 job\\n2026-12-23 09:02:20 INFO    [cc 3737] end cc: 31 jobs in 10.1 s, peak 284 MB\\n'"
+       "'2026-12-24 09:06:57 INFO    [cc 3655] start cc\\n2026-12-24 09:06:57 INFO    [cc 3655] job cc_1: 2019-06-20, 1 job\\n2026-12-24 09:06:58 INFO    [cc 3655] job cc_1: 2019-06-21, 1 job\\n2026-12-24 09:06:58 INFO    [cc 3655] job cc_1: 2019-06-22, 1 job\\n2026-12-24 09:06:58 INFO    [cc 3655] job cc_1: 2019-06-23, 1 job\\n2026-12-24 09:06:59 INFO    [cc 3655] job cc_1: 2019-06-24, 1 job\\n2026-12-24 09:06:59 INFO    [cc 3655] job cc_1: 2019-06-25, 1 job\\n2026-12-24 09:06:59 INFO    [cc 3655] job cc_1: 2019-06-26, 1 job\\n2026-12-24 09:07:00 INFO    [cc 3655] job cc_1: 2019-06-27, 1 job\\n2026-12-24 09:07:00 INFO    [cc 3655] job cc_1: 2019-06-28, 1 job\\n2026-12-24 09:07:00 INFO    [cc 3655] job cc_1: 2019-06-29, 1 job\\n2026-12-24 09:07:00 INFO    [cc 3655] job cc_1: 2019-06-30, 1 job\\n2026-12-24 09:07:01 INFO    [cc 3655] job cc_1: 2019-07-01, 1 job\\n2026-12-24 09:07:01 INFO    [cc 3655] job cc_1: 2019-07-02, 1 job\\n2026-12-24 09:07:01 INFO    [cc 3655] job cc_1: 2019-07-03, 1 job\\n2026-12-24 09:07:02 INFO    [cc 3655] job cc_1: 2019-07-04, 1 job\\n2026-12-24 09:07:02 INFO    [cc 3655] job cc_1: 2019-07-05, 1 job\\n2026-12-24 09:07:02 INFO    [cc 3655] job cc_1: 2019-07-06, 1 job\\n2026-12-24 09:07:03 INFO    [cc 3655] job cc_1: 2019-07-07, 1 job\\n2026-12-24 09:07:03 INFO    [cc 3655] job cc_1: 2019-07-08, 1 job\\n2026-12-24 09:07:03 INFO    [cc 3655] job cc_1: 2019-07-09, 1 job\\n2026-12-24 09:07:04 INFO    [cc 3655] job cc_1: 2019-07-10, 1 job\\n2026-12-24 09:07:04 INFO    [cc 3655] job cc_1: 2019-07-11, 1 job\\n2026-12-24 09:07:04 INFO    [cc 3655] job cc_1: 2019-07-12, 1 job\\n2026-12-24 09:07:05 INFO    [cc 3655] job cc_1: 2019-07-13, 1 job\\n2026-12-24 09:07:05 INFO    [cc 3655] job cc_1: 2019-07-14, 1 job\\n2026-12-24 09:07:05 INFO    [cc 3655] job cc_1: 2019-07-15, 1 job\\n2026-12-24 09:07:05 INFO    [cc 3655] job cc_1: 2019-07-16, 1 job\\n2026-12-24 09:07:06 INFO    [cc 3655] job cc_1: 2019-07-17, 1 job\\n2026-12-24 09:07:06 INFO    [cc 3655] job cc_1: 2019-07-18, 1 job\\n2026-12-24 09:07:06 INFO    [cc 3655] job cc_1: 2019-07-19, 1 job\\n2026-12-24 09:07:07 INFO    [cc 3655] job cc_1: 2019-07-20, 1 job\\n2026-12-24 09:07:07 INFO    [cc 3655] end cc: 31 jobs in 9.8 s, peak 284 MB\\n'"
       ]
      },
      "execution_count": 3,
@@ -168,13 +168,13 @@
   {
    "cell_type": "code",
    "execution_count": 4,
-   "id": "5e63d18d",
+   "id": "0f7ca0c3",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-23T09:02:21.278311Z",
-     "iopub.status.busy": "2026-12-23T09:02:21.277636Z",
-     "iopub.status.idle": "2026-12-23T09:02:21.625285Z",
-     "shell.execute_reply": "2026-12-23T09:02:21.624531Z"
+     "iopub.execute_input": "2026-12-24T09:07:07.745359Z",
+     "iopub.status.busy": "2026-12-24T09:07:07.744654Z",
+     "iopub.status.idle": "2026-12-24T09:07:08.061655Z",
+     "shell.execute_reply": "2026-12-24T09:07:08.060499Z"
     }
    },
    "outputs": [
@@ -204,7 +204,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "0385c6f1",
+   "id": "70dca537",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -215,13 +215,13 @@
   {
    "cell_type": "code",
    "execution_count": 5,
-   "id": "c2827287",
+   "id": "e449fbcd",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-23T09:02:21.627358Z",
-     "iopub.status.busy": "2026-12-23T09:02:21.627130Z",
-     "iopub.status.idle": "2026-12-23T09:02:22.263557Z",
-     "shell.execute_reply": "2026-12-23T09:02:22.262382Z"
+     "iopub.execute_input": "2026-12-24T09:07:08.063874Z",
+     "iopub.status.busy": "2026-12-24T09:07:08.063217Z",
+     "iopub.status.idle": "2026-12-24T09:07:08.618431Z",
+     "shell.execute_reply": "2026-12-24T09:07:08.617239Z"
     }
    },
    "outputs": [
@@ -251,13 +251,13 @@
   {
    "cell_type": "code",
    "execution_count": 6,
-   "id": "89bfa162",
+   "id": "dc320ef5",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-23T09:02:22.266159Z",
-     "iopub.status.busy": "2026-12-23T09:02:22.265453Z",
-     "iopub.status.idle": "2026-12-23T09:02:22.380385Z",
-     "shell.execute_reply": "2026-12-23T09:02:22.379693Z"
+     "iopub.execute_input": "2026-12-24T09:07:08.620880Z",
+     "iopub.status.busy": "2026-12-24T09:07:08.620151Z",
+     "iopub.status.idle": "2026-12-24T09:07:08.729559Z",
+     "shell.execute_reply": "2026-12-24T09:07:08.728474Z"
     }
    },
    "outputs": [
@@ -292,7 +292,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "d55d2798",
+   "id": "f35f533a",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -303,13 +303,13 @@
   {
    "cell_type": "code",
    "execution_count": 7,
-   "id": "b860ed41",
+   "id": "a6b087d0",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-23T09:02:22.383074Z",
-     "iopub.status.busy": "2026-12-23T09:02:22.382273Z",
-     "iopub.status.idle": "2026-12-23T09:02:22.626621Z",
-     "shell.execute_reply": "2026-12-23T09:02:22.625383Z"
+     "iopub.execute_input": "2026-12-24T09:07:08.731107Z",
+     "iopub.status.busy": "2026-12-24T09:07:08.730905Z",
+     "iopub.status.idle": "2026-12-24T09:07:08.952925Z",
+     "shell.execute_reply": "2026-12-24T09:07:08.951942Z"
     }
    },
    "outputs": [
@@ -344,13 +344,13 @@
   {
    "cell_type": "code",
    "execution_count": 8,
-   "id": "36b76f49",
+   "id": "1f317948",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-23T09:02:22.628849Z",
-     "iopub.status.busy": "2026-12-23T09:02:22.628203Z",
-     "iopub.status.idle": "2026-12-23T09:02:22.736619Z",
-     "shell.execute_reply": "2026-12-23T09:02:22.735388Z"
+     "iopub.execute_input": "2026-12-24T09:07:08.955142Z",
+     "iopub.status.busy": "2026-12-24T09:07:08.954493Z",
+     "iopub.status.idle": "2026-12-24T09:07:09.053082Z",
+     "shell.execute_reply": "2026-12-24T09:07:09.052714Z"
     }
    },
    "outputs": [
@@ -379,7 +379,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "089881f3",
+   "id": "c75964f8",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -395,13 +395,13 @@
   {
    "cell_type": "code",
    "execution_count": 9,
-   "id": "a6336be2",
+   "id": "dd1cde59",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-23T09:02:22.739290Z",
-     "iopub.status.busy": "2026-12-23T09:02:22.738498Z",
-     "iopub.status.idle": "2026-12-23T09:02:22.873001Z",
-     "shell.execute_reply": "2026-12-23T09:02:22.872516Z"
+     "iopub.execute_input": "2026-12-24T09:07:09.054811Z",
+     "iopub.status.busy": "2026-12-24T09:07:09.054635Z",
+     "iopub.status.idle": "2026-12-24T09:07:09.178010Z",
+     "shell.execute_reply": "2026-12-24T09:07:09.177042Z"
     }
    },
    "outputs": [
@@ -439,7 +439,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "057a76ba",
+   "id": "68ca4731",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -497,9 +497,9 @@
   },
   "msnoise_doc": {
    "errors": 0,
-   "executed": "2026-12-23T09:02:23+00:00",
+   "executed": "2026-12-24T09:07:09+00:00",
    "key": "c3f89b108ee508f7a60ad455248205c43b17bbe18994ad892f2d46c7176433e8",
-   "seconds": 67.6
+   "seconds": 63.8
   }
  },
  "nbformat": 4,
