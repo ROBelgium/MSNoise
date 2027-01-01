@@ -1,0 +1,605 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Benchmarks: what each step does &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="_static/my-styles.css?v=0c45febd" />
+
+  
+    <link rel="shortcut icon" href="_static/favicon.png"/>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=30d551ce"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script src="_static/versions.js?v=4dba8bf9"></script>
+      <script src="_static/a11y.js?v=6303b8b7"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Comparison with MSNoise 1.x" href="comparison.html" />
+    <link rel="prev" title="From noise to dv/v: the physics" href="physics.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            MSNoise
+              <img src="_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">Workflow concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migration_1x.html">Coming from MSNoise 1.x</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project initialisation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Results</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Methods and benchmarks</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Benchmarks: what each step does</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#the-notebooks">The notebooks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#benchmarks-at-a-glance">Benchmarks at a glance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#what-we-learnt-from-them">What we learnt from them</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#the-building-blocks">The building blocks</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="comparison.html">Comparison with MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/index.html">Example notebooks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Recipes and help</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="config_reference.html">Configuration parameter reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="core.html">Core modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="table_def.html">Table definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plugins.html">Extending MSNoise with plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_db_performances.html">Databases and performance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="releasenotes.html">Release notes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Benchmarks: what each step does</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/benchmarks.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="benchmarks-what-each-step-does">
+<span id="benchmarks"></span><h1>Benchmarks: what each step does<a class="headerlink" href="#benchmarks-what-each-step-does" title="Link to this heading"></a></h1>
+<p>MSNoise turns raw records into dv/v through a chain of processing units.
+Each unit is a piece of mathematics with parameters. A benchmark notebook
+feeds one unit an input whose answer is known, runs the functions the
+workflow step runs, and compares the output with the answer, in a figure
+and in numbers.</p>
+<p>You can also use the notebooks to try your parameters before running a
+project: change a value and see what happens to a known signal.</p>
+<p>Every notebook has the same plan:</p>
+<ol class="arabic simple">
+<li><p>What the unit does: the equations and the parameters involved.</p></li>
+<li><p>The known answer: the input, and the output it must give.</p></li>
+<li><p>Run: the MSNoise functions (or the MSNoise workflow itself), with the
+default parameters (<a class="reference internal" href="core.html#msnoise.demo.defaults" title="msnoise.demo.defaults"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.demo.defaults()</span></code></a>).</p></li>
+<li><p>Output against the truth: figures and a table (slope, RMS, correlation,
+from <a class="reference internal" href="core.html#module-msnoise.demo.metrics" title="msnoise.demo.metrics"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.demo.metrics</span></code></a>).</p></li>
+<li><p>Parameter sweeps: what changes when a parameter changes.</p></li>
+<li><p>Try it: what to change next.</p></li>
+</ol>
+<nav class="contents local" id="on-this-page">
+<p class="topic-title">On this page</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#the-notebooks" id="id16">The notebooks</a></p></li>
+<li><p><a class="reference internal" href="#benchmarks-at-a-glance" id="id17">Benchmarks at a glance</a></p></li>
+<li><p><a class="reference internal" href="#what-we-learnt-from-them" id="id18">What we learnt from them</a></p></li>
+<li><p><a class="reference internal" href="#the-building-blocks" id="id19">The building blocks</a></p></li>
+</ul>
+</nav>
+<section id="the-notebooks">
+<h2><a class="toc-backref" href="#id16" role="doc-backlink">The notebooks</a><a class="headerlink" href="#the-notebooks" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 22.0%" />
+<col style="width: 38.0%" />
+<col style="width: 34.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Unit</p></th>
+<th class="head"><p>Steps</p></th>
+<th class="head"><p>Known input</p></th>
+<th class="head"><p>What is checked</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>01</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">preprocess</span></code></p></td>
+<td><p>Same ground motion at two stations, one 13 ms late, with a gap</p></td>
+<td><p>Same sample grid, zero delay, gap filled, amplitudes kept</p></td>
+</tr>
+<tr class="row-odd"><td><p>02</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">preprocess</span></code>, <code class="docutils literal notranslate"><span class="pre">cc</span></code>, <code class="docutils literal notranslate"><span class="pre">stack</span></code> (workflow)</p></td>
+<td><p>Records whose cross-correlations converge to chosen Green’s
+functions, with transients and local noise</p></td>
+<td><p>CCF against the Green’s function for 4 <code class="docutils literal notranslate"><span class="pre">cc</span></code> set-ups
+(normalisation, whitening, PCC)</p></td>
+</tr>
+<tr class="row-even"><td><p>03</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">stack</span></code>, <code class="docutils literal notranslate"><span class="pre">refstack</span></code> (<code class="docutils literal notranslate"><span class="pre">stack_method</span></code>)</p></td>
+<td><p>N noisy copies of a Green’s function</p></td>
+<td><p>SNR and fidelity against N, a transient</p></td>
+</tr>
+<tr class="row-odd"><td><p>04</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cc</span></code>, <code class="docutils literal notranslate"><span class="pre">stack</span></code> (workflow)</p></td>
+<td><p>A different dv/v every day</p></td>
+<td><p>Content and time label of moving stacks (1D, 2D, 12h)</p></td>
+</tr>
+<tr class="row-even"><td><p>05</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mwcs</span></code>, <code class="docutils literal notranslate"><span class="pre">mwcs_dtt</span></code></p></td>
+<td><p>Stretched reference with a clock error</p></td>
+<td><p>Delays per window, dt/t slope and intercept, low-SNR attenuation</p></td>
+</tr>
+<tr class="row-odd"><td><p>06</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">stretching</span></code></p></td>
+<td><p>Stretched reference</p></td>
+<td><p>Correlation curve, error, resolution, clock and spectral changes</p></td>
+</tr>
+<tr class="row-even"><td><p>07</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">wavelet</span></code>, <code class="docutils literal notranslate"><span class="pre">wavelet_dtt</span></code></p></td>
+<td><p>Stretched reference</p></td>
+<td><p>Coherence, delays and dv/v per frequency, smoothing</p></td>
+</tr>
+<tr class="row-odd"><td><p>08</p></td>
+<td><p>The three dv/v methods, <code class="docutils literal notranslate"><span class="pre">*_whiten</span></code></p></td>
+<td><p>dv/v series in noise; a spectral change and no dv/v</p></td>
+<td><p>Amplitude and scatter per method, spurious dv/v, whitening</p></td>
+</tr>
+<tr class="row-even"><td><p>09</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">*_dvv</span></code> with a rolling reference</p></td>
+<td><p>Trend, drop, step and recovery</p></td>
+<td><p>Relative measurements and their reconstruction</p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">psd</span></code>, <code class="docutils literal notranslate"><span class="pre">psd_rms</span></code></p></td>
+<td><p>White noise and a sine, flat response</p></td>
+<td><p>PSD level in dB, band RMS</p></td>
+</tr>
+<tr class="row-even"><td><p>11</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cc</span></code>, single-station autocorrelations</p></td>
+<td><p>Independent days of noise, transients, a peaked source</p></td>
+<td><p>Filter ringing, CC against PCC, stable codas that are not the medium</p></td>
+</tr>
+<tr class="row-odd"><td><p>99</p></td>
+<td><p>The whole workflow</p></td>
+<td><p>Raw archive with a drop and recovery of dv/v</p></td>
+<td><p>Network dv/v of the 3 methods, fixed and rolling references</p></td>
+</tr>
+</tbody>
+</table>
+<p>The notebooks are in <a class="reference internal" href="notebooks/index.html"><span class="doc">Example notebooks</span></a> (files <code class="docutils literal notranslate"><span class="pre">nb_unit_*</span></code>) and in
+the source tree under <code class="docutils literal notranslate"><span class="pre">doc/notebooks</span></code>. Each runs in a few minutes at most,
+with no data to download. The figures below come from the notebooks as
+published with this documentation.</p>
+</section>
+<section id="benchmarks-at-a-glance">
+<h2><a class="toc-backref" href="#id17" role="doc-backlink">Benchmarks at a glance</a><a class="headerlink" href="#benchmarks-at-a-glance" title="Link to this heading"></a></h2>
+<p>One figure per notebook, with the numbers it reports. The step pages show
+the same figures under “Check”.</p>
+<section id="unit-01-preprocessing">
+<h3>Unit 01: preprocessing<a class="headerlink" href="#unit-01-preprocessing" title="Link to this heading"></a></h3>
+<figure class="align-default" id="id1">
+<a class="reference internal image-reference" href="_images/unit_01_gap_spectrum.png"><img alt="Top: a trace with a 4-second gap filled by a straight line. Bottom: amplitude spectra of stations A and B, with the three input sines at their true amplitude and no energy above 8 Hz." src="_images/unit_01_gap_spectrum.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Station B has a 4-s gap (top), shorter than
+<a class="reference internal" href="config_reference.html#confval-preprocess.preprocess_max_gap"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_max_gap</span></code></a>: it is interpolated. The
+spectra of A and B (bottom) keep the amplitude of the three sines
+(crosses) and have no energy left above
+<a class="reference internal" href="config_reference.html#confval-preprocess.preprocess_lowpass"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_lowpass</span></code></a> (8 Hz).</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>Station B starts 13 ms after A. After preprocessing both are on the same
+20 Hz grid, and the delay of B against A is 0.15 ms or less at 0.2, 0.5 and
+2 Hz (truth 0). Without the sub-sample phase shift it would be about 13 ms,
+a clock error in every CCF. <a class="reference internal" href="notebooks/nb_unit_01_preprocessing.html"><span class="doc">Unit 01: preprocessing, alignment, gaps and resampling</span></a></p>
+</section>
+<section id="unit-02-cross-correlation">
+<h3>Unit 02: cross-correlation<a class="headerlink" href="#unit-02-cross-correlation" title="Link to this heading"></a></h3>
+<figure class="align-default" id="id2">
+<a class="reference internal image-reference" href="_images/unit_02_ccf_vs_truth.png"><img alt="Four panels, one per cc set-up, each with the CCF of S1:S2 in red over the true Green's function in grey; the panel without normalisation does not match the truth." src="_images/unit_02_ccf_vs_truth.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">CCF of S1:S2 (20 km apart, 2 km/s, direct waves at ±10 s) for four
+<code class="docutils literal notranslate"><span class="pre">cc</span></code> set-ups (red), against the Green’s function the records were built
+from (grey).</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>Correlation with the truth for S1:S2: 0.825 with the defaults (whitening,
+clipping at 3 × RMS), 0.017 without temporal normalisation, 0.892 with
+one-bit normalisation and 0.832 with PCC. The records carry transients 50
+times the noise: without normalisation they dominate the CCF.
+<a class="reference internal" href="notebooks/nb_unit_02_cross_correlation.html"><span class="doc">Unit 02: cross-correlation of known records</span></a></p>
+</section>
+<section id="unit-03-stacking-methods">
+<h3>Unit 03: stacking methods<a class="headerlink" href="#unit-03-stacking-methods" title="Link to this heading"></a></h3>
+<figure class="align-default" id="id3">
+<a class="reference internal image-reference" href="_images/unit_03_stack_snr.png"><img alt="Left: SNR of the stack against the number of traces N for linear, pws and tfpws, log-log. Right: correlation of the stack with the true waveform against N; linear ends highest." src="_images/unit_03_stack_snr.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">SNR of the stack (left) and correlation of its coda with the true
+waveform (right) against the number N of stacked traces, each with an
+SNR of 0.5.</span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>For N = 200: linear SNR 5.8, correlation 0.991; pws SNR 270, correlation
+0.903; tfpws SNR 246, correlation 0.904. Phase-weighted stacks remove more
+noise but weight the waveform by its coherence, and dv/v is measured on the
+waveform. A single transient left in one of 20 traces spoils every stack.
+<a class="reference internal" href="notebooks/nb_unit_03_stacking.html"><span class="doc">Unit 03: stacking, linear and phase-weighted</span></a></p>
+</section>
+<section id="unit-04-moving-stacks-and-their-labels">
+<h3>Unit 04: moving stacks and their labels<a class="headerlink" href="#unit-04-moving-stacks-and-their-labels" title="Link to this heading"></a></h3>
+<figure class="align-default" id="id4">
+<a class="reference internal image-reference" href="_images/unit_04_labels.png"><img alt="A step-shaped black line of daily dv/v, with markers for the 1-day, 2-day and 12-hour moving stacks placed at the end of their windows." src="_images/unit_04_labels.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">dv/v of each moving stack, placed at its label, against the daily dv/v
+the records were built with (black, minus the reference).</span><a class="headerlink" href="#id4" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>The label of a moving stack is the end of its window: the 1-day stack
+labelled 2024-01-03 holds 2024-01-02. Measured and expected values agree
+within 0.01 % for the <code class="docutils literal notranslate"><span class="pre">('1D','1D')</span></code>, <code class="docutils literal notranslate"><span class="pre">('2D','1D')</span></code> and
+<code class="docutils literal notranslate"><span class="pre">('12h','6h')</span></code> stacks. <a class="reference internal" href="notebooks/nb_unit_04_moving_stacks.html"><span class="doc">Unit 04: moving stacks, which data and which time label</span></a></p>
+</section>
+<section id="unit-05-mwcs-and-dt-t">
+<h3>Unit 05: MWCS and dt/t<a class="headerlink" href="#unit-05-mwcs-and-dt-t" title="Link to this heading"></a></h3>
+<figure class="align-default" id="id5">
+<a class="reference internal image-reference" href="_images/unit_05_dtt_fit.png"><img alt="Delay against lag: blue points used in the fit, grey points rejected, a red line with an intercept and an orange dashed line through the origin." src="_images/unit_05_dtt_fit.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Delays per MWCS window (blue: used, grey: rejected) and the two dt/t
+fits. Truth: dv/v = +0.2 %, clock error 0.05 s.</span><a class="headerlink" href="#id5" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>The fit with an intercept gives m = −0.00175 ± 0.00024 (dv/v = +0.18 %) and
+a = 0.045 ± 0.006 s. The line through the origin cannot hold the clock
+error: m0 = −0.00229 ± 0.00097.</p>
+<figure class="align-default" id="id6">
+<a class="reference internal image-reference" href="_images/unit_05_low_snr.png"><img alt="Recovered over true dv/v against SNR for four cases; three stay near 1, the MSNoise 1.x settings with an 80-second lag window fall to 0.46 at SNR 0.7." src="_images/unit_05_low_snr.png" style="width: 75%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Recovered over true dv/v against the SNR in the lag window, 40
+realisations per SNR, with a 30-s and an 80-s lag window.</span><a class="headerlink" href="#id6" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>With the defaults the ratio stays between 0.91 and 1.03 down to SNR 0.7.
+With the settings of MSNoise 1.x (<code class="docutils literal notranslate"><span class="pre">mwcs_coh_smoothing</span> <span class="pre">=</span> <span class="pre">0</span></code>,
+<code class="docutils literal notranslate"><span class="pre">mwcs_delay</span> <span class="pre">=</span> <span class="pre">unwrap</span></code>, <code class="docutils literal notranslate"><span class="pre">dtt_fit</span> <span class="pre">=</span> <span class="pre">ls</span></code>) and the 80-s window it falls to
+0.80 at SNR 1 and 0.46 at SNR 0.7: windows of pure noise pass the coherence
+threshold and pull the fit towards zero. <a class="reference internal" href="notebooks/nb_unit_05_mwcs.html"><span class="doc">Unit 05: MWCS and dt/t on a known delay</span></a></p>
+</section>
+<section id="unit-06-stretching">
+<h3>Unit 06: stretching<a class="headerlink" href="#unit-06-stretching" title="Link to this heading"></a></h3>
+<figure class="align-default" id="id7">
+<a class="reference internal image-reference" href="_images/unit_06_stretching.png"><img alt="Left: reference and current CCF, zero outside the coda window. Right: correlation against trial dv/v, a broad peak near 0.2 %." src="_images/unit_06_stretching.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Left: reference and current CCF after the coda mask (15 to 45 s, both
+sides). Right: correlation with the stretched references against the
+trial dv/v; the orange band is ± <code class="docutils literal notranslate"><span class="pre">Error</span></code>.</span><a class="headerlink" href="#id7" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>Truth +0.2 %; measured +0.182 ± 0.026 %, <code class="docutils literal notranslate"><span class="pre">Coeff</span></code> 0.973. The peak is about
+1 % wide: that is the resolution of the grid search, not the uncertainty.
+With noise the slope stays between 0.93 and 1.11 down to SNR 0.7, and the
+median <code class="docutils literal notranslate"><span class="pre">Error</span></code> is 1.2 to 1.7 times the actual scatter.
+<a class="reference internal" href="notebooks/nb_unit_06_stretching.html"><span class="doc">Unit 06: stretching on a known dilation</span></a></p>
+</section>
+<section id="unit-07-wavelet-coherence">
+<h3>Unit 07: wavelet coherence<a class="headerlink" href="#unit-07-wavelet-coherence" title="Link to this heading"></a></h3>
+<figure class="align-default" id="id8">
+<a class="reference internal image-reference" href="_images/unit_07_coherence_delays.png"><img alt="Two lag-frequency maps: coherence (left) and delay (right, red at negative lags, blue at positive lags). White curves mark the lag window at each frequency." src="_images/unit_07_coherence_delays.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Coherence (left) and delay (right, where the coherence is above 0.6)
+against lag and frequency. Truth: δt = −0.002 t. White lines: the lag
+window of each frequency. It starts one period after
+distance / <a class="reference internal" href="config_reference.html#confval-wavelet_dtt.wct_v"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_v</span></code></a> + <a class="reference internal" href="config_reference.html#confval-wavelet_dtt.wct_minlag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_minlag</span></code></a>
+(solid) and lasts <a class="reference internal" href="config_reference.html#confval-wavelet_dtt.wct_codacycles"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_codacycles</span></code></a> periods
+(dashed).</span><a class="headerlink" href="#id8" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>Truth +0.2 % at every frequency; the band mean is +0.140 % and the median
++0.172 %. With noise the slope drops to 0.85 at SNR 2 and 0.77 at SNR 1.</p>
+<figure class="align-default" id="id9">
+<a class="reference internal image-reference" href="_images/unit_07_dvv_per_frequency.png"><img alt="dv/v against frequency: points at 0.1 % below 0.4 Hz and 0.4 % above, with a smooth transition around the step of the truth." src="_images/unit_07_dvv_per_frequency.png" style="width: 75%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">dv/v of 0.1 % below 0.4 Hz and 0.4 % above: the WCT separates them,
+smeared over about one independent frequency (0.66 octave).</span><a class="headerlink" href="#id9" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p><a class="reference internal" href="notebooks/nb_unit_07_wct.html"><span class="doc">Unit 07: wavelet coherence (WCT), dv/v per frequency</span></a></p>
+</section>
+<section id="unit-08-the-three-methods-side-by-side">
+<h3>Unit 08: the three methods side by side<a class="headerlink" href="#unit-08-the-three-methods-side-by-side" title="Link to this heading"></a></h3>
+<figure class="align-default" id="id10">
+<a class="reference internal image-reference" href="_images/unit_08_methods.png"><img alt="60 days of dv/v measured by MWCS, stretching and WCT around a black truth curve with a drop of 0.3 % and a recovery." src="_images/unit_08_methods.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">60 days, a drop of 0.3 % recovering over 10 days, SNR 3 in the lag
+window, on the real reference CCF shipped with MSNoise.</span><a class="headerlink" href="#id10" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>Slope and RMS against the truth: MWCS 0.963 and 0.066 %, stretching 1.031
+and 0.047 %, WCT 0.823 and 0.094 %.</p>
+<figure class="align-default" id="id11">
+<a class="reference internal image-reference" href="_images/unit_08_spectral_change.png"><img alt="Spurious dv/v over 60 days without whitening (left), up to 0.58 % for stretching, and with whitening (right), near zero." src="_images/unit_08_spectral_change.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">No dv/v, but the noise spectrum tilts with a seasonal cycle. Left:
+spurious dv/v measured without whitening. Right: with <code class="docutils literal notranslate"><span class="pre">*_whiten</span> <span class="pre">=</span> <span class="pre">Y</span></code>.</span><a class="headerlink" href="#id11" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>Largest spurious dv/v: stretching 0.579 %, WCT 0.211 %, MWCS 0.013 %. After
+whitening: 0.002 %, 0.045 % and 0.000 %. <a class="reference internal" href="notebooks/nb_unit_08_dvv_methods.html"><span class="doc">Unit 08: three dv/v methods on the same input</span></a></p>
+</section>
+<section id="unit-09-rolling-references">
+<h3>Unit 09: rolling references<a class="headerlink" href="#unit-09-rolling-references" title="Link to this heading"></a></h3>
+<figure class="align-default" id="id12">
+<a class="reference internal image-reference" href="_images/unit_09_waveform.png"><img alt="A drop and recovery of dv/v: the measurement against the rolling reference (orange) overshoots and returns to zero; the reconstruction (dotted) follows the fixed-reference curve (blue)." src="_images/unit_09_waveform.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Daily waveforms stretched by a known dv/v, 5-day moving stacks,
+stretching against a rolling reference (orange), then the reconstruction
+of the <code class="docutils literal notranslate"><span class="pre">*_dvv</span></code> steps (dotted), against the fixed-reference result
+(blue).</span><a class="headerlink" href="#id12" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>A rolling reference measures the change relative to the recent past: a drop
+shows as a pulse and is then forgotten. The reconstruction recovers the
+fixed-reference curve; the RMS difference is 0.0063 %.
+<a class="reference internal" href="notebooks/nb_unit_09_rolling_reference.html"><span class="doc">Unit 09: rolling references, what they measure</span></a></p>
+</section>
+<section id="unit-10-psd-and-rms">
+<h3>Unit 10: PSD and RMS<a class="headerlink" href="#unit-10-psd-and-rms" title="Link to this heading"></a></h3>
+<figure class="align-default" id="id13">
+<a class="reference internal image-reference" href="_images/unit_10_psd.png"><img alt="Acceleration PSD in dB against frequency: the PPSD lies on the theoretical white-noise line, with a small bump at 2 Hz." src="_images/unit_10_psd.png" style="width: 85%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Mean PPSD of a day of white noise and a 2-Hz sine, against the theory
+for the noise.</span><a class="headerlink" href="#id13" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>The noise level is within 0.3 dB of the theory. The band RMS of the bands
+without the sine is within 4 % of the theory (0.5 to 1.5 Hz: 1.93e-7 m/s
+against 2.00e-7 m/s). The band with the sine gets 3.44e-7 m/s instead of
+1.46e-6 m/s: the PPSD smooths over 1/8 octave in dB and flattens a narrow
+spectral line. <a class="reference internal" href="notebooks/nb_unit_10_psd.html"><span class="doc">Unit 10: PSD and RMS of a known signal</span></a></p>
+</section>
+<section id="unit-11-autocorrelations">
+<h3>Unit 11: autocorrelations<a class="headerlink" href="#unit-11-autocorrelations" title="Link to this heading"></a></h3>
+<figure class="align-default" id="id14">
+<a class="reference internal image-reference" href="_images/unit_11_ac_ringing.png"><img alt="Autocorrelations of two independent days of noise. With an order-8 filter the two days share wiggles up to 8 s of lag; with order 4 they do not." src="_images/unit_11_ac_ringing.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">CC autocorrelations of two independent days of white noise, band-passed
+0.5 to 2 Hz with a Butterworth filter of order 8 (left) and 4 (right).</span><a class="headerlink" href="#id14" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>An order-8 filter rings: the two days share a coda (day-to-day correlation
+X = 0.47 for CC, 0.44 for PCC). With order 4, the filter of the CC step,
+X is 0.06 (CC) and −0.01 (PCC). A peaked source spectrum gives a stable
+coda (X = 0.99) that does not come from the medium.
+<a class="reference internal" href="notebooks/nb_unit_11_autocorrelation.html"><span class="doc">Unit 11 · Autocorrelations — CC or PCC, and the noise floor</span></a></p>
+</section>
+<section id="unit-99-the-whole-workflow">
+<h3>Unit 99: the whole workflow<a class="headerlink" href="#unit-99-the-whole-workflow" title="Link to this heading"></a></h3>
+<figure class="align-default" id="id15">
+<a class="reference internal image-reference" href="_images/unit_99_end_to_end.png"><img alt="Four panels of network dv/v from MWCS, stretching and WCT against the expected curve: fixed (top) and rolling (bottom) reference, 1-day (left) and 5-day (right) stacks." src="_images/unit_99_end_to_end.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Network dv/v computed by MSNoise from a raw synthetic archive (3
+stations, 20 days, a drop of 0.3 % on day 8 recovering over 4 days).
+Top: fixed reference. Bottom: rolling reference (<code class="docutils literal notranslate"><span class="pre">-10</span></code>, <code class="docutils literal notranslate"><span class="pre">-6</span></code>).
+Left: 1-day stacks. Right: 5-day stacks.</span><a class="headerlink" href="#id15" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>With the fixed reference and 5-day stacks the slopes are 0.895 (MWCS), 0.966
+(stretching) and 1.048 (WCT), with correlations of 0.986 or more. With the
+rolling reference the first 6 days have no measurement, and the first
+reconstructed values are the least constrained.
+<a class="reference internal" href="notebooks/nb_unit_99_end_to_end.html"><span class="doc">Unit 99: a known dv/v through the whole workflow</span></a></p>
+</section>
+</section>
+<section id="what-we-learnt-from-them">
+<h2><a class="toc-backref" href="#id18" role="doc-backlink">What we learnt from them</a><a class="headerlink" href="#what-we-learnt-from-them" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>dv/v signs and units agree across the three methods (Units 05 to 08).</p></li>
+<li><p>At low SNR, stretching keeps its amplitude. WCT is pulled towards zero
+(slope 0.77 at SNR 1, Unit 07). MWCS stays near 1 down to SNR 2; below,
+it depends on the waveform: 0.96 at SNR 1 on the synthetic coda of Unit
+05, 1.18 with a large scatter on the real reference of Unit 08. Stack
+long enough.</p></li>
+<li><p>A change of the noise spectrum gives a spurious dv/v, largest for
+stretching on a peaked spectrum. Whitening before measuring removes it
+(Unit 08).</p></li>
+<li><p>The time label of a moving stack is the end of its window (Unit 04).</p></li>
+<li><p>A rolling reference measures changes relative to the recent past; the
+aggregation steps reconstruct dv/v (Unit 09).</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">Error</span></code> of stretching is the standard error caused by noise. The
+width of the correlation peak is a resolution, not an error (Unit 06).</p></li>
+<li><p>PSD-RMS recovers broadband noise levels, not the power of a narrow
+spectral line (Unit 10).</p></li>
+<li><p>An autocorrelation coda can come from the processing (filter ringing) or
+from the source spectrum: check the noise floor (Unit 11).</p></li>
+</ul>
+</section>
+<section id="the-building-blocks">
+<h2><a class="toc-backref" href="#id19" role="doc-backlink">The building blocks</a><a class="headerlink" href="#the-building-blocks" title="Link to this heading"></a></h2>
+<dl class="simple">
+<dt><a class="reference internal" href="core.html#module-msnoise.demo.synth" title="msnoise.demo.synth"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.demo.synth</span></code></a></dt><dd><p>Seeded synthetics with a known answer: dv/v scenarios (step, step and
+recovery, trend, seasonal), Green’s functions, stretching, clock
+errors, noise at a given SNR, spectral changes, series of daily CCFs,
+and raw records of several stations written as an SDS archive.</p>
+</dd>
+<dt><a class="reference internal" href="core.html#module-msnoise.demo.data" title="msnoise.demo.data"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.demo.data</span></code></a></dt><dd><p>A real reference CCF shipped with MSNoise (3C test data;
+<a class="reference internal" href="core.html#msnoise.demo.data.build_reference_ccf" title="msnoise.demo.data.build_reference_ccf"><code class="xref py py-func docutils literal notranslate"><span class="pre">build_reference_ccf()</span></code></a> rebuilds it) and the
+test datasets (<a class="reference internal" href="core.html#msnoise.demo.data.fetch_testdata" title="msnoise.demo.data.fetch_testdata"><code class="xref py py-func docutils literal notranslate"><span class="pre">fetch_testdata()</span></code></a>).</p>
+</dd>
+<dt><a class="reference internal" href="core.html#module-msnoise.demo.dvv" title="msnoise.demo.dvv"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.demo.dvv</span></code></a></dt><dd><p>dv/v of one trace with each method and the default parameters, to
+compare methods on the same input.</p>
+</dd>
+<dt><a class="reference internal" href="core.html#module-msnoise.demo.project" title="msnoise.demo.project"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.demo.project</span></code></a></dt><dd><p>Create and run a small project from Python.</p>
+</dd>
+<dt><a class="reference internal" href="core.html#module-msnoise.demo.metrics" title="msnoise.demo.metrics"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.demo.metrics</span></code></a></dt><dd><p>Recovery slope, RMS, correlation.</p>
+</dd>
+</dl>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.demo</span><span class="w"> </span><span class="kn">import</span> <span class="n">dvv</span><span class="p">,</span> <span class="n">metrics</span><span class="p">,</span> <span class="n">synth</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.demo.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">reference_ccf</span>
+
+<span class="n">ref</span><span class="p">,</span> <span class="n">taxis</span> <span class="o">=</span> <span class="n">reference_ccf</span><span class="p">(</span><span class="s2">"CC"</span><span class="p">)</span>
+<span class="n">days</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="s2">"2024-01-01"</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+<span class="n">truth</span> <span class="o">=</span> <span class="n">synth</span><span class="o">.</span><span class="n">scenario</span><span class="p">(</span><span class="s2">"step_recovery"</span><span class="p">,</span> <span class="n">days</span><span class="p">,</span> <span class="n">amplitude</span><span class="o">=-</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">tau</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">ccfs</span> <span class="o">=</span> <span class="n">synth</span><span class="o">.</span><span class="n">ccf_series</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">taxis</span><span class="p">,</span> <span class="n">days</span><span class="p">,</span> <span class="n">truth</span><span class="p">,</span> <span class="n">snr</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">35</span><span class="p">))</span>
+<span class="n">est</span> <span class="o">=</span> <span class="p">[</span><span class="n">dvv</span><span class="o">.</span><span class="n">stretching</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">row</span><span class="p">,</span> <span class="n">taxis</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">ccfs</span><span class="o">.</span><span class="n">values</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">metrics</span><span class="o">.</span><span class="n">recovery</span><span class="p">(</span><span class="n">truth</span><span class="p">,</span> <span class="n">est</span><span class="p">))</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="physics.html" class="btn btn-neutral float-left" title="From noise to dv/v: the physics" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="comparison.html" class="btn btn-neutral float-right" title="Comparison with MSNoise 1.x" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-08 11:22.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>

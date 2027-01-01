@@ -1,0 +1,49 @@
+.. _cli_plot:
+
+msnoise plot
+============
+
+Commands to trigger plots (data availability, station map)
+
+.. contents:: Commands
+   :local:
+   :depth: 1
+
+msnoise plot data_availability
+------------------------------
+.. code-block:: text
+
+    msnoise plot data_availability --help
+
+    Usage: msnoise plot data_availability [OPTIONS]
+    
+      Plot the data availability vs time
+    
+    Options:
+      -c, --chan TEXT     Channel, you can use the ? wildcard, e.g. '?HZ'
+                          (default) or 'HH?', etc.
+      --no-show           Do not open a window (same as -s False).
+      -s, --show BOOLEAN  Show figure interactively? (or --no-show)
+      -o, --outfile TEXT  Output filename (?=auto). Supports any matplotlib
+                          format, e.g. ?.pdf for PDF with automatic naming.
+      --help              Show this message and exit.
+
+
+msnoise plot station_map
+------------------------
+.. code-block:: text
+
+    msnoise plot station_map --help
+
+    Usage: msnoise plot station_map [OPTIONS]
+    
+      Plot the station map
+    
+    Options:
+      --no-show           Do not open a window (same as -s False).
+      -s, --show BOOLEAN  Show figure interactively? (or --no-show)
+      -o, --outfile TEXT  Output filename (?=auto). Supports any matplotlib
+                          format, e.g. ?.pdf for PDF with automatic naming.
+      --help              Show this message and exit.
+
+

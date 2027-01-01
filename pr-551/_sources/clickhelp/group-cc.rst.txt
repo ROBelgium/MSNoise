@@ -1,0 +1,253 @@
+.. _cli_cc:
+
+msnoise cc
+==========
+
+Commands for the "Cross-Correlations" Workflow
+
+.. contents:: Commands
+   :local:
+   :depth: 1
+
+msnoise cc compute_cc
+---------------------
+.. code-block:: text
+
+    msnoise cc compute_cc --help
+
+    Usage: msnoise cc compute_cc [OPTIONS]
+    
+      Compute the cross-correlation jobs (cc_N).
+    
+      Correlates the preprocessed traces of every pair in corr_duration windows
+      for each filter (CC or PCC, whitening as set in cc), and stacks the windows
+      into daily CCFs. Done days create the stack jobs. Documentation:
+      https://docs.msnoise.org/latest/workflow_ccf/005_compute_cc.html
+    
+    Options:
+      --chunk-size INTEGER  Max pairs to process per worker per day (0 = all,
+                            default). Set >0 to share a day across multiple
+                            parallel workers without write conflicts (recommended
+                            for >50 stations).
+      --help                Show this message and exit.
+
+
+msnoise cc plot ccftime
+-----------------------
+.. code-block:: text
+
+    msnoise cc plot ccftime --help
+
+    Usage: msnoise cc plot ccftime [OPTIONS] STA1 STA2 [EXTRA_ARGS]...
+    
+      Plot the CCF vs time between STA1 and STA2 STA1 and STA2 must be provided
+      with this format: NET.STA.LOC !
+    
+    Options:
+      -p, --preprocessid INTEGER      Preprocessing step ID
+      -cc, --ccid INTEGER             CC step ID
+      -f, --filterid INTEGER          Filter ID
+      -m, --stackid INTEGER           Stack step ID
+      -mi, --stackid_item INTEGER     Mov Stack item within that Stack step ID
+      -rs, --refstackid INTEGER       REF Stack step ID
+      -c, --comp TEXT                 Components (ZZ, ZE, NZ, 1E,...). Defaults to
+                                      ZZ
+      -a, --ampli FLOAT               Amplification of the individual lines on the
+                                      vertical axis  [default: 5.0]
+      -S, --seismic                   Seismic style: fill the space between the
+                                      zero and the positive wiggles
+      --no-show                       Do not open a window (same as -s False).
+      -s, --show BOOLEAN              Show figure interactively? (or --no-show)
+      -o, --outfile TEXT              Output filename (?=auto). Supports any
+                                      matplotlib format, e.g. ?.pdf for PDF with
+                                      automatic naming.
+      -e, --envelope                  Plot envelope instead of time series
+      -r, --refilter TEXT             Refilter CCFs before plotting (e.g. 4:8 for
+                                      filtering CCFs between 4.0 and 8.0 Hz. This
+                                      will update the plot title.
+      --normalize [individual|common|none]
+                                      individual: each CCF by its max; common: all
+                                      by the overall max; none.  [default:
+                                      individual]
+      --help                          Show this message and exit.
+
+
+msnoise cc plot distance
+------------------------
+.. code-block:: text
+
+    msnoise cc plot distance --help
+
+    Usage: msnoise cc plot distance [OPTIONS] [EXTRA_ARGS]...
+    
+      Plot the REFs of all pairs vs distance
+    
+    Options:
+      -f, --filterid INTEGER  Filter ID
+      -c, --comp TEXT         Components (ZZ, ZE, NZ, 1E,...). Defaults to ZZ
+      -a, --ampli FLOAT       Amplification of the individual lines on the
+                              vertical axis  [default: 1.0]
+      --no-show               Do not open a window (same as -s False).
+      -s, --show BOOLEAN      Show figure interactively? (or --no-show)
+      -o, --outfile TEXT      Output filename (?=auto). Supports any matplotlib
+                              format, e.g. ?.pdf for PDF with automatic naming.
+      -r, --refilter TEXT     Refilter CCFs before plotting (e.g. 4:8 for
+                              filtering CCFs between 4.0 and 8.0 Hz. This will
+                              update the plot title.
+      --virtual-source TEXT   Use only pairs including this station. Format must
+                              be NET.STA
+      --help                  Show this message and exit.
+
+
+msnoise cc plot interferogram
+-----------------------------
+.. code-block:: text
+
+    msnoise cc plot interferogram --help
+
+    Usage: msnoise cc plot interferogram [OPTIONS] STA1 STA2 [EXTRA_ARGS]...
+    
+      Plot the interferogram between STA1 and STA2 STA1 and STA2 must be provided
+      with this format: NET.STA.LOC !
+    
+    Options:
+      -p, --preprocessid INTEGER   Preprocessing step ID
+      -cc, --ccid INTEGER          CC step ID
+      -f, --filterid INTEGER       Filter ID
+      -m, --stackid INTEGER        Stack step ID
+      -mi, --stackid_item INTEGER  Mov Stack item within that Stack step ID
+      -rs, --refstackid INTEGER    REF Stack step ID
+      -c, --comp TEXT              Components (ZZ, ZE, NZ, 1E,...). Defaults to ZZ
+      --no-show                    Do not open a window (same as -s False).
+      -s, --show BOOLEAN           Show figure interactively? (or --no-show)
+      -o, --outfile TEXT           Output filename (?=auto). Supports any
+                                   matplotlib format, e.g. ?.pdf for PDF with
+                                   automatic naming.
+      -r, --refilter TEXT          Refilter CCFs before plotting (e.g. 4:8 for
+                                   filtering CCFs between 4.0 and 8.0 Hz. This
+                                   will update the plot title.
+      --help                       Show this message and exit.
+
+
+msnoise cc plot spectime
+------------------------
+.. code-block:: text
+
+    msnoise cc plot spectime --help
+
+    Usage: msnoise cc plot spectime [OPTIONS] STA1 STA2 [EXTRA_ARGS]...
+    
+      Plot the spectrum of the CCF vs time between STA1 and STA2 STA1 and STA2
+      must be provided with this format: NET.STA.LOC !
+    
+    Options:
+      -p, --preprocessid INTEGER   Preprocessing step ID
+      -cc, --ccid INTEGER          CC step ID
+      -f, --filterid INTEGER       Filter ID
+      -m, --stackid INTEGER        Stack step ID
+      -mi, --stackid_item INTEGER  Mov Stack item within that Stack step ID
+      -rs, --refstackid INTEGER    REF Stack step ID
+      -c, --comp TEXT              Components (ZZ, ZE, NZ, 1E,...). Defaults to ZZ
+      -a, --ampli FLOAT            Amplification of the individual lines on the
+                                   vertical axis  [default: 5.0]
+      --no-show                    Do not open a window (same as -s False).
+      -s, --show BOOLEAN           Show figure interactively? (or --no-show)
+      -o, --outfile TEXT           Output filename (?=auto). Supports any
+                                   matplotlib format, e.g. ?.pdf for PDF with
+                                   automatic naming.
+      -r, --refilter TEXT          Refilter CCFs before plotting (e.g. 4:8 for
+                                   filtering CCFs between 4.0 and 8.0 Hz. This
+                                   will update the plot title.
+      --help                       Show this message and exit.
+
+
+msnoise cc preprocess
+---------------------
+.. code-block:: text
+
+    msnoise cc preprocess --help
+
+    Usage: msnoise cc preprocess [OPTIONS]
+    
+      Run the preprocessing jobs (preprocess_N).
+    
+      Reads each station's data of a day, fills small gaps, filters, resamples to
+      cc_sampling_rate and removes the instrument response (if set); writes one
+      MiniSEED file per station and day. Parallel workers and verbosity are top-
+      level options: 'msnoise -t 4 -v cc preprocess'. Documentation:
+      https://docs.msnoise.org/latest/workflow_ccf/004b_preprocess.html
+    
+    Options:
+      --help  Show this message and exit.
+
+
+msnoise cc rotate
+-----------------
+.. code-block:: text
+
+    msnoise cc rotate --help
+
+    Usage: msnoise cc rotate [OPTIONS]
+    
+      Rotate stacked CCF tensors into R/T components (ZR, ZT, RR, RT, TT).
+    
+      Run it after the stacks and references, before MWCS / stretching / wavelet.
+      Without -f/-m it rotates every filter → stack branch of the workflow. Needs
+      the full Z/E/N tensor: all 9 combinations in cc.components_to_compute (and
+      components_to_compute_single_station for SC/AC pairs).
+    
+    Options:
+      -p, --preprocessid INTEGER  Preprocessing step ID
+      -cc, --ccid INTEGER         CC step ID
+      -f, --filterid INTEGER      Filter set (default: every filter/stack pair of
+                                  the workflow)
+      -m, --stackid INTEGER       Stack set (default: every filter/stack pair of
+                                  the workflow)
+      --force                     Rotate even if the configuration does not
+                                  preserve the relative amplitudes of Z, E and N
+      --help                      Show this message and exit.
+
+
+msnoise cc stack
+----------------
+.. code-block:: text
+
+    msnoise cc stack --help
+
+    Usage: msnoise cc stack [OPTIONS]
+    
+      Compute the moving stacks (stack_N jobs).
+    
+      Reference stacks are computed by 'msnoise cc stack_refstack', which must run
+      AFTER this command (it reads the Done stack days). Documentation:
+      https://docs.msnoise.org/latest/workflow_ccf/006_stack.html
+    
+    Options:
+      -m, --mov  Compute the moving stacks (default when no flag is given)
+      --help     Show this message and exit.
+
+
+msnoise cc stack_refstack
+-------------------------
+.. code-block:: text
+
+    msnoise cc stack_refstack --help
+
+    Usage: msnoise cc stack_refstack [OPTIONS]
+    
+      Compute REF stacks for all pending refstack configset jobs.
+    
+      Reads ref_begin/ref_end from the refstack configset:
+    
+      - Absolute date / 1970-01-01  -> Mode A: writes a mean REF file to disk.
+    
+      - Negative integer (e.g. -5)  -> Mode B: no file written; rolling reference
+      computed on-the-fly inside the MWCS/stretching/WCT workers.
+    
+      Documentation:
+      https://docs.msnoise.org/latest/workflow_ccf/006c_stack_refstack.html
+    
+    Options:
+      --help  Show this message and exit.
+
+

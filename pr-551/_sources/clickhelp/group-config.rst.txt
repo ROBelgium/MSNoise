@@ -1,0 +1,440 @@
+.. _cli_config:
+
+msnoise config
+==============
+
+This command allows to set a parameter value in the database, show
+    parameter values, or synchronise station metadata, depending on the
+    invoked subcommands.
+
+.. contents:: Commands
+   :local:
+   :depth: 1
+
+msnoise config add-band
+-----------------------
+.. code-block:: text
+
+    msnoise config add-band --help
+
+    Usage: msnoise config add-band [OPTIONS] FREQMIN FREQMAX
+    
+      Add a frequency band FREQMIN–FREQMAX (Hz) as a new processing branch.
+    
+      Copies filter_N and everything downstream of it (stack, reference, MWCS,
+      stretching, wavelet, dv/v) with the band set to FREQMIN–FREQMAX, so each
+      band has its own dv/v parameters. Then recompute the cross-correlations:
+      msnoise reset cc -a -d && msnoise utils run_workflow
+    
+    Options:
+      --from-filter INTEGER  Filter set whose branch is copied.  [default: 1]
+      --help                 Show this message and exit.
+
+
+msnoise config check
+--------------------
+.. code-block:: text
+
+    msnoise config check --help
+
+    Usage: msnoise config check [OPTIONS]
+    
+      Check that the parameters work together.
+    
+      Filter bands vs sampling rate and preprocessing, dv/v bands vs filters, lag
+      windows vs maxlag, components, reference period, workflow wiring, data
+      sources. Exit code 1 when errors are found.
+    
+    Options:
+      --json  Print the issues as JSON.
+      --all   Also show remarks (info).
+      --help  Show this message and exit.
+
+
+msnoise config copy-set
+-----------------------
+.. code-block:: text
+
+    msnoise config copy-set --help
+
+    Usage: msnoise config copy-set [OPTIONS] OLD_SET_NAME OLD_SET_NUMBER
+                                   NEW_SET_NAME NEW_SET_NUMBER
+    
+      Copy a configuration set to a new set number of the same category.
+    
+      The copy is added to the workflow next to the copied set (same upstream and
+      downstream steps), unless --no-wire.
+    
+      Example:
+        msnoise config copy-set stack 1 stack 2
+    
+    Options:
+      --no-wire  Do not add the copy to the workflow (default: it gets the same
+                 links as the copied set, like the web Copy button).
+      --help     Show this message and exit.
+
+
+msnoise config create-all-sets
+------------------------------
+.. code-block:: text
+
+    msnoise config create-all-sets --help
+
+    Usage: msnoise config create-all-sets [OPTIONS]
+    
+      Create a config set (and its workflow step) for every category that has none
+      (all categories with --force).
+    
+    Options:
+      --force    Also add a new set to categories that already have one.
+      --dry-run  Show what would be created without creating it.
+      --help     Show this message and exit.
+
+
+msnoise config create-set
+-------------------------
+.. code-block:: text
+
+    msnoise config create-set --help
+
+    Usage: msnoise config create-set [OPTIONS] SET_NAME
+    
+      Create a configuration set for a workflow category.
+    
+      SET_NAME: workflow category (e.g. filter, stack, mwcs, mwcs_dtt).
+    
+      By default the matching workflow step (e.g. stack_2) and its links are
+      created too, next to the first set of the category, so the new set is used
+      by the next run.
+    
+      A new frequency band is not a single set (filter, MWCS band, …): use
+      'msnoise config add-band FMIN FMAX'.
+    
+      Example (a second moving-stack set):
+        msnoise config create-set stack
+        msnoise config set stack.2.mov_stack "(('2D','1D'))"
+    
+    Options:
+      --wire / --no-wire  Also create the workflow step and its links  [default:
+                          wire]
+      --help              Show this message and exit.
+
+
+msnoise config create-workflow-links
+------------------------------------
+.. code-block:: text
+
+    msnoise config create-workflow-links --help
+
+    Usage: msnoise config create-workflow-links [OPTIONS]
+    
+      Link workflow steps that have no link yet.
+    
+      Steps that already have links are left as they are. To add a frequency band
+      use 'msnoise config add-band'; to limit a link to some lineages use 'msnoise
+      config link'.
+    
+    Options:
+      -v, --verbose  Show detailed output
+      --all          Link every step to every step of the next category (all bands
+                     with all bands: only for a project with one set per step).
+      --help         Show this message and exit.
+
+
+msnoise config create-workflow-step
+-----------------------------------
+.. code-block:: text
+
+    msnoise config create-workflow-step --help
+
+    Usage: msnoise config create-workflow-step [OPTIONS]
+    
+      Create a new workflow step interactively
+    
+    Options:
+      --help  Show this message and exit.
+
+
+msnoise config create-workflow-steps-from-configs
+-------------------------------------------------
+.. code-block:: text
+
+    msnoise config create-workflow-steps-from-configs --help
+
+    Usage: msnoise config create-workflow-steps-from-configs [OPTIONS]
+    
+      Create workflow steps automatically from all existing config sets.
+    
+      This command scans all configuration sets in the database and creates
+      corresponding workflow steps, sorted by natural workflow order.
+    
+    Options:
+      -v, --verbose  Show detailed output
+      --help         Show this message and exit.
+
+
+msnoise config delete-set
+-------------------------
+.. code-block:: text
+
+    msnoise config delete-set --help
+
+    Usage: msnoise config delete-set [OPTIONS] SET_NAME SET_NUMBER
+    
+      Delete a configuration set.
+    
+      SET_NAME: The category name (e.g., mwcs, mwcs_dtt) SET_NUMBER: The set
+      number to delete
+    
+      The global set cannot be deleted. A set used by a workflow step is only
+      deleted with --cascade (which removes that step, its links and jobs).
+    
+    Options:
+      --confirm  Skip confirmation prompt
+      --cascade  Also delete the workflow step(s), links and jobs using this set
+      --help     Show this message and exit.
+
+
+msnoise config explain
+----------------------
+.. code-block:: text
+
+    msnoise config explain --help
+
+    Usage: msnoise config explain [OPTIONS] NAME
+    
+      Explain a parameter: what it does, unit, default, value in every set, and
+      the current problems that involve it.
+    
+      NAME is a parameter name (maxlag) or category.name (mwcs.freqmin).
+    
+    Options:
+      --help  Show this message and exit.
+
+
+msnoise config get
+------------------
+.. code-block:: text
+
+    msnoise config get --help
+
+    Usage: msnoise config get [OPTIONS] KEY
+    
+      Get a configuration parameter value using dot notation.
+    
+      KEY format:
+        name                   →  global parameter
+        category.name          →  category set 1
+        category.N.name        →  explicit set N
+    
+      Examples:
+        msnoise config get output_folder
+        msnoise config get cc.cc_sampling_rate
+        msnoise config get mwcs.2.mwcs_wlen
+    
+    Options:
+      --help  Show this message and exit.
+
+
+msnoise config link
+-------------------
+.. code-block:: text
+
+    msnoise config link --help
+
+    Usage: msnoise config link [OPTIONS] [FROM_STEP] [TO_STEP]
+    
+      Limit the link FROM_STEP → TO_STEP to some lineages.
+    
+      Example: two moving stacks share mwcs_1; mwcs_dtt_1 for stack_1 only,
+      mwcs_dtt_2 for stack_2 only:
+        msnoise config link mwcs_1 mwcs_dtt_1 --via stack_1
+        msnoise config link mwcs_1 mwcs_dtt_2 --via stack_2
+      Jobs already created on excluded lineages are deleted (files are kept).
+    
+    Options:
+      --via STEP  Use the link only for lineages through STEP (repeat for several:
+                  any of them).
+      --all       Remove the restriction: the link is used by every lineage.
+      --prune     Only delete jobs on lineages excluded by the current scopes.
+      --help      Show this message and exit.
+
+
+msnoise config links
+--------------------
+.. code-block:: text
+
+    msnoise config links --help
+
+    Usage: msnoise config links [OPTIONS]
+    
+      List the workflow links and the lineages they are limited to.
+    
+    Options:
+      --help  Show this message and exit.
+
+
+msnoise config list
+-------------------
+.. code-block:: text
+
+    msnoise config list --help
+
+    Usage: msnoise config list [OPTIONS] [CATEGORY[.N]]
+    
+      List configuration parameters, optionally filtered.
+    
+      Examples:
+        msnoise config list              # all categories, all sets
+        msnoise config list cc           # all cc sets
+        msnoise config list mwcs.2       # mwcs set 2 only
+    
+      Non-default values are marked with *. Parameters without effect for the
+      current values of their set (e.g. pws_power with stack_method=linear) say
+      so.
+    
+    Options:
+      --help  Show this message and exit.
+
+
+msnoise config list-sets
+------------------------
+.. code-block:: text
+
+    msnoise config list-sets --help
+
+    Usage: msnoise config list-sets [OPTIONS]
+    
+      List all configuration sets.
+    
+    Options:
+      -c, --category TEXT  Filter by category name
+      --help               Show this message and exit.
+
+
+msnoise config list-workflow-steps
+----------------------------------
+.. code-block:: text
+
+    msnoise config list-workflow-steps --help
+
+    Usage: msnoise config list-workflow-steps [OPTIONS]
+    
+      List all workflow steps
+    
+    Options:
+      --help  Show this message and exit.
+
+
+msnoise config remove-band
+--------------------------
+.. code-block:: text
+
+    msnoise config remove-band --help
+
+    Usage: msnoise config remove-band [OPTIONS] FILTER_NUMBER
+    
+      Delete the frequency band of filter_N (the inverse of add-band).
+    
+      Deletes filter_N and the steps that only it feeds (its stacks, reference,
+      MWCS, stretching, wavelet and dv/v sets), with their links and jobs. Steps
+      shared with other bands are kept; result files on disk too.
+    
+    Options:
+      --yes   Do not ask for confirmation.
+      --help  Show this message and exit.
+
+
+msnoise config reset
+--------------------
+.. code-block:: text
+
+    msnoise config reset --help
+
+    Usage: msnoise config reset [OPTIONS] KEY
+    
+      Reset a configuration parameter to its default value.
+    
+      KEY format: same dot notation as 'config set'.
+    
+      Examples:
+        msnoise config reset cc.cc_sampling_rate
+        msnoise config reset mwcs.2.mwcs_wlen
+    
+    Options:
+      --help  Show this message and exit.
+
+
+msnoise config set
+------------------
+.. code-block:: text
+
+    msnoise config set --help
+
+    Usage: msnoise config set [OPTIONS] KEY VALUE
+    
+      Set a configuration parameter using dot notation.
+    
+      KEY format:
+        name                   →  global parameter (e.g. output_folder)
+        category.name          →  category set 1  (e.g. cc.cc_sampling_rate)
+        category.N.name        →  explicit set N  (e.g. mwcs.2.mwcs_wlen)
+    
+      Examples:
+        msnoise config set output_folder /data/output
+        msnoise config set cc.cc_sampling_rate 25
+        msnoise config set cc.2.cc_sampling_rate 25
+        msnoise config set mwcs.2.mwcs_wlen 10
+        msnoise config set global.hpc Y
+        msnoise config set refstack.ref_begin -5    (negative values work)
+        msnoise config set refstack.ref_begin -5D   (rolling, time span)
+    
+    Options:
+      --help  Show this message and exit.
+
+
+msnoise config show-set
+-----------------------
+.. code-block:: text
+
+    msnoise config show-set --help
+
+    Usage: msnoise config show-set [OPTIONS] SET_NAME SET_NUMBER
+    
+      Show details of a configuration set.
+    
+      SET_NAME: The category name (e.g., mwcs, mwcs_dtt) SET_NUMBER: The set
+      number to show
+    
+    Options:
+      --help  Show this message and exit.
+
+
+msnoise config show-workflow-graph
+----------------------------------
+.. code-block:: text
+
+    msnoise config show-workflow-graph --help
+
+    Usage: msnoise config show-workflow-graph [OPTIONS]
+    
+      Show the workflow graph (steps, links, scopes)
+    
+    Options:
+      --help  Show this message and exit.
+
+
+msnoise config sync
+-------------------
+.. code-block:: text
+
+    msnoise config sync --help
+
+    Usage: msnoise config sync [OPTIONS]
+    
+      Synchronise station metadata from inventory/dataless.
+    
+    Options:
+      --help  Show this message and exit.
+
+

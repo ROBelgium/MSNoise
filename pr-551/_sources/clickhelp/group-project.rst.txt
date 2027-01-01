@@ -1,0 +1,90 @@
+.. _cli_project:
+
+msnoise project
+===============
+
+Commands for exporting and importing MSNoise project archives.
+
+.. contents:: Commands
+   :local:
+   :depth: 1
+
+msnoise project export
+----------------------
+.. code-block:: text
+
+    msnoise project export --help
+
+    Usage: msnoise project export [OPTIONS]
+    
+      Export project archive(s) at one or more entry levels.
+    
+      Single level — writes one .tar.zst and prints its SHA-256::
+    
+          msnoise project export --level stack -o /data/level_stack.tar.zst
+    
+      Multiple levels — writes one archive per level plus bundle_pointer.yaml::
+    
+          msnoise project export --level stack --level dvv \         --output-dir
+          /data/bundles/
+    
+      All levels with content on disk::
+    
+          msnoise project export --level all --output-dir /data/bundles/ \
+          --url-base https://ftp.seismology.be/msnoise/study
+    
+    Options:
+      --level LEVEL      Level(s) to export.  Repeat for multiple (e.g. --level
+                         stack --level dvv).  Pass 'all' to export every level
+                         that has content on disk.
+      -o, --output PATH  Destination .tar.zst file (single level only).
+      --output-dir DIR   Destination directory for multi-level export.  One
+                         .tar.zst per level plus bundle_pointer.yaml are written
+                         here.
+      --url-base URL     URL prefix for bundle_pointer.yaml (e.g.
+                         https://ftp.example.org/msnoise/study).  Placeholder
+                         strings are written when omitted.
+      --project-dir DIR  MSNoise project root (default: current directory).
+                         [default: .]
+      --help             Show this message and exit.
+
+
+msnoise project import
+----------------------
+.. code-block:: text
+
+    msnoise project import --help
+
+    Usage: msnoise project import [OPTIONS]
+    
+      Download and import project archive(s) from a bundle_pointer.yaml.
+    
+      Downloads .tar.zst archive(s) for the requested level(s), verifies SHA-256,
+      extracts all into the same project directory, initialises the database, and
+      optionally reconstructs flag=D jobs.
+    
+      Examples::
+    
+          # single level     msnoise project import --from bundle_pointer.yaml
+          --level stack
+    
+          # multiple levels — all extracted into the same project dir     msnoise
+          project import --from bundle_pointer.yaml \         --level stack
+          --level dvv --project-dir ./my_project --with-jobs
+    
+          # everything in bundle_pointer.yaml     msnoise project import --from
+          bundle_pointer.yaml \         --level all --project-dir ./my_project
+          --with-jobs
+    
+    Options:
+      --from PATH        Path to bundle_pointer.yaml.  [required]
+      --level LEVEL      Entry level(s) to download and import.  Repeat for
+                         multiple levels (e.g. --level stack --level dvv).  Pass
+                         'all' to download every level listed in
+                         bundle_pointer.yaml.
+      --project-dir DIR  Destination directory (created if absent).  [default: .]
+      --with-jobs        Reconstruct flag=D jobs from the extracted _output/ tree
+                         so the pipeline can be resumed immediately.
+      --help             Show this message and exit.
+
+

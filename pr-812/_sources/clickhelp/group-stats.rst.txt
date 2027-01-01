@@ -1,0 +1,218 @@
+.. _cli_stats:
+
+msnoise stats
+=============
+
+Single-station noise statistics: PSD, PSD RMS, amplitude (the counterpart of ``cc``).
+
+.. contents:: Commands
+   :local:
+   :depth: 1
+
+msnoise stats compute-amplitude
+-------------------------------
+.. code-block:: text
+
+    msnoise stats compute-amplitude --help
+
+    Usage: msnoise stats compute-amplitude [OPTIONS]
+    
+      Compute the amplitude jobs (amplitude_N): band envelopes and amplitude
+      distributions.
+    
+      Opt-in step: 'msnoise config create-set amplitude' first. Documentation:
+      https://docs.msnoise.org/latest/workflow_psd/020_compute_amplitude.html
+    
+    Options:
+      --chunk-size INTEGER  Max stations to process per worker per day (0 = all,
+                            default).
+      --help                Show this message and exit.
+
+
+msnoise stats compute-psd
+-------------------------
+.. code-block:: text
+
+    msnoise stats compute-psd --help
+
+    Usage: msnoise stats compute-psd [OPTIONS]
+    
+      Compute the PSD jobs (psd_N), saved as NetCDF files.
+    
+      Probabilistic PSDs (ObsPy PPSD) per station, channel and day, from the days
+      that new_jobs found new or modified. Documentation:
+      https://docs.msnoise.org/latest/workflow_psd/009_compute_psd.html
+    
+    Options:
+      --chunk-size INTEGER  Max stations to process per worker per day (0 = all,
+                            default). Set >0 to share a day across multiple
+                            parallel workers without write conflicts (recommended
+                            for >50 stations).
+      --help                Show this message and exit.
+
+
+msnoise stats compute-psd-rms
+-----------------------------
+.. code-block:: text
+
+    msnoise stats compute-psd-rms --help
+
+    Usage: msnoise stats compute-psd-rms [OPTIONS]
+    
+      Compute the RMS in frequency bands from the PSDs (psd_rms_N).
+    
+      Documentation:
+      https://docs.msnoise.org/latest/workflow_psd/010_compute_psd_rms.html
+    
+    Options:
+      --help  Show this message and exit.
+
+
+msnoise stats plot-amplitude
+----------------------------
+.. code-block:: text
+
+    msnoise stats plot-amplitude --help
+
+    Usage: msnoise stats plot-amplitude [OPTIONS] SEED_ID
+    
+      Plot the envelopes, noise classes and class fractions of SEED_ID.
+    
+      SEED_ID: NET.STA.LOC.CHAN, from the amplitude_N outputs. Documentation:
+      https://docs.msnoise.org/latest/workflow_psd/020b_plot_amplitude.html
+    
+    Options:
+      --amplitude-id INTEGER          amplitude config set number  [default: 1]
+      -t, --type [envelope|classes|fractions|all|timeseries|clockplot|hourmap|gridmap|dailyplot|seasonal|calendar|decomposition|breaks|periodogram|overview]
+                                      Panel(s): envelopes (RSAM per band), noise
+                                      classes, daily class fractions; or a time-
+                                      series plot of the RSAM of --band
+                                      (clockplot, gridmap, seasonal, …)  [default:
+                                      all]
+      --band TEXT                     Stats band of the classes and fractions, or
+                                      envelope band of the time-series plots (e.g.
+                                      1-5); default: the first
+      -z, --timezone TEXT             Local time of the time-series plots (e.g.
+                                      Europe/Brussels)  [default: UTC]
+      --split-date TEXT               Before/after date of the time-series plots
+      --start TEXT                    First day YYYY-MM-DD
+      --end TEXT                      Last day YYYY-MM-DD
+      --window TEXT                   Window of the envelopes (pandas offset:
+                                      1min, 10min, 1h)  [default: 10min]
+      -o, --outfile TEXT              Save the figure to this file
+      --show / --no-show              Open the figure in a window.  [default:
+                                      show]
+      --help                          Show this message and exit.
+
+
+msnoise stats plot-psd
+----------------------
+.. code-block:: text
+
+    msnoise stats plot-psd --help
+
+    Usage: msnoise stats plot-psd [OPTIONS] SEED_ID
+    
+      Plot the PSD percentiles and spectrogram of SEED_ID.
+    
+      SEED_ID: NET.STA.LOC.CHAN, from the psd_N NetCDF outputs.
+    
+    Options:
+      --psd-id INTEGER    psd config set number  [default: 1]
+      --period-lim TEXT   Period range MIN:MAX in seconds (default: the data
+                          range)
+      -o, --outfile TEXT  Save the figure to this file
+      --show / --no-show  Open the figure in a window.  [default: show]
+      --help              Show this message and exit.
+
+
+msnoise stats plot-psd-rms
+--------------------------
+.. code-block:: text
+
+    msnoise stats plot-psd-rms --help
+
+    Usage: msnoise stats plot-psd-rms [OPTIONS] [SEED_ID...]
+    
+      Plot PSD-RMS results: time-series, clock plots, hour-maps, grid-maps.
+    
+      SEED_ID can be zero or more SEED identifiers (NET.STA.LOC.CHAN).  When
+      omitted, all stations found on disk for the given psd/psd_rms lineage are
+      plotted.  Uses MSNoiseResult for lineage-correct path resolution.
+    
+          msnoise stats plot-psd-rms BE.UCC..HHZ
+          msnoise stats plot-psd-rms                           # all stations
+          msnoise stats plot-psd-rms BE.UCC..HHZ BE.MEM..HHZ --type timeseries
+          msnoise stats plot-psd-rms BE.UCC..HHZ --type clockplot --timezone Europe/Brussels
+          msnoise stats plot-psd-rms BE.UCC..HHZ --type all --outfile noise.pdf
+          msnoise stats plot-psd-rms --psd-id 2 --psd-rms-id 2 BE.UCC..HHZ
+          msnoise stats plot-psd-rms BE.UCC..HHZ --day-start 8 --day-end 20
+          msnoise stats plot-psd-rms BE.UCC..HHZ --day-start 0 --day-end 24  # disable
+          msnoise stats plot-psd-rms BE.UCC..HHZ --resample-freq 1h --agg-func median
+          msnoise stats plot-psd-rms BE.UCC..HHZ -R 15min -A max
+    
+    Options:
+      --psd-id INTEGER                Config-set number for the psd step (matches
+                                      psd_N in workflow)  [default: 1]
+      --psd-rms-id INTEGER            Config-set number for the psd_rms step
+                                      (matches psd_rms_N in workflow)  [default:
+                                      1]
+      -t, --type [timeseries|clockplot|hourmap|gridmap|dailyplot|seasonal|calendar|decomposition|breaks|periodogram|overview|all]
+                                      Plot type (how to read them: the time-series
+                                      guide)  [default: timeseries]
+      -b, --band TEXT                 Frequency band label, e.g. "1.0-10.0"
+                                      (default: first available)
+      --scale FLOAT                   Amplitude scale factor applied before
+                                      display  [default: 1000000000.0]
+      -u, --unit TEXT                 Amplitude unit label for axis/colorbar
+                                      [default: nm]
+      -z, --timezone TEXT             Time zone for local-time plots (e.g.
+                                      Europe/Brussels)  [default: UTC]
+      --day-start FLOAT               Start of daytime in decimal hours (local
+                                      time), e.g. 7.0 = 07:00  [default: 7.0]
+      --day-end FLOAT                 End of daytime in decimal hours (local
+                                      time), e.g. 19.0 = 19:00  [default: 19.0]
+      --split-date TEXT               ISO date (YYYY-MM-DD) for before/after split
+                                      (clockplot, dailyplot, seasonal, overview)
+      -a, --annotate TEXT             Event annotations as DATE=LABEL,DATE=LABEL
+      -R, --resample-freq TEXT        Pandas offset string for time-bin resampling
+                                      (e.g. "1h", "2h"); auto = the PSD segment
+                                      step, never finer  [default: auto]
+      -A, --agg-func TEXT             Aggregation method for each resampled bin:
+                                      mean, median, max, min, std, sum, or any
+                                      pandas agg string.  Default: mean  [default:
+                                      mean]
+      -o, --outfile TEXT              File name of the figure; with -t all, the
+                                      plot type is appended to each.
+      --show / --no-show              Open the figure in a window.  [default:
+                                      show]
+      --help                          Show this message and exit.
+
+
+msnoise stats plot-sara
+-----------------------
+.. code-block:: text
+
+    msnoise stats plot-sara --help
+
+    Usage: msnoise stats plot-sara [OPTIONS] SEED_A SEED_B
+    
+      Plot the seismic amplitude ratio SEED_A / SEED_B of one envelope band.
+    
+      Documentation:
+      https://docs.msnoise.org/latest/workflow_psd/020b_plot_amplitude.html
+    
+    Options:
+      --band TEXT                Envelope band, e.g. 5-15  [required]
+      --amplitude-id INTEGER     amplitude config set number  [default: 1]
+      --start TEXT               First day YYYY-MM-DD
+      --end TEXT                 Last day YYYY-MM-DD
+      --window TEXT              Window of the envelopes before the ratio (pandas
+                                 offset)  [default: 10min]
+      --normalise [median|none]  median: each envelope divided by its median over
+                                 the period  [default: median]
+      -o, --outfile TEXT         Save the figure to this file
+      --show / --no-show         Open the figure in a window.  [default: show]
+      --help                     Show this message and exit.
+
+

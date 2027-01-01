@@ -1,0 +1,288 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Whitening before dv/v &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="_static/plot_directive.css" />
+      <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="_static/my-styles.css?v=8b895a45" />
+      <link rel="stylesheet" type="text/css" href="_static/vivid.css?v=49aa5a02" />
+      <link rel="stylesheet" type="text/css" href="_static/dark_mode_css/general.css?v=c0a7eb24" />
+      <link rel="stylesheet" type="text/css" href="_static/dark_mode_css/dark.css?v=70edf1c7" />
+
+  
+    <link rel="shortcut icon" href="_static/favicon.png"/>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=30d551ce"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script src="_static/theme-auto.js?v=1296d7e7"></script>
+      <script src="_static/versions.js?v=4dba8bf9"></script>
+      <script src="_static/a11y.js?v=39f38ce3"></script>
+      <script src="_static/dark_mode_js/default_light.js?v=c2e647ce"></script>
+      <script src="_static/dark_mode_js/theme_switcher.js?v=358d3910"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Audit the processing chain" href="audit_chain.html" />
+    <link rel="prev" title="Significance tests" href="methods_tests.html" /><script>document.documentElement.setAttribute("data-part", "methods");</script>
+   
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            MSNoise
+              <img src="_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Start here</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/nb_quickstart_demo.html">Quickstart: your first dv/v in 15 minutes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migration_1x.html">Coming from MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="using_ai.html">Using MSNoise with an AI assistant</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project initialisation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="how_tos.html">How-to recipes</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Choose &amp; check</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="choosing_parameters.html">Choosing parameters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="choose_dvv_method.html">Which dv/v method?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="result_quality.html">Is my result good?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Results &amp; examples</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/index.html">Example notebooks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plot_themes.html">Plot themes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tsa.html">Time-series analysis of results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="share_project.html">Share a project</a></li>
+<li class="toctree-l1"><a class="reference internal" href="papers.html">Reproducible papers</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">MSNoise 2 workflow concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="methods.html">How dv/v is measured</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="methods_fits.html">Delays and the dt/t fit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="methods_phasor.html">The WCT phasor fit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="methods_errors.html">Error bars</a></li>
+<li class="toctree-l2"><a class="reference internal" href="methods_tests.html">Significance tests</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Whitening before dv/v</a></li>
+<li class="toctree-l2"><a class="reference internal" href="methods.html#how-the-numbers-in-this-documentation-were-obtained">How the numbers in this documentation were obtained</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="audit_chain.html">Audit the processing chain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="comparison.html">Comparison with MSNoise 1.x</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="config_reference.html">Configuration parameter reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="core.html">Core modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="table_def.html">Table definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="advanced.html">Advanced workflow topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plugins.html">Extending MSNoise with plugins</a></li>
+<li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">About &amp; contribute</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="releasenotes.html">Release notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reviewing_papers.html">Reporting and reviewing MSNoise processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_db_performances.html">Databases and performance</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item part-crumb">Understand</li>
+          <li class="breadcrumb-item"><a href="methods.html">How dv/v is measured</a></li>
+      <li class="breadcrumb-item active">Whitening before dv/v</li>
+
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/methods_whitening.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="whitening-before-dv-v">
+<span id="whitening-dvv"></span><h1>Whitening before dv/v<a class="headerlink" href="#whitening-before-dv-v" title="Link to this heading"></a></h1>
+<p>With <code class="docutils literal notranslate"><span class="pre">mwcs_whiten</span></code>, <code class="docutils literal notranslate"><span class="pre">stretching_whiten</span></code> or <code class="docutils literal notranslate"><span class="pre">wct_whiten</span></code> = Y (off by
+default), the REF and every moving stack are whitened just before the dv/v
+measurement: each trace is divided, in the frequency domain, by its own
+amplitude spectrum, smoothed over <code class="docutils literal notranslate"><span class="pre">*_whiten_smooth</span></code> × the band (default
+10 %), inside the band of the method (MWCS and WCT bands; the filter band
+for stretching).</p>
+<p><em>Why the result is not changed.</em> The operator is real and positive at
+every frequency (zero phase): a delay or a dilation of the coda is kept
+exactly; only the spectral shape is removed.</p>
+<p><em>Why it helps.</em></p>
+<ul class="simple">
+<li><p>MWCS and WCT measure a phase in a short window (taper, wavelet). That
+window mixes neighbouring frequencies; with a peaked or sloped spectrum
+the mix is dominated by the energetic ones, and the phase read at
+frequency <em>f</em> belongs to another frequency: dt is underestimated (about
+20 % on synthetic CCFs peaked at 0.17 Hz with 12 s windows). A flat
+spectrum removes this.</p></li>
+<li><p>Stretching compares waveforms: a change of the noise spectrum changes
+the dominant period of the coda and looks like a dilation
+<a class="footnote-reference brackets" href="#footcite-zhan2013" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. On synthetics, a spectral tilt with no velocity
+change gave ±1 % of spurious dv/v; ±0.01 % once whitened. On real
+correlations with a known dv/v added (<a class="reference internal" href="methods.html#test-data"><span class="std std-ref">test data</span></a>), the
+day-to-day error of stretching fell from 0.17 % to 0.01 %.</p></li>
+</ul>
+<figure class="align-default" id="id4">
+<a class="reference internal image-reference" href="_images/unit_08_spectral_change.png"><img alt="Spurious dv/v over 60 days without whitening (left), up to 0.58 % for stretching, and with whitening (right), near zero." src="_images/unit_08_spectral_change.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">No dv/v, but the noise spectrum tilts with a seasonal cycle over 60 days
+(Benchmark 08). Left: spurious dv/v without whitening, up to 0.579 % for
+stretching. Right: with <code class="docutils literal notranslate"><span class="pre">*_whiten</span> <span class="pre">=</span> <span class="pre">Y</span></code>, 0.002 % for stretching, 0.045 % for
+WCT.</span><a class="headerlink" href="#id4" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p><em>Single-station pairs</em> (autocorrelations, cross-components): their
+zero-lag peak is the source and instrument spectrum, not coda. It is muted
+before whitening (lags shorter than <code class="docutils literal notranslate"><span class="pre">mwcs_whiten_mute</span></code>, the stretching
+lag start, or the earliest WCT lag start), otherwise it sets the spectrum
+and, whitened, rings into the lag window.</p>
+<p><em>Limits.</em> Whitening removes spectral changes that affect the whole coda
+alike; changes in the noise source distribution remain
+<a class="footnote-reference brackets" href="#footcite-daskalakis2016" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>. Every frequency of the band gets the same
+weight: keep the band where the correlations have signal. Cross-correlations
+are often whitened already at the CC step (<code class="docutils literal notranslate"><span class="pre">whitening</span></code>); whitening the
+stacks again keeps them flat after stacking and is needed for
+autocorrelations, which are never whitened at the CC step.</p>
+<div class="docutils container" id="id3">
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="footcite-zhan2013" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
+<p>Zhongwen Zhan, Victor C. Tsai, and Robert W. Clayton. Spurious velocity changes caused by temporal variations in ambient noise frequency content. <em>Geophysical Journal International</em>, 194(3):1574–1581, 2013.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-daskalakis2016" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">2</a><span class="fn-bracket">]</span></span>
+<p>Emmanouil Daskalakis, Christos P. Evangelidis, Josselin Garnier, Nikolaos S. Melis, George Papanicolaou, and Chrysoula Tsogka. Robust seismic velocity change estimation using ambient noise recordings. <em>Geophysical Journal International</em>, 205(3):1926–1936, 2016.</p>
+</aside>
+</aside>
+</div>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="methods_tests.html" class="btn btn-neutral float-left" title="Significance tests" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="audit_chain.html" class="btn btn-neutral float-right" title="Audit the processing chain" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-17 00:41.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>

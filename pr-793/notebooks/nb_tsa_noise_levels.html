@@ -1,0 +1,805 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Time-series analysis: noise levels, RSAM, breaks and cycles &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/nbsphinx-code-cells.css?v=2aa19091" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=8b895a45" />
+      <link rel="stylesheet" type="text/css" href="../_static/vivid.css?v=1248fb8c" />
+      <link rel="stylesheet" type="text/css" href="../_static/dark_mode_css/general.css?v=c0a7eb24" />
+      <link rel="stylesheet" type="text/css" href="../_static/dark_mode_css/dark.css?v=70edf1c7" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=30d551ce"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      <script src="../_static/theme-auto.js?v=1296d7e7"></script>
+      <script src="../_static/versions.js?v=4dba8bf9"></script>
+      <script src="../_static/a11y.js?v=39f38ce3"></script>
+      <script src="../_static/dark_mode_js/default_light.js?v=c2e647ce"></script>
+      <script src="../_static/dark_mode_js/theme_switcher.js?v=358d3910"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Time-series analysis of angles: polarisation and H/V directions" href="nb_tsa_angles.html" />
+    <link rel="prev" title="Results: plotting a project" href="nb_results_plots.html" /><script>document.documentElement.setAttribute("data-part", "results");</script>
+   
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            MSNoise
+              <img src="../_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Start</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">MSNoise 2 workflow concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Results &amp; examples</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Example notebooks</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="index.html#tutorials">Tutorials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#benchmarks">Benchmarks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#methods">Methods</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#case-studies">Case studies</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html#results-and-reproducible-papers">Results and reproducible papers</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plot_themes.html">Plot themes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tsa.html">Time-series analysis of results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the methods</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../choose_dvv_method.html">Which dv/v method?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../result_quality.html">Is my result good?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../methods.html">How dv/v is measured</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../comparison.html">Comparison with MSNoise 1.x</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration parameter reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../core.html">Core modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with plugins</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">About &amp; contribute</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">Databases and performance</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item part-crumb">Results &amp; examples</li>
+          <li class="breadcrumb-item"><a href="index.html">Example notebooks</a></li>
+      <li class="breadcrumb-item active">Time-series analysis: noise levels, RSAM, breaks and cycles</li>
+
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/notebooks/nb_tsa_noise_levels.ipynb.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="Time-series-analysis:-noise-levels,-RSAM,-breaks-and-cycles">
+<h1>Time-series analysis: noise levels, RSAM, breaks and cycles<a class="headerlink" href="#Time-series-analysis:-noise-levels,-RSAM,-breaks-and-cycles" title="Link to this heading"></a></h1>
+<p>The tools of <a class="reference external" href="../tsa.html">Time-series analysis</a> (<code class="docutils literal notranslate"><span class="pre">msnoise.core.tsa</span></code>, <code class="docutils literal notranslate"><span class="pre">msnoise.plots.tsa</span></code>) on two series:</p>
+<ol class="arabic simple">
+<li><p>a synthetic urban noise level whose truth is known (weekday traffic, a lockdown on 16 March 2020, a holiday, a gap, a small tide): what each tool finds, with numbers;</p></li>
+<li><p>the RSAM (1–5 Hz) of CI.JRC2 around the 2019 Ridgecrest earthquakes (<code class="docutils literal notranslate"><span class="pre">amplitude</span></code> step, raw data): cycles before, aftershocks after.</p></li>
+</ol>
+<p>The functions take any <code class="docutils literal notranslate"><span class="pre">pandas.Series</span></code> with a time index: PSD RMS, RSAM, DSAR, SARA, dv/v.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">tsa</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.demo.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">RIDGECREST</span><span class="p">,</span> <span class="n">fetch_ridgecrest</span><span class="p">,</span> <span class="n">synthetic_noise_levels</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.plots</span><span class="w"> </span><span class="kn">import</span> <span class="n">tsa</span> <span class="k">as</span> <span class="n">tp</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">rcParams</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s2">"figure.dpi"</span><span class="p">:</span> <span class="mi">100</span><span class="p">})</span>
+<span class="n">s</span> <span class="o">=</span> <span class="n">synthetic_noise_levels</span><span class="p">()</span>
+<span class="n">LOCK</span> <span class="o">=</span> <span class="s2">"2020-03-16"</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">attrs</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+{&#39;lockdown&#39;: &#39;2020-03-16&#39;, &#39;lockdown_factor&#39;: 0.55, &#39;holiday&#39;: &#39;2020-04-13&#39;, &#39;gap&#39;: (&#39;2020-02-10&#39;, &#39;2020-02-14&#39;), &#39;trend_per_year&#39;: 0.1, &#39;tide_period_h&#39;: 12.4206, &#39;time_zone&#39;: &#39;local (no conversion needed)&#39;}
+</pre></div></div>
+</div>
+<section id="1-·-Synthetic-noise-level">
+<h2>1 · Synthetic noise level<a class="headerlink" href="#1-·-Synthetic-noise-level" title="Link to this heading"></a></h2>
+<section id="Cycles">
+<h3>Cycles<a class="headerlink" href="#Cycles" title="Link to this heading"></a></h3>
+<p>The overview page: the series with its daytime median, the grid map (days × time of day), the weekday curves before (solid) and after (dashed) the lockdown, violins per weekday and the hourly band, the periodogram.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">tp</span><span class="o">.</span><span class="n">overview</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mf">1e9</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"nm"</span><span class="p">,</span> <span class="n">split</span><span class="o">=</span><span class="n">LOCK</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_tsa_noise_levels_3_0.png" src="../_images/notebooks_nb_tsa_noise_levels_3_0.png" />
+</div>
+</div>
+</section>
+<section id="How-much-quieter?-Three-ways">
+<h3>How much quieter? Three ways<a class="headerlink" href="#How-much-quieter?-Three-ways" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Daily medians</strong>, before against after (bootstrap interval, Cliff’s δ);</p></li>
+<li><p><strong>change from the same hour of the week</strong> before the lockdown: the cycles cancel, the change per hour remains (Lecocq et al. 2020);</p></li>
+<li><p>the change per <strong>time of day</strong>: daytime only, as built into the synthetic series (night noise unchanged).</p></li>
+</ul>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">before</span><span class="p">,</span> <span class="n">after</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"2020-01-06"</span><span class="p">,</span> <span class="s2">"2020-03-15"</span><span class="p">),</span> <span class="p">(</span><span class="n">LOCK</span><span class="p">,</span> <span class="s2">"2020-06-27"</span><span class="p">)</span>
+<span class="n">c</span> <span class="o">=</span> <span class="n">tsa</span><span class="o">.</span><span class="n">compare_periods</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">before</span><span class="p">,</span> <span class="n">after</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"daily median: </span><span class="si">{</span><span class="n">c</span><span class="p">[</span><span class="s1">'change_pct'</span><span class="p">]</span><span class="si">:</span><span class="s2">+.1f</span><span class="si">}</span><span class="s2"> % (95 % CI of the change "</span>
+      <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">c</span><span class="p">[</span><span class="s1">'ci95'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1e9</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">c</span><span class="p">[</span><span class="s1">'ci95'</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1e9</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2"> nm), Cliff's delta </span><span class="si">{</span><span class="n">c</span><span class="p">[</span><span class="s1">'cliffs_delta'</span><span class="p">]</span><span class="si">:</span><span class="s2">+.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">ch</span> <span class="o">=</span> <span class="n">tsa</span><span class="o">.</span><span class="n">baseline_change</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">before</span><span class="p">)</span>
+<span class="n">per_hour</span> <span class="o">=</span> <span class="n">ch</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">after</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span><span class="n">after</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">ch</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">after</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span><span class="n">after</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">hour</span><span class="p">)</span><span class="o">.</span><span class="n">median</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"change by hour of day (%), after the lockdown:"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">per_hour</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
+<span class="n">tp</span><span class="o">.</span><span class="n">baseline</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">before</span><span class="p">,</span> <span class="n">annotations</span><span class="o">=</span><span class="p">{</span><span class="n">LOCK</span><span class="p">:</span> <span class="s2">"lockdown"</span><span class="p">})</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+daily median: -21.6 % (95 % CI of the change -0.526 to -0.334 nm), Cliff&#39;s delta -0.62
+change by hour of day (%), after the lockdown:
+0      1
+1      5
+2      4
+3      3
+4      4
+5      1
+6     -5
+7    -18
+8    -22
+9    -25
+10   -23
+11   -25
+12   -26
+13   -26
+14   -24
+15   -27
+16   -29
+17   -26
+18   -23
+19   -22
+20   -18
+21    -6
+22     5
+23     2
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_tsa_noise_levels_5_1.png" src="../_images/notebooks_nb_tsa_noise_levels_5_1.png" />
+</div>
+</div>
+</section>
+<section id="Is-the-weekend-different?-Is-Monday-different-from-Tuesday?">
+<h3>Is the weekend different? Is Monday different from Tuesday?<a class="headerlink" href="#Is-the-weekend-different?-Is-Monday-different-from-Tuesday?" title="Link to this heading"></a></h3>
+<p>Tests on <strong>daily</strong> medians (<code class="docutils literal notranslate"><span class="pre">freq=&quot;auto&quot;</span></code> for weekday groups; closer to independent values than 30-min bins). Weekend against weekdays: a strong effect (ε² close to 1 would be all of the variance). Pairs: Monday–Tuesday not different, every weekday against Saturday different, after the Holm correction for 21 tests.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">tsa</span><span class="o">.</span><span class="n">group_test</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="s2">"weekend"</span><span class="p">))</span>
+<span class="n">pw</span> <span class="o">=</span> <span class="n">tsa</span><span class="o">.</span><span class="n">pairwise</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="s2">"weekday"</span><span class="p">)</span>
+<span class="n">pw</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">median_a</span><span class="o">=</span><span class="n">pw</span><span class="o">.</span><span class="n">median_a</span> <span class="o">*</span> <span class="mf">1e9</span><span class="p">,</span> <span class="n">median_b</span><span class="o">=</span><span class="n">pw</span><span class="o">.</span><span class="n">median_b</span> <span class="o">*</span> <span class="mf">1e9</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span>
+    <span class="p">{</span><span class="s2">"median_a"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"median_b"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"p"</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span> <span class="s2">"p_holm"</span><span class="p">:</span> <span class="mi">4</span><span class="p">})</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+{&#39;n&#39;: 49, &#39;n_groups&#39;: 2, &#39;F&#39;: 60.947777949776004, &#39;p_anova&#39;: 4.953264181580955e-10, &#39;F_welch&#39;: 59.32985815739303, &#39;p_welch&#39;: 8.48491514618456e-09, &#39;eta2&#39;: 0.5646042846582048, &#39;H&#39;: 35.52159999999995, &#39;p_kruskal&#39;: 2.5223793342022506e-09, &#39;epsilon2&#39;: 0.7400333333333322, &#39;medians&#39;: weekday    1.638624e-09
+weekend    1.326465e-09
+dtype: float64}
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
+</pre></div>
+</div>
+<div class="output_area rendered_html docutils container">
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>a</th>
+      <th>b</th>
+      <th>median_a</th>
+      <th>median_b</th>
+      <th>U</th>
+      <th>p</th>
+      <th>p_holm</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>Monday</td>
+      <td>Tuesday</td>
+      <td>1.65</td>
+      <td>1.66</td>
+      <td>287.0</td>
+      <td>0.9918</td>
+      <td>1.0</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>Monday</td>
+      <td>Wednesday</td>
+      <td>1.65</td>
+      <td>1.66</td>
+      <td>274.0</td>
+      <td>0.7807</td>
+      <td>1.0</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>Monday</td>
+      <td>Thursday</td>
+      <td>1.65</td>
+      <td>1.69</td>
+      <td>279.0</td>
+      <td>0.8609</td>
+      <td>1.0</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>Monday</td>
+      <td>Friday</td>
+      <td>1.65</td>
+      <td>1.70</td>
+      <td>271.0</td>
+      <td>0.7337</td>
+      <td>1.0</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>Monday</td>
+      <td>Saturday</td>
+      <td>1.65</td>
+      <td>1.32</td>
+      <td>562.0</td>
+      <td>0.0000</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>Monday</td>
+      <td>Sunday</td>
+      <td>1.65</td>
+      <td>1.34</td>
+      <td>535.0</td>
+      <td>0.0000</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>Tuesday</td>
+      <td>Wednesday</td>
+      <td>1.66</td>
+      <td>1.66</td>
+      <td>280.0</td>
+      <td>0.8771</td>
+      <td>1.0</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>Tuesday</td>
+      <td>Thursday</td>
+      <td>1.66</td>
+      <td>1.69</td>
+      <td>289.0</td>
+      <td>0.9918</td>
+      <td>1.0</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>Tuesday</td>
+      <td>Friday</td>
+      <td>1.66</td>
+      <td>1.70</td>
+      <td>264.0</td>
+      <td>0.6280</td>
+      <td>1.0</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>Tuesday</td>
+      <td>Saturday</td>
+      <td>1.66</td>
+      <td>1.32</td>
+      <td>579.0</td>
+      <td>0.0000</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>Tuesday</td>
+      <td>Sunday</td>
+      <td>1.66</td>
+      <td>1.34</td>
+      <td>553.0</td>
+      <td>0.0000</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>Wednesday</td>
+      <td>Thursday</td>
+      <td>1.66</td>
+      <td>1.69</td>
+      <td>299.0</td>
+      <td>0.8286</td>
+      <td>1.0</td>
+    </tr>
+    <tr>
+      <th>12</th>
+      <td>Wednesday</td>
+      <td>Friday</td>
+      <td>1.66</td>
+      <td>1.70</td>
+      <td>288.0</td>
+      <td>1.0000</td>
+      <td>1.0</td>
+    </tr>
+    <tr>
+      <th>13</th>
+      <td>Wednesday</td>
+      <td>Saturday</td>
+      <td>1.66</td>
+      <td>1.32</td>
+      <td>586.0</td>
+      <td>0.0000</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>14</th>
+      <td>Wednesday</td>
+      <td>Sunday</td>
+      <td>1.66</td>
+      <td>1.34</td>
+      <td>572.0</td>
+      <td>0.0000</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>15</th>
+      <td>Thursday</td>
+      <td>Friday</td>
+      <td>1.69</td>
+      <td>1.70</td>
+      <td>271.0</td>
+      <td>0.7337</td>
+      <td>1.0</td>
+    </tr>
+    <tr>
+      <th>16</th>
+      <td>Thursday</td>
+      <td>Saturday</td>
+      <td>1.69</td>
+      <td>1.32</td>
+      <td>580.0</td>
+      <td>0.0000</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>17</th>
+      <td>Thursday</td>
+      <td>Sunday</td>
+      <td>1.69</td>
+      <td>1.34</td>
+      <td>561.0</td>
+      <td>0.0000</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>18</th>
+      <td>Friday</td>
+      <td>Saturday</td>
+      <td>1.70</td>
+      <td>1.32</td>
+      <td>582.0</td>
+      <td>0.0000</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>19</th>
+      <td>Friday</td>
+      <td>Sunday</td>
+      <td>1.70</td>
+      <td>1.34</td>
+      <td>561.0</td>
+      <td>0.0000</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>20</th>
+      <td>Saturday</td>
+      <td>Sunday</td>
+      <td>1.32</td>
+      <td>1.34</td>
+      <td>257.0</td>
+      <td>0.3953</td>
+      <td>1.0</td>
+    </tr>
+  </tbody>
+</table>
+</div></div>
+</div>
+</section>
+<section id="Breaks,-trend,-decomposition,-periodicities">
+<h3>Breaks, trend, decomposition, periodicities<a class="headerlink" href="#Breaks,-trend,-decomposition,-periodicities" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Optimal breaks of the daily medians (weekly cycle removed, penalty from the day-to-day scatter and correlation) find the lockdown on 16 March; any other break is a candidate to check (the 12.42-h tide aliased by daily medians gives a slow 14.8-day oscillation).</p></li>
+<li><p>The Theil–Sen “trend” is negative, but it is the step: a trend test on a series with a break answers a question nobody asked.</p></li>
+<li><p>The decomposition (log) separates the hour-of-week cycle from the slow part.</p></li>
+<li><p>The periodogram: 24 h (traffic), 7 days, and M2 (12.42 h) next to 12 h. K1 (23.93 h) cannot be told from 24 h in six months of data.</p></li>
+</ul>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">seg</span> <span class="o">=</span> <span class="n">tsa</span><span class="o">.</span><span class="n">change_points</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">seg</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">seg</span><span class="o">.</span><span class="n">level</span> <span class="o">*</span> <span class="mf">1e9</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">({</span><span class="s2">"level"</span><span class="p">:</span> <span class="mi">3</span><span class="p">}))</span>
+<span class="nb">print</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">tsa</span><span class="o">.</span><span class="n">trend</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"slope_per_day"</span><span class="p">,</span> <span class="s2">"p"</span><span class="p">,</span> <span class="s2">"r1"</span><span class="p">)})</span>
+<span class="n">tp</span><span class="o">.</span><span class="n">decomposition</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mf">1e9</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"nm"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">tsa</span><span class="o">.</span><span class="n">periodogram</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="s2">"10h"</span><span class="p">,</span> <span class="s2">"10D"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"7 d"</span><span class="p">,</span> <span class="s2">"1 d"</span><span class="p">,</span> <span class="s2">"12 h"</span><span class="p">,</span> <span class="s2">"M2"</span><span class="p">):</span>      <span class="c1"># K1 and O1 need longer records</span>
+    <span class="n">per</span> <span class="o">=</span> <span class="n">tsa</span><span class="o">.</span><span class="n">KNOWN_PERIODS</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+    <span class="n">near</span> <span class="o">=</span> <span class="n">p</span><span class="p">[(</span><span class="n">p</span><span class="o">.</span><span class="n">index</span> <span class="o">&gt;</span> <span class="n">per</span> <span class="o">*</span> <span class="mf">0.997</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">index</span> <span class="o">&lt;</span> <span class="n">per</span> <span class="o">*</span> <span class="mf">1.003</span><span class="p">)]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="s2">&gt;4</span><span class="si">}</span><span class="s2">: power </span><span class="si">{</span><span class="n">near</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> at </span><span class="si">{</span><span class="n">near</span><span class="o">.</span><span class="n">idxmax</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> h"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+       start        end  level    n
+0 2020-01-06 2020-03-15  1.990   65
+1 2020-03-16 2020-06-27  1.599  104
+{&#39;slope_per_day&#39;: -2.8568813914637306e-12, &#39;p&#39;: 0.0005861059544049591, &#39;r1&#39;: 0.44747881192007927}
+</pre></div></div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_tsa_noise_levels_9_1.png" src="../_images/notebooks_nb_tsa_noise_levels_9_1.png" />
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+ 7 d: power 0.042 at 168.04 h
+ 1 d: power 0.651 at 24.01 h
+12 h: power 0.007 at 12.00 h
+  M2: power 0.003 at 12.42 h
+</pre></div></div>
+</div>
+</section>
+</section>
+<section id="2-·-RSAM-at-Ridgecrest,-June-20-–-August-10,-2019">
+<h2>2 · RSAM at Ridgecrest, June 20 – August 10, 2019<a class="headerlink" href="#2-·-RSAM-at-Ridgecrest,-June-20-–-August-10,-2019" title="Link to this heading"></a></h2>
+<p>The 1–5 Hz RSAM of CI.JRC2 (BHZ, 40 Hz), 10-min means, local time (America/Los_Angeles). The <code class="docutils literal notranslate"><span class="pre">amplitude</span></code> step reads the raw data; no cross-correlation. M6.4 on July 4 17:33 UTC, M7.1 on July 6 03:19 UTC.</p>
+<div class="admonition note">
+<p class="admonition-title fa fa-exclamation-circle"><strong>Data in this notebook</strong></p>
+<p><strong>Shortcut for this documentation.</strong> <code class="docutils literal notranslate"><span class="pre">fetch_ridgecrest</span></code> takes these days from the documentation data (<code class="docutils literal notranslate"><span class="pre">msnoise.demo.data.fetch_doc_data</span></code>: a release of <code class="docutils literal notranslate"><span class="pre">ROBelgium/msnoise-testdata</span></code>, sha256-checked, copied from SCEDC), not from the data centre: the pages build quickly, always from the same records. Other days, stations or channels come from SCEDC (<code class="docutils literal notranslate"><span class="pre">source=&quot;fdsn&quot;</span></code> always does).</p>
+<p><strong>With your own data.</strong> Point MSNoise at your archive (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">datasource</span> <span class="pre">set</span> <span class="pre">local</span> <span class="pre">--uri</span> <span class="pre">/path/to/SDS</span> <span class="pre">--structure</span> <span class="pre">SDS</span></code>) or at a data centre (<code class="docutils literal notranslate"><span class="pre">--uri</span> <span class="pre">fdsn://https://…</span></code>, FDSN or EIDA), then download the waveforms in bulk (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">download</span></code>) or let the steps stream them: <a class="reference external" href="../getting_started.html">Getting started</a>, <a class="reference external" href="../workflow_000/002c_fdsn_download.html">Bulk waveform download</a>.</p>
+</div>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.project</span><span class="w"> </span><span class="kn">import</span> <span class="n">MSNoiseProject</span>   <span class="c1"># noqa: E402</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.results</span><span class="w"> </span><span class="kn">import</span> <span class="n">MSNoiseResult</span>     <span class="c1"># noqa: E402</span>
+
+<span class="n">work</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"MSNOISE_NB_WORK"</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">gettempdir</span><span class="p">(),</span> <span class="s2">"msnoise_nb_ridgecrest"</span><span class="p">))</span>
+<span class="n">START</span><span class="p">,</span> <span class="n">END</span> <span class="o">=</span> <span class="s2">"2019-06-20"</span><span class="p">,</span> <span class="s2">"2019-08-10"</span>
+<span class="n">TZ</span> <span class="o">=</span> <span class="s2">"America/Los_Angeles"</span>
+<span class="n">sds</span> <span class="o">=</span> <span class="n">fetch_ridgecrest</span><span class="p">(</span><span class="n">START</span><span class="p">,</span> <span class="n">END</span><span class="p">)</span>                     <span class="c1"># documentation data (SCEDC records), cached</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">MSNoiseProject</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="s2">"tsa"</span><span class="p">),</span> <span class="n">sds</span><span class="p">,</span>
+                          <span class="n">stations</span><span class="o">=</span><span class="p">{</span><span class="s2">"CI.JRC2"</span><span class="p">:</span> <span class="n">RIDGECREST</span><span class="p">[</span><span class="s2">"CI.JRC2"</span><span class="p">]},</span> <span class="n">overwrite</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                          <span class="n">startdate</span><span class="o">=</span><span class="n">START</span><span class="p">,</span> <span class="n">enddate</span><span class="o">=</span><span class="n">END</span><span class="p">)</span>
+<span class="n">p</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"config"</span><span class="p">,</span> <span class="s2">"create-set"</span><span class="p">,</span> <span class="s2">"amplitude"</span><span class="p">)</span>
+<span class="n">p</span><span class="o">.</span><span class="n">config_set</span><span class="p">(</span><span class="s2">"amplitude.1.amp_envelope_bands"</span><span class="p">,</span> <span class="s2">"[(1.0, 5.0), (5.0, 15.0)]"</span><span class="p">)</span>
+<span class="n">p</span><span class="o">.</span><span class="n">config_set</span><span class="p">(</span><span class="s2">"amplitude.1.amp_compute_stats"</span><span class="p">,</span> <span class="s2">"N"</span><span class="p">)</span>
+<span class="n">p</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"utils"</span><span class="p">,</span> <span class="s2">"create-jobs"</span><span class="p">,</span> <span class="s2">"amplitude"</span><span class="p">,</span> <span class="s2">"--date-range"</span><span class="p">,</span> <span class="n">START</span><span class="p">,</span> <span class="n">END</span><span class="p">)</span>
+<span class="n">p</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"stats"</span><span class="p">,</span> <span class="s2">"compute-amplitude"</span><span class="p">)</span>
+<span class="n">os</span><span class="o">.</span><span class="n">chdir</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">project_dir</span><span class="p">)</span>
+<span class="n">amp</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">from_ids</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">db</span><span class="p">,</span> <span class="n">amplitude</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">rsam</span> <span class="o">=</span> <span class="n">amp</span><span class="o">.</span><span class="n">get_rsam</span><span class="p">(</span><span class="s2">"CI.JRC2..BHZ"</span><span class="p">,</span> <span class="s2">"1-5"</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="s2">"10min"</span><span class="p">)</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"RSAM 1-5 Hz (counts)"</span><span class="p">)</span>
+<span class="n">EV</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"2019-07-04 17:33"</span><span class="p">:</span> <span class="s2">"M6.4"</span><span class="p">,</span> <span class="s2">"2019-07-06 03:19"</span><span class="p">:</span> <span class="s2">"M7.1"</span><span class="p">}</span>
+</pre></div>
+</div>
+</div>
+<p>The grid map (log colours): the aftershock sequence fills every hour after July 4 and decays over weeks; before, the daily cycle is weak (a rural station).</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">tp</span><span class="o">.</span><span class="n">gridmap</span><span class="p">(</span><span class="n">rsam</span><span class="p">,</span> <span class="n">time_zone</span><span class="o">=</span><span class="n">TZ</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">annotations</span><span class="o">=</span><span class="n">EV</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"counts"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_tsa_noise_levels_14_0.png" src="../_images/notebooks_nb_tsa_noise_levels_14_0.png" />
+</div>
+</div>
+<p>Breaks of the daily median (log): the jump of the M6.4 and M7.1 (July 4–6), then the decay as a few steps (a decay is approximated by steps). Before the events, the daily cycle by hour, as violins.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[8]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">seg</span> <span class="o">=</span> <span class="n">tsa</span><span class="o">.</span><span class="n">change_points</span><span class="p">(</span><span class="n">rsam</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">deseason</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">min_size</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">seg</span><span class="o">.</span><span class="n">round</span><span class="p">({</span><span class="s2">"level"</span><span class="p">:</span> <span class="mi">1</span><span class="p">}))</span>
+<span class="n">tp</span><span class="o">.</span><span class="n">breaks</span><span class="p">(</span><span class="n">rsam</span><span class="p">,</span> <span class="n">segments</span><span class="o">=</span><span class="n">seg</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"counts"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="n">quiet</span> <span class="o">=</span> <span class="n">rsam</span><span class="o">.</span><span class="n">loc</span><span class="p">[:</span><span class="s2">"2019-07-04 12:00"</span><span class="p">]</span>
+<span class="n">tp</span><span class="o">.</span><span class="n">seasonal</span><span class="p">(</span><span class="n">quiet</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="s2">"hour"</span><span class="p">,</span> <span class="n">time_zone</span><span class="o">=</span><span class="n">TZ</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"counts"</span><span class="p">,</span>
+            <span class="n">title</span><span class="o">=</span><span class="s2">"Before the M6.4: RSAM per hour of day (local time)"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="n">prof</span> <span class="o">=</span> <span class="n">tsa</span><span class="o">.</span><span class="n">cycle_table</span><span class="p">(</span><span class="n">tsa</span><span class="o">.</span><span class="n">to_local</span><span class="p">(</span><span class="n">quiet</span><span class="p">,</span> <span class="n">TZ</span><span class="p">),</span> <span class="s2">"hour"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"median RSAM, noisiest hour / quietest hour: </span><span class="si">{</span><span class="n">prof</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:,</span><span class="w"> </span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">prof</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:,</span><span class="w"> </span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+       start        end  level   n
+0 2019-06-20 2019-07-04    5.9  15
+1 2019-07-05 2019-07-11  221.0   7
+2 2019-07-12 2019-07-19   51.2   8
+3 2019-07-20 2019-08-10   16.0  22
+</pre></div></div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_tsa_noise_levels_16_1.png" src="../_images/notebooks_nb_tsa_noise_levels_16_1.png" />
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_tsa_noise_levels_16_2.png" src="../_images/notebooks_nb_tsa_noise_levels_16_2.png" />
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+median RSAM, noisiest hour / quietest hour: 1.33
+</pre></div></div>
+</div>
+<p>The change from the same hour of the week before the events: after the M7.1 the RSAM is tens of times the usual level, and still several times it a month later.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[9]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">ch</span> <span class="o">=</span> <span class="n">tsa</span><span class="o">.</span><span class="n">baseline_change</span><span class="p">(</span><span class="n">rsam</span><span class="p">,</span> <span class="p">(</span><span class="n">START</span><span class="p">,</span> <span class="s2">"2019-07-03"</span><span class="p">),</span> <span class="n">relative</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">ratio</span> <span class="o">=</span> <span class="n">rsam</span> <span class="o">/</span> <span class="p">(</span><span class="n">rsam</span> <span class="o">-</span> <span class="n">ch</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ratio</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="s2">"7D"</span><span class="p">)</span><span class="o">.</span><span class="n">median</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+times
+2019-06-20     1.0
+2019-06-27     1.0
+2019-07-04    29.4
+2019-07-11    10.0
+2019-07-18     4.4
+2019-07-25     3.0
+2019-08-01     1.9
+2019-08-08     1.6
+Freq: 7D
+</pre></div></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="nb_results_plots.html" class="btn btn-neutral float-left" title="Results: plotting a project" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="nb_tsa_angles.html" class="btn btn-neutral float-right" title="Time-series analysis of angles: polarisation and H/V directions" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-14 20:19.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>
