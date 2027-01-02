@@ -2,7 +2,7 @@
  "cells": [
   {
    "cell_type": "markdown",
-   "id": "62c25f5c",
+   "id": "e424a77c",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -41,7 +41,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "20850a8e",
+   "id": "4e77e38c",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -60,13 +60,13 @@
   {
    "cell_type": "code",
    "execution_count": 1,
-   "id": "920f79e0",
+   "id": "c53fe1a4",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2027-01-01T10:02:14.105758Z",
-     "iopub.status.busy": "2027-01-01T10:02:14.105536Z",
-     "iopub.status.idle": "2027-01-01T10:02:15.545024Z",
-     "shell.execute_reply": "2027-01-01T10:02:15.543339Z"
+     "iopub.execute_input": "2027-01-02T09:28:18.867100Z",
+     "iopub.status.busy": "2027-01-02T09:28:18.866783Z",
+     "iopub.status.idle": "2027-01-02T09:28:20.196647Z",
+     "shell.execute_reply": "2027-01-02T09:28:20.196038Z"
     }
    },
    "outputs": [],
@@ -94,7 +94,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "cfff77d2",
+   "id": "2118d6b0",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -109,13 +109,13 @@
   {
    "cell_type": "code",
    "execution_count": 2,
-   "id": "38576ce1",
+   "id": "e33f3921",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2027-01-01T10:02:15.547821Z",
-     "iopub.status.busy": "2027-01-01T10:02:15.547422Z",
-     "iopub.status.idle": "2027-01-01T10:02:58.373374Z",
-     "shell.execute_reply": "2027-01-01T10:02:58.372260Z"
+     "iopub.execute_input": "2027-01-02T09:28:20.199498Z",
+     "iopub.status.busy": "2027-01-02T09:28:20.198988Z",
+     "iopub.status.idle": "2027-01-02T09:29:07.071661Z",
+     "shell.execute_reply": "2027-01-02T09:29:07.070993Z"
     }
    },
    "outputs": [
@@ -158,7 +158,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "f8f4b571",
+   "id": "3201dc6b",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -189,13 +189,13 @@
   {
    "cell_type": "code",
    "execution_count": 3,
-   "id": "1056b27c",
+   "id": "ce9ae65d",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2027-01-01T10:02:58.375716Z",
-     "iopub.status.busy": "2027-01-01T10:02:58.375026Z",
-     "iopub.status.idle": "2027-01-01T10:02:58.797966Z",
-     "shell.execute_reply": "2027-01-01T10:02:58.796933Z"
+     "iopub.execute_input": "2027-01-02T09:29:07.073671Z",
+     "iopub.status.busy": "2027-01-02T09:29:07.073492Z",
+     "iopub.status.idle": "2027-01-02T09:29:07.527497Z",
+     "shell.execute_reply": "2027-01-02T09:29:07.526502Z"
     }
    },
    "outputs": [
@@ -253,7 +253,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "3b337cb1",
+   "id": "6c36cdf8",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -271,13 +271,13 @@
   {
    "cell_type": "code",
    "execution_count": 4,
-   "id": "81e91bc1",
+   "id": "5ec2be8c",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2027-01-01T10:02:58.799424Z",
-     "iopub.status.busy": "2027-01-01T10:02:58.799232Z",
-     "iopub.status.idle": "2027-01-01T10:02:59.026923Z",
-     "shell.execute_reply": "2027-01-01T10:02:59.025955Z"
+     "iopub.execute_input": "2027-01-02T09:29:07.529599Z",
+     "iopub.status.busy": "2027-01-02T09:29:07.528962Z",
+     "iopub.status.idle": "2027-01-02T09:29:07.780008Z",
+     "shell.execute_reply": "2027-01-02T09:29:07.779030Z"
     }
    },
    "outputs": [
@@ -323,7 +323,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "666dadde",
+   "id": "f73c0529",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -339,20 +339,20 @@
   {
    "cell_type": "code",
    "execution_count": 5,
-   "id": "3b3a20b6",
+   "id": "1e65e043",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2027-01-01T10:02:59.029386Z",
-     "iopub.status.busy": "2027-01-01T10:02:59.028406Z",
-     "iopub.status.idle": "2027-01-01T10:02:59.325041Z",
-     "shell.execute_reply": "2027-01-01T10:02:59.323521Z"
+     "iopub.execute_input": "2027-01-02T09:29:07.782418Z",
+     "iopub.status.busy": "2027-01-02T09:29:07.781430Z",
+     "iopub.status.idle": "2027-01-02T09:29:08.159074Z",
+     "shell.execute_reply": "2027-01-02T09:29:08.158087Z"
     }
    },
    "outputs": [
     {
      "data": {
       "text/plain": [
-       "<matplotlib.legend.Legend at 0x7f6c1b025550>"
+       "<matplotlib.legend.Legend at 0x7f4241931550>"
       ]
      },
      "execution_count": 5,
@@ -391,7 +391,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "1e8f495f",
+   "id": "7101c237",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -425,20 +425,20 @@
   {
    "cell_type": "code",
    "execution_count": 6,
-   "id": "8713edde",
+   "id": "2a52dc6f",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2027-01-01T10:02:59.326914Z",
-     "iopub.status.busy": "2027-01-01T10:02:59.326655Z",
-     "iopub.status.idle": "2027-01-01T10:03:00.034928Z",
-     "shell.execute_reply": "2027-01-01T10:03:00.034034Z"
+     "iopub.execute_input": "2027-01-02T09:29:08.161213Z",
+     "iopub.status.busy": "2027-01-02T09:29:08.160578Z",
+     "iopub.status.idle": "2027-01-02T09:29:09.096521Z",
+     "shell.execute_reply": "2027-01-02T09:29:09.096077Z"
     }
    },
    "outputs": [
     {
      "data": {
       "text/plain": [
-       "<matplotlib.colorbar.Colorbar at 0x7f6c15ef9010>"
+       "<matplotlib.colorbar.Colorbar at 0x7f423c609010>"
       ]
      },
      "execution_count": 6,
@@ -481,7 +481,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "7ac19cf3",
+   "id": "9abbfa17",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -498,20 +498,20 @@
   {
    "cell_type": "code",
    "execution_count": 7,
-   "id": "ad460317",
+   "id": "d6e4abbd",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2027-01-01T10:03:00.036701Z",
-     "iopub.status.busy": "2027-01-01T10:03:00.036170Z",
-     "iopub.status.idle": "2027-01-01T10:03:00.523597Z",
-     "shell.execute_reply": "2027-01-01T10:03:00.522752Z"
+     "iopub.execute_input": "2027-01-02T09:29:09.100308Z",
+     "iopub.status.busy": "2027-01-02T09:29:09.100144Z",
+     "iopub.status.idle": "2027-01-02T09:29:10.076794Z",
+     "shell.execute_reply": "2027-01-02T09:29:10.076355Z"
     }
    },
    "outputs": [
     {
      "data": {
       "text/plain": [
-       "<matplotlib.colorbar.Colorbar at 0x7f6c15b8b380>"
+       "<matplotlib.colorbar.Colorbar at 0x7f423c497380>"
       ]
      },
      "execution_count": 7,
@@ -546,7 +546,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "8a9557e0",
+   "id": "36f9606d",
    "metadata": {
     "cell_marker": "r\"\"\""
    },
@@ -596,9 +596,9 @@
   },
   "msnoise_doc": {
    "errors": 0,
-   "executed": "2027-01-01T10:03:01+00:00",
+   "executed": "2027-01-02T09:29:11+00:00",
    "key": "b2c85e556174460c774849fe7fac6e854bd0a55532fc9fb0fb4ca10be3301a74",
-   "seconds": 48.2
+   "seconds": 53.1
   }
  },
  "nbformat": 4,
